@@ -14945,6 +14945,9 @@
 								"createdAt": {
 									"type": "string"
 								},
+								"updatedAt": {
+									"type": "string"
+								},
 								"priority": {
 									"type": "string"
 								},
@@ -14961,6 +14964,7 @@
 							"required": [
 								"position",
 								"createdAt",
+								"updatedAt",
 								"priority",
 								"dueDate",
 								"title",

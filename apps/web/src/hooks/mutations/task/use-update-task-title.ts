@@ -30,6 +30,7 @@ export function useUpdateTaskTitle() {
         variables.id,
         {
           title: updated.title,
+          updatedAt: updated.updatedAt,
         },
         context?.version,
       );

@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
-import { useForm } from "react-hook-form";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useTranslation } from "react-i18next";
 
-import { Form, FormField } from "@/components/ui/form";
 import { useUpdateTaskTitle } from "@/hooks/mutations/task/use-update-task-title";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { useAutoGrowTextarea } from "@/hooks/use-auto-grow-textarea";
@@ -38,10 +42,8 @@ export default function TaskTitle({ taskId, size = "md" }: TaskTitleProps) {
     tRef.current = t;
   }, [task, updateTaskTitle, t]);
 
-  const form = useForm<{ title: string }>({
-    defaultValues: { title: task?.title ?? "" },
-  });
-  const { reset } = form;
+  const [title, setTitle] = useState(task?.title ?? "");
+  const textareaRef = useAutoGrowTextarea(title);
   const fetchedTaskId = task?.id;
   const fetchedTitle = task?.title ?? "";
   const didSaveFail = useSyncExternalStore(
@@ -50,18 +52,33 @@ export default function TaskTitle({ taskId, size = "md" }: TaskTitleProps) {
     () => false,
   );
 
+  // Show the server's title unless the field holds unsaved or still-saving
+  // text. While the field is focused it belongs to the person editing it:
+  // replacing its text would move their cursor and selection mid-edit, so the
+  // server's title waits until blur.
+  const syncFromServer = useCallback(
+    (blurred = false) => {
+      const currentTask = taskRef.current;
+      const queued = currentTask ? titleSaveQueue.get(currentTask.id) : null;
+      if (
+        pendingTitleRef.current === null &&
+        (!queued || queued.state === "failed") &&
+        (blurred || document.activeElement !== textareaRef.current)
+      )
+        setTitle(currentTask?.title ?? "");
+    },
+    [textareaRef],
+  );
+
   useEffect(() => {
     acknowledgedTitleRef.current = fetchedTitle;
-    const queued = fetchedTaskId ? titleSaveQueue.get(fetchedTaskId) : null;
-    if (pendingTitleRef.current === null && (!queued || didSaveFail)) {
-      reset({ title: fetchedTitle });
-    }
-  }, [didSaveFail, fetchedTaskId, fetchedTitle, reset]);
+    syncFromServer();
+  }, [didSaveFail, fetchedTaskId, fetchedTitle, syncFromServer]);
 
   const commitTitle = useCallback(() => {
-    const title = pendingTitleRef.current;
+    const draft = pendingTitleRef.current;
     const currentTask = taskRef.current;
-    if (title === null || !currentTask) return;
+    if (draft === null || !currentTask) return;
     pendingTitleRef.current = null;
 
     const queued = titleSaveQueue.get(currentTask.id);
@@ -69,9 +86,9 @@ export default function TaskTitle({ taskId, size = "md" }: TaskTitleProps) {
       queued && queued.state !== "failed"
         ? queued.value
         : acknowledgedTitleRef.current;
-    if (title === lastTitle) return;
+    if (draft === lastTitle) return;
 
-    titleSaveQueue.schedule(currentTask.id, title, async (value) => {
+    titleSaveQueue.schedule(currentTask.id, draft, async (value) => {
       try {
         await updateTaskRef.current({ ...currentTask, title: value });
         if (taskRef.current?.id === currentTask.id)
@@ -108,48 +125,45 @@ export default function TaskTitle({ taskId, size = "md" }: TaskTitleProps) {
   // Closing or switching tasks doesn't always fire blur, so save here too.
   useEffect(() => () => commitTitle(), [taskId, commitTitle]);
 
-  const title = form.watch("title");
-  const textareaRef = useAutoGrowTextarea(title);
-
   return (
-    <Form {...form}>
-      <FormField
-        control={form.control}
-        name="title"
-        render={({ field }) => (
-          <textarea
-            {...field}
-            data-task-action="title"
-            ref={(element) => {
-              field.ref(element);
-              textareaRef.current = element;
-            }}
-            rows={1}
-            placeholder={t("tasks:detail.titlePlaceholder")}
-            readOnly={!canEdit}
-            className={cn(
-              "block h-auto w-full resize-none appearance-none overflow-hidden border-0 bg-transparent p-0 font-heading font-semibold text-2xl text-foreground leading-[1.25] tracking-[-0.02em] outline-none placeholder:text-foreground/45",
-              size === "lg" && "sm:text-[1.75rem] sm:leading-[1.2]",
-            )}
-            onKeyDown={(e) => {
-              // Titles are single-line; Enter commits instead of adding a break.
-              if (e.key === "Enter" && !isComposing(e.nativeEvent)) {
-                e.preventDefault();
-                e.currentTarget.blur();
-              }
-            }}
-            onChange={(e) => {
-              const value = stripLineBreaks(e.target.value);
-              field.onChange(value);
-              pendingTitleRef.current = value;
-            }}
-            onBlur={() => {
-              field.onBlur();
-              commitTitle();
-            }}
-          />
-        )}
-      />
-    </Form>
+    <textarea
+      name="title"
+      value={title}
+      data-task-action="title"
+      ref={textareaRef}
+      rows={1}
+      placeholder={t("tasks:detail.titlePlaceholder")}
+      readOnly={!canEdit}
+      className={cn(
+        "block h-auto w-full resize-none appearance-none overflow-hidden border-0 bg-transparent p-0 font-heading font-semibold text-2xl text-foreground leading-[1.25] tracking-[-0.02em] outline-none placeholder:text-foreground/45",
+        size === "lg" && "sm:text-[1.75rem] sm:leading-[1.2]",
+      )}
+      onKeyDown={(e) => {
+        // Titles are single-line; Enter commits instead of adding a break.
+        if (e.key === "Enter" && !isComposing(e.nativeEvent)) {
+          e.preventDefault();
+          e.currentTarget.blur();
+        }
+      }}
+      onChange={(e) => {
+        const textarea = e.currentTarget;
+        const value = stripLineBreaks(textarea.value);
+        if (value !== textarea.value) {
+          // Pasted line breaks: rewrite the text here so the caret stays where
+          // it was instead of jumping to the end when React updates the value.
+          const caret = stripLineBreaks(
+            textarea.value.slice(0, textarea.selectionStart),
+          ).length;
+          textarea.value = value;
+          textarea.setSelectionRange(caret, caret);
+        }
+        setTitle(value);
+        pendingTitleRef.current = value;
+      }}
+      onBlur={() => {
+        commitTitle();
+        syncFromServer(true);
+      }}
+    />
   );
 }

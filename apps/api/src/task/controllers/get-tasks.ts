@@ -50,7 +50,8 @@ export type GetTasksOptions = {
     | "dueDate"
     | "position"
     | "title"
-    | "number";
+    | "number"
+    | "updatedAt";
   sortOrder?: "asc" | "desc";
   status?: string;
 };
@@ -75,6 +76,8 @@ function sortValue(sortBy: GetTasksOptions["sortBy"]): SQLWrapper {
       return taskTable.title;
     case "number":
       return taskTable.number;
+    case "updatedAt":
+      return taskTable.updatedAt;
     default:
       return taskTable.position;
   }
@@ -213,6 +216,7 @@ async function getTasksPage(
     recurrence: taskTable.recurrence,
     position: taskTable.position,
     createdAt: taskTable.createdAt,
+    updatedAt: taskTable.updatedAt,
     userId: taskTable.userId,
     assigneeName: userTable.name,
     assigneeId: userTable.id,

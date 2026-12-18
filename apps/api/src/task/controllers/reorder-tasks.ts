@@ -1,8 +1,13 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
-import { columnTable, projectTable, taskTable } from "../../database/schema";
-import createActivities from "../../activity/controllers/create-activities";
+import {
+  columnTable,
+  projectTable,
+  taskTable,
+  utcNow,
+} from "../../database/schema";
+import { recordTaskActivities } from "../../activity/record-task-activities";
 import { publishEvent } from "../../events";
 import {
   getValidTaskStatuses,
@@ -125,6 +130,9 @@ export default async function reorderTasks(
         position: sql`changes.position`,
         status: sql`coalesce(changes.status, ${taskTable.status})`,
         columnId: sql`case when changes.status is null then ${taskTable.columnId} else changes.column_id end`,
+        // Reordering alone is not an edit; only a status change counts as an
+        // update for "Last updated" sorting.
+        updatedAt: sql`case when changes.status is not null and changes.status is distinct from ${taskTable.status} then ${utcNow} else ${taskTable.updatedAt} end`,
       })
       .from(
         sql`jsonb_to_recordset(${JSON.stringify(values)}::jsonb) as changes(id text, position integer, status text, column_id text)`,
@@ -142,6 +150,7 @@ export default async function reorderTasks(
         projectId: taskTable.projectId,
         title: taskTable.title,
         userId: taskTable.userId,
+        updatedAt: taskTable.updatedAt,
       });
     if (after.length !== tasks.length)
       throw new HTTPException(409, {
@@ -166,7 +175,7 @@ export default async function reorderTasks(
         : [];
     });
     if (statusActivities.length > 0) {
-      await createActivities(statusActivities, tx);
+      await recordTaskActivities(tx, statusActivities);
     }
     return { before, after, workspaceId: project.workspaceId };
   });
@@ -186,11 +195,17 @@ export default async function reorderTasks(
   await publishEvent("tasks.reordered", {
     projectId,
     userId,
-    tasks: after.map(({ id, position, status }) => ({ id, position, status })),
+    tasks: after.map(({ id, position, status, updatedAt }) => ({
+      id,
+      position,
+      status,
+      updatedAt: updatedAt.toISOString(),
+    })),
   });
-  return after.map(({ id, position, status }) => ({
+  return after.map(({ id, position, status, updatedAt }) => ({
     id,
     position: position ?? 0,
     status,
+    updatedAt,
   }));
 }

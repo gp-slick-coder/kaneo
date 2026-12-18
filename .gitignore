@@ -65,3 +65,6 @@ apps/web/.tanstack/
 # TypeScript incremental build state
 *.tsbuildinfo
 .vitest/
+
+# Local Testing
+TESTING.md

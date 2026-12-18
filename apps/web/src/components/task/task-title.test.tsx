@@ -236,6 +236,40 @@ describe("TaskTitle", () => {
     );
   });
 
+  it("does not replace the text or selection while the field is focused", () => {
+    const { container, rerender } = render(<TaskTitle taskId="task-1" />);
+    const textarea = getTextarea(container);
+    textarea.focus();
+    textarea.setSelectionRange(4, 9);
+
+    mocks.task.title = "Renamed elsewhere";
+    rerender(<TaskTitle taskId="task-1" />);
+
+    expect(textarea).toHaveValue("Old title");
+    expect([textarea.selectionStart, textarea.selectionEnd]).toEqual([4, 9]);
+
+    fireEvent.blur(textarea);
+    expect(textarea).toHaveValue("Renamed elsewhere");
+    expect(mocks.mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it("keeps the caret in place when pasting a line break", () => {
+    const { container } = render(<TaskTitle taskId="task-1" />);
+    const textarea = getTextarea(container);
+    textarea.focus();
+
+    // Set the value like the browser does, bypassing React's value tracker.
+    Object.getOwnPropertyDescriptor(
+      HTMLTextAreaElement.prototype,
+      "value",
+    )?.set?.call(textarea, "Old\nnew title");
+    textarea.setSelectionRange(4, 4);
+    fireEvent.change(textarea);
+
+    expect(textarea).toHaveValue("Old new title");
+    expect(textarea.selectionStart).toBe(4);
+  });
+
   it("saves a quick revert after the first save finishes", async () => {
     let finishFirst = () => {};
     mocks.mutateAsync

@@ -29,9 +29,9 @@ async function updateTaskTitle({
 
   if (existingTask.title === title) return existingTask;
 
-  // Audit history is not best-effort. Commit the title and its immutable
-  // history row atomically; event subscribers remain notifications/integrations
-  // only and cannot make the audit trail disappear.
+  // Audit history is not best-effort. Commit the title and its history row
+  // atomically; event subscribers remain notifications/integrations only and
+  // cannot make the audit trail disappear.
   const { updatedTask, workspaceId } = await db.transaction(async (tx) => {
     const [locked] = await tx
       .select()

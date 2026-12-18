@@ -3655,6 +3655,7 @@
 			"fields": {
 				"position": "मैनुअल (स्थिति)",
 				"createdAt": "बनाने की तारीख",
+				"updatedAt": "अंतिम अपडेट",
 				"priority": "प्राथमिकता",
 				"dueDate": "नियत तारीख",
 				"title": "शीर्षक",

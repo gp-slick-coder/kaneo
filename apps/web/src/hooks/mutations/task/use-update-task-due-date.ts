@@ -30,6 +30,7 @@ export function useUpdateTaskDueDate() {
         variables.id,
         {
           dueDate: updated.dueDate,
+          updatedAt: updated.updatedAt,
         },
         context?.version,
       );
