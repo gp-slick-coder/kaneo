@@ -56,6 +56,10 @@ describe("toTaskSort", () => {
     expect(Result.getOrThrow(toTaskSort("created", undefined))?.sortOrder).toBe(
       "desc",
     );
+    expect(Result.getOrThrow(toTaskSort("updated", undefined))).toEqual({
+      sortBy: "updatedAt",
+      sortOrder: "desc",
+    });
   });
 
   it("keeps the server order without --sort", () => {
@@ -178,6 +182,19 @@ describe("sortTasks", () => {
         (item) => item.id,
       ),
     ).toEqual(["a", "b", "c"]);
+  });
+
+  it("puts the most recently updated task first", () => {
+    const tasks = [
+      task({ id: "a", updatedAt: "2026-10-02T10:00:00.000Z" }),
+      task({ id: "b", updatedAt: "2026-10-05T10:00:00.000Z" }),
+      task({ id: "c", updatedAt: "2026-10-03T10:00:00.000Z" }),
+    ];
+    expect(
+      sortTasks(tasks, { sortBy: "updatedAt", sortOrder: "desc" }).map(
+        (item) => item.id,
+      ),
+    ).toEqual(["b", "c", "a"]);
   });
 
   it("breaks ties by id", () => {

@@ -1,0 +1,81 @@
+import type { activityTable } from "../database/schema";
+
+type NewActivity = typeof activityTable.$inferInsert;
+
+/**
+ * The `eventData` each task change entry is written with. Rows written before
+ * a field existed keep their old shape, so readers still check what is there.
+ */
+export type TaskChangeEventData = {
+  title_changed: { oldTitle: string; newTitle: string };
+  status_changed: { oldStatus: string; newStatus: string };
+  priority_changed: {
+    oldPriority: string | null;
+    newPriority: string | null;
+  };
+  due_date_changed: { oldDueDate: string | null; newDueDate: string | null };
+  assignee_changed: {
+    newAssigneeId: string;
+    newAssignee?: string;
+    isSelfAssigned: boolean;
+    oldAssigneeId: string | null;
+  };
+  // System unassignments after someone loses project access are written as
+  // `{}` and never merge.
+  unassigned: { oldAssigneeId?: string | null };
+  moved: {
+    fromProjectId: string;
+    fromProjectName: string;
+    toProjectId: string;
+    toProjectName: string;
+    oldStatus: string;
+    newStatus: string;
+  };
+};
+
+export type TaskChangeType = keyof TaskChangeEventData;
+
+export type TaskChange = {
+  [Type in TaskChangeType]: {
+    type: Type;
+    eventData: TaskChangeEventData[Type];
+  };
+}[TaskChangeType];
+
+/**
+ * Which changes fold into each other, and the old/new fields merging keeps.
+ * Assigning and unassigning are the same kind of change, so they merge.
+ */
+export const MERGEABLE_TASK_CHANGES = {
+  title_changed: { kind: "title", fields: ["oldTitle", "newTitle"] },
+  status_changed: { kind: "status", fields: ["oldStatus", "newStatus"] },
+  priority_changed: {
+    kind: "priority",
+    fields: ["oldPriority", "newPriority"],
+  },
+  due_date_changed: { kind: "dueDate", fields: ["oldDueDate", "newDueDate"] },
+  assignee_changed: {
+    kind: "assignee",
+    fields: ["oldAssigneeId", "newAssigneeId"],
+  },
+  unassigned: { kind: "assignee", fields: ["oldAssigneeId"] },
+} as const satisfies {
+  [Type in Exclude<TaskChangeType, "moved">]: {
+    kind: string;
+    fields: ReadonlyArray<keyof TaskChangeEventData[Type]>;
+  };
+};
+
+export function dueDateValue(value: Date | string | null | undefined) {
+  return value instanceof Date ? value.toISOString() : (value ?? null);
+}
+
+/** A history row for a task change, typed by its kind. */
+export function taskChangeActivity<Type extends TaskChangeType>(
+  base: Omit<NewActivity, "type" | "eventData" | "content">,
+  type: Type,
+  eventData: TaskChangeEventData[Type],
+): NewActivity & TaskChange {
+  return { ...base, type, content: null, eventData } as NewActivity &
+    TaskChange;
+}

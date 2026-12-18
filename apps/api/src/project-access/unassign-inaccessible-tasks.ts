@@ -1,5 +1,6 @@
 import { and, eq, inArray, not } from "drizzle-orm";
 import createActivities from "../activity/controllers/create-activities";
+import { taskChangeActivity } from "../activity/task-change-activity";
 import { schema } from "../database";
 import type { DbOrTx } from "./db-or-tx";
 import { projectAccessCondition } from "./project-access-condition";
@@ -36,13 +37,13 @@ export async function unassignInaccessibleTasks(
     });
 
   await createActivities(
-    unassigned.map((task) => ({
-      taskId: task.id,
-      type: "unassigned",
-      userId: change.actorId,
-      content: null,
-      eventData: {},
-    })),
+    unassigned.map((task) =>
+      taskChangeActivity(
+        { taskId: task.id, userId: change.actorId },
+        "unassigned",
+        {},
+      ),
+    ),
     database,
   );
 

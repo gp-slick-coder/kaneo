@@ -11,6 +11,7 @@ export const SORT_FIELDS = [
   "position",
   "title",
   "number",
+  "updated",
 ] as const;
 export type SortField = (typeof SORT_FIELDS)[number];
 
@@ -24,6 +25,7 @@ const API_SORT: Readonly<Record<SortField, TaskSortField>> = {
   position: "position",
   title: "title",
   number: "number",
+  updated: "updatedAt",
 };
 
 export type TaskSort = {
@@ -41,12 +43,14 @@ export function toTaskSort(
       : Result.fail(
           new InvalidArgument({
             message: "--order needs --sort.",
-            hint: "Pass --sort created, priority, due, position, title or number.",
+            hint: "Pass --sort created, updated, priority, due, position, title or number.",
           }),
         );
   }
   const fallback: SortOrder =
-    field === "priority" || field === "created" ? "desc" : "asc";
+    field === "priority" || field === "created" || field === "updated"
+      ? "desc"
+      : "asc";
   return Result.succeed({
     sortBy: API_SORT[field],
     sortOrder: order ?? fallback,
@@ -149,6 +153,8 @@ function sortKey(
       return task.dueDate ? new Date(task.dueDate).getTime() : null;
     case "createdAt":
       return new Date(task.createdAt).getTime();
+    case "updatedAt":
+      return task.updatedAt ? new Date(task.updatedAt).getTime() : null;
     case "title":
       return task.title.toLowerCase();
     case "number":
