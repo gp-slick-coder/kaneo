@@ -109,7 +109,12 @@ describe("atomic card reordering", () => {
       user.id,
     );
     expect(result).toEqual([
-      { id: task.id, position: 1, status: "in-progress" },
+      {
+        id: task.id,
+        position: 1,
+        status: "in-progress",
+        updatedAt: expect.any(Date),
+      },
     ]);
     expect(
       await db.query.taskTable.findFirst({
@@ -311,6 +316,13 @@ it.each([-1, 2_147_483_647])(
         user.id,
         request.expectedTasks,
       ),
-    ).resolves.toEqual([{ id: task.id, position: 0, status: "planned" }]);
+    ).resolves.toEqual([
+      {
+        id: task.id,
+        position: 0,
+        status: "planned",
+        updatedAt: expect.any(Date),
+      },
+    ]);
   },
 );

@@ -26,6 +26,12 @@ function createMockTx(assigneeName = "Ada Lovelace") {
         })),
       })),
     })),
+    // No earlier history entry, so nothing is merged.
+    selectDistinctOn: vi.fn(() => ({
+      from: vi.fn(() => ({
+        where: vi.fn(() => ({ orderBy: vi.fn(async () => []) })),
+      })),
+    })),
   };
 
   return {
@@ -94,6 +100,7 @@ describe("recordTaskMutation", () => {
         userId: "user-1",
         content: null,
         eventData: {
+          oldAssigneeId: null,
           newAssigneeId: "user-2",
           newAssignee: "Grace Hopper",
           isSelfAssigned: false,
@@ -126,7 +133,7 @@ describe("recordTaskMutation", () => {
         type: "unassigned",
         userId: "user-1",
         content: null,
-        eventData: {},
+        eventData: { oldAssigneeId: "user-2" },
       }),
     ]);
 
@@ -145,6 +152,7 @@ describe("recordTaskMutation", () => {
         userId: "user-1",
         content: null,
         eventData: {
+          oldAssigneeId: null,
           newAssigneeId: "user-1",
           newAssignee: "Self User",
           isSelfAssigned: true,

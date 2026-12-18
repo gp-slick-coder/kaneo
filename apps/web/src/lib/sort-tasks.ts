@@ -3,6 +3,7 @@ import type Task from "@/types/task";
 export type SortField =
   | "position"
   | "createdAt"
+  | "updatedAt"
   | "priority"
   | "dueDate"
   | "title"
@@ -53,6 +54,15 @@ export function sortTasks(tasks: Task[], config: SortConfig): Task[] {
       case "createdAt": {
         comparison =
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        break;
+      }
+      case "updatedAt": {
+        // Tasks without a timestamp sort last in either direction.
+        if (!a.updatedAt && !b.updatedAt) return 0;
+        if (!a.updatedAt) return 1;
+        if (!b.updatedAt) return -1;
+        comparison =
+          new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime();
         break;
       }
       case "title": {

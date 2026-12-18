@@ -224,7 +224,15 @@ export function registerTools(
     relatedPage: z.number().int().min(1).max(1_000_000).optional(),
     limit: z.number().int().min(1).max(100).optional(),
     sortBy: z
-      .enum(["createdAt", "priority", "dueDate", "position", "title", "number"])
+      .enum([
+        "createdAt",
+        "priority",
+        "dueDate",
+        "position",
+        "title",
+        "number",
+        "updatedAt",
+      ])
       .optional(),
     sortOrder: z.enum(["asc", "desc"]).optional(),
     dueBefore: optionalIsoDateTimeSchema,

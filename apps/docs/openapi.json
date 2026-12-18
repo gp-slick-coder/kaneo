@@ -262,6 +262,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the task was last edited. Reordering within a column does not change it."
+          },
           "userId": {
             "type": [
               "string",
@@ -335,6 +340,7 @@
           "recurrence",
           "position",
           "createdAt",
+          "updatedAt",
           "userId",
           "assigneeName",
           "assigneeId",
@@ -1346,6 +1352,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the task was last edited. Reordering within a column does not change it."
+          },
           "customFields": {
             "type": "array",
             "items": {
@@ -1377,7 +1388,8 @@
           "priority",
           "startDate",
           "dueDate",
-          "createdAt"
+          "createdAt",
+          "updatedAt"
         ]
       },
       "TaskByTicketId": {
@@ -7468,7 +7480,8 @@
                 "dueDate",
                 "position",
                 "title",
-                "number"
+                "number",
+                "updatedAt"
               ]
             },
             "required": false,
@@ -12813,7 +12826,8 @@
                 "dueDate",
                 "position",
                 "title",
-                "number"
+                "number",
+                "updatedAt"
               ]
             },
             "required": false,
@@ -13444,12 +13458,18 @@
                       },
                       "status": {
                         "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Unchanged when the card was only reordered; set when its status changed."
                       }
                     },
                     "required": [
                       "id",
                       "position",
-                      "status"
+                      "status",
+                      "updatedAt"
                     ]
                   }
                 }

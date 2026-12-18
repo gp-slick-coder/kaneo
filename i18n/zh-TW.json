@@ -3597,6 +3597,7 @@
 			"fields": {
 				"position": "手動（位置）",
 				"createdAt": "建立日期",
+				"updatedAt": "最後更新",
 				"priority": "優先順序",
 				"dueDate": "截止日期",
 				"title": "標題",

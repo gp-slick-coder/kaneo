@@ -3642,6 +3642,7 @@
 			"fields": {
 				"position": "Manuel (position)",
 				"createdAt": "Oprettelsesdato",
+				"updatedAt": "Senest opdateret",
 				"priority": "Prioritet",
 				"dueDate": "Forfaldsdato",
 				"title": "Titel",

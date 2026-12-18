@@ -3655,6 +3655,7 @@
 			"fields": {
 				"position": "手动（位置）",
 				"createdAt": "创建日期",
+				"updatedAt": "最后更新",
 				"priority": "优先级",
 				"dueDate": "截止日期",
 				"title": "标题",

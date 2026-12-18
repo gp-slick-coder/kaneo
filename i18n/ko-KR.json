@@ -3597,6 +3597,7 @@
 			"fields": {
 				"position": "수동 (위치)",
 				"createdAt": "생성일",
+				"updatedAt": "최종 업데이트",
 				"priority": "우선순위",
 				"dueDate": "마감일",
 				"title": "제목",

@@ -9,6 +9,7 @@ const DEFAULT_SORT: SortConfig = {
 const SORT_FIELD_MAP: Record<SortField, true> = {
   position: true,
   createdAt: true,
+  updatedAt: true,
   priority: true,
   dueDate: true,
   title: true,

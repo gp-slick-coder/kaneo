@@ -38,7 +38,10 @@ export function useUpdateTaskRecurrence() {
         queryClient,
         task.projectId,
         task.id,
-        { recurrence: updated.recurrence ?? null },
+        {
+          recurrence: updated.recurrence ?? null,
+          updatedAt: updated.updatedAt,
+        },
         context?.version,
       );
     },

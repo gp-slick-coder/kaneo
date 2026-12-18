@@ -1287,7 +1287,12 @@ for (const eventName of taskUpdateEvents) {
 subscribeToEvent<{
   projectId: string;
   userId: string;
-  tasks: Array<{ id: string; position: number; status?: string }>;
+  tasks: Array<{
+    id: string;
+    position: number;
+    status?: string;
+    updatedAt: string;
+  }>;
 }>("tasks.reordered", async (data) => {
   broadcastToProject(data.projectId, {
     type: "TASKS_REORDERED",

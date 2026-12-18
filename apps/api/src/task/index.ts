@@ -15,6 +15,7 @@ import {
   createRoute,
   errorResponse,
   jsonResponse,
+  responseTimestamp,
   z,
 } from "../openapi";
 import {
@@ -275,7 +276,15 @@ const reorderTasksRoute = createRoute({
     200: jsonResponse(
       "Updated card positions and statuses",
       z
-        .object({ id: z.string(), position: z.number(), status: z.string() })
+        .object({
+          id: z.string(),
+          position: z.number(),
+          status: z.string(),
+          updatedAt: responseTimestamp.openapi({
+            description:
+              "Unchanged when the card was only reordered; set when its status changed.",
+          }),
+        })
         .array(),
     ),
     400: errorResponse("Invalid positions or column"),

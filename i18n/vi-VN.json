@@ -3597,6 +3597,7 @@
 			"fields": {
 				"position": "Thủ công (vị trí)",
 				"createdAt": "Ngày tạo",
+				"updatedAt": "Cập nhật lần cuối",
 				"priority": "Mức ưu tiên",
 				"dueDate": "Ngày đến hạn",
 				"title": "Tiêu đề",

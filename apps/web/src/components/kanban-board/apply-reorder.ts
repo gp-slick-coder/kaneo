@@ -10,7 +10,12 @@ function uniqueColumns<T extends { slug: string }>(columns: T[]) {
 
 export function applyBoardReorder(
   project: ProjectWithTasks,
-  tasks: Array<{ id: string; position: number | null; status?: string }>,
+  tasks: Array<{
+    id: string;
+    position: number | null;
+    status?: string;
+    updatedAt?: string;
+  }>,
   previousOrder?: ReadonlyMap<string, number>,
 ): ProjectWithTasks {
   const changes = new Map(tasks.map((task) => [task.id, task]));
@@ -43,6 +48,9 @@ export function applyBoardReorder(
             : bucket;
         if (!destination) continue;
         task.position = change.position;
+        // Only the server's time is applied: live updates carry it, while an
+        // optimistic move keeps the old value until the board refreshes.
+        if (change.updatedAt) task.updatedAt = change.updatedAt;
         changedBuckets.add(destination);
         if (destination !== bucket) {
           task.status = destination.slug;
