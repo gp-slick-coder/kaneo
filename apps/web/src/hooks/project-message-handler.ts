@@ -55,6 +55,14 @@ export function createProjectMessageHandler({
       queryClient.invalidateQueries({ queryKey: ["columns", projectId] });
       if (message.linksChanged)
         queryClient.invalidateQueries({ queryKey: ["external-links"] });
+      if (message.customFieldsChanged) {
+        // A field edit can rewrite the stored values of many tasks at once.
+        queryClient.invalidateQueries({
+          queryKey: ["custom-fields", projectId],
+        });
+        invalidateProjectFieldValues(queryClient, projectId);
+        queryClient.invalidateQueries({ queryKey: ["custom-field-values"] });
+      }
       return;
     }
 

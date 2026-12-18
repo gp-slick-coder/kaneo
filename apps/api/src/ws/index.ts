@@ -1199,6 +1199,7 @@ subscribeToEvent<{
   projectId: string;
   initiatorId?: string;
   linksChanged?: boolean;
+  customFieldsChanged?: boolean;
 }>("project.updated", async (data, options) => {
   const { projectId, initiatorId } = data;
   if (!projectId) return;
@@ -1207,6 +1208,7 @@ subscribeToEvent<{
     type: "PROJECT_UPDATED",
     projectId,
     ...(data.linksChanged ? { linksChanged: true } : {}),
+    ...(data.customFieldsChanged ? { customFieldsChanged: true } : {}),
   };
   if (options?.requireDelivery)
     await publishRequiredProjectBroadcast(message, initiatorId);

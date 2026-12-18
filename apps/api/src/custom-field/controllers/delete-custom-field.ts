@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
+import { publishEvent } from "../../events";
 import {
   customFieldDefinitionTable,
   projectTable,
@@ -42,6 +43,11 @@ async function deleteCustomField(id: string) {
       message: "Custom field not found",
     });
   }
+
+  await publishEvent("project.updated", {
+    projectId: field.projectId,
+    customFieldsChanged: true,
+  });
 
   return {
     ...deleted,
