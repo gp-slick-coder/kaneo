@@ -1,3 +1,5 @@
+import { MERGEABLE_TASK_CHANGES } from "./task-change-activity";
+
 type EventData = Record<string, unknown>;
 
 export type MergeableActivity = {
@@ -5,25 +7,14 @@ export type MergeableActivity = {
   eventData?: unknown;
 };
 
-// Assigning and unassigning are the same kind of change, so they merge.
-const KIND_BY_TYPE: Record<string, string> = {
-  title_changed: "title",
-  status_changed: "status",
-  priority_changed: "priority",
-  due_date_changed: "dueDate",
-  assignee_changed: "assignee",
-  unassigned: "assignee",
-};
+function mergeable(type: string) {
+  return Object.hasOwn(MERGEABLE_TASK_CHANGES, type)
+    ? MERGEABLE_TASK_CHANGES[type as keyof typeof MERGEABLE_TASK_CHANGES]
+    : undefined;
+}
 
-const FROM_TO: Record<string, [from: string, to: string]> = {
-  title: ["oldTitle", "newTitle"],
-  status: ["oldStatus", "newStatus"],
-  priority: ["oldPriority", "newPriority"],
-  dueDate: ["oldDueDate", "newDueDate"],
-};
-
-export function activityKind(type: string) {
-  return KIND_BY_TYPE[type];
+export function activityKind(type: string): string | undefined {
+  return mergeable(type)?.kind;
 }
 
 function data(activity: MergeableActivity): EventData {
@@ -34,13 +25,8 @@ function data(activity: MergeableActivity): EventData {
 // The fields an entry must carry for merging to be safe. Anything else, such
 // as entries from before merging existed or unassignments the system makes
 // when someone loses project access (written as `{}`), stays a separate entry.
-function requiredFields(type: string) {
-  const kind = activityKind(type);
-  if (kind === "assignee")
-    return type === "unassigned"
-      ? ["oldAssigneeId"]
-      : ["oldAssigneeId", "newAssigneeId"];
-  return kind ? FROM_TO[kind] : undefined;
+function requiredFields(type: string): readonly string[] | undefined {
+  return mergeable(type)?.fields;
 }
 
 /** Whether `next` can be folded into `previous`. */
@@ -78,9 +64,10 @@ export function mergeActivity(
         };
   }
 
-  const fields = kind ? FROM_TO[kind] : undefined;
-  if (!fields) throw new Error(`Cannot merge activity type ${next.type}`);
-  const [from, to] = fields;
+  const fields = requiredFields(next.type);
+  if (!fields || fields.length !== 2)
+    throw new Error(`Cannot merge activity type ${next.type}`);
+  const [from, to] = fields as [string, string];
   const original = before[from] ?? null;
   const latest = after[to] ?? null;
   if (original === latest) return null;

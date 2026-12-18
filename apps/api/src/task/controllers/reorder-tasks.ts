@@ -8,6 +8,7 @@ import {
   utcNow,
 } from "../../database/schema";
 import { recordTaskActivities } from "../../activity/record-task-activities";
+import { taskChangeActivity } from "../../activity/task-change-activity";
 import { publishEvent } from "../../events";
 import {
   getValidTaskStatuses,
@@ -161,16 +162,11 @@ export default async function reorderTasks(
       const prior = beforeMap.get(updated.id)!;
       return prior.status !== updated.status
         ? [
-            {
-              taskId: updated.id,
-              type: "status_changed",
-              userId,
-              content: null,
-              eventData: {
-                oldStatus: prior.status,
-                newStatus: updated.status,
-              },
-            },
+            taskChangeActivity(
+              { taskId: updated.id, userId },
+              "status_changed",
+              { oldStatus: prior.status, newStatus: updated.status },
+            ),
           ]
         : [];
     });

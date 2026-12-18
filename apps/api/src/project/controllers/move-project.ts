@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNotNull, max, notInArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import createActivities from "../../activity/controllers/create-activities";
+import { taskChangeActivity } from "../../activity/task-change-activity";
 import db from "../../database";
 import {
   assetTable,
@@ -271,13 +272,13 @@ async function moveProject(
 
     // Keep history atomic with the move while bounding each insert's size.
     await createActivities(
-      unassigned.map((task) => ({
-        taskId: task.id,
-        type: "unassigned",
-        userId: currentUserId,
-        content: null,
-        eventData: {},
-      })),
+      unassigned.map((task) =>
+        taskChangeActivity(
+          { taskId: task.id, userId: currentUserId },
+          "unassigned",
+          {},
+        ),
+      ),
       tx,
     );
 

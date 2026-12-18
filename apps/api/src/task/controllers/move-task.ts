@@ -1,6 +1,7 @@
 import { and, asc, eq, isNotNull, notInArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import createActivities from "../../activity/controllers/create-activities";
+import { taskChangeActivity } from "../../activity/task-change-activity";
 import db from "../../database";
 import {
   assetTable,
@@ -190,13 +191,11 @@ async function moveTask({
       movedTask = unassignedTask ?? { ...updatedTask, userId: null };
       await createActivities(
         [
-          {
-            taskId,
-            type: "unassigned",
-            userId: currentUserId,
-            content: null,
-            eventData: {},
-          },
+          taskChangeActivity(
+            { taskId, userId: currentUserId },
+            "unassigned",
+            {},
+          ),
         ],
         tx,
       );
@@ -229,20 +228,14 @@ async function moveTask({
 
     await createActivities(
       [
-        {
-          taskId,
-          type: "moved",
-          userId: currentUserId,
-          content: null,
-          eventData: {
-            fromProjectId: sourceProject.id,
-            fromProjectName: sourceProject.name,
-            toProjectId: destinationProject.id,
-            toProjectName: destinationProject.name,
-            oldStatus: existingTask.status,
-            newStatus: resolvedColumn.slug,
-          },
-        },
+        taskChangeActivity({ taskId, userId: currentUserId }, "moved", {
+          fromProjectId: sourceProject.id,
+          fromProjectName: sourceProject.name,
+          toProjectId: destinationProject.id,
+          toProjectName: destinationProject.name,
+          oldStatus: existingTask.status,
+          newStatus: resolvedColumn.slug,
+        }),
       ],
       tx,
     );

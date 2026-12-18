@@ -12,6 +12,10 @@ import {
   workspaceUserTable,
 } from "../../database/schema";
 import createActivities from "../../activity/controllers/create-activities";
+import {
+  dueDateValue,
+  taskChangeActivity,
+} from "../../activity/task-change-activity";
 import { validateAndParseDate } from "../../utils/validate-dates";
 import { dueDateResolver } from "./resolve-due-date";
 import { publishEvent } from "../../events";
@@ -211,16 +215,11 @@ async function bulkUpdateTasks({
             const prior = beforeById.get(updatedTask.id)!;
             return prior.status !== updatedTask.status
               ? [
-                  {
-                    taskId: updatedTask.id,
-                    type: "status_changed",
-                    userId,
-                    content: null,
-                    eventData: {
-                      oldStatus: prior.status,
-                      newStatus: updatedTask.status,
-                    },
-                  },
+                  taskChangeActivity(
+                    { taskId: updatedTask.id, userId },
+                    "status_changed",
+                    { oldStatus: prior.status, newStatus: updatedTask.status },
+                  ),
                 ]
               : [];
           });
@@ -295,16 +294,11 @@ async function bulkUpdateTasks({
         const priorityActivities = locked.flatMap((task) =>
           task.priority !== value
             ? [
-                {
-                  taskId: task.id,
-                  type: "priority_changed",
-                  userId,
-                  content: null,
-                  eventData: {
-                    oldPriority: task.priority,
-                    newPriority: value,
-                  },
-                },
+                taskChangeActivity(
+                  { taskId: task.id, userId },
+                  "priority_changed",
+                  { oldPriority: task.priority, newPriority: value },
+                ),
               ]
             : [],
         );
@@ -376,24 +370,19 @@ async function bulkUpdateTasks({
           if (task.userId === assigneeId) return [];
           return [
             assigneeId
-              ? {
-                  taskId: task.id,
-                  type: "assignee_changed",
-                  userId,
-                  content: null,
-                  eventData: {
+              ? taskChangeActivity(
+                  { taskId: task.id, userId },
+                  "assignee_changed",
+                  {
                     newAssigneeId: assigneeId,
                     newAssignee: assignee?.name ?? undefined,
                     isSelfAssigned: userId === assigneeId,
+                    oldAssigneeId: task.userId,
                   },
-                }
-              : {
-                  taskId: task.id,
-                  type: "unassigned",
-                  userId,
-                  content: null,
-                  eventData: {},
-                },
+                )
+              : taskChangeActivity({ taskId: task.id, userId }, "unassigned", {
+                  oldAssigneeId: task.userId,
+                }),
           ];
         });
         if (assigneeActivities.length > 0) {
@@ -597,22 +586,14 @@ async function bulkUpdateTasks({
             return [];
           }
           return [
-            {
-              taskId: updatedTask.id,
-              type: "due_date_changed",
-              userId,
-              content: null,
-              eventData: {
-                oldDueDate:
-                  prior.dueDate instanceof Date
-                    ? prior.dueDate.toISOString()
-                    : (prior.dueDate ?? null),
-                newDueDate:
-                  updatedTask.dueDate instanceof Date
-                    ? updatedTask.dueDate.toISOString()
-                    : (updatedTask.dueDate ?? null),
+            taskChangeActivity(
+              { taskId: updatedTask.id, userId },
+              "due_date_changed",
+              {
+                oldDueDate: dueDateValue(prior.dueDate),
+                newDueDate: dueDateValue(updatedTask.dueDate),
               },
-            },
+            ),
           ];
         });
         if (dueDateActivities.length > 0) {
