@@ -1,3 +1,5 @@
+// Must stay free of runtime imports: tests/api/task/sort-fields-parity.test.ts
+// imports it from the API test suite.
 import type { TaskSortField } from "./load-board.js";
 
 export const SORT_FIELDS = [
