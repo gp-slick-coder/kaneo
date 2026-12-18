@@ -18,6 +18,7 @@ import {
   type TaskBefore,
 } from "../../task/controllers/task-mutation-effects";
 import type { reviewSyncResume } from "./review-resume";
+import { touchWhenChanged } from "../../task/touch-when-changed";
 
 export async function applySyncResume(
   review: Awaited<ReturnType<typeof reviewSyncResume>>,
@@ -62,11 +63,13 @@ export async function applySyncResume(
     }
     const [after] = await tx
       .update(taskTable)
-      .set({
-        title: review.remote.title,
-        description: review.remote.description,
-        ...status,
-      })
+      .set(
+        touchWhenChanged({
+          title: review.remote.title,
+          description: review.remote.description,
+          ...status,
+        }),
+      )
       .where(eq(taskTable.id, task.id))
       .returning();
     await recordTaskMutation(tx, task, after!);

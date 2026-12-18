@@ -9,6 +9,8 @@ export async function unassignInaccessibleTasks(
   database: DbOrTx,
   change: { workspaceId: string; userId: string; actorId: string },
 ): Promise<{ id: string; projectId: string }[]> {
+  // Automatic cleanup after an access change, not an edit: deliberately
+  // keeps "Last updated".
   const unassigned = await database
     .update(schema.taskTable)
     .set({ userId: null })

@@ -1,8 +1,13 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
+import setCustomFieldValue from "../../apps/api/src/custom-field/controllers/set-custom-field-value";
+import bulkUpdateTasks from "../../apps/api/src/task/controllers/bulk-update-tasks";
 import getTasks from "../../apps/api/src/task/controllers/get-tasks";
+import { patchTask } from "../../apps/api/src/task/controllers/patch-task";
 import reorderTasks from "../../apps/api/src/task/controllers/reorder-tasks";
+import updateTaskPriority from "../../apps/api/src/task/controllers/update-task-priority";
+import updateTaskRecurrence from "../../apps/api/src/task/controllers/update-task-recurrence";
 import { resetTestDatabase } from "./helpers/database";
 import {
   createProjectFixture,
@@ -45,7 +50,7 @@ async function fixture() {
       },
     ])
     .returning();
-  return { user, project, columns, first, second };
+  return { user, workspace, project, columns, first, second };
 }
 
 async function updatedAt(id: string) {
@@ -114,5 +119,115 @@ describe("last updated time", () => {
     const tasks = board.data.columns.flatMap((column) => column.tasks);
     expect(tasks.map((task) => task.id)).toEqual([second.id, first.id]);
     expect(tasks[0].updatedAt).toEqual(later);
+  });
+});
+
+describe("what counts as an update", () => {
+  async function moved(id: string) {
+    return (await updatedAt(id))!.getTime() > later.getTime();
+  }
+
+  it("counts a single-field edit only when the value changes", async () => {
+    const { user, first, second } = await fixture();
+    const result = await updateTaskPriority({
+      id: first.id,
+      priority: "high",
+      currentUserId: user.id,
+    });
+    expect(await moved(first.id)).toBe(true);
+    expect(result.updatedAt).toEqual(await updatedAt(first.id));
+
+    await updateTaskPriority({
+      id: second.id,
+      priority: second.priority,
+      currentUserId: user.id,
+    });
+    expect(await updatedAt(second.id)).toEqual(later);
+  });
+
+  it("ignores a save that changes nothing", async () => {
+    const { user, workspace, first } = await fixture();
+    await patchTask(first.id, workspace.id, user.id, {
+      title: first.title,
+      priority: first.priority,
+      status: first.status,
+    });
+    expect(await updatedAt(first.id)).toEqual(earlier);
+
+    await patchTask(first.id, workspace.id, user.id, {
+      startDate: "2026-03-01T00:00:00.000Z",
+    });
+    expect(await moved(first.id)).toBe(true);
+  });
+
+  it("counts bulk edits only for tasks that really change", async () => {
+    const { user, first, second } = await fixture();
+    await db
+      .update(schema.taskTable)
+      .set({ priority: "high" })
+      .where(eq(schema.taskTable.id, second.id));
+    await bulkUpdateTasks({
+      taskIds: [first.id, second.id],
+      operation: "updatePriority",
+      value: "high",
+      userId: user.id,
+    });
+    expect(await moved(first.id)).toBe(true);
+    expect(await updatedAt(second.id)).toEqual(later);
+  });
+
+  it("counts bulk status and due date changes", async () => {
+    const { user, columns, first, second } = await fixture();
+    await bulkUpdateTasks({
+      taskIds: [first.id],
+      operation: "updateStatus",
+      value: columns.done.slug,
+      userId: user.id,
+    });
+    await bulkUpdateTasks({
+      taskIds: [second.id],
+      operation: "updateDueDate",
+      value: "2026-03-01T00:00:00.000Z",
+      userId: user.id,
+    });
+    expect(await moved(first.id)).toBe(true);
+    expect(await moved(second.id)).toBe(true);
+  });
+
+  it("counts recurrence edits", async () => {
+    const { user, first } = await fixture();
+    await updateTaskRecurrence({
+      id: first.id,
+      recurrence: { frequency: "weekly", interval: 1 },
+      currentUserId: user.id,
+    });
+    expect(await moved(first.id)).toBe(true);
+  });
+
+  it("counts custom field changes", async () => {
+    const { project, first, second } = await fixture();
+    const [field] = await db
+      .insert(schema.customFieldDefinitionTable)
+      .values({ projectId: project.id, name: "Estimate", type: "text" })
+      .returning();
+    await setCustomFieldValue(first.id, field.id, "3");
+    expect(await moved(first.id)).toBe(true);
+
+    await db.insert(schema.customFieldValueTable).values({
+      taskId: second.id,
+      fieldId: field.id,
+      value: "5",
+    });
+    await setCustomFieldValue(second.id, field.id, "5");
+    expect(await updatedAt(second.id)).toEqual(later);
+  });
+
+  it("ignores background writes such as migrations", async () => {
+    const { columns, first } = await fixture();
+    await db
+      .update(schema.taskTable)
+      .set({ columnId: columns.done.id, recurrence: null })
+      .where(eq(schema.taskTable.id, first.id));
+    expect(await updatedAt(first.id)).toEqual(earlier);
   });
 });

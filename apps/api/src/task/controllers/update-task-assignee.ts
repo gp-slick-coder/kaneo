@@ -10,6 +10,7 @@ import {
   assertAssignableUser,
   getProjectWorkspaceId,
 } from "../../utils/assert-assignable-user";
+import { touchWhenChanged } from "../touch-when-changed";
 
 async function updateTaskAssignee({
   id,
@@ -41,7 +42,7 @@ async function updateTaskAssignee({
 
     const [updatedTask] = await tx
       .update(taskTable)
-      .set({ userId: nextAssigneeId })
+      .set(touchWhenChanged({ userId: nextAssigneeId }))
       .where(eq(taskTable.id, id))
       .returning();
 

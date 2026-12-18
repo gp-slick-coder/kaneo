@@ -8,6 +8,7 @@ import {
   publishTaskMutation,
   recordTaskMutation,
 } from "./task-mutation-effects";
+import { touchWhenChanged } from "../touch-when-changed";
 
 async function updateTaskDueDate({
   id,
@@ -43,7 +44,7 @@ async function updateTaskDueDate({
 
     const [task] = await tx
       .update(taskTable)
-      .set({ dueDate: dueDate || null })
+      .set(touchWhenChanged({ dueDate: dueDate || null }))
       .where(eq(taskTable.id, id))
       .returning();
     if (task)

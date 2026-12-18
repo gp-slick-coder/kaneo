@@ -138,10 +138,12 @@ beforeEach(() => {
 describe("rapid gitea text edits", () => {
   it("applies a different title and description immediately after an outbound sync", async () => {
     await handleGiteaIssueEdited(payload);
-    expect(m.writes).toHaveBeenCalledWith({
-      title: "Remote correction",
-      description: "Remote description",
-    });
+    expect(m.writes).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Remote correction",
+        description: "Remote description",
+      }),
+    );
   });
   it("still ignores exact title and description echoes", async () => {
     await handleGiteaIssueEdited({
@@ -201,7 +203,9 @@ it("allows a new remote edit back to an older outbound value", async () => {
       updated_at: "2026-01-01T00:00:02Z",
     },
   });
-  expect(m.writes).toHaveBeenCalledWith({ title: "Earlier title" });
+  expect(m.writes).toHaveBeenCalledWith(
+    expect.objectContaining({ title: "Earlier title" }),
+  );
 });
 
 vi.mock(
@@ -300,10 +304,12 @@ it("accepts a legitimate remote edit matching a historical outbound value within
       updated_at: stamp,
     },
   });
-  expect(m.writes).toHaveBeenCalledWith({
-    title: "Earlier title",
-    description: "Earlier body",
-  });
+  expect(m.writes).toHaveBeenCalledWith(
+    expect.objectContaining({
+      title: "Earlier title",
+      description: "Earlier body",
+    }),
+  );
   // Each ambiguous field needs a confirmation tied to its locked sync state.
   expect(m.getIssue).toHaveBeenCalledTimes(2);
 });

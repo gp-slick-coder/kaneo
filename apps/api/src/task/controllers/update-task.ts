@@ -14,6 +14,7 @@ import {
 import { boardDescription, descriptionDeferred } from "../description-pages";
 import { resolveTaskEditColumn } from "./resolve-task-edit-column";
 import { assertTaskPosition } from "./next-task-position";
+import { touchWhenChanged } from "../touch-when-changed";
 
 type UpdateTaskInput = {
   id: string;
@@ -123,18 +124,20 @@ async function updateTask({
 
     const [task] = await tx
       .update(taskTable)
-      .set({
-        title,
-        status,
-        columnId,
-        startDate: startDate || null,
-        dueDate: dueDate || null,
-        projectId,
-        description,
-        priority,
-        position,
-        userId: normalizedUserId ?? null,
-      })
+      .set(
+        touchWhenChanged({
+          title,
+          status,
+          columnId,
+          startDate: startDate || null,
+          dueDate: dueDate || null,
+          projectId,
+          description,
+          priority,
+          position,
+          userId: normalizedUserId ?? null,
+        }),
+      )
       .where(and(eq(taskTable.id, id), eq(taskTable.projectId, projectId)))
       .returning({
         ...getTableColumns(taskTable),

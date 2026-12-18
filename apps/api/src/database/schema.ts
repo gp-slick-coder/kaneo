@@ -724,9 +724,12 @@ export const taskTable = pgTable(
     createdAt: timestamp("created_at", { mode: "date" })
       .default(utcNow)
       .notNull(),
+    // Not bumped on every write: only changes people care about move a task
+    // up in "Last updated". Task writes that count wrap their SET in
+    // touchWhenChanged; system writes leave it out and say why at the call
+    // site.
     updatedAt: timestamp("updated_at", { mode: "date" })
       .default(utcNow)
-      .$onUpdate(() => new Date())
       .notNull(),
   },
   (table) => [

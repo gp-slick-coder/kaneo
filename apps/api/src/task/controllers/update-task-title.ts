@@ -7,6 +7,7 @@ import {
   publishTaskMutation,
   recordTaskMutation,
 } from "./task-mutation-effects";
+import { touchWhenChanged } from "../touch-when-changed";
 
 async function updateTaskTitle({
   id,
@@ -44,7 +45,7 @@ async function updateTaskTitle({
 
     const [task] = await tx
       .update(taskTable)
-      .set({ title })
+      .set(touchWhenChanged({ title }))
       .where(eq(taskTable.id, id))
       .returning();
 
