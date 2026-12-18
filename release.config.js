@@ -9,7 +9,16 @@ export default {
       ? { analyzeCommits: () => forcedBump }
       : [
           "@semantic-release/commit-analyzer",
-          { preset: "conventionalcommits" },
+          {
+            preset: "conventionalcommits",
+            // Accept the optional ticket prefix ("GH-7: feat: ...") that
+            // commitlint.config.js allows, so those commits still bump the version.
+            parserOpts: {
+              headerPattern: /^(?:[A-Z]+-\d+: )?(\w*)(?:\((.*)\))?!?: (.*)$/,
+              breakingHeaderPattern:
+                /^(?:[A-Z]+-\d+: )?(\w*)(?:\((.*)\))?!: (.*)$/,
+            },
+          },
         ],
 
     "./scripts/release/notes.mjs",

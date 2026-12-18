@@ -20,7 +20,8 @@ const SECTIONS = [
 ];
 
 const RANK = new Map(SECTIONS.map(([type], index) => [type, index]));
-const SUBJECT = /^(\w+)(?:\(([^)]*)\))?(!)?:\s*(.+)$/;
+// The optional ticket prefix ("GH-7: ") matches commitlint.config.js.
+const SUBJECT = /^(?:[A-Z]+-\d+: )?(\w+)(?:\(([^)]*)\))?(!)?:\s*(.+)$/;
 const BREAKING = /^BREAKING[ -]CHANGE:/m;
 
 const git = (...args) =>
