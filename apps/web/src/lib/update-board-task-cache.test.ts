@@ -6,7 +6,7 @@ import { updateBoardTaskCache } from "./update-board-task-cache";
 const earlier = "2026-01-01T00:00:00.000Z";
 
 describe("updateBoardTaskCache", () => {
-  it("marks an edited task as just updated", () => {
+  function seed() {
     const queryClient = new QueryClient();
     queryClient.setQueryData<ProjectWithTasks>(["tasks", "project"], {
       id: "project",
@@ -28,14 +28,25 @@ describe("updateBoardTaskCache", () => {
       plannedTasks: [],
       archivedTasks: [],
     } as unknown as ProjectWithTasks);
+    const task = () =>
+      queryClient.getQueryData<ProjectWithTasks>(["tasks", "project"])!
+        .columns[0].tasks[0];
+    return { queryClient, task };
+  }
 
+  it("applies the server's last updated time with an edit", () => {
+    const { queryClient, task } = seed();
+    const serverTime = "2026-02-01T00:00:00.000Z";
+    updateBoardTaskCache(queryClient, "project", "a", {
+      title: "New",
+      updatedAt: serverTime,
+    });
+    expect(task()).toMatchObject({ title: "New", updatedAt: serverTime });
+  });
+
+  it("does not change the last updated time on its own", () => {
+    const { queryClient, task } = seed();
     updateBoardTaskCache(queryClient, "project", "a", { title: "New" });
-
-    const task = queryClient.getQueryData<ProjectWithTasks>([
-      "tasks",
-      "project",
-    ])!.columns[0].tasks[0];
-    expect(task.title).toBe("New");
-    expect(task.updatedAt! > earlier).toBe(true);
+    expect(task()).toMatchObject({ title: "New", updatedAt: earlier });
   });
 });

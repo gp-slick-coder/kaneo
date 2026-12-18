@@ -31,7 +31,7 @@ export const taskSchema = z
     dueDate: nullableResponseTimestamp,
     recurrence: z.union([taskRecurrenceSchema, z.null()]).optional(),
     createdAt: responseTimestamp,
-    updatedAt: responseTimestamp.optional().openapi({
+    updatedAt: responseTimestamp.openapi({
       description:
         "When the task was last edited. Reordering within a column does not change it.",
     }),

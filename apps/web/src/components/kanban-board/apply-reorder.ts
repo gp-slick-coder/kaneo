@@ -19,8 +19,6 @@ export function applyBoardReorder(
   previousOrder?: ReadonlyMap<string, number>,
 ): ProjectWithTasks {
   const changes = new Map(tasks.map((task) => [task.id, task]));
-  // A status change counts as an edit; reordering within a column does not.
-  const now = new Date().toISOString();
   return produce(project, (draft) => {
     const buckets = [
       ...draft.columns.map((column) => ({
@@ -50,12 +48,13 @@ export function applyBoardReorder(
             : bucket;
         if (!destination) continue;
         task.position = change.position;
+        // Only the server's time is applied: live updates carry it, while an
+        // optimistic move keeps the old value until the board refreshes.
+        if (change.updatedAt) task.updatedAt = change.updatedAt;
         changedBuckets.add(destination);
         if (destination !== bucket) {
           task.status = destination.slug;
           task.columnId = destination.columnId;
-          // A rollback restores the prior value, even when there was none.
-          task.updatedAt = "updatedAt" in change ? change.updatedAt : now;
           bucket.tasks.splice(index, 1);
           moved.push({ task, destination });
         }
@@ -122,7 +121,6 @@ export function rollbackBoardReorder(
               id: task.id,
               position: task.position ?? null,
               status: task.status,
-              updatedAt: task.updatedAt,
             },
           ]
         : [];

@@ -30,6 +30,7 @@ export function useUpdateTaskPriority() {
         variables.id,
         {
           priority: updated.priority,
+          updatedAt: updated.updatedAt,
         },
         context?.version,
       );

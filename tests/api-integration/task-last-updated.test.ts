@@ -72,7 +72,7 @@ describe("last updated time", () => {
 
   it("is changed when a drag moves the task to another status", async () => {
     const { user, project, columns, first, second } = await fixture();
-    await reorderTasks(
+    const result = await reorderTasks(
       project.id,
       [
         { id: first.id, position: 0, status: columns.done.slug },
@@ -80,10 +80,29 @@ describe("last updated time", () => {
       ],
       user.id,
     );
-    expect((await updatedAt(first.id))!.getTime()).toBeGreaterThan(
-      later.getTime(),
-    );
+    const moved = (await updatedAt(first.id))!;
+    expect(moved.getTime()).toBeGreaterThan(later.getTime());
     expect(await updatedAt(second.id)).toEqual(later);
+
+    // Clients receive the server's time instead of guessing it.
+    expect(result).toContainEqual(
+      expect.objectContaining({ id: first.id, updatedAt: moved }),
+    );
+    expect(publish).toHaveBeenCalledWith(
+      "tasks.reordered",
+      expect.objectContaining({
+        tasks: expect.arrayContaining([
+          expect.objectContaining({
+            id: first.id,
+            updatedAt: moved.toISOString(),
+          }),
+          expect.objectContaining({
+            id: second.id,
+            updatedAt: later.toISOString(),
+          }),
+        ]),
+      }),
+    );
   });
 
   it("orders the task list by last updated time", async () => {

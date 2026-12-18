@@ -35,17 +35,29 @@ describe("applyBoardReorder last updated time", () => {
     ]);
   });
 
-  it("bumps the time when a task changes status", () => {
+  it("keeps the time on an optimistic status change", () => {
     const updated = applyBoardReorder(board(), [
       { id: "a", position: 0, status: "doing" },
     ]);
-    const moved = updated.columns[1].tasks[0];
-    expect(moved.id).toBe("a");
-    expect(moved.updatedAt! > earlier).toBe(true);
+    expect(updated.columns[1].tasks[0]).toMatchObject({
+      id: "a",
+      updatedAt: earlier,
+    });
+  });
+
+  it("applies the server's time from a live update", () => {
+    const serverTime = "2026-02-01T00:00:00.000Z";
+    const updated = applyBoardReorder(board(), [
+      { id: "a", position: 0, status: "doing", updatedAt: serverTime },
+    ]);
+    expect(updated.columns[1].tasks[0]).toMatchObject({
+      id: "a",
+      updatedAt: serverTime,
+    });
     expect(updated.columns[0].tasks[0].updatedAt).toBe(earlier);
   });
 
-  it("restores the prior time on rollback", () => {
+  it("leaves the time alone when a move is rolled back", () => {
     const previous = board();
     const changes = [{ id: "a", position: 0, status: "doing" }];
     const current = applyBoardReorder(previous, changes);

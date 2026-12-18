@@ -1388,7 +1388,8 @@
           "priority",
           "startDate",
           "dueDate",
-          "createdAt"
+          "createdAt",
+          "updatedAt"
         ]
       },
       "TaskByTicketId": {
@@ -13457,12 +13458,18 @@
                       },
                       "status": {
                         "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Unchanged when the card was only reordered; set when its status changed."
                       }
                     },
                     "required": [
                       "id",
                       "position",
-                      "status"
+                      "status",
+                      "updatedAt"
                     ]
                   }
                 }

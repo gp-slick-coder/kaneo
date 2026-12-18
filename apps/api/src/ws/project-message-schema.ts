@@ -33,6 +33,7 @@ export const projectMessageSchema = v.union([
         id: v.string(),
         position: v.nullable(v.number()),
         status: v.optional(v.string()),
+        updatedAt: v.optional(v.string()),
       }),
     ),
   }),

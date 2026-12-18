@@ -150,6 +150,7 @@ export default async function reorderTasks(
         projectId: taskTable.projectId,
         title: taskTable.title,
         userId: taskTable.userId,
+        updatedAt: taskTable.updatedAt,
       });
     if (after.length !== tasks.length)
       throw new HTTPException(409, {
@@ -194,11 +195,17 @@ export default async function reorderTasks(
   await publishEvent("tasks.reordered", {
     projectId,
     userId,
-    tasks: after.map(({ id, position, status }) => ({ id, position, status })),
+    tasks: after.map(({ id, position, status, updatedAt }) => ({
+      id,
+      position,
+      status,
+      updatedAt: updatedAt.toISOString(),
+    })),
   });
-  return after.map(({ id, position, status }) => ({
+  return after.map(({ id, position, status, updatedAt }) => ({
     id,
     position: position ?? 0,
     status,
+    updatedAt,
   }));
 }
