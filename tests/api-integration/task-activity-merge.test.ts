@@ -80,7 +80,10 @@ describe("API integration: merging repeated task changes", () => {
     await rename(task.id, "First", member.user.id);
     await db
       .update(schema.activityTable)
-      .set({ createdAt: sql`created_at - interval '6 minutes'` })
+      .set({
+        createdAt: sql`created_at - interval '6 minutes'`,
+        updatedAt: sql`updated_at - interval '6 minutes'`,
+      })
       .where(eq(schema.activityTable.taskId, task.id));
     await rename(task.id, "Second", member.user.id);
 
@@ -149,5 +152,39 @@ describe("API integration: merging repeated task changes", () => {
       type: "status_changed",
       eventData: { oldStatus: "to-do", newStatus: "done" },
     });
+  });
+
+  it("keeps a system unassignment separate from a later assignment", async () => {
+    const { member, task } = await createTaskFixture();
+    const userId = member.user.id;
+    await db.insert(schema.activityTable).values({
+      taskId: task.id,
+      type: "unassigned",
+      userId,
+      content: null,
+      eventData: {},
+    });
+
+    await updateTaskAssignee({ id: task.id, userId, currentUserId: userId });
+
+    expect((await historyOf(task.id)).map((a) => a.type)).toEqual([
+      "unassigned",
+      "assignee_changed",
+    ]);
+  });
+
+  it("keeps the time the change began", async () => {
+    const { member, task } = await createTaskFixture();
+
+    await rename(task.id, "First", member.user.id);
+    const [first] = await historyOf(task.id);
+    await rename(task.id, "Second", member.user.id);
+    const [merged] = await historyOf(task.id);
+
+    expect(merged.id).toBe(first.id);
+    expect(merged.createdAt).toEqual(first.createdAt);
+    expect(merged.updatedAt.getTime()).toBeGreaterThan(
+      first.updatedAt.getTime(),
+    );
   });
 });

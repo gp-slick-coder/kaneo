@@ -11,7 +11,7 @@ import {
   taskReminderSentTable,
   workspaceUserTable,
 } from "../../database/schema";
-import { recordTaskActivities } from "../../activity/record-task-activities";
+import createActivities from "../../activity/controllers/create-activities";
 import { validateAndParseDate } from "../../utils/validate-dates";
 import { dueDateResolver } from "./resolve-due-date";
 import { publishEvent } from "../../events";
@@ -225,7 +225,7 @@ async function bulkUpdateTasks({
               : [];
           });
           if (statusActivities.length > 0) {
-            await recordTaskActivities(tx, statusActivities);
+            await createActivities(statusActivities, tx);
           }
           for (const task of changed) result.push(task);
         }
@@ -309,7 +309,7 @@ async function bulkUpdateTasks({
             : [],
         );
         if (priorityActivities.length > 0) {
-          await recordTaskActivities(tx, priorityActivities);
+          await createActivities(priorityActivities, tx);
         }
         return locked;
       });
@@ -385,7 +385,6 @@ async function bulkUpdateTasks({
                     newAssigneeId: assigneeId,
                     newAssignee: assignee?.name ?? undefined,
                     isSelfAssigned: userId === assigneeId,
-                    oldAssigneeId: task.userId,
                   },
                 }
               : {
@@ -393,12 +392,12 @@ async function bulkUpdateTasks({
                   type: "unassigned",
                   userId,
                   content: null,
-                  eventData: { oldAssigneeId: task.userId },
+                  eventData: {},
                 },
           ];
         });
         if (assigneeActivities.length > 0) {
-          await recordTaskActivities(tx, assigneeActivities);
+          await createActivities(assigneeActivities, tx);
         }
         return locked;
       });
@@ -617,7 +616,7 @@ async function bulkUpdateTasks({
           ];
         });
         if (dueDateActivities.length > 0) {
-          await recordTaskActivities(tx, dueDateActivities);
+          await createActivities(dueDateActivities, tx);
         }
         return { updatedTasks, beforeById };
       });

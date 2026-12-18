@@ -2,7 +2,7 @@ import { desc, eq, inArray, sql } from "drizzle-orm";
 import type db from "../database";
 import { activityTable } from "../database/schema";
 import createActivities from "./controllers/create-activities";
-import { activityKind, mergeActivity } from "./merge-activity";
+import { activityKind, canMerge, mergeActivity } from "./merge-activity";
 
 type NewActivity = typeof activityTable.$inferInsert;
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -24,6 +24,10 @@ const isOwnChange = (activity: {
  * into their previous entry while it is still the task's newest one and at
  * most a few minutes old. Saving a title three times in a row then reads as
  * one change instead of three.
+ *
+ * Callers hold the task row lock, which serialises field edits. Comments and
+ * system-written entries do not take it, so one committing while a merge runs
+ * can sit right after an entry that was merged rather than a new one.
  */
 export async function recordTaskActivities(
   tx: Transaction,
@@ -45,7 +49,7 @@ export async function recordTaskActivities(
               userId: activityTable.userId,
               externalSource: activityTable.externalSource,
               eventData: activityTable.eventData,
-              recent: sql<boolean>`${activityTable.createdAt} >= ${utcClockNow} - ${mergeWindow}`,
+              recent: sql<boolean>`${activityTable.updatedAt} >= ${utcClockNow} - ${mergeWindow}`,
             })
             .from(activityTable)
             .where(inArray(activityTable.taskId, taskIds))
@@ -65,7 +69,7 @@ export async function recordTaskActivities(
       !candidates.includes(activity) ||
       !isOwnChange(previous) ||
       previous.userId !== activity.userId ||
-      activityKind(previous.type) !== activityKind(activity.type)
+      !canMerge(previous, activity)
     ) {
       inserts.push(activity);
       continue;
@@ -76,7 +80,9 @@ export async function recordTaskActivities(
     if (merged) {
       await tx
         .update(activityTable)
-        .set({ ...merged, createdAt: utcClockNow })
+        // createdAt stays when the change began; updatedAt keeps the window
+        // sliding while the person keeps editing.
+        .set({ ...merged, updatedAt: utcClockNow })
         .where(eq(activityTable.id, previous.id));
     } else {
       await tx.delete(activityTable).where(eq(activityTable.id, previous.id));

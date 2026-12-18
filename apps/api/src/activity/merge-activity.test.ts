@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { activityKind, mergeActivity } from "./merge-activity";
+import { activityKind, canMerge, mergeActivity } from "./merge-activity";
 
 describe("mergeActivity", () => {
   it("keeps the first old value and the latest new value", () => {
@@ -81,18 +81,38 @@ describe("mergeActivity", () => {
     ).toBeNull();
   });
 
-  it("keeps an older assignee entry that never recorded the previous assignee", () => {
-    expect(
-      mergeActivity(
-        { type: "unassigned", eventData: {} },
-        {
-          type: "assignee_changed",
-          eventData: { newAssigneeId: "ana", oldAssigneeId: null },
-        },
-      ),
-    ).toEqual({
+  it("never merges into entries without the full change details", () => {
+    const assigned = {
       type: "assignee_changed",
       eventData: { newAssigneeId: "ana", oldAssigneeId: null },
-    });
+    };
+    // Unassignments the system writes on access changes carry no details.
+    expect(canMerge({ type: "unassigned", eventData: {} }, assigned)).toBe(
+      false,
+    );
+    expect(
+      canMerge(
+        { type: "title_changed", eventData: { newTitle: "x" } },
+        {
+          type: "title_changed",
+          eventData: { oldTitle: "x", newTitle: "y" },
+        },
+      ),
+    ).toBe(false);
+    expect(
+      canMerge(
+        {
+          type: "status_changed",
+          eventData: { oldStatus: "a", newStatus: "b" },
+        },
+        { type: "title_changed", eventData: { oldTitle: "a", newTitle: "b" } },
+      ),
+    ).toBe(false);
+    expect(
+      canMerge(
+        { type: "unassigned", eventData: { oldAssigneeId: "ben" } },
+        assigned,
+      ),
+    ).toBe(true);
   });
 });

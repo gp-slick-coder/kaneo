@@ -31,10 +31,32 @@ function data(activity: MergeableActivity): EventData {
   return value && typeof value === "object" ? (value as EventData) : {};
 }
 
+// The fields an entry must carry for merging to be safe. Anything else, such
+// as entries from before merging existed or unassignments the system makes
+// when someone loses project access (written as `{}`), stays a separate entry.
+function requiredFields(type: string) {
+  const kind = activityKind(type);
+  if (kind === "assignee")
+    return type === "unassigned"
+      ? ["oldAssigneeId"]
+      : ["oldAssigneeId", "newAssigneeId"];
+  return kind ? FROM_TO[kind] : undefined;
+}
+
+/** Whether `next` can be folded into `previous`. */
+export function canMerge(previous: MergeableActivity, next: MergeableActivity) {
+  const kind = activityKind(next.type);
+  if (!kind || activityKind(previous.type) !== kind) return false;
+  return [previous, next].every((activity) => {
+    const fields = requiredFields(activity.type);
+    const values = data(activity);
+    return fields?.every((field) => field in values) ?? false;
+  });
+}
+
 /**
- * Folds `next` into `previous`, which must be of the same kind. Returns the
- * combined entry, or null when the changes cancel out and nothing is left to
- * show.
+ * Folds `next` into `previous`; check `canMerge` first. Returns the combined
+ * entry, or null when the changes cancel out and nothing is left to show.
  */
 export function mergeActivity(
   previous: MergeableActivity,
@@ -45,16 +67,15 @@ export function mergeActivity(
   const after = data(next);
 
   if (kind === "assignee") {
-    const merged: EventData = { ...after };
-    // Older entries never recorded who was assigned before; keep them.
-    if (!("oldAssigneeId" in before))
-      return { type: next.type, eventData: merged };
-    merged.oldAssigneeId = before.oldAssigneeId;
-    const newAssigneeId =
+    const original = before.oldAssigneeId ?? null;
+    const latest =
       next.type === "unassigned" ? null : (after.newAssigneeId ?? null);
-    return (before.oldAssigneeId ?? null) === newAssigneeId
+    return original === latest
       ? null
-      : { type: next.type, eventData: merged };
+      : {
+          type: next.type,
+          eventData: { ...after, oldAssigneeId: original },
+        };
   }
 
   const fields = kind ? FROM_TO[kind] : undefined;
