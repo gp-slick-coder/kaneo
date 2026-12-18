@@ -3,30 +3,7 @@ import type { BoardTask } from "../api/schemas.js";
 import { InvalidArgument } from "../errors/errors.js";
 import type { BoardColumnSummary, TaskSortField } from "./load-board.js";
 import { parseDateInput } from "./parse-date.js";
-
-export const SORT_FIELDS = [
-  "created",
-  "priority",
-  "due",
-  "position",
-  "title",
-  "number",
-  "updated",
-] as const;
-export type SortField = (typeof SORT_FIELDS)[number];
-
-export const SORT_ORDERS = ["asc", "desc"] as const;
-export type SortOrder = (typeof SORT_ORDERS)[number];
-
-const API_SORT: Readonly<Record<SortField, TaskSortField>> = {
-  created: "createdAt",
-  priority: "priority",
-  due: "dueDate",
-  position: "position",
-  title: "title",
-  number: "number",
-  updated: "updatedAt",
-};
+import { API_SORT, type SortField, type SortOrder } from "./sort-fields.js";
 
 export type TaskSort = {
   readonly sortBy: TaskSortField;

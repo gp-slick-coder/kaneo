@@ -14,13 +14,15 @@ import {
   dueBound,
   filterTasks,
   needsClientFilter,
+  sortTasks,
+  toTaskSort,
+} from "../../tasks/list-query.js";
+import {
   SORT_FIELDS,
   SORT_ORDERS,
   type SortField,
   type SortOrder,
-  sortTasks,
-  toTaskSort,
-} from "../../tasks/list-query.js";
+} from "../../tasks/sort-fields.js";
 import { loadBoard } from "../../tasks/load-board.js";
 import { renderTaskList } from "../../tasks/render-task-list.js";
 import { toTaskJson } from "../../tasks/task-json.js";

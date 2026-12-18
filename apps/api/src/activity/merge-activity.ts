@@ -1,6 +1,8 @@
-import { MERGEABLE_TASK_CHANGES } from "./task-change-activity";
-
-type EventData = Record<string, unknown>;
+import {
+  MERGEABLE_TASK_CHANGES,
+  readTaskChange,
+  type TaskChangeEventData,
+} from "./task-change-activity";
 
 export type MergeableActivity = {
   type: string;
@@ -17,9 +19,19 @@ export function activityKind(type: string): string | undefined {
   return mergeable(type)?.kind;
 }
 
-function data(activity: MergeableActivity): EventData {
-  const value = activity.eventData;
-  return value && typeof value === "object" ? (value as EventData) : {};
+// Read by the field names in MERGEABLE_TASK_CHANGES, which are checked
+// against the written shapes.
+function data(activity: MergeableActivity): Record<string, unknown> {
+  return readTaskChange(activity)?.eventData ?? {};
+}
+
+function assigneeData(
+  activity: MergeableActivity,
+): Partial<TaskChangeEventData["assignee_changed"]> {
+  const change = readTaskChange(activity);
+  return change?.type === "assignee_changed" || change?.type === "unassigned"
+    ? change.eventData
+    : {};
 }
 
 // The fields an entry must carry for merging to be safe. Anything else, such
@@ -49,11 +61,10 @@ export function mergeActivity(
   next: MergeableActivity,
 ): MergeableActivity | null {
   const kind = activityKind(next.type);
-  const before = data(previous);
-  const after = data(next);
 
   if (kind === "assignee") {
-    const original = before.oldAssigneeId ?? null;
+    const after = assigneeData(next);
+    const original = assigneeData(previous).oldAssigneeId ?? null;
     const latest =
       next.type === "unassigned" ? null : (after.newAssigneeId ?? null);
     return original === latest
@@ -63,6 +74,9 @@ export function mergeActivity(
           eventData: { ...after, oldAssigneeId: original },
         };
   }
+
+  const before = data(previous);
+  const after = data(next);
 
   const fields = requiredFields(next.type);
   if (!fields || fields.length !== 2)

@@ -4,6 +4,7 @@ import { encodeCustomFieldValue } from "../kaneo/custom-field-value.js";
 import { buildFullTaskUpdateBody } from "../kaneo/task-helpers.js";
 import { errorResult, textResult } from "../utils/mcp-result.js";
 import { getCurrentUser } from "./get-current-user.js";
+import { TASK_SORT_FIELDS } from "./task-sort-fields.js";
 
 export type ToolClient = {
   readonly usingApiKey?: boolean;
@@ -223,17 +224,7 @@ export function registerTools(
     page: z.number().int().min(1).max(1_000_000).optional(),
     relatedPage: z.number().int().min(1).max(1_000_000).optional(),
     limit: z.number().int().min(1).max(100).optional(),
-    sortBy: z
-      .enum([
-        "createdAt",
-        "priority",
-        "dueDate",
-        "position",
-        "title",
-        "number",
-        "updatedAt",
-      ])
-      .optional(),
+    sortBy: z.enum(TASK_SORT_FIELDS).optional(),
     sortOrder: z.enum(["asc", "desc"]).optional(),
     dueBefore: optionalIsoDateTimeSchema,
     dueAfter: optionalIsoDateTimeSchema,

@@ -1,6 +1,7 @@
 import { pagingNumber, z } from "../openapi";
 import { MAX_TASK_POSITION } from "./controllers/next-task-position";
 import { isTimeZone } from "./is-time-zone";
+import { TASK_SORT_FIELDS } from "./sort-fields";
 import { taskRecurrenceSchema } from "./recurrence/schema";
 import { TICKET_ID_PATTERN } from "./ticket-id";
 import { VALID_PRIORITIES } from "./validate-task-fields";
@@ -50,17 +51,7 @@ export const listTasksQuery = z.object({
   page: pagingNumber(1, 1_000_000).optional(),
   relatedPage: pagingNumber(1, 1_000_000).optional(),
   limit: pagingNumber(1, 100).optional(),
-  sortBy: z
-    .enum([
-      "createdAt",
-      "priority",
-      "dueDate",
-      "position",
-      "title",
-      "number",
-      "updatedAt",
-    ])
-    .optional(),
+  sortBy: z.enum(TASK_SORT_FIELDS).optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),
   dueBefore: z.string().optional(),
   dueAfter: z.string().optional(),

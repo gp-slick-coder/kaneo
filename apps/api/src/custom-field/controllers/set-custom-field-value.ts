@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 
 import db from "../../database";
+import { publishEvent } from "../../events";
 import {
   customFieldDefinitionTable,
   customFieldValueTable,
@@ -128,7 +129,7 @@ async function setCustomFieldValue(
 
   const hidden = readHiddenOptions(field.hiddenOptions, options);
 
-  return db.transaction(async (tx) => {
+  const { result, changed } = await db.transaction(async (tx) => {
     const [current] = await tx
       .select({ value: customFieldValueTable.value })
       .from(customFieldValueTable)
@@ -169,14 +170,25 @@ async function setCustomFieldValue(
       .returning();
 
     // Custom field edits count as task updates for "Last updated".
-    if ((current?.value ?? "") !== normalizedValue)
+    const changed = (current?.value ?? "") !== normalizedValue;
+    if (changed)
       await tx
         .update(taskTable)
         .set(touchedNow)
         .where(eq(taskTable.id, taskId));
 
-    return result;
+    return { result, changed };
   });
+
+  // Project viewers refetch the values themselves; the event carries none.
+  if (changed)
+    await publishEvent("task.custom_field_changed", {
+      taskId,
+      projectId: task.projectId,
+      fieldId,
+    });
+
+  return result;
 }
 
 export default setCustomFieldValue;
