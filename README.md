@@ -18,9 +18,6 @@ A fork of [Kaneo](https://kaneo.app) ([usekaneo/kaneo](https://github.com/usekan
 - Upstream `main` is merged into this fork daily. Fork changes sit on top.
 - The image is built from this fork's `main`: `ghcr.io/gp-slick-coder/kaneo`.
 
-> [!IMPORTANT]
-> **Images in tasks and comments need S3 storage.** Without it, uploading or pasting images (and other attachments) does not work. Set up [Silo](https://kaneo.app/docs/core/installation/silo) or another S3-compatible store, see [step 4](#run-with-docker-compose).
-
 ## Run with Docker Compose
 
 1. Create a directory with a `compose.yml`:
