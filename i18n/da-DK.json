@@ -2295,6 +2295,7 @@
 				"taskTitleChanged": "Titel ændret",
 				"taskDescriptionChanged": "Beskrivelse ændret",
 				"taskCommentCreated": "Ny kommentar",
+				"taskCustomFieldChanged": "Brugerdefineret felt ændret",
 				"taskDeleted": "Opgave slettet",
 				"taskMoved": "Opgave flyttet",
 				"taskDueDateChanged": "Forfaldsdato ændret",
@@ -2611,7 +2612,8 @@
 				"taskPriorityChanged": "Prioritet ændres",
 				"taskTitleChanged": "Titel ændres",
 				"taskDescriptionChanged": "Beskrivelse ændres",
-				"taskCommentCreated": "Nogen kommenterer"
+				"taskCommentCreated": "Nogen kommenterer",
+				"taskCustomFieldChanged": "Brugerdefinerede felter ændres"
 			},
 			"activeTitle": "Sender til {{provider}}",
 			"activeDescription": "Slå fra for at sætte på pause uden at miste opsætningen.",

@@ -9315,6 +9315,9 @@
 								"taskCommentCreated": {
 									"type": "string"
 								},
+								"taskCustomFieldChanged": {
+									"type": "string"
+								},
 								"taskDeleted": {
 									"type": "string"
 								},
@@ -9341,6 +9344,7 @@
 								"taskTitleChanged",
 								"taskDescriptionChanged",
 								"taskCommentCreated",
+								"taskCustomFieldChanged",
 								"taskDeleted",
 								"taskMoved",
 								"taskDueDateChanged",
@@ -10640,6 +10644,9 @@
 								},
 								"taskCommentCreated": {
 									"type": "string"
+								},
+								"taskCustomFieldChanged": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -10648,7 +10655,8 @@
 								"taskPriorityChanged",
 								"taskTitleChanged",
 								"taskDescriptionChanged",
-								"taskCommentCreated"
+								"taskCommentCreated",
+								"taskCustomFieldChanged"
 							]
 						},
 						"activeTitle": {

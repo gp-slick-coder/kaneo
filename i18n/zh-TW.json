@@ -1407,6 +1407,7 @@
 				"taskTitleChanged": "標題已變更",
 				"taskDescriptionChanged": "說明已變更",
 				"taskCommentCreated": "新留言",
+				"taskCustomFieldChanged": "自訂欄位已變更",
 				"taskDeleted": "任務已刪除",
 				"taskMoved": "任務已移動",
 				"taskDueDateChanged": "截止日期已變更",
@@ -2436,6 +2437,7 @@
 			"disconnectTitle": "要中斷與 {{provider}} 的連線嗎？",
 			"events": {
 				"taskCommentCreated": "有人留言時",
+				"taskCustomFieldChanged": "自訂欄位變更時",
 				"taskCreated": "建立任務時",
 				"taskDescriptionChanged": "說明變更時",
 				"taskPriorityChanged": "優先順序變更時",

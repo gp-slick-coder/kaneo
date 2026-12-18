@@ -31,6 +31,7 @@ For Slack, Discord, Mattermost, Telegram, and generic webhooks you can toggle th
 | Task title changed | No | Title edited |
 | Task description changed | No | Description edited |
 | Task comment created | Yes | New comment on a task |
+| Task custom field changed | No | A custom field value was set, changed, or cleared |
 
 Defaults apply when you first connect; you can change toggles anytime in project settings.
 
@@ -87,7 +88,7 @@ Generic webhooks also support these events. They are off by default:
 | Task unassigned | `task.unassigned` |
 | Due-date reminder | `task.due_date_reminder` |
 
-When enabling due-date reminders, set how far ahead to send them. The default is 24 hours. These extra subscriptions are specific to the generic webhook integration; the chat integrations use the six-event table above.
+When enabling due-date reminders, set how far ahead to send them. The default is 24 hours. These extra subscriptions are specific to the generic webhook integration; the chat integrations use the event table above.
 
 The destination must use HTTP or HTTPS and be reachable from the API. Private network destinations are blocked unless the operator enables `KANEO_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS`.
 
@@ -99,7 +100,7 @@ After delivery attempts, Kaneo stores basic health metadata (for example last su
 
 Each POST has `Content-Type: application/json`. Top-level fields:
 
-- `event`: string, one of: `task.created`, `task.status_changed`, `task.priority_changed`, `task.title_changed`, `task.description_changed`, `task.comment_created`, or one of the additional generic webhook events above
+- `event`: string, one of: `task.created`, `task.status_changed`, `task.priority_changed`, `task.title_changed`, `task.description_changed`, `task.comment_created`, `task.custom_field_changed`, or one of the additional generic webhook events above
 - `timestamp`: ISO 8601 time when Kaneo sent the request
 - `integration`: `{ "type": "generic-webhook" }`
 - `project`: `id`, `name`, `workspaceId`
@@ -107,7 +108,7 @@ Each POST has `Content-Type: application/json`. Top-level fields:
 - `actor`: `id` and `name` of the user when available, or nulls for automated actions
 - `data`: event-specific fields (for example `oldStatus` / `newStatus` for status changes, `comment` text for comments)
 
-For `task.deleted`, the `task` object contains only `id` and `title`, and `data` is empty. Do not require the usual task URL or status fields when handling deletion. Move events include source and destination project IDs; reminders include `dueDate` and `leadTimeMinutes`.
+For `task.deleted`, the `task` object contains only `id` and `title`, and `data` is empty. Do not require the usual task URL or status fields when handling deletion. Move events include source and destination project IDs; reminders include `dueDate` and `leadTimeMinutes`. Custom field changes include `fieldId`, `fieldName`, `fieldType`, `oldValue`, and `newValue`. Values are the stored strings, or `null` when empty: `"true"`/`"false"` for checkboxes, an ISO date for dates, and a JSON array string for multiselect fields.
 
 ### Signature verification
 

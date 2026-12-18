@@ -1168,6 +1168,7 @@
 				"taskTitleChanged": "Название изменено",
 				"taskDescriptionChanged": "Описание изменено",
 				"taskCommentCreated": "Новый комментарий",
+				"taskCustomFieldChanged": "Пользовательское поле изменено",
 				"taskDeleted": "Задача удалена",
 				"taskMoved": "Задача перемещена",
 				"taskDueDateChanged": "Изменен срок выполнения",
@@ -2570,6 +2571,7 @@
 			"disconnectTitle": "Отключить {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Кто-то оставил комментарий",
+				"taskCustomFieldChanged": "Изменилось пользовательское поле",
 				"taskCreated": "Создана задача",
 				"taskDescriptionChanged": "Изменилось описание",
 				"taskPriorityChanged": "Изменился приоритет",

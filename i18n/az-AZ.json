@@ -1417,6 +1417,7 @@
 				"taskTitleChanged": "Başlıq dəyişdi",
 				"taskDescriptionChanged": "Təsvir dəyişdi",
 				"taskCommentCreated": "Yeni şərh",
+				"taskCustomFieldChanged": "Fərdi sahə dəyişdi",
 				"taskDeleted": "Tapşırıq silindi",
 				"taskMoved": "Tapşırıq köçürüldü",
 				"taskDueDateChanged": "Son tarix dəyişdi",
@@ -2478,6 +2479,7 @@
 			"disconnectTitle": "{{provider}} ayrılsın?",
 			"events": {
 				"taskCommentCreated": "Kimsə şərh yazdıqda",
+				"taskCustomFieldChanged": "Fərdi sahə dəyişdikdə",
 				"taskCreated": "Tapşırıq yaradıldıqda",
 				"taskDescriptionChanged": "Təsvir dəyişdikdə",
 				"taskPriorityChanged": "Prioritet dəyişdikdə",

@@ -125,6 +125,21 @@ const mappers: Record<string, (data: Data) => MappedPluginEvent | null> = {
         }
       : null;
   },
+  "task.custom_field_changed": (data) => {
+    const common = base(data);
+    const fieldId = text(data, "fieldId");
+    return common && fieldId
+      ? {
+          type: "task.custom_field_changed",
+          ...common,
+          fieldId,
+          fieldName: text(data, "fieldName") ?? "",
+          fieldType: text(data, "fieldType") ?? "",
+          from: nonEmpty(data.oldValue),
+          to: nonEmpty(data.newValue),
+        }
+      : null;
+  },
   "task.moved": (data) => {
     const common = base(data, "toProjectId");
     const fromProjectId = text(data, "fromProjectId");

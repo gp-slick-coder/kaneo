@@ -10,6 +10,7 @@ export const telegramEventKeys = [
   "taskTitleChanged",
   "taskDescriptionChanged",
   "taskCommentCreated",
+  "taskCustomFieldChanged",
 ] as const;
 
 export type TelegramEventKey = (typeof telegramEventKeys)[number];
@@ -76,6 +77,7 @@ export const defaultTelegramEvents: Record<TelegramEventKey, boolean> = {
   taskTitleChanged: false,
   taskDescriptionChanged: false,
   taskCommentCreated: true,
+  taskCustomFieldChanged: false,
 };
 
 export function normalizeTelegramConfig(

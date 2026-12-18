@@ -1396,6 +1396,7 @@
 				"dueDateReminder": "Przypomnienie o terminie",
 				"taskAssigneeChanged": "Zmieniono osobę przypisaną",
 				"taskCommentCreated": "Nowy komentarz",
+				"taskCustomFieldChanged": "Zmieniono pole niestandardowe",
 				"taskCreated": "Utworzono zadanie",
 				"taskDeleted": "Zadanie usunięto",
 				"taskDescriptionChanged": "Zmieniono opis",
@@ -3255,6 +3256,7 @@
 			"disconnectTitle": "Rozłączyć {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Ktoś doda komentarz",
+				"taskCustomFieldChanged": "Zmieni się pole niestandardowe",
 				"taskCreated": "Zadanie zostanie utworzone",
 				"taskDescriptionChanged": "Zmieni się opis",
 				"taskPriorityChanged": "Zmieni się priorytet",

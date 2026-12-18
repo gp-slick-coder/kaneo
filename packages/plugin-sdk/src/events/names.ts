@@ -8,6 +8,7 @@ export const PLUGIN_EVENT_NAMES = [
   "task.description_changed",
   "task.due_date_changed",
   "task.assignee_changed",
+  "task.custom_field_changed",
   "task.moved",
   "task.deleted",
   "comment.created",

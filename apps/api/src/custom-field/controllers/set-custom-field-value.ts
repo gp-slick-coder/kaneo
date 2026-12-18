@@ -6,6 +6,7 @@ import { publishEvent } from "../../events";
 import {
   customFieldDefinitionTable,
   customFieldValueTable,
+  projectTable,
   taskTable,
 } from "../../database/schema";
 import { validateCustomFieldValue } from "../../task/validate-task-fields";
@@ -32,12 +33,16 @@ async function setCustomFieldValue(
   taskId: string,
   fieldId: string,
   value: string,
+  userId: string | null,
 ) {
   const [task] = await db
     .select({
       projectId: taskTable.projectId,
+      title: taskTable.title,
+      workspaceId: projectTable.workspaceId,
     })
     .from(taskTable)
+    .innerJoin(projectTable, eq(taskTable.projectId, projectTable.id))
     .where(eq(taskTable.id, taskId))
     .limit(1);
 
@@ -129,7 +134,7 @@ async function setCustomFieldValue(
 
   const hidden = readHiddenOptions(field.hiddenOptions, options);
 
-  const { result, changed } = await db.transaction(async (tx) => {
+  const { result, changed, oldValue } = await db.transaction(async (tx) => {
     const [current] = await tx
       .select({ value: customFieldValueTable.value })
       .from(customFieldValueTable)
@@ -177,15 +182,23 @@ async function setCustomFieldValue(
         .set(touchedNow)
         .where(eq(taskTable.id, taskId));
 
-    return { result, changed };
+    return { result, changed, oldValue: current?.value || null };
   });
 
-  // Project viewers refetch the values themselves; the event carries none.
+  // The WebSocket broadcast drops the values; project viewers refetch them.
+  // Integrations of this project and workspace plugins receive them.
   if (changed)
     await publishEvent("task.custom_field_changed", {
       taskId,
       projectId: task.projectId,
+      workspaceId: task.workspaceId,
+      userId,
+      title: task.title,
       fieldId,
+      fieldName: field.name,
+      fieldType: field.type,
+      oldValue,
+      newValue: normalizedValue || null,
     });
 
   return result;

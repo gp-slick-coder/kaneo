@@ -1152,6 +1152,7 @@
 				"taskTitleChanged": "Променет наслов",
 				"taskDescriptionChanged": "Променет опис",
 				"taskCommentCreated": "Нов коментар",
+				"taskCustomFieldChanged": "Променето прилагодено поле",
 				"taskDeleted": "Избришана задача",
 				"taskMoved": "Преместена задача",
 				"taskDueDateChanged": "Променет краен рок",
@@ -2478,6 +2479,7 @@
 			"disconnectTitle": "Да се исклучи {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Некој коментира",
+				"taskCustomFieldChanged": "Прилагодено поле е променето",
 				"taskCreated": "Задача е креирана",
 				"taskDescriptionChanged": "Описот е променет",
 				"taskPriorityChanged": "Приоритетот е променет",

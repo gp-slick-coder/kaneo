@@ -1144,6 +1144,7 @@
 				"taskTitleChanged": "제목 변경",
 				"taskDescriptionChanged": "설명 변경",
 				"taskCommentCreated": "새 댓글",
+				"taskCustomFieldChanged": "사용자 정의 필드 변경",
 				"taskDeleted": "작업 삭제",
 				"taskMoved": "작업 이동",
 				"taskDueDateChanged": "마감일 변경",
@@ -2436,6 +2437,7 @@
 			"disconnectTitle": "{{provider}} 연결을 해제할까요?",
 			"events": {
 				"taskCommentCreated": "누군가 댓글을 달 때",
+				"taskCustomFieldChanged": "사용자 정의 필드가 변경될 때",
 				"taskCreated": "작업이 생성될 때",
 				"taskDescriptionChanged": "설명이 변경될 때",
 				"taskPriorityChanged": "우선순위가 변경될 때",

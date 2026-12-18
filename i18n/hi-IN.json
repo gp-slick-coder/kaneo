@@ -1399,6 +1399,7 @@
 				"taskTitleChanged": "शीर्षक बदला",
 				"taskDescriptionChanged": "विवरण बदला",
 				"taskCommentCreated": "नई टिप्पणी",
+				"taskCustomFieldChanged": "कस्टम फ़ील्ड बदला",
 				"taskDeleted": "कार्य हटाया गया",
 				"taskMoved": "कार्य ले जाया गया",
 				"taskDueDateChanged": "नियत तारीख बदली",
@@ -2478,6 +2479,7 @@
 			"disconnectTitle": "{{provider}} डिस्कनेक्ट करें?",
 			"events": {
 				"taskCommentCreated": "कोई टिप्पणी करे",
+				"taskCustomFieldChanged": "कस्टम फ़ील्ड बदले",
 				"taskCreated": "कोई कार्य बनाया जाए",
 				"taskDescriptionChanged": "विवरण बदले",
 				"taskPriorityChanged": "प्राथमिकता बदले",

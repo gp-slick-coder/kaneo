@@ -3,6 +3,7 @@ import { validateDiscordConfig } from "./config";
 import {
   handleTaskCommentCreated,
   handleTaskCreated,
+  handleTaskCustomFieldChanged,
   handleTaskDescriptionChanged,
   handleTaskPriorityChanged,
   handleTaskStatusChanged,
@@ -18,5 +19,6 @@ export const discordPlugin: IntegrationPlugin = {
   onTaskTitleChanged: handleTaskTitleChanged,
   onTaskDescriptionChanged: handleTaskDescriptionChanged,
   onTaskCommentCreated: handleTaskCommentCreated,
+  onTaskCustomFieldChanged: handleTaskCustomFieldChanged,
   validateConfig: validateDiscordConfig,
 };

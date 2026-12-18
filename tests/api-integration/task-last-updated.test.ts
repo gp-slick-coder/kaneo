@@ -205,19 +205,25 @@ describe("what counts as an update", () => {
   });
 
   it("counts custom field changes", async () => {
-    const { project, first, second } = await fixture();
+    const { user, project, first, second } = await fixture();
     const [field] = await db
       .insert(schema.customFieldDefinitionTable)
       .values({ projectId: project.id, name: "Estimate", type: "text" })
       .returning();
     publish.mockClear();
-    await setCustomFieldValue(first.id, field.id, "3");
+    await setCustomFieldValue(first.id, field.id, "3", user.id);
     expect(await moved(first.id)).toBe(true);
-    // Other viewers refetch the value; the event itself carries none.
     expect(publish).toHaveBeenCalledWith("task.custom_field_changed", {
       taskId: first.id,
       projectId: project.id,
+      workspaceId: project.workspaceId,
+      userId: user.id,
+      title: first.title,
       fieldId: field.id,
+      fieldName: "Estimate",
+      fieldType: "text",
+      oldValue: null,
+      newValue: "3",
     });
 
     await db.insert(schema.customFieldValueTable).values({

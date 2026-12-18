@@ -1160,6 +1160,7 @@
 				"taskTitleChanged": "Titre modifié",
 				"taskDescriptionChanged": "Description modifiée",
 				"taskCommentCreated": "Nouveau commentaire",
+				"taskCustomFieldChanged": "Champ personnalisé modifié",
 				"taskDeleted": "Tâche supprimée",
 				"taskMoved": "Tâche déplacée",
 				"taskDueDateChanged": "Date d'échéance modifiée",
@@ -2520,6 +2521,7 @@
 			"disconnectTitle": "Déconnecter {{provider}} ?",
 			"events": {
 				"taskCommentCreated": "Quelqu'un commente",
+				"taskCustomFieldChanged": "Un champ personnalisé change",
 				"taskCreated": "Une tâche est créée",
 				"taskDescriptionChanged": "La description change",
 				"taskPriorityChanged": "La priorité change",

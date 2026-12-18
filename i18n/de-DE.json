@@ -1315,6 +1315,7 @@
 				"taskTitleChanged": "Titel geändert",
 				"taskDescriptionChanged": "Beschreibung geändert",
 				"taskCommentCreated": "Neuer Kommentar",
+				"taskCustomFieldChanged": "Benutzerdefiniertes Feld geändert",
 				"taskDeleted": "Aufgabe gelöscht",
 				"taskMoved": "Aufgabe verschoben",
 				"taskDueDateChanged": "Fälligkeitsdatum geändert",
@@ -2478,6 +2479,7 @@
 			"disconnectTitle": "{{provider}} trennen?",
 			"events": {
 				"taskCommentCreated": "Neuen Kommentaren",
+				"taskCustomFieldChanged": "Änderungen an benutzerdefinierten Feldern",
 				"taskCreated": "Neuen Aufgaben",
 				"taskDescriptionChanged": "Beschreibungsänderungen",
 				"taskPriorityChanged": "Prioritätsänderungen",

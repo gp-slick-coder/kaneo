@@ -14,6 +14,7 @@ describe("mapInternalEvent", () => {
         "project.moved",
         "task.assignee_changed",
         "task.created",
+        "task.custom_field_changed",
         "task.deleted",
         "task.description_changed",
         "task.due_date_changed",
@@ -172,6 +173,31 @@ describe("mapInternalEvent", () => {
       type: "task.assignee_changed",
       from: "user-2",
       to: null,
+    });
+  });
+
+  it("maps custom field changes with empty values as null", () => {
+    expect(
+      mapInternalEvent("task.custom_field_changed", {
+        ...common,
+        workspaceId: "workspace-1",
+        title: "Write docs",
+        fieldId: "field-1",
+        fieldName: "Estimate",
+        fieldType: "number",
+        oldValue: null,
+        newValue: "3",
+      }),
+    ).toEqual({
+      type: "task.custom_field_changed",
+      taskId: "task-1",
+      projectId: "project-1",
+      actorId: "user-1",
+      fieldId: "field-1",
+      fieldName: "Estimate",
+      fieldType: "number",
+      from: null,
+      to: "3",
     });
   });
 

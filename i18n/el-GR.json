@@ -1128,6 +1128,7 @@
 			"events": {
 				"taskAssigneeChanged": "Αλλαγή ανάθεσης",
 				"taskCommentCreated": "Νέο σχόλιο",
+				"taskCustomFieldChanged": "Αλλαγή προσαρμοσμένου πεδίου",
 				"taskCreated": "Δημιουργία εργασίας",
 				"taskDeleted": "Διαγραφή εργασίας",
 				"taskDescriptionChanged": "Αλλαγή περιγραφής",
@@ -2478,6 +2479,7 @@
 			"disconnectTitle": "Αποσύνδεση του {{provider}};",
 			"events": {
 				"taskCommentCreated": "Κάποιος σχολιάζει",
+				"taskCustomFieldChanged": "Αλλάζει ένα προσαρμοσμένο πεδίο",
 				"taskCreated": "Δημιουργείται εργασία",
 				"taskDescriptionChanged": "Αλλάζει η περιγραφή",
 				"taskPriorityChanged": "Αλλάζει η προτεραιότητα",
