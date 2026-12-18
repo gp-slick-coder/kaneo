@@ -30,7 +30,7 @@ This is a fork of [usekaneo/kaneo](https://github.com/usekaneo/kaneo). The upstr
 - `dev`: integration branch, target for all PRs.
 - `main`: what gets deployed. A push builds the fork image (`.github/workflows/fork-image.yml`).
 - Upstream `main` is merged into `dev` daily by `.github/workflows/upstream-sync.yml`.
-- This file, `AI_POLICY.md` and the PR template keep the fork's version on upstream merges (`.gitattributes`). For a manual merge, run `git config merge.ours.driver true` once.
+- This file, `README.md`, `AI_POLICY.md` and the PR template keep the fork's version on upstream merges (`.gitattributes`). For a manual merge, run `git config merge.ours.driver true` once.
 
 ## Development guidelines
 
