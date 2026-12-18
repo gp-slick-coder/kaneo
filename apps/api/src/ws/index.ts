@@ -940,6 +940,9 @@ export function broadcastToProject(
       ...message,
       ...(previous?.message.linksChanged ? { linksChanged: true } : {}),
       ...(previous?.message.taskTitleChanged ? { taskTitleChanged: true } : {}),
+      ...(previous?.message.customFieldsChanged
+        ? { customFieldsChanged: true }
+        : {}),
     },
     excludeInitiatorId,
   });
@@ -1050,6 +1053,7 @@ const taskUpdateEvents = [
   "task.due_date_changed",
   "task.title_changed",
   "task.description_changed",
+  "task.custom_field_changed",
   "task.label_assigned",
   "task.label_unassigned",
   "task.label_created",
@@ -1268,6 +1272,9 @@ for (const eventName of taskUpdateEvents) {
       targetTaskId: data.targetTaskId,
       ...(eventName === "task.title_changed" || data.titleChanged
         ? { taskTitleChanged: true }
+        : {}),
+      ...(eventName === "task.custom_field_changed"
+        ? { customFieldsChanged: true }
         : {}),
     };
     if (options?.requireDelivery)

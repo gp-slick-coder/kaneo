@@ -97,6 +97,13 @@ export function createProjectMessageHandler({
       });
     }
 
+    if (message.customFieldsChanged && message.taskId) {
+      invalidateProjectFieldValues(queryClient, projectId);
+      queryClient.invalidateQueries({
+        queryKey: ["custom-field-values", message.taskId],
+      });
+    }
+
     if (
       (message.type === "TASK_UPDATED" || message.type === "TASK_MOVED") &&
       message.taskId
@@ -264,10 +271,15 @@ export function createProjectMessageHandler({
         }
         return;
       }
-      pendingMessages.set(
-        `${message.type}:${message.taskId ?? ""}:${message.sourceTaskId ?? ""}:${message.targetTaskId ?? ""}`,
-        message,
-      );
+      const key = `${message.type}:${message.taskId ?? ""}:${message.sourceTaskId ?? ""}:${message.targetTaskId ?? ""}`;
+      const previous = pendingMessages.get(key);
+      // Coalescing keeps the latest message but must not drop a refresh flag.
+      pendingMessages.set(key, {
+        ...message,
+        ...(previous?.linksChanged ? { linksChanged: true } : {}),
+        ...(previous?.taskTitleChanged ? { taskTitleChanged: true } : {}),
+        ...(previous?.customFieldsChanged ? { customFieldsChanged: true } : {}),
+      });
       return;
     }
     if (message.type === "TASKS_REORDERED") {

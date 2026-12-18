@@ -210,16 +210,25 @@ describe("what counts as an update", () => {
       .insert(schema.customFieldDefinitionTable)
       .values({ projectId: project.id, name: "Estimate", type: "text" })
       .returning();
+    publish.mockClear();
     await setCustomFieldValue(first.id, field.id, "3");
     expect(await moved(first.id)).toBe(true);
+    // Other viewers refetch the value; the event itself carries none.
+    expect(publish).toHaveBeenCalledWith("task.custom_field_changed", {
+      taskId: first.id,
+      projectId: project.id,
+      fieldId: field.id,
+    });
 
     await db.insert(schema.customFieldValueTable).values({
       taskId: second.id,
       fieldId: field.id,
       value: "5",
     });
+    publish.mockClear();
     await setCustomFieldValue(second.id, field.id, "5");
     expect(await updatedAt(second.id)).toEqual(later);
+    expect(publish).not.toHaveBeenCalled();
   });
 
   it("ignores background writes such as migrations", async () => {
