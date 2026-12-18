@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import createActivities from "../../activity/controllers/create-activities";
 import type { ExternalActor } from "../../activity/external-actor";
+import { recordTaskActivities } from "../../activity/record-task-activities";
 import db from "../../database";
 import {
   activityTable,
@@ -105,6 +105,7 @@ export async function recordTaskMutation(
           newAssigneeId: changes.userId,
           newAssignee: assigneeName,
           isSelfAssigned: userId === changes.userId,
+          oldAssigneeId: before.userId,
         },
       });
     } else {
@@ -113,7 +114,7 @@ export async function recordTaskMutation(
         type: "unassigned",
         userId: userId ?? null,
         content: null,
-        eventData: {},
+        eventData: { oldAssigneeId: before.userId },
       });
     }
   }
@@ -144,7 +145,7 @@ export async function recordTaskMutation(
   }
 
   if (activities.length > 0) {
-    await createActivities(activities, tx);
+    await recordTaskActivities(tx, activities);
   }
 }
 

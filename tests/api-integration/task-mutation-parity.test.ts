@@ -63,6 +63,7 @@ it("full updates store title history, assignment events and reset reminders toge
           newAssigneeId: user.id,
           newAssignee: user.name,
           isSelfAssigned: true,
+          oldAssigneeId: null,
         },
       }),
       expect.objectContaining({
