@@ -10,7 +10,8 @@ export type TaskSortField =
   | "dueDate"
   | "position"
   | "title"
-  | "number";
+  | "number"
+  | "updatedAt";
 
 export type TaskFilters = {
   readonly status?: string | undefined;

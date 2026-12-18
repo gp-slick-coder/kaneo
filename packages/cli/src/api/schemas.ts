@@ -68,6 +68,8 @@ export const BoardTask = Schema.Struct({
   startDate: NullableString,
   dueDate: NullableString,
   createdAt: Schema.String,
+  // Older servers leave it out.
+  updatedAt: Schema.optionalKey(Schema.String),
   assigneeId: NullableString,
   assigneeName: NullableString,
   projectId: Schema.String,
