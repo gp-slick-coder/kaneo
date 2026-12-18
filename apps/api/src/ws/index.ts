@@ -37,6 +37,7 @@ import type {
   UserBroadcastMessage,
 } from "./broadcast-adapter";
 import { InMemoryBroadcastAdapter } from "./in-memory-broadcast-adapter";
+import { keepRefreshHints } from "./keep-refresh-hints";
 import { RedisBroadcastAdapter } from "./redis-broadcast-adapter";
 import { getProjectReadAccess } from "./project-read-access";
 
@@ -936,14 +937,7 @@ export function broadcastToProject(
   const messageKey = `${message.type === "TASKS_REORDERED" ? `${message.type}:${crypto.randomUUID()}` : message.type}:${message.taskId ?? ""}:${message.sourceTaskId ?? ""}:${message.targetTaskId ?? ""}`;
   const previous = projectBroadcastQueues.get(projectId)?.get(messageKey);
   projectBroadcastQueues.get(projectId)?.set(messageKey, {
-    message: {
-      ...message,
-      ...(previous?.message.linksChanged ? { linksChanged: true } : {}),
-      ...(previous?.message.taskTitleChanged ? { taskTitleChanged: true } : {}),
-      ...(previous?.message.customFieldsChanged
-        ? { customFieldsChanged: true }
-        : {}),
-    },
+    message: keepRefreshHints(previous?.message, message),
     excludeInitiatorId,
   });
 

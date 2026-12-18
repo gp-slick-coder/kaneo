@@ -13,6 +13,7 @@ import { patchBoardTask } from "@/lib/patch-board-task";
 import { isPerTaskRelationQuery } from "@/lib/relation-query-keys";
 import { invalidateTaskRelations } from "@/lib/invalidate-task-relations";
 import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
+import { keepRefreshHints } from "./keep-refresh-hints";
 import type { ProjectWithTasks } from "@/types/project";
 import {
   hasSyncTaskSample,
@@ -272,14 +273,10 @@ export function createProjectMessageHandler({
         return;
       }
       const key = `${message.type}:${message.taskId ?? ""}:${message.sourceTaskId ?? ""}:${message.targetTaskId ?? ""}`;
-      const previous = pendingMessages.get(key);
-      // Coalescing keeps the latest message but must not drop a refresh flag.
-      pendingMessages.set(key, {
-        ...message,
-        ...(previous?.linksChanged ? { linksChanged: true } : {}),
-        ...(previous?.taskTitleChanged ? { taskTitleChanged: true } : {}),
-        ...(previous?.customFieldsChanged ? { customFieldsChanged: true } : {}),
-      });
+      pendingMessages.set(
+        key,
+        keepRefreshHints(pendingMessages.get(key), message),
+      );
       return;
     }
     if (message.type === "TASKS_REORDERED") {
