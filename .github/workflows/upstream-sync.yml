@@ -61,6 +61,8 @@ jobs:
 
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Lets .gitattributes keep the fork's own docs (merge=ours).
+          git config merge.ours.driver true
           if git merge --no-ff --no-edit -m "chore: merge upstream main ($sha)" upstream/main; then
             echo "state=merged" >> "$GITHUB_OUTPUT"
           else
