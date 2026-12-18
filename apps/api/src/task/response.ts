@@ -31,6 +31,10 @@ export const taskSchema = z
     dueDate: nullableResponseTimestamp,
     recurrence: z.union([taskRecurrenceSchema, z.null()]).optional(),
     createdAt: responseTimestamp,
+    updatedAt: responseTimestamp.optional().openapi({
+      description:
+        "When the task was last edited. Reordering within a column does not change it.",
+    }),
     customFields: z
       .array(z.object({ fieldId: z.string(), value: z.string() }))
       .optional(),
@@ -112,6 +116,10 @@ export const boardTaskSchema = z
     recurrence: z.union([taskRecurrenceSchema, z.null()]),
     position: z.number().nullable(),
     createdAt: responseTimestamp,
+    updatedAt: responseTimestamp.openapi({
+      description:
+        "When the task was last edited. Reordering within a column does not change it.",
+    }),
     userId: z.string().nullable(),
     assigneeName: z.string().nullable(),
     assigneeId: z.string().nullable(),

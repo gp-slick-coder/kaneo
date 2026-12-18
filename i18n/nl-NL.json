@@ -3644,6 +3644,7 @@
 			"fields": {
 				"position": "Handmatig (positie)",
 				"createdAt": "Aanmaakdatum",
+				"updatedAt": "Laatst bijgewerkt",
 				"priority": "Prioriteit",
 				"dueDate": "Einddatum",
 				"title": "Titel",

@@ -29,6 +29,22 @@ describe("useBoardSort", () => {
     });
   });
 
+  it("restores a persisted last updated sort", async () => {
+    window.localStorage.setItem(
+      storageKey,
+      JSON.stringify({ field: "updatedAt", direction: "desc" }),
+    );
+
+    const { result } = renderHook(() => useBoardSort("project-1"));
+
+    await waitFor(() => {
+      expect(result.current.sort).toEqual({
+        field: "updatedAt",
+        direction: "desc",
+      });
+    });
+  });
+
   it("falls back to the default sort when stored JSON is invalid", async () => {
     window.localStorage.setItem(storageKey, "not-json{");
 

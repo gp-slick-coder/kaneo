@@ -3655,6 +3655,7 @@
 			"fields": {
 				"position": "Manuell (Position)",
 				"createdAt": "Erstellungsdatum",
+				"updatedAt": "Zuletzt aktualisiert",
 				"priority": "Priorität",
 				"dueDate": "Fälligkeitsdatum",
 				"title": "Titel",

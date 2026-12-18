@@ -262,6 +262,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the task was last edited. Reordering within a column does not change it."
+          },
           "userId": {
             "type": [
               "string",
@@ -335,6 +340,7 @@
           "recurrence",
           "position",
           "createdAt",
+          "updatedAt",
           "userId",
           "assigneeName",
           "assigneeId",
@@ -1345,6 +1351,11 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the task was last edited. Reordering within a column does not change it."
           },
           "customFields": {
             "type": "array",
@@ -7468,7 +7479,8 @@
                 "dueDate",
                 "position",
                 "title",
-                "number"
+                "number",
+                "updatedAt"
               ]
             },
             "required": false,
@@ -12813,7 +12825,8 @@
                 "dueDate",
                 "position",
                 "title",
-                "number"
+                "number",
+                "updatedAt"
               ]
             },
             "required": false,

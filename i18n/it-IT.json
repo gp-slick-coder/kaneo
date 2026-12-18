@@ -3713,6 +3713,7 @@
 			"fields": {
 				"position": "Manuale (posizione)",
 				"createdAt": "Data creazione",
+				"updatedAt": "Ultimo aggiornamento",
 				"priority": "Priorità",
 				"dueDate": "Data scadenza",
 				"title": "Titolo",

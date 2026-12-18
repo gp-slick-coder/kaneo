@@ -3655,6 +3655,7 @@
 			"fields": {
 				"position": "Əl ilə (mövqe)",
 				"createdAt": "Yaradılma tarixi",
+				"updatedAt": "Son yenilənmə",
 				"priority": "Prioritet",
 				"dueDate": "Son tarix",
 				"title": "Başlıq",

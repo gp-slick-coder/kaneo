@@ -26,7 +26,13 @@ export function updateBoardTaskCache(
     }
     queryClient.setQueryData<ProjectWithTasks>(queryKey, (board) =>
       board
-        ? (patchBoardTask(board, taskId, { ...fields, projectId }) ?? board)
+        ? (patchBoardTask(board, taskId, {
+            // Callers patch after a successful edit; keep "Last updated"
+            // sorting current until the live update brings the server time.
+            updatedAt: new Date().toISOString(),
+            ...fields,
+            projectId,
+          }) ?? board)
         : board,
     );
   };

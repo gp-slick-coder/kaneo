@@ -3655,6 +3655,7 @@
 			"fields": {
 				"position": "Manuel (konum)",
 				"createdAt": "Oluşturma tarihi",
+				"updatedAt": "Son güncelleme",
 				"priority": "Öncelik",
 				"dueDate": "Bitiş tarihi",
 				"title": "Başlık",

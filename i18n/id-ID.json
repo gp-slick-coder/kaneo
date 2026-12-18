@@ -3597,6 +3597,7 @@
 			"fields": {
 				"position": "Manual (posisi)",
 				"createdAt": "Tanggal dibuat",
+				"updatedAt": "Terakhir diperbarui",
 				"priority": "Prioritas",
 				"dueDate": "Tenggat",
 				"title": "Judul",
