@@ -91,8 +91,20 @@ export type StoredTaskChange = {
   };
 }[TaskChangeType];
 
+// Every task change type, merged or not; a new type fails to compile here
+// until readers recognise it.
+const TASK_CHANGE_TYPES = {
+  title_changed: true,
+  status_changed: true,
+  priority_changed: true,
+  due_date_changed: true,
+  assignee_changed: true,
+  unassigned: true,
+  moved: true,
+} as const satisfies Record<TaskChangeType, true>;
+
 function isTaskChangeType(type: string): type is TaskChangeType {
-  return type === "moved" || Object.hasOwn(MERGEABLE_TASK_CHANGES, type);
+  return Object.hasOwn(TASK_CHANGE_TYPES, type);
 }
 
 /**
