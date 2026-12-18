@@ -2,3 +2,9 @@
 # trailing carriage return to commitlint and every commit fails on Unix.
 .husky/* text eol=lf
 apps/docs/openapi.json text eol=lf
+
+# Fork-specific docs: keep our version when upstream changes them. The merge
+# driver is enabled with `git config merge.ours.driver true` (see CONTRIBUTING.md).
+CONTRIBUTING.md merge=ours
+AI_POLICY.md merge=ours
+.github/PULL_REQUEST_TEMPLATE.md merge=ours
