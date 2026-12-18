@@ -210,7 +210,8 @@ async function moveProject(
       if (unassigned.length > 0) {
         // Predicated on the assignees rather than the task ids: the member set
         // is bounded by workspace size, while the task list isn't, and Postgres
-        // caps a statement at 65535 bind parameters.
+        // caps a statement at 65535 bind parameters. Automatic cleanup, not an
+        // edit: deliberately keeps "Last updated".
         await tx
           .update(taskTable)
           .set({ userId: null })

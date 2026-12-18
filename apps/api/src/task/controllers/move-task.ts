@@ -186,6 +186,8 @@ async function moveTask({
         )
       ).has(assigneeId)
     ) {
+      // Part of the move, which already counted as an update; deliberately
+      // not wrapped in touchWhenChanged.
       const [unassignedTask] = await tx
         .update(taskTable)
         .set({ userId: null })

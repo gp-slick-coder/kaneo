@@ -127,30 +127,6 @@ async function setCustomFieldValue(
   }
 
   const hidden = readHiddenOptions(field.hiddenOptions, options);
-  if (isChoiceType(field.type) && hidden.length > 0) {
-    const [current] = await db
-      .select({ value: customFieldValueTable.value })
-      .from(customFieldValueTable)
-      .where(
-        and(
-          eq(customFieldValueTable.taskId, taskId),
-          eq(customFieldValueTable.fieldId, fieldId),
-        ),
-      )
-      .limit(1);
-    if (
-      findNewHiddenPicks(
-        normalizedValue,
-        current?.value ?? null,
-        field.type,
-        hidden,
-      ).length > 0
-    ) {
-      throw new HTTPException(400, {
-        message: "Hidden options can't be selected",
-      });
-    }
-  }
 
   return db.transaction(async (tx) => {
     const [current] = await tx
@@ -163,6 +139,20 @@ async function setCustomFieldValue(
         ),
       )
       .for("update");
+    if (
+      isChoiceType(field.type) &&
+      hidden.length > 0 &&
+      findNewHiddenPicks(
+        normalizedValue,
+        current?.value ?? null,
+        field.type,
+        hidden,
+      ).length > 0
+    ) {
+      throw new HTTPException(400, {
+        message: "Hidden options can't be selected",
+      });
+    }
     const [result] = await tx
       .insert(customFieldValueTable)
       .values({
