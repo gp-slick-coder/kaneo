@@ -22,6 +22,7 @@ import {
   repoOwnerLogin,
 } from "../services/integration-lookup";
 import { baseUrlFromRepositoryHtmlUrl } from "../utils/webhook-repo";
+import { touchWhenChanged } from "../../../task/touch-when-changed";
 
 type IssueEditedPayload = {
   action: string;
@@ -199,7 +200,7 @@ export async function handleGiteaIssueEdited(
             if (Object.keys(updateData).length > 0) {
               await db
                 .update(taskTable)
-                .set(updateData)
+                .set(touchWhenChanged(updateData))
                 .where(linkedTaskScope(task.id, integration.projectId));
 
               await updateExternalLink(

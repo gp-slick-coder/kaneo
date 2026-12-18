@@ -724,9 +724,10 @@ export const taskTable = pgTable(
     createdAt: timestamp("created_at", { mode: "date" })
       .default(utcNow)
       .notNull(),
+    // Not bumped on every write: only changes people care about move a task
+    // up in "Last updated". Use touchWhenChanged in task writes that count.
     updatedAt: timestamp("updated_at", { mode: "date" })
       .default(utcNow)
-      .$onUpdate(() => new Date())
       .notNull(),
   },
   (table) => [

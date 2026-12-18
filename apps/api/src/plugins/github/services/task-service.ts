@@ -13,6 +13,7 @@ import { extractTaskLinks } from "../utils/task-references";
 import type { IntegrationDatabase } from "./integration-task-scope";
 import { activeIntegrationCondition } from "../../active-integration-condition";
 import { recordTaskMutation } from "../../../task/controllers/task-mutation-effects";
+import { touchWhenChanged } from "../../../task/touch-when-changed";
 
 export type TaskRow = InferSelectModel<typeof taskTable>;
 
@@ -98,7 +99,7 @@ export async function updateTaskStatus(
   ): Promise<UpdateTaskStatusResult> => {
     const [after] = await executor
       .update(taskTable)
-      .set({ status: newStatus, columnId })
+      .set(touchWhenChanged({ status: newStatus, columnId }))
       .where(
         and(eq(taskTable.id, taskId), eq(taskTable.projectId, task.projectId)),
       )

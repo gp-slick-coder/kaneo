@@ -7,6 +7,7 @@ import {
 } from "../../database/schema";
 import { recordTaskMutation } from "../../task/controllers/task-mutation-effects";
 import type { TangledTransaction, TangledConnection } from "./connection";
+import { touchWhenChanged } from "../../task/touch-when-changed";
 
 type StatusChange = {
   taskId: string;
@@ -73,7 +74,7 @@ export async function applyTangledWorkflow(
       ? [task]
       : await tx
           .update(taskTable)
-          .set({ status: rule.slug, columnId: rule.id })
+          .set(touchWhenChanged({ status: rule.slug, columnId: rule.id }))
           .where(
             and(
               eq(taskTable.id, task.id),

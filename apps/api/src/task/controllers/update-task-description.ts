@@ -6,6 +6,7 @@ import {
   publishTaskMutation,
   recordTaskMutation,
 } from "./task-mutation-effects";
+import { touchWhenChanged } from "../touch-when-changed";
 
 async function updateTaskDescription({
   id,
@@ -23,7 +24,7 @@ async function updateTaskDescription({
   } = await withLockedTask(id, async (tx, before) => {
     const [updatedTask] = await tx
       .update(taskTable)
-      .set({ description })
+      .set(touchWhenChanged({ description }))
       .where(eq(taskTable.id, id))
       .returning();
 

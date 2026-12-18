@@ -18,6 +18,7 @@ import { assertProjectAccess } from "../../project-access/assert-project-access"
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { nextTaskPosition } from "./next-task-position";
+import { touchWhenChanged } from "../touch-when-changed";
 
 function isSameProjectMove(
   sourceProjectId: string,
@@ -150,13 +151,15 @@ async function moveTask({
 
     const [updatedTask] = await tx
       .update(taskTable)
-      .set({
-        projectId: destinationProjectId,
-        status: resolvedColumn.slug,
-        columnId: resolvedColumn.id,
-        number: nextTaskNumber,
-        position: nextPosition,
-      })
+      .set(
+        touchWhenChanged({
+          projectId: destinationProjectId,
+          status: resolvedColumn.slug,
+          columnId: resolvedColumn.id,
+          number: nextTaskNumber,
+          position: nextPosition,
+        }),
+      )
       .where(
         and(
           eq(taskTable.id, taskId),

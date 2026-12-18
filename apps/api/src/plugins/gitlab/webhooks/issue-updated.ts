@@ -36,6 +36,7 @@ import { labelColor, labelTitles } from "../utils/payload";
 import { isSystemLabelName } from "../utils/system-labels";
 import { gitlabActor } from "../utils/webhook-actor";
 import { baseUrlFromProjectWebUrl } from "../utils/webhook-project";
+import { touchWhenChanged } from "../../../task/touch-when-changed";
 
 // Edits and label changes arrive together as one "update" action.
 type IssueUpdatedPayload = {
@@ -254,7 +255,7 @@ export async function handleGitlabIssueUpdated(
             if (Object.keys(updateData).length > 0) {
               await db
                 .update(taskTable)
-                .set(updateData)
+                .set(touchWhenChanged(updateData))
                 .where(linkedTaskScope(task.id, integration.projectId));
 
               metadata = { ...metadata, lastSync };
@@ -298,7 +299,7 @@ export async function handleGitlabIssueUpdated(
           if (priority && labelChanges.priorityChanged) {
             await db
               .update(taskTable)
-              .set({ priority })
+              .set(touchWhenChanged({ priority }))
               .where(linkedTaskScope(task.id, integration.projectId));
           }
 

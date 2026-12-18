@@ -32,6 +32,7 @@ import {
 } from "./lock-confirmed-column";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
 import { assertValidPriority } from "../validate-task-fields";
+import { touchWhenChanged } from "../touch-when-changed";
 
 type BulkOperation =
   | "updateStatus"
@@ -190,10 +191,12 @@ async function bulkUpdateTasks({
             .map((task) => task.id);
           const changed = await tx
             .update(taskTable)
-            .set({
-              status: value,
-              columnId: destinations.get(projectId) ?? null,
-            })
+            .set(
+              touchWhenChanged({
+                status: value,
+                columnId: destinations.get(projectId) ?? null,
+              }),
+            )
             .where(
               and(
                 sql`${taskTable.id} = ANY(${sql.param(projectTaskIds)}::text[])`,
@@ -289,7 +292,7 @@ async function bulkUpdateTasks({
           });
         await tx
           .update(taskTable)
-          .set({ priority: value })
+          .set(touchWhenChanged({ priority: value }))
           .where(inArray(taskTable.id, foundIds));
         const priorityActivities = locked.flatMap((task) =>
           task.priority !== value
@@ -364,7 +367,7 @@ async function bulkUpdateTasks({
           });
         await tx
           .update(taskTable)
-          .set({ userId: assigneeId })
+          .set(touchWhenChanged({ userId: assigneeId }))
           .where(inArray(taskTable.id, foundIds));
         const assigneeActivities = locked.flatMap((task) => {
           if (task.userId === assigneeId) return [];
@@ -565,14 +568,16 @@ async function bulkUpdateTasks({
             .where(inArray(taskReminderSentTable.taskId, changedIds));
         const updatedTasks = await tx
           .update(taskTable)
-          .set({
-            // All rows passed the calendar check above. Only clamp the rows
-            // that start later on the selected day. Clearing stays null.
-            dueDate:
-              parsedDate && dueDateTimeZone
-                ? sql`greatest(${taskTable.startDate}, ${sql.param(parsedDate, taskTable.dueDate)}::timestamp)`
-                : parsedDate,
-          })
+          .set(
+            touchWhenChanged({
+              // All rows passed the calendar check above. Only clamp the rows
+              // that start later on the selected day. Clearing stays null.
+              dueDate:
+                parsedDate && dueDateTimeZone
+                  ? sql`greatest(${taskTable.startDate}, ${sql.param(parsedDate, taskTable.dueDate)}::timestamp)`
+                  : parsedDate,
+            }),
+          )
           .where(inArray(taskTable.id, foundIds))
           .returning({
             id: taskTable.id,
