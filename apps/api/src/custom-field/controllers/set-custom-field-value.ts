@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 
 import db from "../../database";
+import { publishEvent } from "../../events";
 import {
   customFieldDefinitionTable,
   customFieldValueTable,
@@ -14,6 +15,7 @@ import {
   readHiddenOptions,
   readOptions,
 } from "../choice-options";
+import { touchedNow } from "../../task/touch-when-changed";
 
 function isMultiselectEmpty(value: string): boolean {
   if (!value || value.trim().length === 0) return true;
@@ -126,8 +128,9 @@ async function setCustomFieldValue(
   }
 
   const hidden = readHiddenOptions(field.hiddenOptions, options);
-  if (isChoiceType(field.type) && hidden.length > 0) {
-    const [current] = await db
+
+  const { result, changed } = await db.transaction(async (tx) => {
+    const [current] = await tx
       .select({ value: customFieldValueTable.value })
       .from(customFieldValueTable)
       .where(
@@ -136,8 +139,10 @@ async function setCustomFieldValue(
           eq(customFieldValueTable.fieldId, fieldId),
         ),
       )
-      .limit(1);
+      .for("update");
     if (
+      isChoiceType(field.type) &&
+      hidden.length > 0 &&
       findNewHiddenPicks(
         normalizedValue,
         current?.value ?? null,
@@ -149,22 +154,39 @@ async function setCustomFieldValue(
         message: "Hidden options can't be selected",
       });
     }
-  }
+    const [result] = await tx
+      .insert(customFieldValueTable)
+      .values({
+        taskId,
+        fieldId,
+        value: normalizedValue,
+      })
+      .onConflictDoUpdate({
+        target: [customFieldValueTable.taskId, customFieldValueTable.fieldId],
+        set: {
+          value: sql`excluded.value`,
+        },
+      })
+      .returning();
 
-  const [result] = await db
-    .insert(customFieldValueTable)
-    .values({
+    // Custom field edits count as task updates for "Last updated".
+    const changed = (current?.value ?? "") !== normalizedValue;
+    if (changed)
+      await tx
+        .update(taskTable)
+        .set(touchedNow)
+        .where(eq(taskTable.id, taskId));
+
+    return { result, changed };
+  });
+
+  // Project viewers refetch the values themselves; the event carries none.
+  if (changed)
+    await publishEvent("task.custom_field_changed", {
       taskId,
+      projectId: task.projectId,
       fieldId,
-      value: normalizedValue,
-    })
-    .onConflictDoUpdate({
-      target: [customFieldValueTable.taskId, customFieldValueTable.fieldId],
-      set: {
-        value: sql`excluded.value`,
-      },
-    })
-    .returning();
+    });
 
   return result;
 }

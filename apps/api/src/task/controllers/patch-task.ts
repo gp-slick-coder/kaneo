@@ -18,6 +18,7 @@ import {
   publishTaskMutation,
   recordTaskMutation,
 } from "./task-mutation-effects";
+import { touchWhenChanged } from "../touch-when-changed";
 
 function parseDate(value: string | null | undefined, field: string) {
   return typeof value === "string" ? validateAndParseDate(value, field) : value;
@@ -99,7 +100,7 @@ export async function patchTask(
 
     const [after] = await tx
       .update(taskTable)
-      .set(changes)
+      .set(touchWhenChanged(changes))
       .where(eq(taskTable.id, id))
       .returning(columns);
     if (!after)

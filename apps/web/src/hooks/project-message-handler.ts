@@ -13,6 +13,7 @@ import { patchBoardTask } from "@/lib/patch-board-task";
 import { isPerTaskRelationQuery } from "@/lib/relation-query-keys";
 import { invalidateTaskRelations } from "@/lib/invalidate-task-relations";
 import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
+import { keepRefreshHints } from "./keep-refresh-hints";
 import type { ProjectWithTasks } from "@/types/project";
 import {
   hasSyncTaskSample,
@@ -94,6 +95,13 @@ export function createProjectMessageHandler({
     if (message.type === "TASK_LABEL_UPDATED") {
       queryClient.invalidateQueries({
         queryKey: ["labels", message.taskId],
+      });
+    }
+
+    if (message.customFieldsChanged && message.taskId) {
+      invalidateProjectFieldValues(queryClient, projectId);
+      queryClient.invalidateQueries({
+        queryKey: ["custom-field-values", message.taskId],
       });
     }
 
@@ -264,9 +272,10 @@ export function createProjectMessageHandler({
         }
         return;
       }
+      const key = `${message.type}:${message.taskId ?? ""}:${message.sourceTaskId ?? ""}:${message.targetTaskId ?? ""}`;
       pendingMessages.set(
-        `${message.type}:${message.taskId ?? ""}:${message.sourceTaskId ?? ""}:${message.targetTaskId ?? ""}`,
-        message,
+        key,
+        keepRefreshHints(pendingMessages.get(key), message),
       );
       return;
     }

@@ -1,21 +1,25 @@
 import { findAccessibleProjects } from "../project-access/find-accessible-projects";
+import {
+  readTaskChange,
+  type TaskChangeEventData,
+} from "./task-change-activity";
 
-type MoveData = Record<string, unknown>;
+type MoveData = Partial<TaskChangeEventData["moved"]>;
 
 function moveData(row: { type: string; eventData: unknown }) {
-  return row.type === "moved" &&
-    row.eventData &&
-    typeof row.eventData === "object" &&
-    !Array.isArray(row.eventData)
-    ? (row.eventData as MoveData)
-    : null;
+  const change = readTaskChange(row);
+  return change?.type === "moved" ? change.eventData : null;
 }
 
-function redactSide(data: MoveData, side: "from" | "to", hidden: Set<string>) {
-  const projectId = data[`${side}ProjectId`];
-  return typeof projectId === "string" && hidden.has(projectId)
-    ? { [`${side}ProjectId`]: null, [`${side}ProjectName`]: null }
-    : {};
+function redactHiddenProjects(data: MoveData, hidden: Set<string>) {
+  return {
+    ...(typeof data.fromProjectId === "string" && hidden.has(data.fromProjectId)
+      ? { fromProjectId: null, fromProjectName: null }
+      : {}),
+    ...(typeof data.toProjectId === "string" && hidden.has(data.toProjectId)
+      ? { toProjectId: null, toProjectName: null }
+      : {}),
+  };
 }
 
 export async function redactInaccessibleMoves<
@@ -40,11 +44,7 @@ export async function redactInaccessibleMoves<
     if (!data) return row;
     return {
       ...row,
-      eventData: {
-        ...data,
-        ...redactSide(data, "from", hidden),
-        ...redactSide(data, "to", hidden),
-      },
+      eventData: { ...data, ...redactHiddenProjects(data, hidden) },
     };
   });
 }

@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNotNull, max, notInArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import createActivities from "../../activity/controllers/create-activities";
+import { taskChangeActivity } from "../../activity/task-change-activity";
 import db from "../../database";
 import {
   assetTable,
@@ -209,7 +210,8 @@ async function moveProject(
       if (unassigned.length > 0) {
         // Predicated on the assignees rather than the task ids: the member set
         // is bounded by workspace size, while the task list isn't, and Postgres
-        // caps a statement at 65535 bind parameters.
+        // caps a statement at 65535 bind parameters. Automatic cleanup, not an
+        // edit: deliberately keeps "Last updated".
         await tx
           .update(taskTable)
           .set({ userId: null })
@@ -271,13 +273,13 @@ async function moveProject(
 
     // Keep history atomic with the move while bounding each insert's size.
     await createActivities(
-      unassigned.map((task) => ({
-        taskId: task.id,
-        type: "unassigned",
-        userId: currentUserId,
-        content: null,
-        eventData: {},
-      })),
+      unassigned.map((task) =>
+        taskChangeActivity(
+          { taskId: task.id, userId: currentUserId },
+          "unassigned",
+          {},
+        ),
+      ),
       tx,
     );
 

@@ -6,6 +6,7 @@ import {
   publishTaskMutation,
   recordTaskMutation,
 } from "./task-mutation-effects";
+import { touchWhenChanged } from "../touch-when-changed";
 
 async function updateTaskPriority({
   id,
@@ -23,7 +24,7 @@ async function updateTaskPriority({
   } = await withLockedTask(id, async (tx, existingTask) => {
     const [updatedTask] = await tx
       .update(taskTable)
-      .set({ priority })
+      .set(touchWhenChanged({ priority }))
       .where(eq(taskTable.id, id))
       .returning();
 

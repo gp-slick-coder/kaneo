@@ -15,6 +15,7 @@ import { withSyncLease } from "./lease";
 import { SyncLeaseBusyError } from "./lease-busy-error";
 import { providerIssue } from "./provider-issue";
 import { isTransientProviderError } from "./transient-provider-error";
+import { touchWhenChanged } from "../../task/touch-when-changed";
 
 // GitHub counts deliveries slower than 10s as failed; replay takes the rest.
 const BUDGET_MS = 8_000;
@@ -93,7 +94,7 @@ async function applyLabelFields(
       if (priority) {
         await tx
           .update(taskTable)
-          .set({ priority })
+          .set(touchWhenChanged({ priority }))
           .where(linkedTaskScope(link.taskId, integration.projectId));
         afterCommit(() =>
           publishEvent("task.updated", {

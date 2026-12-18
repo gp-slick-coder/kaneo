@@ -724,9 +724,12 @@ export const taskTable = pgTable(
     createdAt: timestamp("created_at", { mode: "date" })
       .default(utcNow)
       .notNull(),
+    // Not bumped on every write: only changes people care about move a task
+    // up in "Last updated". Task writes that count wrap their SET in
+    // touchWhenChanged; system writes leave it out and say why at the call
+    // site.
     updatedAt: timestamp("updated_at", { mode: "date" })
       .default(utcNow)
-      .$onUpdate(() => new Date())
       .notNull(),
   },
   (table) => [
@@ -887,7 +890,14 @@ export const activityTable = pgTable(
     externalUrl: text("external_url"),
   },
   (table) => [
-    index("activity_task_id_idx").on(table.taskId),
+    // Serves a task's history newest first and the latest-entry lookup when
+    // merging; its leading column also covers plain task_id filters. NULLS
+    // FIRST matches the default order of `desc()` in those queries.
+    index("activity_task_created_at_idx").on(
+      table.taskId,
+      table.createdAt.desc().nullsFirst(),
+      table.id.desc().nullsFirst(),
+    ),
     index("activity_userId_idx").on(table.userId),
     index("activity_createdAt_idx").on(table.createdAt),
     unique("activity_task_external_source_external_url_unique").on(

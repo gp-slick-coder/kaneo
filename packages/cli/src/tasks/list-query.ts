@@ -3,28 +3,7 @@ import type { BoardTask } from "../api/schemas.js";
 import { InvalidArgument } from "../errors/errors.js";
 import type { BoardColumnSummary, TaskSortField } from "./load-board.js";
 import { parseDateInput } from "./parse-date.js";
-
-export const SORT_FIELDS = [
-  "created",
-  "priority",
-  "due",
-  "position",
-  "title",
-  "number",
-] as const;
-export type SortField = (typeof SORT_FIELDS)[number];
-
-export const SORT_ORDERS = ["asc", "desc"] as const;
-export type SortOrder = (typeof SORT_ORDERS)[number];
-
-const API_SORT: Readonly<Record<SortField, TaskSortField>> = {
-  created: "createdAt",
-  priority: "priority",
-  due: "dueDate",
-  position: "position",
-  title: "title",
-  number: "number",
-};
+import { API_SORT, type SortField, type SortOrder } from "./sort-fields.js";
 
 export type TaskSort = {
   readonly sortBy: TaskSortField;
@@ -41,12 +20,14 @@ export function toTaskSort(
       : Result.fail(
           new InvalidArgument({
             message: "--order needs --sort.",
-            hint: "Pass --sort created, priority, due, position, title or number.",
+            hint: "Pass --sort created, updated, priority, due, position, title or number.",
           }),
         );
   }
   const fallback: SortOrder =
-    field === "priority" || field === "created" ? "desc" : "asc";
+    field === "priority" || field === "created" || field === "updated"
+      ? "desc"
+      : "asc";
   return Result.succeed({
     sortBy: API_SORT[field],
     sortOrder: order ?? fallback,
@@ -149,6 +130,8 @@ function sortKey(
       return task.dueDate ? new Date(task.dueDate).getTime() : null;
     case "createdAt":
       return new Date(task.createdAt).getTime();
+    case "updatedAt":
+      return task.updatedAt ? new Date(task.updatedAt).getTime() : null;
     case "title":
       return task.title.toLowerCase();
     case "number":

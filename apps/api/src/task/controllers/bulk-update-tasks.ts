@@ -12,6 +12,10 @@ import {
   workspaceUserTable,
 } from "../../database/schema";
 import createActivities from "../../activity/controllers/create-activities";
+import {
+  dueDateValue,
+  taskChangeActivity,
+} from "../../activity/task-change-activity";
 import { validateAndParseDate } from "../../utils/validate-dates";
 import { dueDateResolver } from "./resolve-due-date";
 import { publishEvent } from "../../events";
@@ -28,6 +32,7 @@ import {
 } from "./lock-confirmed-column";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
 import { assertValidPriority } from "../validate-task-fields";
+import { touchWhenChanged } from "../touch-when-changed";
 
 type BulkOperation =
   | "updateStatus"
@@ -186,10 +191,12 @@ async function bulkUpdateTasks({
             .map((task) => task.id);
           const changed = await tx
             .update(taskTable)
-            .set({
-              status: value,
-              columnId: destinations.get(projectId) ?? null,
-            })
+            .set(
+              touchWhenChanged({
+                status: value,
+                columnId: destinations.get(projectId) ?? null,
+              }),
+            )
             .where(
               and(
                 sql`${taskTable.id} = ANY(${sql.param(projectTaskIds)}::text[])`,
@@ -211,16 +218,11 @@ async function bulkUpdateTasks({
             const prior = beforeById.get(updatedTask.id)!;
             return prior.status !== updatedTask.status
               ? [
-                  {
-                    taskId: updatedTask.id,
-                    type: "status_changed",
-                    userId,
-                    content: null,
-                    eventData: {
-                      oldStatus: prior.status,
-                      newStatus: updatedTask.status,
-                    },
-                  },
+                  taskChangeActivity(
+                    { taskId: updatedTask.id, userId },
+                    "status_changed",
+                    { oldStatus: prior.status, newStatus: updatedTask.status },
+                  ),
                 ]
               : [];
           });
@@ -290,21 +292,16 @@ async function bulkUpdateTasks({
           });
         await tx
           .update(taskTable)
-          .set({ priority: value })
+          .set(touchWhenChanged({ priority: value }))
           .where(inArray(taskTable.id, foundIds));
         const priorityActivities = locked.flatMap((task) =>
           task.priority !== value
             ? [
-                {
-                  taskId: task.id,
-                  type: "priority_changed",
-                  userId,
-                  content: null,
-                  eventData: {
-                    oldPriority: task.priority,
-                    newPriority: value,
-                  },
-                },
+                taskChangeActivity(
+                  { taskId: task.id, userId },
+                  "priority_changed",
+                  { oldPriority: task.priority, newPriority: value },
+                ),
               ]
             : [],
         );
@@ -370,30 +367,25 @@ async function bulkUpdateTasks({
           });
         await tx
           .update(taskTable)
-          .set({ userId: assigneeId })
+          .set(touchWhenChanged({ userId: assigneeId }))
           .where(inArray(taskTable.id, foundIds));
         const assigneeActivities = locked.flatMap((task) => {
           if (task.userId === assigneeId) return [];
           return [
             assigneeId
-              ? {
-                  taskId: task.id,
-                  type: "assignee_changed",
-                  userId,
-                  content: null,
-                  eventData: {
+              ? taskChangeActivity(
+                  { taskId: task.id, userId },
+                  "assignee_changed",
+                  {
                     newAssigneeId: assigneeId,
                     newAssignee: assignee?.name ?? undefined,
                     isSelfAssigned: userId === assigneeId,
+                    oldAssigneeId: task.userId,
                   },
-                }
-              : {
-                  taskId: task.id,
-                  type: "unassigned",
-                  userId,
-                  content: null,
-                  eventData: {},
-                },
+                )
+              : taskChangeActivity({ taskId: task.id, userId }, "unassigned", {
+                  oldAssigneeId: task.userId,
+                }),
           ];
         });
         if (assigneeActivities.length > 0) {
@@ -576,14 +568,16 @@ async function bulkUpdateTasks({
             .where(inArray(taskReminderSentTable.taskId, changedIds));
         const updatedTasks = await tx
           .update(taskTable)
-          .set({
-            // All rows passed the calendar check above. Only clamp the rows
-            // that start later on the selected day. Clearing stays null.
-            dueDate:
-              parsedDate && dueDateTimeZone
-                ? sql`greatest(${taskTable.startDate}, ${sql.param(parsedDate, taskTable.dueDate)}::timestamp)`
-                : parsedDate,
-          })
+          .set(
+            touchWhenChanged({
+              // All rows passed the calendar check above. Only clamp the rows
+              // that start later on the selected day. Clearing stays null.
+              dueDate:
+                parsedDate && dueDateTimeZone
+                  ? sql`greatest(${taskTable.startDate}, ${sql.param(parsedDate, taskTable.dueDate)}::timestamp)`
+                  : parsedDate,
+            }),
+          )
           .where(inArray(taskTable.id, foundIds))
           .returning({
             id: taskTable.id,
@@ -597,22 +591,14 @@ async function bulkUpdateTasks({
             return [];
           }
           return [
-            {
-              taskId: updatedTask.id,
-              type: "due_date_changed",
-              userId,
-              content: null,
-              eventData: {
-                oldDueDate:
-                  prior.dueDate instanceof Date
-                    ? prior.dueDate.toISOString()
-                    : (prior.dueDate ?? null),
-                newDueDate:
-                  updatedTask.dueDate instanceof Date
-                    ? updatedTask.dueDate.toISOString()
-                    : (updatedTask.dueDate ?? null),
+            taskChangeActivity(
+              { taskId: updatedTask.id, userId },
+              "due_date_changed",
+              {
+                oldDueDate: dueDateValue(prior.dueDate),
+                newDueDate: dueDateValue(updatedTask.dueDate),
               },
-            },
+            ),
           ];
         });
         if (dueDateActivities.length > 0) {

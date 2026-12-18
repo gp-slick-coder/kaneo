@@ -655,6 +655,59 @@ it("refreshes task link details when a project event explicitly changes links", 
   );
 });
 
+it("refreshes custom field values only when a task's fields changed", async () => {
+  mocks.getTask.mockReset().mockResolvedValue({ id: "a", projectId: "p" });
+  renderHook(() => useProjectWebSocket("p"));
+  Socket.current.message("TASK_UPDATED", { taskId: "a" });
+  await vi.waitFor(() =>
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["task", "a"],
+    }),
+  );
+  expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
+    queryKey: ["custom-field-values", "a"],
+  });
+
+  Socket.current.message("TASK_UPDATED", {
+    taskId: "a",
+    customFieldsChanged: true,
+  });
+  await vi.waitFor(() => {
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["custom-field-values", "a"],
+    });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["custom-field-values", "p"],
+    });
+  });
+});
+
+it("keeps a custom field refresh when a later edit coalesces with it during a board load", async () => {
+  mocks.client.getQueryState.mockReturnValue({ fetchStatus: "fetching" });
+  renderHook(() => useProjectWebSocket("p"));
+  Socket.current.message("TASK_UPDATED", {
+    taskId: "a",
+    customFieldsChanged: true,
+  });
+  Socket.current.message("TASK_UPDATED", { taskId: "a" });
+  expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
+    queryKey: ["custom-field-values", "a"],
+  });
+
+  mocks.client.getQueryState.mockReturnValue({ fetchStatus: "idle" });
+  const listener = mocks.subscribe.mock.calls.at(-1)?.[0] as (event: {
+    query: { queryKey: unknown[]; state: { fetchStatus: string } };
+  }) => void;
+  listener({
+    query: { queryKey: ["tasks", "p"], state: { fetchStatus: "idle" } },
+  });
+  await vi.waitFor(() =>
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["custom-field-values", "a"],
+    }),
+  );
+});
+
 it.each([
   "PROJECT_UPDATED",
   "TASK_LABEL_UPDATED",

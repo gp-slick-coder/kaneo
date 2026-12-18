@@ -66,6 +66,7 @@ import {
   importProgress,
   initialImportState,
 } from "../import-state";
+import { touchWhenChanged } from "../../task/touch-when-changed";
 
 type ImportEvent = "task.updated" | "task.labels_updated" | "comment.updated";
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -499,12 +500,14 @@ async function applyPage(
     if (priority || status)
       await tx
         .update(taskTable)
-        .set({
-          ...(priority ? { priority } : {}),
-          ...(status
-            ? await resolveImportedStatus(tx, project.id, status, task.status)
-            : {}),
-        })
+        .set(
+          touchWhenChanged({
+            ...(priority ? { priority } : {}),
+            ...(status
+              ? await resolveImportedStatus(tx, project.id, status, task.status)
+              : {}),
+          }),
+        )
         .where(
           and(eq(taskTable.id, task.id), eq(taskTable.projectId, project.id)),
         );
@@ -602,12 +605,14 @@ async function importIssue(
     );
     const [updated] = await tx
       .update(taskTable)
-      .set({
-        title: issue.title,
-        description,
-        ...(await resolveImportedStatus(tx, projectId, status, task.status)),
-        ...(priority ? { priority } : {}),
-      })
+      .set(
+        touchWhenChanged({
+          title: issue.title,
+          description,
+          ...(await resolveImportedStatus(tx, projectId, status, task.status)),
+          ...(priority ? { priority } : {}),
+        }),
+      )
       .where(and(eq(taskTable.id, task.id), eq(taskTable.projectId, projectId)))
       .returning({ id: taskTable.id });
     return updated

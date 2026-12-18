@@ -14,13 +14,15 @@ import {
   dueBound,
   filterTasks,
   needsClientFilter,
+  sortTasks,
+  toTaskSort,
+} from "../../tasks/list-query.js";
+import {
   SORT_FIELDS,
   SORT_ORDERS,
   type SortField,
   type SortOrder,
-  sortTasks,
-  toTaskSort,
-} from "../../tasks/list-query.js";
+} from "../../tasks/sort-fields.js";
 import { loadBoard } from "../../tasks/load-board.js";
 import { renderTaskList } from "../../tasks/render-task-list.js";
 import { toTaskJson } from "../../tasks/task-json.js";
@@ -170,13 +172,13 @@ export const taskList = Command.make(
     ),
     sort: Flag.Literals("sort", SORT_FIELDS).pipe(
       Flag.withDescription(
-        "Sort by created, priority, due, position, title or number",
+        "Sort by created, updated, priority, due, position, title or number",
       ),
       Flag.optional,
     ),
     order: Flag.Literals("order", SORT_ORDERS).pipe(
       Flag.withDescription(
-        "Sort order (default: desc for created and priority, asc otherwise)",
+        "Sort order (default: desc for created, updated and priority, asc otherwise)",
       ),
       Flag.optional,
     ),

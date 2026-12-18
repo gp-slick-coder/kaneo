@@ -5,6 +5,7 @@ import { taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import type { TaskRecurrence } from "../recurrence/schema";
 import { taskIsCompleted } from "../task-is-completed";
+import { touchWhenChanged } from "../touch-when-changed";
 
 async function updateTaskRecurrence({
   id,
@@ -20,7 +21,7 @@ async function updateTaskRecurrence({
   // check runs in the update and rechecks the row once a claim releases it.
   const [task] = await db
     .update(taskTable)
-    .set({ recurrence })
+    .set(touchWhenChanged({ recurrence }))
     .where(
       and(
         eq(taskTable.id, id),

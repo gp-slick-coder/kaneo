@@ -1,46 +1,44 @@
-type EventData = Record<string, unknown>;
+import {
+  MERGEABLE_TASK_CHANGES,
+  readTaskChange,
+  type TaskChangeEventData,
+} from "./task-change-activity";
 
 export type MergeableActivity = {
   type: string;
   eventData?: unknown;
 };
 
-// Assigning and unassigning are the same kind of change, so they merge.
-const KIND_BY_TYPE: Record<string, string> = {
-  title_changed: "title",
-  status_changed: "status",
-  priority_changed: "priority",
-  due_date_changed: "dueDate",
-  assignee_changed: "assignee",
-  unassigned: "assignee",
-};
-
-const FROM_TO: Record<string, [from: string, to: string]> = {
-  title: ["oldTitle", "newTitle"],
-  status: ["oldStatus", "newStatus"],
-  priority: ["oldPriority", "newPriority"],
-  dueDate: ["oldDueDate", "newDueDate"],
-};
-
-export function activityKind(type: string) {
-  return KIND_BY_TYPE[type];
+function mergeable(type: string) {
+  return Object.hasOwn(MERGEABLE_TASK_CHANGES, type)
+    ? MERGEABLE_TASK_CHANGES[type as keyof typeof MERGEABLE_TASK_CHANGES]
+    : undefined;
 }
 
-function data(activity: MergeableActivity): EventData {
-  const value = activity.eventData;
-  return value && typeof value === "object" ? (value as EventData) : {};
+export function activityKind(type: string): string | undefined {
+  return mergeable(type)?.kind;
+}
+
+// Read by the field names in MERGEABLE_TASK_CHANGES, which are checked
+// against the written shapes.
+function data(activity: MergeableActivity): Record<string, unknown> {
+  return readTaskChange(activity)?.eventData ?? {};
+}
+
+function assigneeData(
+  activity: MergeableActivity,
+): Partial<TaskChangeEventData["assignee_changed"]> {
+  const change = readTaskChange(activity);
+  return change?.type === "assignee_changed" || change?.type === "unassigned"
+    ? change.eventData
+    : {};
 }
 
 // The fields an entry must carry for merging to be safe. Anything else, such
 // as entries from before merging existed or unassignments the system makes
 // when someone loses project access (written as `{}`), stays a separate entry.
-function requiredFields(type: string) {
-  const kind = activityKind(type);
-  if (kind === "assignee")
-    return type === "unassigned"
-      ? ["oldAssigneeId"]
-      : ["oldAssigneeId", "newAssigneeId"];
-  return kind ? FROM_TO[kind] : undefined;
+function requiredFields(type: string): readonly string[] | undefined {
+  return mergeable(type)?.fields;
 }
 
 /** Whether `next` can be folded into `previous`. */
@@ -63,11 +61,10 @@ export function mergeActivity(
   next: MergeableActivity,
 ): MergeableActivity | null {
   const kind = activityKind(next.type);
-  const before = data(previous);
-  const after = data(next);
 
   if (kind === "assignee") {
-    const original = before.oldAssigneeId ?? null;
+    const after = assigneeData(next);
+    const original = assigneeData(previous).oldAssigneeId ?? null;
     const latest =
       next.type === "unassigned" ? null : (after.newAssigneeId ?? null);
     return original === latest
@@ -78,9 +75,13 @@ export function mergeActivity(
         };
   }
 
-  const fields = kind ? FROM_TO[kind] : undefined;
-  if (!fields) throw new Error(`Cannot merge activity type ${next.type}`);
-  const [from, to] = fields;
+  const before = data(previous);
+  const after = data(next);
+
+  const fields = requiredFields(next.type);
+  if (!fields || fields.length !== 2)
+    throw new Error(`Cannot merge activity type ${next.type}`);
+  const [from, to] = fields as [string, string];
   const original = before[from] ?? null;
   const latest = after[to] ?? null;
   if (original === latest) return null;

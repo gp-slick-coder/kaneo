@@ -8,6 +8,7 @@ import {
   recordTaskMutation,
 } from "./task-mutation-effects";
 import { resolveTaskEditColumn } from "./resolve-task-edit-column";
+import { touchWhenChanged } from "../touch-when-changed";
 
 async function updateTaskStatus({
   id,
@@ -27,7 +28,7 @@ async function updateTaskStatus({
 
     const [updatedTask] = await tx
       .update(taskTable)
-      .set({ status, columnId })
+      .set(touchWhenChanged({ status, columnId }))
       .where(eq(taskTable.id, id))
       .returning();
 

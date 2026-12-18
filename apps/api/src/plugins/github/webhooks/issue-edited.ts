@@ -13,6 +13,7 @@ import { findExternalLink, updateExternalLink } from "../services/link-manager";
 import { findAllIntegrationsByRepo } from "../services/task-service";
 import { formatTaskDescriptionFromIssue } from "../utils/format";
 import { parseLinkMetadata } from "../utils/parse-link-metadata";
+import { touchWhenChanged } from "../../../task/touch-when-changed";
 
 // What this handler reads back out of the row. Every field is optional,
 // because the row may predate any of them.
@@ -216,7 +217,7 @@ export async function handleIssueEdited(payload: IssueEditedPayload) {
             if (Object.keys(updateData).length > 0) {
               await db
                 .update(taskTable)
-                .set(updateData)
+                .set(touchWhenChanged(updateData))
                 .where(linkedTaskScope(task.id, integration.projectId));
 
               await updateExternalLink(

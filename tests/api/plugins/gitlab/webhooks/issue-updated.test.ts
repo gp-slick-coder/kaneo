@@ -130,7 +130,9 @@ describe("handleGitlabIssueUpdated", () => {
 
     await handleGitlabIssueUpdated(titleChangedPayload("Fix the login bug"));
 
-    expect(mocks.taskUpdates).toEqual([{ title: "Fix the login bug" }]);
+    expect(mocks.taskUpdates).toEqual([
+      expect.objectContaining({ title: "Fix the login bug" }),
+    ]);
   });
 
   it("ignores the echo of a title Kaneo just wrote", async () => {
@@ -151,7 +153,9 @@ describe("handleGitlabIssueUpdated", () => {
 
     await handleGitlabIssueUpdated(titleChangedPayload("Edited in GitLab"));
 
-    expect(mocks.taskUpdates).toEqual([{ title: "Edited in GitLab" }]);
+    expect(mocks.taskUpdates).toEqual([
+      expect.objectContaining({ title: "Edited in GitLab" }),
+    ]);
   });
 
   it("does nothing when the update changed neither text nor labels", async () => {

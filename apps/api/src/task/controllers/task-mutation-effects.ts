@@ -1,6 +1,10 @@
 import { eq } from "drizzle-orm";
 import type { ExternalActor } from "../../activity/external-actor";
 import { recordTaskActivities } from "../../activity/record-task-activities";
+import {
+  dueDateValue,
+  taskChangeActivity,
+} from "../../activity/task-change-activity";
 import db from "../../database";
 import {
   activityTable,
@@ -46,42 +50,40 @@ export async function recordTaskMutation(
   }
 
   const activities: Array<typeof activityTable.$inferInsert> = [];
+  const base = { taskId: before.id, userId: userId ?? null };
 
   if (changes.title !== undefined && before.title !== changes.title) {
-    activities.push({
-      taskId: before.id,
-      type: "title_changed",
-      userId: userId ?? null,
-      content: null,
-      eventData: { oldTitle: before.title, newTitle: changes.title },
-    });
+    activities.push(
+      taskChangeActivity(base, "title_changed", {
+        oldTitle: before.title,
+        newTitle: changes.title,
+      }),
+    );
   }
 
   if (changes.status !== undefined && before.status !== changes.status) {
     const externalActor = userId ? undefined : options?.externalActor;
-    activities.push({
-      taskId: before.id,
-      type: "status_changed",
-      userId: userId ?? null,
-      externalUserName: externalActor?.name,
-      externalUserAvatar: externalActor?.avatar,
-      externalSource: externalActor?.source,
-      content: null,
-      eventData: { oldStatus: before.status, newStatus: changes.status },
-    });
+    activities.push(
+      taskChangeActivity(
+        {
+          ...base,
+          externalUserName: externalActor?.name,
+          externalUserAvatar: externalActor?.avatar,
+          externalSource: externalActor?.source,
+        },
+        "status_changed",
+        { oldStatus: before.status, newStatus: changes.status },
+      ),
+    );
   }
 
   if (changes.priority !== undefined && before.priority !== changes.priority) {
-    activities.push({
-      taskId: before.id,
-      type: "priority_changed",
-      userId: userId ?? null,
-      content: null,
-      eventData: {
+    activities.push(
+      taskChangeActivity(base, "priority_changed", {
         oldPriority: before.priority,
         newPriority: changes.priority,
-      },
-    });
+      }),
+    );
   }
 
   if (changes.userId !== undefined && before.userId !== changes.userId) {
@@ -96,26 +98,20 @@ export async function recordTaskMutation(
                 .where(eq(userTable.id, changes.userId))
                 .limit(1)
             )[0]?.name;
-      activities.push({
-        taskId: before.id,
-        type: "assignee_changed",
-        userId: userId ?? null,
-        content: null,
-        eventData: {
+      activities.push(
+        taskChangeActivity(base, "assignee_changed", {
           newAssigneeId: changes.userId,
           newAssignee: assigneeName,
           isSelfAssigned: userId === changes.userId,
           oldAssigneeId: before.userId,
-        },
-      });
+        }),
+      );
     } else {
-      activities.push({
-        taskId: before.id,
-        type: "unassigned",
-        userId: userId ?? null,
-        content: null,
-        eventData: { oldAssigneeId: before.userId },
-      });
+      activities.push(
+        taskChangeActivity(base, "unassigned", {
+          oldAssigneeId: before.userId,
+        }),
+      );
     }
   }
 
@@ -123,22 +119,12 @@ export async function recordTaskMutation(
     changes.dueDate !== undefined &&
     before.dueDate?.getTime() !== changes.dueDate?.getTime()
   ) {
-    activities.push({
-      taskId: before.id,
-      type: "due_date_changed",
-      userId: userId ?? null,
-      content: null,
-      eventData: {
-        oldDueDate:
-          before.dueDate instanceof Date
-            ? before.dueDate.toISOString()
-            : (before.dueDate ?? null),
-        newDueDate:
-          changes.dueDate instanceof Date
-            ? changes.dueDate.toISOString()
-            : (changes.dueDate ?? null),
-      },
-    });
+    activities.push(
+      taskChangeActivity(base, "due_date_changed", {
+        oldDueDate: dueDateValue(before.dueDate),
+        newDueDate: dueDateValue(changes.dueDate),
+      }),
+    );
     await tx
       .delete(taskReminderSentTable)
       .where(eq(taskReminderSentTable.taskId, before.id));

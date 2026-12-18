@@ -55,6 +55,7 @@ import {
   linkedTaskScope,
   withIntegrationTask,
 } from "../../plugins/github/services/integration-task-scope";
+import { touchWhenChanged } from "../../task/touch-when-changed";
 
 type LabelLike = { name?: string };
 
@@ -225,7 +226,7 @@ async function importSingleIssue(
 
         await database
           .update(taskTable)
-          .set(updateData)
+          .set(touchWhenChanged(updateData))
           .where(linkedTaskScope(existingLink.taskId, projectId));
 
         await importLabelsForTask(

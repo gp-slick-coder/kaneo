@@ -20,6 +20,7 @@ import { withIntegrationLink } from "./with-integration-link";
 import { updateExternalLink } from "./link-manager";
 import { updateTaskStatus } from "./task-service";
 import { isStateSyncPaused } from "../../sync/state-sync-paused";
+import { touchWhenChanged } from "../../../task/touch-when-changed";
 
 // The observed matching value is durable even if the inbound HTTP request
 // times out waiting for our response. Apply it only after version correlation.
@@ -156,7 +157,7 @@ export async function writeInboundTaskField(
     }
     await tx
       .update(taskTable)
-      .set({ [field]: value })
+      .set(touchWhenChanged({ [field]: value }))
       .where(linkedTaskScope(link.taskId, integration.projectId));
   }
 }

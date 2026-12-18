@@ -1,6 +1,7 @@
 import { and, asc, eq, isNotNull, notInArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import createActivities from "../../activity/controllers/create-activities";
+import { taskChangeActivity } from "../../activity/task-change-activity";
 import db from "../../database";
 import {
   assetTable,
@@ -17,6 +18,7 @@ import { assertProjectAccess } from "../../project-access/assert-project-access"
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
 import { claimTaskNumber } from "./claim-task-numbers";
 import { nextTaskPosition } from "./next-task-position";
+import { touchWhenChanged } from "../touch-when-changed";
 
 function isSameProjectMove(
   sourceProjectId: string,
@@ -149,13 +151,15 @@ async function moveTask({
 
     const [updatedTask] = await tx
       .update(taskTable)
-      .set({
-        projectId: destinationProjectId,
-        status: resolvedColumn.slug,
-        columnId: resolvedColumn.id,
-        number: nextTaskNumber,
-        position: nextPosition,
-      })
+      .set(
+        touchWhenChanged({
+          projectId: destinationProjectId,
+          status: resolvedColumn.slug,
+          columnId: resolvedColumn.id,
+          number: nextTaskNumber,
+          position: nextPosition,
+        }),
+      )
       .where(
         and(
           eq(taskTable.id, taskId),
@@ -182,6 +186,8 @@ async function moveTask({
         )
       ).has(assigneeId)
     ) {
+      // Part of the move, which already counted as an update; deliberately
+      // not wrapped in touchWhenChanged.
       const [unassignedTask] = await tx
         .update(taskTable)
         .set({ userId: null })
@@ -190,13 +196,11 @@ async function moveTask({
       movedTask = unassignedTask ?? { ...updatedTask, userId: null };
       await createActivities(
         [
-          {
-            taskId,
-            type: "unassigned",
-            userId: currentUserId,
-            content: null,
-            eventData: {},
-          },
+          taskChangeActivity(
+            { taskId, userId: currentUserId },
+            "unassigned",
+            {},
+          ),
         ],
         tx,
       );
@@ -229,20 +233,14 @@ async function moveTask({
 
     await createActivities(
       [
-        {
-          taskId,
-          type: "moved",
-          userId: currentUserId,
-          content: null,
-          eventData: {
-            fromProjectId: sourceProject.id,
-            fromProjectName: sourceProject.name,
-            toProjectId: destinationProject.id,
-            toProjectName: destinationProject.name,
-            oldStatus: existingTask.status,
-            newStatus: resolvedColumn.slug,
-          },
-        },
+        taskChangeActivity({ taskId, userId: currentUserId }, "moved", {
+          fromProjectId: sourceProject.id,
+          fromProjectName: sourceProject.name,
+          toProjectId: destinationProject.id,
+          toProjectName: destinationProject.name,
+          oldStatus: existingTask.status,
+          newStatus: resolvedColumn.slug,
+        }),
       ],
       tx,
     );

@@ -380,6 +380,7 @@ async function duplicateTask({
           claimed.recurrence,
           occurrence.completedAt,
         );
+        // System handover, not an edit: deliberately keeps "Last updated".
         await tx
           .update(taskTable)
           .set({ recurrence: null })

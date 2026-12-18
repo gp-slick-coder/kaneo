@@ -1,13 +1,9 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
-import {
-  columnTable,
-  projectTable,
-  taskTable,
-  utcNow,
-} from "../../database/schema";
+import { columnTable, projectTable, taskTable } from "../../database/schema";
 import { recordTaskActivities } from "../../activity/record-task-activities";
+import { taskChangeActivity } from "../../activity/task-change-activity";
 import { publishEvent } from "../../events";
 import {
   getValidTaskStatuses,
@@ -19,6 +15,7 @@ import {
   type ReorderSnapshot,
 } from "./reorder-snapshot";
 import { publishTaskMutation } from "./task-mutation-effects";
+import { touchWhenChanged } from "../touch-when-changed";
 
 type Reorder = { id: string; position: number; status?: string };
 export default async function reorderTasks(
@@ -126,14 +123,15 @@ export default async function reorderTasks(
     // One JSON parameter keeps large boards below PostgreSQL's bind limit.
     const after = await tx
       .update(taskTable)
-      .set({
-        position: sql`changes.position`,
-        status: sql`coalesce(changes.status, ${taskTable.status})`,
-        columnId: sql`case when changes.status is null then ${taskTable.columnId} else changes.column_id end`,
-        // Reordering alone is not an edit; only a status change counts as an
-        // update for "Last updated" sorting.
-        updatedAt: sql`case when changes.status is not null and changes.status is distinct from ${taskTable.status} then ${utcNow} else ${taskTable.updatedAt} end`,
-      })
+      // Reordering alone is not an edit; only a status change counts as an
+      // update for "Last updated" sorting.
+      .set(
+        touchWhenChanged({
+          position: sql`changes.position`,
+          status: sql`coalesce(changes.status, ${taskTable.status})`,
+          columnId: sql`case when changes.status is null then ${taskTable.columnId} else changes.column_id end`,
+        }),
+      )
       .from(
         sql`jsonb_to_recordset(${JSON.stringify(values)}::jsonb) as changes(id text, position integer, status text, column_id text)`,
       )
@@ -161,16 +159,11 @@ export default async function reorderTasks(
       const prior = beforeMap.get(updated.id)!;
       return prior.status !== updated.status
         ? [
-            {
-              taskId: updated.id,
-              type: "status_changed",
-              userId,
-              content: null,
-              eventData: {
-                oldStatus: prior.status,
-                newStatus: updated.status,
-              },
-            },
+            taskChangeActivity(
+              { taskId: updated.id, userId },
+              "status_changed",
+              { oldStatus: prior.status, newStatus: updated.status },
+            ),
           ]
         : [];
     });
