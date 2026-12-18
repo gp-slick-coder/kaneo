@@ -1,4 +1,5 @@
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { readTaskChange } from "../../activity/task-change-activity";
 import db from "../../database";
 import {
   activityTable,
@@ -67,21 +68,30 @@ function getActivitySearchContent(
   if (!eventData || typeof eventData !== "object" || Array.isArray(eventData)) {
     return undefined;
   }
+  if (type === "task") return "created the task";
 
-  const data = eventData as Record<string, unknown>;
+  const change = readTaskChange({ type, eventData });
+  if (!change) return undefined;
 
-  switch (type) {
-    case "status_changed":
+  switch (change.type) {
+    case "status_changed": {
+      const data = change.eventData;
       return `changed status from ${toDisplayCase(String(data.oldStatus ?? ""))} to ${toDisplayCase(String(data.newStatus ?? ""))}`;
-    case "priority_changed":
+    }
+    case "priority_changed": {
+      const data = change.eventData;
       return `changed priority from ${toDisplayCase(String(data.oldPriority ?? ""))} to ${toDisplayCase(String(data.newPriority ?? ""))}`;
+    }
     case "unassigned":
       return "unassigned the task";
-    case "assignee_changed":
+    case "assignee_changed": {
+      const data = change.eventData;
       return data.isSelfAssigned
         ? "assigned the task to themselves"
         : `assigned the task to ${String(data.newAssignee ?? "someone")}`;
-    case "due_date_changed":
+    }
+    case "due_date_changed": {
+      const data = change.eventData;
       if (!data.newDueDate) {
         return "cleared the due date";
       }
@@ -89,10 +99,11 @@ function getActivitySearchContent(
         return `set due date to ${String(data.newDueDate)}`;
       }
       return `changed due date from ${String(data.oldDueDate)} to ${String(data.newDueDate)}`;
-    case "title_changed":
+    }
+    case "title_changed": {
+      const data = change.eventData;
       return `changed title from "${String(data.oldTitle ?? "")}" to "${String(data.newTitle ?? "")}"`;
-    case "task":
-      return "created the task";
+    }
     default:
       return undefined;
   }

@@ -79,3 +79,33 @@ export function taskChangeActivity<Type extends TaskChangeType>(
   return { ...base, type, content: null, eventData } as NewActivity &
     TaskChange;
 }
+
+/**
+ * A stored task change as readers see it. Older rows can lack any field, and
+ * system unassignments are `{}`, so every field is optional.
+ */
+export type StoredTaskChange = {
+  [Type in TaskChangeType]: {
+    type: Type;
+    eventData: Partial<TaskChangeEventData[Type]>;
+  };
+}[TaskChangeType];
+
+function isTaskChangeType(type: string): type is TaskChangeType {
+  return type === "moved" || Object.hasOwn(MERGEABLE_TASK_CHANGES, type);
+}
+
+/**
+ * Reads a history row as a task change, or null when it is another kind of
+ * entry or its `eventData` is not an object.
+ */
+export function readTaskChange(row: {
+  type: string;
+  eventData?: unknown;
+}): StoredTaskChange | null {
+  const { type, eventData } = row;
+  if (!isTaskChangeType(type)) return null;
+  if (!eventData || typeof eventData !== "object" || Array.isArray(eventData))
+    return null;
+  return { type, eventData } as StoredTaskChange;
+}
