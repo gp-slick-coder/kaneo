@@ -537,27 +537,14 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(updateProjectRoute, async (c) => {
     const { id } = c.req.valid("param");
-    const {
-      name,
-      icon,
-      slug,
-      description,
-      isPublic,
-      includeSubtasks,
-      timeTrackingEnabled,
-    } = c.req.valid("json");
-    const workspaceId = c.get("workspaceId");
+    const { includeSubtasks, timeTrackingEnabled, ...fields } =
+      c.req.valid("json");
     const updatedProject = await updateProjectCtrl(
       id,
-      name,
-      icon,
-      slug,
-      description,
-      isPublic,
-      workspaceId,
+      c.get("workspaceId"),
       await hasWorkspacePermission(c, { project: ["share"] }),
-      includeSubtasks,
-      timeTrackingEnabled,
+      fields,
+      { includeSubtasks, timeTrackingEnabled },
     );
     await publishEvent("project.updated", { projectId: id });
     return c.json(toPublicProject(updatedProject), 200);
