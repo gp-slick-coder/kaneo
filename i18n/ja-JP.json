@@ -3325,6 +3325,8 @@
 			"subtaskOf": "親タスク:",
 			"activity": "アクティビティ",
 			"noActivity": "アクティビティはありません",
+			"showMoreActivity_other": "以前の項目を{{count}}件表示",
+			"showLessActivity": "表示を減らす",
 			"openInFullPage": "フルページで開く",
 			"titlePlaceholder": "クリックしてタイトルを追加",
 			"addDescription": "説明を追加...",
@@ -5010,6 +5012,8 @@
 				"editComment": "コメントを編集",
 				"edited": "{{time}}、編集済み",
 				"entry": "{{name}} {{action}}",
+				"showMore_other": "以前の項目を{{count}}件表示",
+				"showLess": "表示を減らす",
 				"title": "アクティビティ"
 			},
 			"fields": {

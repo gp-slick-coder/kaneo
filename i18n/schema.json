@@ -13791,6 +13791,27 @@
 						"noActivity": {
 							"type": "string"
 						},
+						"showMoreActivity_one": {
+							"type": "string"
+						},
+						"showMoreActivity_zero": {
+							"type": "string"
+						},
+						"showMoreActivity_two": {
+							"type": "string"
+						},
+						"showMoreActivity_few": {
+							"type": "string"
+						},
+						"showMoreActivity_many": {
+							"type": "string"
+						},
+						"showMoreActivity_other": {
+							"type": "string"
+						},
+						"showLessActivity": {
+							"type": "string"
+						},
 						"openInFullPage": {
 							"type": "string"
 						},
@@ -14229,6 +14250,7 @@
 						"subtaskOf",
 						"activity",
 						"noActivity",
+						"showLessActivity",
 						"openInFullPage",
 						"titlePlaceholder",
 						"addDescription",
@@ -19208,6 +19230,27 @@
 								},
 								"entry": {
 									"type": "string"
+								},
+								"showMore_one": {
+									"type": "string"
+								},
+								"showMore_zero": {
+									"type": "string"
+								},
+								"showMore_two": {
+									"type": "string"
+								},
+								"showMore_few": {
+									"type": "string"
+								},
+								"showMore_many": {
+									"type": "string"
+								},
+								"showMore_other": {
+									"type": "string"
+								},
+								"showLess": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -19218,7 +19261,8 @@
 								"edited",
 								"deleteTitle",
 								"deleteMessage",
-								"entry"
+								"entry",
+								"showLess"
 							]
 						},
 						"menu": {

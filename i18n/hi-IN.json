@@ -3379,6 +3379,9 @@
 			"subtaskOf": "उप-कार्य",
 			"activity": "गतिविधि",
 			"noActivity": "कोई गतिविधि नहीं मिली",
+			"showMoreActivity_one": "{{count}} पुरानी प्रविष्टि दिखाएँ",
+			"showMoreActivity_other": "{{count}} पुरानी प्रविष्टियाँ दिखाएँ",
+			"showLessActivity": "कम दिखाएँ",
 			"openInFullPage": "पूरे पेज में खोलें",
 			"titlePlaceholder": "शीर्षक जोड़ने के लिए क्लिक करें",
 			"addDescription": "विवरण जोड़ें...",
@@ -4633,7 +4636,10 @@
 				"edited": "{{time}}, संपादित",
 				"deleteTitle": "टिप्पणी हटाएँ?",
 				"deleteMessage": "इसे पूर्ववत नहीं किया जा सकता।",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "{{count}} पुरानी प्रविष्टि दिखाएँ",
+				"showMore_other": "{{count}} पुरानी प्रविष्टियाँ दिखाएँ",
+				"showLess": "कम दिखाएँ"
 			},
 			"menu": {
 				"share": "शेयर करें",

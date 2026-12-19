@@ -3379,6 +3379,9 @@
 			"subtaskOf": "Подзадача на",
 			"activity": "Активност",
 			"noActivity": "Нема пронајдена активност",
+			"showMoreActivity_one": "Прикажи {{count}} постар запис",
+			"showMoreActivity_other": "Прикажи {{count}} постари записи",
+			"showLessActivity": "Прикажи помалку",
 			"openInFullPage": "Отвори на цела страница",
 			"titlePlaceholder": "Кликни за да додадеш наслов",
 			"addDescription": "Додади опис...",
@@ -4633,7 +4636,10 @@
 				"edited": "{{time}}, уредено",
 				"deleteTitle": "Да се избрише коментарот?",
 				"deleteMessage": "Ова не може да се врати.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Прикажи {{count}} постар запис",
+				"showMore_other": "Прикажи {{count}} постари записи",
+				"showLess": "Прикажи помалку"
 			},
 			"menu": {
 				"share": "Сподели",

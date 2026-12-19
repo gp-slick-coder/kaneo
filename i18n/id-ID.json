@@ -3325,6 +3325,8 @@
 			"subtaskOf": "Subtugas dari",
 			"activity": "Aktivitas",
 			"noActivity": "Tidak ada aktivitas ditemukan",
+			"showMoreActivity_other": "Tampilkan {{count}} entri lama",
+			"showLessActivity": "Tampilkan lebih sedikit",
 			"openInFullPage": "Buka di halaman penuh",
 			"titlePlaceholder": "Klik untuk menambahkan judul",
 			"addDescription": "Tambahkan deskripsi...",
@@ -4556,7 +4558,9 @@
 				"edited": "{{time}}, diedit",
 				"deleteTitle": "Hapus komentar?",
 				"deleteMessage": "Tindakan ini tidak dapat dibatalkan.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_other": "Tampilkan {{count}} entri lama",
+				"showLess": "Tampilkan lebih sedikit"
 			},
 			"menu": {
 				"share": "Bagikan",

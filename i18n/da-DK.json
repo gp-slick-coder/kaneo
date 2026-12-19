@@ -3366,6 +3366,9 @@
 			"subtaskOf": "Underopgave af",
 			"activity": "Aktivitet",
 			"noActivity": "Ingen aktivitet fundet",
+			"showMoreActivity_one": "Vis {{count}} ældre post",
+			"showMoreActivity_other": "Vis {{count}} ældre poster",
+			"showLessActivity": "Vis mindre",
 			"openInFullPage": "Åbn i fuld side",
 			"titlePlaceholder": "Klik for at tilføje en titel",
 			"addDescription": "Tilføj en beskrivelse...",
@@ -4633,7 +4636,10 @@
 				"edited": "{{time}}, redigeret",
 				"deleteTitle": "Slet kommentar?",
 				"deleteMessage": "Dette kan ikke fortrydes.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Vis {{count}} ældre post",
+				"showMore_other": "Vis {{count}} ældre poster",
+				"showLess": "Vis mindre"
 			},
 			"menu": {
 				"share": "Del",

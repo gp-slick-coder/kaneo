@@ -3379,6 +3379,9 @@
 			"subtaskOf": "Teilaufgabe von",
 			"activity": "Aktivität",
 			"noActivity": "Keine Aktivität gefunden",
+			"showMoreActivity_one": "{{count}} älteren Eintrag anzeigen",
+			"showMoreActivity_other": "{{count}} ältere Einträge anzeigen",
+			"showLessActivity": "Weniger anzeigen",
 			"openInFullPage": "Auf ganzer Seite öffnen",
 			"titlePlaceholder": "Klicken, um einen Titel hinzuzufügen",
 			"addDescription": "Beschreibung hinzufügen...",
@@ -4633,7 +4636,10 @@
 				"edited": "{{time}}, bearbeitet",
 				"deleteTitle": "Kommentar löschen?",
 				"deleteMessage": "Das kann nicht rückgängig gemacht werden.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "{{count}} älteren Eintrag anzeigen",
+				"showMore_other": "{{count}} ältere Einträge anzeigen",
+				"showLess": "Weniger anzeigen"
 			},
 			"menu": {
 				"share": "Teilen",

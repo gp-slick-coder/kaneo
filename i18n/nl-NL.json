@@ -3379,6 +3379,9 @@
 			"subtaskOf": "Subtaak van",
 			"activity": "Activiteit",
 			"noActivity": "Geen activiteit gevonden",
+			"showMoreActivity_one": "{{count}} oudere vermelding tonen",
+			"showMoreActivity_other": "{{count}} oudere vermeldingen tonen",
+			"showLessActivity": "Minder tonen",
 			"openInFullPage": "Openen op volledige pagina",
 			"titlePlaceholder": "Klik om een titel toe te voegen",
 			"addDescription": "Beschrijving toevoegen...",
@@ -5094,6 +5097,9 @@
 				"editComment": "Reactie bewerken",
 				"edited": "{{time}}, bewerkt",
 				"entry": "{{name}} {{action}}",
+				"showMore_one": "{{count}} oudere vermelding tonen",
+				"showMore_other": "{{count}} oudere vermeldingen tonen",
+				"showLess": "Minder tonen",
 				"title": "Activiteit"
 			},
 			"fields": {

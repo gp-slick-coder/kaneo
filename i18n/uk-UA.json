@@ -3487,6 +3487,11 @@
 			"subtaskOf": "Підзавдання",
 			"activity": "Активність",
 			"noActivity": "Активність не знайдено",
+			"showMoreActivity_one": "Показати {{count}} старіший запис",
+			"showMoreActivity_few": "Показати {{count}} старіші записи",
+			"showMoreActivity_many": "Показати {{count}} старіших записів",
+			"showMoreActivity_other": "Показати {{count}} старішого запису",
+			"showLessActivity": "Згорнути",
 			"openInFullPage": "Відкрити на повну сторінку",
 			"titlePlaceholder": "Натисніть, щоб додати назву",
 			"addDescription": "Додати опис...",
@@ -4787,7 +4792,12 @@
 				"edited": "{{time}}, змінено",
 				"deleteTitle": "Видалити коментар?",
 				"deleteMessage": "Цю дію не можна скасувати.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Показати {{count}} старіший запис",
+				"showMore_few": "Показати {{count}} старіші записи",
+				"showMore_many": "Показати {{count}} старіших записів",
+				"showMore_other": "Показати {{count}} старішого запису",
+				"showLess": "Згорнути"
 			},
 			"menu": {
 				"share": "Поділитися",

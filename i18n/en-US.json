@@ -3366,6 +3366,9 @@
 			"subtaskOf": "Subtask of",
 			"activity": "Activity",
 			"noActivity": "No activity found",
+			"showMoreActivity_one": "Show {{count}} older entry",
+			"showMoreActivity_other": "Show {{count}} older entries",
+			"showLessActivity": "Show less",
 			"openInFullPage": "Open in full page",
 			"titlePlaceholder": "Click to add a title",
 			"addDescription": "Add a description...",
@@ -4633,7 +4636,10 @@
 				"edited": "{{time}}, edited",
 				"deleteTitle": "Delete comment?",
 				"deleteMessage": "This can't be undone.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Show {{count}} older entry",
+				"showMore_other": "Show {{count}} older entries",
+				"showLess": "Show less"
 			},
 			"menu": {
 				"share": "Share",

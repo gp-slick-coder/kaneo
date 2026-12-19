@@ -3433,6 +3433,10 @@
 			"subtaskOf": "Sous-tâche de",
 			"activity": "Activité",
 			"noActivity": "Aucune activité trouvée",
+			"showMoreActivity_one": "Afficher {{count}} entrée plus ancienne",
+			"showMoreActivity_many": "Afficher {{count}} entrées plus anciennes",
+			"showMoreActivity_other": "Afficher {{count}} entrées plus anciennes",
+			"showLessActivity": "Afficher moins",
 			"openInFullPage": "Ouvrir en plein écran",
 			"titlePlaceholder": "Cliquez pour ajouter un titre",
 			"addDescription": "Ajouter une description...",
@@ -4710,7 +4714,11 @@
 				"edited": "{{time}}, modifié",
 				"deleteTitle": "Supprimer le commentaire ?",
 				"deleteMessage": "Cette action est irréversible.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Afficher {{count}} entrée plus ancienne",
+				"showMore_many": "Afficher {{count}} entrées plus anciennes",
+				"showMore_other": "Afficher {{count}} entrées plus anciennes",
+				"showLess": "Afficher moins"
 			},
 			"menu": {
 				"share": "Partager",

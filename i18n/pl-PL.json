@@ -3975,6 +3975,11 @@
 				"retrySave": "Retry"
 			},
 			"noActivity": "Nie znaleziono aktywności",
+			"showMoreActivity_one": "Pokaż {{count}} starszy wpis",
+			"showMoreActivity_few": "Pokaż {{count}} starsze wpisy",
+			"showMoreActivity_many": "Pokaż {{count}} starszych wpisów",
+			"showMoreActivity_other": "Pokaż {{count}} starszego wpisu",
+			"showLessActivity": "Pokaż mniej",
 			"openInFullPage": "Otwórz na pełnej stronie",
 			"subtaskOf": "Podzadanie zadania",
 			"titlePlaceholder": "Kliknij, aby dodać tytuł"
@@ -4787,7 +4792,12 @@
 				"edited": "{{time}}, edytowano",
 				"deleteTitle": "Usunąć komentarz?",
 				"deleteMessage": "Tej operacji nie można cofnąć.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Pokaż {{count}} starszy wpis",
+				"showMore_few": "Pokaż {{count}} starsze wpisy",
+				"showMore_many": "Pokaż {{count}} starszych wpisów",
+				"showMore_other": "Pokaż {{count}} starszego wpisu",
+				"showLess": "Pokaż mniej"
 			},
 			"menu": {
 				"share": "Udostępnij",
