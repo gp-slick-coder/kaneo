@@ -8,9 +8,10 @@ vi.mock("@/fetchers/custom-field/update-custom-field", () => ({
   default: vi.fn(async (id: string) => ({ id, name: "Size" })),
 }));
 
-it("refreshes the edited project's values and open task values, not other projects", async () => {
+it("refreshes the edited project's definitions, values and open task values, not other projects", async () => {
   const client = new QueryClient();
   for (const key of [
+    ["custom-fields", "p"],
     ["custom-field-values", "p"],
     ["custom-field-values", "other"],
     ["custom-field-filter-values", "p"],
@@ -27,6 +28,7 @@ it("refreshes the edited project's values and open task values, not other projec
 
   const invalidated = (key: unknown[]) =>
     client.getQueryState(key)?.isInvalidated;
+  expect(invalidated(["custom-fields", "p"])).toBe(true);
   expect(invalidated(["custom-field-values", "p"])).toBe(true);
   expect(invalidated(["custom-field-filter-values", "p"])).toBe(true);
   expect(invalidated(["custom-field-values", "task", "t"])).toBe(true);

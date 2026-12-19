@@ -2,8 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateCustomField, {
   type UpdateCustomFieldRequest,
 } from "@/fetchers/custom-field/update-custom-field";
-import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
-import { allTaskFieldValuesKey } from "@/lib/task-field-values-key";
+import { invalidateCustomFieldDefinitions } from "@/lib/invalidate-custom-field-definitions";
 
 function useUpdateCustomField(projectId: string) {
   const queryClient = useQueryClient();
@@ -23,16 +22,7 @@ function useUpdateCustomField(projectId: string) {
           existing?.map((field) => (field.id === updated.id ? updated : field)),
       );
 
-      // A field edit can rewrite the stored values of many tasks at once.
-      invalidateProjectFieldValues(queryClient, projectId);
-      return Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["custom-fields", projectId],
-        }),
-        queryClient.invalidateQueries({ queryKey: allTaskFieldValuesKey }),
-        queryClient.invalidateQueries({ queryKey: ["tasks", projectId] }),
-        queryClient.invalidateQueries({ queryKey: ["task"] }),
-      ]);
+      return invalidateCustomFieldDefinitions(queryClient, projectId);
     },
   });
 }
