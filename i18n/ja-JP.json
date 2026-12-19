@@ -1168,7 +1168,11 @@
 			"moveDialogTitle": "別のワークスペースに移動しますか？",
 			"moveTargetLabel": "ワークスペース",
 			"moving": "移動しています...",
-			"tasksTitle": "タスク"
+			"tasksTitle": "タスク",
+			"taskFeaturesTitle": "タスクの機能",
+			"taskFeaturesDescription": "このプロジェクトのすべてのタスクに表示される任意のセクションです。",
+			"timeTrackingLabel": "時間の記録",
+			"timeTrackingHint": "タスクに費やした時間を記録します。オフにするとセクションは非表示になりますが、記録した時間は残ります。"
 		},
 		"projectIntegrations": {
 			"pageTitle": "連携",

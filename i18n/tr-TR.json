@@ -930,7 +930,11 @@
 			"moveDialogTitle": "Başka bir çalışma alanına taşınsın mı?",
 			"moveTargetLabel": "Çalışma alanı",
 			"moving": "Taşınıyor...",
-			"tasksTitle": "Talepler"
+			"tasksTitle": "Talepler",
+			"taskFeaturesTitle": "Görev özellikleri",
+			"taskFeaturesDescription": "Bu projedeki her görevde gösterilen isteğe bağlı alanlar.",
+			"timeTrackingLabel": "Zaman takibi",
+			"timeTrackingHint": "Görevlere harcanan zamanı kaydedin. Kapatıldığında alan gizlenir, ancak kaydedilen süre korunur."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Entegrasyonlar",

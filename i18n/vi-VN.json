@@ -1168,7 +1168,11 @@
 			"moveDialogTitle": "Chuyển sang không gian làm việc khác?",
 			"moveTargetLabel": "Không gian làm việc",
 			"moving": "Đang chuyển...",
-			"tasksTitle": "Công việc"
+			"tasksTitle": "Công việc",
+			"taskFeaturesTitle": "Tính năng công việc",
+			"taskFeaturesDescription": "Các phần tùy chọn hiển thị trên mọi công việc trong dự án này.",
+			"timeTrackingLabel": "Theo dõi thời gian",
+			"timeTrackingHint": "Ghi lại thời gian dành cho công việc. Tắt sẽ ẩn phần này nhưng vẫn giữ thời gian đã ghi."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Tích hợp",

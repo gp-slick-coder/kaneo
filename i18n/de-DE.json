@@ -1093,7 +1093,11 @@
 			"moveDialogTitle": "In anderen Workspace verschieben?",
 			"moveTargetLabel": "Workspace",
 			"moving": "Wird verschoben...",
-			"tasksTitle": "Aufgaben"
+			"tasksTitle": "Aufgaben",
+			"taskFeaturesTitle": "Aufgabenfunktionen",
+			"taskFeaturesDescription": "Optionale Bereiche, die bei jeder Aufgabe in diesem Projekt angezeigt werden.",
+			"timeTrackingLabel": "Zeiterfassung",
+			"timeTrackingHint": "Erfasse die Zeit, die für Aufgaben aufgewendet wird. Ausschalten blendet den Bereich aus, erfasste Zeiten bleiben erhalten."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integrationen",

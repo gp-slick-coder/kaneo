@@ -922,7 +922,11 @@
 			"moveDialogTitle": "Pindahkan ke ruang kerja lain?",
 			"moveTargetLabel": "Ruang kerja",
 			"moving": "Memindahkan...",
-			"tasksTitle": "Tugas"
+			"tasksTitle": "Tugas",
+			"taskFeaturesTitle": "Fitur tugas",
+			"taskFeaturesDescription": "Bagian opsional yang ditampilkan di setiap tugas dalam proyek ini.",
+			"timeTrackingLabel": "Pelacakan waktu",
+			"timeTrackingHint": "Catat waktu yang dihabiskan untuk tugas. Menonaktifkannya menyembunyikan bagian ini, tetapi waktu yang tercatat tetap tersimpan."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integrasi",

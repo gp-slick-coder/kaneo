@@ -42,7 +42,9 @@ vi.mock("./task-description", () => ({ default: () => null }));
 vi.mock("./task-relations", () => ({ default: () => null }));
 vi.mock("./task-subtasks", () => ({ default: () => null }));
 vi.mock("./task-title", () => ({ default: () => null }));
-vi.mock("./task-time-tracking", () => ({ TaskTimeTracking: () => null }));
+vi.mock("./task-time-tracking", () => ({
+  TaskTimeTracking: () => <div data-testid="time-tracking" />,
+}));
 
 beforeEach(() => {
   mocks.getRelations.mockReturnValue({
@@ -118,5 +120,34 @@ describe("parent task link", () => {
         },
       }),
     );
+  });
+});
+
+describe("time tracking", () => {
+  function withTimeTracking(enabled: boolean | undefined) {
+    mocks.getProject.mockImplementation(({ id }: { id: string }) => ({
+      data:
+        id === "home"
+          ? { id, slug: "HOM", timeTrackingEnabled: enabled }
+          : undefined,
+    }));
+  }
+
+  it("is hidden when the project has not turned it on", () => {
+    withTimeTracking(false);
+    renderChild();
+    expect(screen.queryByTestId("time-tracking")).not.toBeInTheDocument();
+  });
+
+  it("stays hidden while the project is loading", () => {
+    mocks.getProject.mockReturnValue({ data: undefined });
+    renderChild();
+    expect(screen.queryByTestId("time-tracking")).not.toBeInTheDocument();
+  });
+
+  it("shows when the project has turned it on", () => {
+    withTimeTracking(true);
+    renderChild();
+    expect(screen.getByTestId("time-tracking")).toBeInTheDocument();
   });
 });

@@ -317,13 +317,15 @@ export default function TaskScreen() {
                   }
                 />
                 <Links taskId={task.id} extras={ex} />
-                <TimeTracking
-                  taskId={task.id}
-                  ticket={ticket}
-                  title={task.title}
-                  entries={ex.timeEntries}
-                  currentUserId={session.userId}
-                />
+                {d.project && d.project.timeTrackingEnabled !== false && (
+                  <TimeTracking
+                    taskId={task.id}
+                    ticket={ticket}
+                    title={task.title}
+                    entries={ex.timeEntries}
+                    currentUserId={session.userId}
+                  />
+                )}
                 <ImageViewport value={images}>
                   <ActivityFeed
                     activities={ex.activities}

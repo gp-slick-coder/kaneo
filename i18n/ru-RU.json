@@ -946,7 +946,11 @@
 			"moveDialogTitle": "Переместить в другую рабочую область?",
 			"moveTargetLabel": "Рабочая область",
 			"moving": "Перемещение...",
-			"tasksTitle": "Задачи"
+			"tasksTitle": "Задачи",
+			"taskFeaturesTitle": "Функции задач",
+			"taskFeaturesDescription": "Дополнительные разделы, которые показываются в каждой задаче этого проекта.",
+			"timeTrackingLabel": "Учёт времени",
+			"timeTrackingHint": "Учитывайте время, потраченное на задачи. Если выключить, раздел скрывается, но учтённое время сохраняется."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Интеграции",

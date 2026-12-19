@@ -1770,7 +1770,11 @@
 			"moveDialogTitle": "Przenieść do innego obszaru roboczego?",
 			"moveTargetLabel": "Obszar roboczy",
 			"moving": "Przenoszenie...",
-			"tasksTitle": "Zadania"
+			"tasksTitle": "Zadania",
+			"taskFeaturesTitle": "Funkcje zadań",
+			"taskFeaturesDescription": "Opcjonalne sekcje widoczne w każdym zadaniu tego projektu.",
+			"timeTrackingLabel": "Śledzenie czasu",
+			"timeTrackingHint": "Rejestruj czas poświęcony na zadania. Wyłączenie ukrywa sekcję, ale zachowuje zarejestrowany czas."
 		},
 		"projectIntegrations": {
 			"discordSectionSubtitle": "Wysyłaj aktualizacje zadań projektu na kanał Discord za pomocą webhooka.",

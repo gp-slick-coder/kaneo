@@ -4,6 +4,7 @@ import PageTitle from "@/components/page-title";
 import { AutosaveNote } from "@/components/settings/autosave-note";
 import { ProjectDangerZone } from "@/components/settings/project-general/project-danger-zone";
 import { ProjectDetailsSection } from "@/components/settings/project-general/project-details-section";
+import { ProjectTaskFeaturesSection } from "@/components/settings/project-general/project-task-features-section";
 import { ProjectTasksSection } from "@/components/settings/project-general/project-tasks-section";
 import { useProjectAutosave } from "@/components/settings/project-general/use-project-autosave";
 import { SettingsPage } from "@/components/settings/settings-page";
@@ -43,6 +44,12 @@ export function ProjectGeneralPage() {
           form={form}
           project={project}
           canEdit={canEdit}
+        />
+        <ProjectTaskFeaturesSection
+          projectId={projectId}
+          workspaceId={workspace?.id}
+          canEdit={canEdit}
+          flushPendingSave={flushPendingSave}
         />
         {project ? (
           <ProjectTasksSection

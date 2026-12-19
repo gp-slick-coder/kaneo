@@ -938,7 +938,11 @@
 			"moveDialogTitle": "Déplacer vers un autre espace de travail ?",
 			"moveTargetLabel": "Espace de travail",
 			"moving": "Déplacement...",
-			"tasksTitle": "Tâches"
+			"tasksTitle": "Tâches",
+			"taskFeaturesTitle": "Fonctionnalités des tâches",
+			"taskFeaturesDescription": "Sections facultatives affichées sur chaque tâche de ce projet.",
+			"timeTrackingLabel": "Suivi du temps",
+			"timeTrackingHint": "Enregistrez le temps passé sur les tâches. La désactivation masque la section mais conserve le temps enregistré."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Intégrations",

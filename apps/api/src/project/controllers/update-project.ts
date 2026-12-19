@@ -8,17 +8,36 @@ import {
   projectKeyTakenMessage,
 } from "../project-key";
 
+export type ProjectFields = {
+  name: string;
+  icon: string;
+  slug: string;
+  description: string;
+  isPublic: boolean;
+};
+
+// Optional per-project switches. An omitted key keeps the stored value, so
+// clients that predate a switch cannot reset it.
+export type ProjectSettingsPatch = {
+  includeSubtasks?: boolean;
+  timeTrackingEnabled?: boolean;
+};
+
+function definedSettings(settings: ProjectSettingsPatch) {
+  return Object.fromEntries(
+    Object.entries(settings).filter(([, value]) => value !== undefined),
+  ) as ProjectSettingsPatch;
+}
+
 async function updateProject(
   id: string,
-  name: string,
-  icon: string,
-  slug: string,
-  description: string,
-  isPublic: boolean,
   workspaceId: string,
   canShare: boolean,
-  includeSubtasks?: boolean,
+  fields: ProjectFields,
+  settings: ProjectSettingsPatch = {},
 ) {
+  const { slug, isPublic } = fields;
+
   return db.transaction(async (tx) => {
     await tx.execute(
       sql`SELECT pg_advisory_xact_lock(1524, hashtext(${workspaceId}))`,
@@ -59,14 +78,7 @@ async function updateProject(
 
     const [updatedProject] = await tx
       .update(projectTable)
-      .set({
-        name,
-        icon,
-        slug,
-        description,
-        isPublic,
-        ...(includeSubtasks === undefined ? {} : { includeSubtasks }),
-      })
+      .set({ ...fields, ...definedSettings(settings) })
       .where(eq(projectTable.id, id))
       .returning();
 
