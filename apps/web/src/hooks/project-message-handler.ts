@@ -19,6 +19,7 @@ import {
   hasSyncTaskSample,
   patchSyncTaskTitles,
 } from "@/lib/patch-sync-task-titles";
+import { taskFieldValuesKey } from "@/lib/task-field-values-key";
 
 export function createProjectMessageHandler({
   projectId,
@@ -109,7 +110,7 @@ export function createProjectMessageHandler({
     if (message.customFieldsChanged && message.taskId) {
       invalidateProjectFieldValues(queryClient, projectId);
       queryClient.invalidateQueries({
-        queryKey: ["custom-field-values", message.taskId],
+        queryKey: taskFieldValuesKey(message.taskId),
       });
     }
 
@@ -243,7 +244,7 @@ export function createProjectMessageHandler({
     if (message.type === "TASK_MOVED" && message.taskId) {
       void invalidateTaskRelations(queryClient, message.taskId);
       void queryClient.invalidateQueries({
-        queryKey: ["custom-field-values", message.taskId],
+        queryKey: taskFieldValuesKey(message.taskId),
       });
     }
 

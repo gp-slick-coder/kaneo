@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
 import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
+import { taskFieldValuesKey } from "@/lib/task-field-values-key";
 import type { ProjectWithTasks } from "@/types/project";
 import type { DeletedTask } from "./bulk-delete-error";
 import { removeTaskFromProject } from "./remove-task-from-project";
@@ -15,10 +16,12 @@ export function reconcileDeletedTasks(
   client.removeQueries({
     predicate: ({ queryKey }) =>
       queryKey.length === 2 &&
-      (queryKey[0] === "task" || queryKey[0] === "custom-field-values") &&
+      queryKey[0] === "task" &&
       typeof queryKey[1] === "string" &&
       taskIds.has(queryKey[1]),
   });
+  for (const taskId of taskIds)
+    client.removeQueries({ queryKey: taskFieldValuesKey(taskId), exact: true });
   for (const projectId of new Set(deleted.map((task) => task.projectId))) {
     const queryKey = ["tasks", projectId];
     client.setQueryData<ProjectWithTasks>(queryKey, (board) =>

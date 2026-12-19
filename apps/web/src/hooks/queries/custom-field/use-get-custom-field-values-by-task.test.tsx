@@ -15,7 +15,7 @@ it("refetches cached values when a task view mounts again", async () => {
     defaultOptions: { queries: { retry: false, refetchOnMount: false } },
   });
   client.setQueryData(
-    ["custom-field-values", "task-1"],
+    ["custom-field-values", "task", "task-1"],
     [{ fieldId: "size", value: "S" }],
   );
   getValues.mockResolvedValue([{ fieldId: "size", value: "L" }]);
