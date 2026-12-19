@@ -1167,7 +1167,11 @@
 			"moveDialogTitle": "要移動到其他工作區嗎？",
 			"moveTargetLabel": "工作區",
 			"moving": "移動中...",
-			"tasksTitle": "任務"
+			"tasksTitle": "任務",
+			"taskFeaturesTitle": "任務功能",
+			"taskFeaturesDescription": "在此專案的每個任務中顯示的選用區塊。",
+			"timeTrackingLabel": "時間追蹤",
+			"timeTrackingHint": "記錄在任務上花費的時間。關閉後會隱藏此區塊，但已記錄的時間會保留。"
 		},
 		"projectIntegrations": {
 			"pageTitle": "整合",

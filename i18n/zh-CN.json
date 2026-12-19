@@ -1177,7 +1177,11 @@
 			"moveDialogTitle": "移动到其他工作区？",
 			"moveTargetLabel": "工作区",
 			"moving": "正在移动...",
-			"tasksTitle": "任务"
+			"tasksTitle": "任务",
+			"taskFeaturesTitle": "任务功能",
+			"taskFeaturesDescription": "在此项目的每个任务中显示的可选区域。",
+			"timeTrackingLabel": "时间跟踪",
+			"timeTrackingHint": "记录在任务上花费的时间。关闭后会隐藏此区域，但已记录的时间会保留。"
 		},
 		"projectIntegrations": {
 			"pageTitle": "集成",

@@ -1186,7 +1186,11 @@
 			"moveDialogTitle": "Spostare in un altro workspace?",
 			"moveTargetLabel": "Workspace",
 			"moving": "Spostamento in corso...",
-			"tasksTitle": "Attività"
+			"tasksTitle": "Attività",
+			"taskFeaturesTitle": "Funzionalità delle attività",
+			"taskFeaturesDescription": "Sezioni facoltative mostrate in ogni attività di questo progetto.",
+			"timeTrackingLabel": "Monitoraggio del tempo",
+			"timeTrackingHint": "Registra il tempo dedicato alle attività. Disattivandola la sezione viene nascosta, ma il tempo registrato resta."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integrazioni",

@@ -1177,7 +1177,11 @@
 			"moveDialogTitle": "Başqa iş sahəsinə köçürülsün?",
 			"moveTargetLabel": "İş sahəsi",
 			"moving": "Köçürülür...",
-			"tasksTitle": "Tapşırıqlar"
+			"tasksTitle": "Tapşırıqlar",
+			"taskFeaturesTitle": "Tapşırıq funksiyaları",
+			"taskFeaturesDescription": "Bu layihədəki hər tapşırıqda göstərilən əlavə bölmələr.",
+			"timeTrackingLabel": "Vaxtın izlənməsi",
+			"timeTrackingHint": "Tapşırıqlara sərf olunan vaxtı qeyd edin. Söndürdükdə bölmə gizlənir, lakin qeyd olunmuş vaxt saxlanılır."
 		},
 		"projectIntegrations": {
 			"pageTitle": "İnteqrasiyalar",

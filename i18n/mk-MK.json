@@ -930,7 +930,11 @@
 			"moveDialogTitle": "Да се премести во друг работен простор?",
 			"moveTargetLabel": "Работен простор",
 			"moving": "Се преместува...",
-			"tasksTitle": "Задачи"
+			"tasksTitle": "Задачи",
+			"taskFeaturesTitle": "Функции на задачи",
+			"taskFeaturesDescription": "Изборни делови што се прикажуваат кај секоја задача во овој проект.",
+			"timeTrackingLabel": "Следење на време",
+			"timeTrackingHint": "Евидентирајте го времето потрошено на задачи. Исклучувањето го крие делот, но евидентираното време се зачувува."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Интеграции",

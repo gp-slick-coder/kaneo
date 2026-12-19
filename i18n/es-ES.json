@@ -813,7 +813,11 @@
 			"moveDialogTitle": "¿Mover a otro espacio de trabajo?",
 			"moveTargetLabel": "Espacio de trabajo",
 			"moving": "Moviendo...",
-			"tasksTitle": "Tareas"
+			"tasksTitle": "Tareas",
+			"taskFeaturesTitle": "Funciones de tareas",
+			"taskFeaturesDescription": "Secciones opcionales que se muestran en cada tarea de este proyecto.",
+			"timeTrackingLabel": "Seguimiento del tiempo",
+			"timeTrackingHint": "Registra el tiempo dedicado a las tareas. Al desactivarlo se oculta la sección, pero se conserva el tiempo registrado."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integraciones",

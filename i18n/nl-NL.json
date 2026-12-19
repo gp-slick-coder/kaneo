@@ -808,7 +808,11 @@
 			"moveDialogTitle": "Naar een andere werkruimte verplaatsen?",
 			"moveTargetLabel": "Werkruimte",
 			"moving": "Verplaatsen...",
-			"tasksTitle": "Taken"
+			"tasksTitle": "Taken",
+			"taskFeaturesTitle": "Taakfuncties",
+			"taskFeaturesDescription": "Optionele onderdelen die bij elke taak in dit project worden getoond.",
+			"timeTrackingLabel": "Tijdregistratie",
+			"timeTrackingHint": "Leg de tijd vast die aan taken wordt besteed. Uitschakelen verbergt het onderdeel, maar vastgelegde tijd blijft bewaard."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integraties",
