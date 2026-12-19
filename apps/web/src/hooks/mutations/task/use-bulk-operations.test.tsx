@@ -22,8 +22,8 @@ it("reconciles successful deletions even when another deletion fails first", asy
   client.setQueryData(["tasks", "p"], board);
   client.setQueryData(["task", task.id], task);
   client.setQueryData(["task", keep.id], keep);
-  client.setQueryData(["custom-field-values", task.id], ["deleted"]);
-  client.setQueryData(["custom-field-values", keep.id], ["untouched"]);
+  client.setQueryData(["custom-field-values", "task", task.id], ["deleted"]);
+  client.setQueryData(["custom-field-values", "task", keep.id], ["untouched"]);
   client.setQueryData(
     ["task-relations", "parent"],
     [
@@ -50,11 +50,11 @@ it("reconciles successful deletions even when another deletion fails first", asy
     expect(client.getQueryData(["task", task.id])).toBeUndefined();
     expect(client.getQueryData(["task", keep.id])).toEqual(keep);
     expect(
-      client.getQueryData(["custom-field-values", task.id]),
+      client.getQueryData(["custom-field-values", "task", task.id]),
     ).toBeUndefined();
-    expect(client.getQueryData(["custom-field-values", keep.id])).toEqual([
-      "untouched",
-    ]);
+    expect(
+      client.getQueryData(["custom-field-values", "task", keep.id]),
+    ).toEqual(["untouched"]);
     expect(client.getQueryData(["task-relations", "parent"])).toEqual([
       { sourceTaskId: "parent", targetTaskId: keep.id },
     ]);

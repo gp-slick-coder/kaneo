@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { SetCustomFieldValueRequest } from "@/fetchers/custom-field/set-custom-field-value";
 import setCustomFieldValue from "@/fetchers/custom-field/set-custom-field-value";
 import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
+import { taskFieldValuesKey } from "@/lib/task-field-values-key";
 
 type FieldEdit = Pick<SetCustomFieldValueRequest, "fieldId" | "value">;
 
@@ -16,7 +17,7 @@ function useSetCustomFieldValue(taskId: string, projectId: string) {
     onSuccess: () => {
       invalidateProjectFieldValues(queryClient, projectId);
       void queryClient.invalidateQueries({
-        queryKey: ["custom-field-values", taskId],
+        queryKey: taskFieldValuesKey(taskId),
       });
       void queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
       void queryClient.invalidateQueries({ queryKey: ["task", taskId] });
