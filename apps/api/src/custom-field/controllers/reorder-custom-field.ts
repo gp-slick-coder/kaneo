@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
+import { publishEvent } from "../../events";
 import { customFieldDefinitionTable } from "../../database/schema";
 
 async function reorderCustomFields(
@@ -26,6 +27,11 @@ async function reorderCustomFields(
         });
       }
     }
+  });
+
+  await publishEvent("project.updated", {
+    projectId,
+    customFieldsChanged: true,
   });
 
   const updated = await db.query.customFieldDefinitionTable.findMany({

@@ -682,6 +682,22 @@ it("refreshes custom field values only when a task's fields changed", async () =
   });
 });
 
+it("refreshes field definitions and every task's values after a field edit", async () => {
+  renderHook(() => useProjectWebSocket("p"));
+  Socket.current.message("PROJECT_UPDATED", { customFieldsChanged: true });
+  await vi.waitFor(() => {
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["custom-fields", "p"],
+    });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["custom-field-values", "p"],
+    });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["custom-field-values"],
+    });
+  });
+});
+
 it("keeps a custom field refresh when a later edit coalesces with it during a board load", async () => {
   mocks.client.getQueryState.mockReturnValue({ fetchStatus: "fetching" });
   renderHook(() => useProjectWebSocket("p"));
