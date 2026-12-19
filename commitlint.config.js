@@ -1,11 +1,12 @@
-// Agent commits start with a ticket prefix such as "GH-7: ", followed by a
-// conventional header. The pattern accepts that optional prefix.
+import {
+  breakingHeaderPattern,
+  headerPattern,
+} from "./scripts/release/commit-header.mjs";
+
+// Agent commits may start with a ticket prefix such as "GH-7: ".
 export default {
   extends: ["@commitlint/config-conventional"],
   parserPreset: {
-    parserOpts: {
-      headerPattern: /^(?:[A-Z]+-\d+: )?(\w*)(?:\((.*)\))?!?: (.*)$/,
-      breakingHeaderPattern: /^(?:[A-Z]+-\d+: )?(\w*)(?:\((.*)\))?!: (.*)$/,
-    },
+    parserOpts: { headerPattern, breakingHeaderPattern },
   },
 };

@@ -1,3 +1,8 @@
+import {
+  breakingHeaderPattern,
+  headerPattern,
+} from "./scripts/release/commit-header.mjs";
+
 // RELEASE_TYPE forces the bump instead of deriving it from the commits.
 const forced = process.env.RELEASE_TYPE;
 const forcedBump = forced && forced !== "auto" ? forced : null;
@@ -11,13 +16,8 @@ export default {
           "@semantic-release/commit-analyzer",
           {
             preset: "conventionalcommits",
-            // Accept the optional ticket prefix ("GH-7: feat: ...") that
-            // commitlint.config.js allows, so those commits still bump the version.
-            parserOpts: {
-              headerPattern: /^(?:[A-Z]+-\d+: )?(\w*)(?:\((.*)\))?!?: (.*)$/,
-              breakingHeaderPattern:
-                /^(?:[A-Z]+-\d+: )?(\w*)(?:\((.*)\))?!: (.*)$/,
-            },
+            // Ticket-prefixed commits ("GH-7: feat: ...") still bump the version.
+            parserOpts: { headerPattern, breakingHeaderPattern },
           },
         ],
 
