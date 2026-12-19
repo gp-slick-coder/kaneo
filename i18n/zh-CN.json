@@ -3379,6 +3379,8 @@
 			"subtaskOf": "子任务属于",
 			"activity": "活动",
 			"noActivity": "暂无活动",
+			"showMoreActivity_other": "显示 {{count}} 条较早的记录",
+			"showLessActivity": "收起",
 			"openInFullPage": "在新页面打开",
 			"titlePlaceholder": "点击添加标题",
 			"addDescription": "添加描述…",
@@ -5094,6 +5096,8 @@
 				"editComment": "编辑评论",
 				"edited": "{{time}}，已编辑",
 				"entry": "{{name}} {{action}}",
+				"showMore_other": "显示 {{count}} 条较早的记录",
+				"showLess": "收起",
 				"title": "活动"
 			},
 			"fields": {

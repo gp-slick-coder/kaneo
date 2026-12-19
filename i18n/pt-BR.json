@@ -3433,6 +3433,10 @@
 			"subtaskOf": "Subtarefa de",
 			"activity": "Atividade",
 			"noActivity": "Nenhuma atividade encontrada",
+			"showMoreActivity_one": "Mostrar {{count}} entrada anterior",
+			"showMoreActivity_many": "Mostrar {{count}} entradas anteriores",
+			"showMoreActivity_other": "Mostrar {{count}} entradas anteriores",
+			"showLessActivity": "Mostrar menos",
 			"openInFullPage": "Abrir em página inteira",
 			"titlePlaceholder": "Clique para adicionar um título",
 			"addDescription": "Adicionar uma descrição...",
@@ -5178,6 +5182,10 @@
 				"editComment": "Editar comentário",
 				"edited": "{{time}}, editado",
 				"entry": "{{name}} {{action}}",
+				"showMore_one": "Mostrar {{count}} entrada anterior",
+				"showMore_many": "Mostrar {{count}} entradas anteriores",
+				"showMore_other": "Mostrar {{count}} entradas anteriores",
+				"showLess": "Mostrar menos",
 				"title": "Atividade"
 			},
 			"fields": {

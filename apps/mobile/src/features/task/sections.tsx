@@ -63,6 +63,7 @@ import {
 } from "./relation-link";
 import { isWebUrl, normalizeLinkUrl } from "./link-url";
 import { toggleSubtaskCompletion } from "./toggle-subtask-completion";
+import { foldActivities } from "./fold-activities";
 import { entrySeconds, type TaskExtras } from "./use-task";
 
 export function SectionTitle({
@@ -1279,6 +1280,11 @@ export function ActivityFeed({
   const [menuFor, setMenuFor] = useState<Activity | null>(null);
   const [editing, setEditing] = useState<Activity | null>(null);
   const [deleting, setDeleting] = useState<Activity | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const { visible, hiddenCount } = foldActivities(activities, {
+    expanded,
+    isComment: (a) => a.type === "comment",
+  });
 
   return (
     <View
@@ -1292,7 +1298,24 @@ export function ActivityFeed({
       <Txt variant="bodySm" weight="semibold">
         {t("mobile:taskDetail.activity.title")}
       </Txt>
-      {activities.map((a) => {
+      {hiddenCount > 0 && (
+        <Touch
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          onPress={() => setExpanded((value) => !value)}
+          hitSlop={8}
+          style={{ alignSelf: "flex-start" }}
+        >
+          <Txt variant="meta" tone="muted" weight="semibold">
+            {expanded
+              ? t("mobile:taskDetail.activity.showLess")
+              : t("mobile:taskDetail.activity.showMore", {
+                  count: hiddenCount,
+                })}
+          </Txt>
+        </Touch>
+      )}
+      {visible.map(({ item: a }) => {
         const member = members.find((m) => m.id === a.userId);
         const name =
           member?.name ??

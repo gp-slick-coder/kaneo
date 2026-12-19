@@ -3379,6 +3379,9 @@
 			"subtaskOf": "Υποεργασία του",
 			"activity": "Δραστηριότητα",
 			"noActivity": "Δεν βρέθηκε δραστηριότητα",
+			"showMoreActivity_one": "Εμφάνιση {{count}} παλαιότερης καταχώρισης",
+			"showMoreActivity_other": "Εμφάνιση {{count}} παλαιότερων καταχωρίσεων",
+			"showLessActivity": "Εμφάνιση λιγότερων",
 			"openInFullPage": "Άνοιγμα σε πλήρη σελίδα",
 			"titlePlaceholder": "Κάντε κλικ για να προσθέσετε τίτλο",
 			"addDescription": "Προσθήκη περιγραφής...",
@@ -4633,7 +4636,10 @@
 				"edited": "{{time}}, επεξεργασμένο",
 				"deleteTitle": "Διαγραφή σχολίου;",
 				"deleteMessage": "Αυτή η ενέργεια δεν αναιρείται.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Εμφάνιση {{count}} παλαιότερης καταχώρισης",
+				"showMore_other": "Εμφάνιση {{count}} παλαιότερων καταχωρίσεων",
+				"showLess": "Εμφάνιση λιγότερων"
 			},
 			"menu": {
 				"share": "Κοινοποίηση",

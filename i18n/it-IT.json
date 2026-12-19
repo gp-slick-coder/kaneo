@@ -3433,6 +3433,10 @@
 			"subtaskOf": "Sotto-attività di",
 			"activity": "Attività",
 			"noActivity": "Nessuna attività trovata",
+			"showMoreActivity_one": "Mostra {{count}} voce precedente",
+			"showMoreActivity_many": "Mostra {{count}} voci precedenti",
+			"showMoreActivity_other": "Mostra {{count}} voci precedenti",
+			"showLessActivity": "Mostra meno",
 			"openInFullPage": "Apri a pagina intera",
 			"titlePlaceholder": "Clicca per aggiungere un titolo",
 			"addDescription": "Aggiungi una descrizione...",
@@ -4710,7 +4714,11 @@
 				"edited": "{{time}}, modificato",
 				"deleteTitle": "Eliminare il commento?",
 				"deleteMessage": "L'operazione non può essere annullata.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Mostra {{count}} voce precedente",
+				"showMore_many": "Mostra {{count}} voci precedenti",
+				"showMore_other": "Mostra {{count}} voci precedenti",
+				"showLess": "Mostra meno"
 			},
 			"menu": {
 				"share": "Condividi",

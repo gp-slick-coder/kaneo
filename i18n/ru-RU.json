@@ -3495,6 +3495,11 @@
 			"subtaskOf": "Подзадача",
 			"activity": "Активность",
 			"noActivity": "Активность не найдена",
+			"showMoreActivity_one": "Показать {{count}} более раннюю запись",
+			"showMoreActivity_few": "Показать {{count}} более ранние записи",
+			"showMoreActivity_many": "Показать {{count}} более ранних записей",
+			"showMoreActivity_other": "Показать {{count}} более ранней записи",
+			"showLessActivity": "Свернуть",
 			"openInFullPage": "Открыть на полной странице",
 			"titlePlaceholder": "Нажмите, чтобы добавить название",
 			"addDescription": "Добавить описание...",
@@ -4839,7 +4844,12 @@
 				"edited": "{{time}}, изменено",
 				"deleteTitle": "Удалить комментарий?",
 				"deleteMessage": "Это действие нельзя отменить.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Показать {{count}} более раннюю запись",
+				"showMore_few": "Показать {{count}} более ранние записи",
+				"showMore_many": "Показать {{count}} более ранних записей",
+				"showMore_other": "Показать {{count}} более ранней записи",
+				"showLess": "Свернуть"
 			},
 			"menu": {
 				"share": "Поделиться",

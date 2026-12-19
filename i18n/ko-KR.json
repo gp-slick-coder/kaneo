@@ -3325,6 +3325,8 @@
 			"subtaskOf": "상위 작업",
 			"activity": "활동",
 			"noActivity": "활동을 찾을 수 없음",
+			"showMoreActivity_other": "이전 항목 {{count}}개 보기",
+			"showLessActivity": "간략히 보기",
 			"openInFullPage": "전체 페이지에서 열기",
 			"titlePlaceholder": "클릭하여 제목 추가",
 			"addDescription": "설명 추가...",
@@ -5010,6 +5012,8 @@
 				"editComment": "댓글 편집",
 				"edited": "{{time}}, 수정됨",
 				"entry": "{{name}} {{action}}",
+				"showMore_other": "이전 항목 {{count}}개 보기",
+				"showLess": "간략히 보기",
 				"title": "활동"
 			},
 			"fields": {
