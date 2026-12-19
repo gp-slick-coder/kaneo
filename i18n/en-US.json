@@ -2295,6 +2295,7 @@
 				"taskTitleChanged": "Title changed",
 				"taskDescriptionChanged": "Description changed",
 				"taskCommentCreated": "New comment",
+				"taskCustomFieldChanged": "Custom field changed",
 				"taskDeleted": "Task deleted",
 				"taskMoved": "Task moved",
 				"taskDueDateChanged": "Due date changed",
@@ -2611,7 +2612,8 @@
 				"taskPriorityChanged": "Priority changes",
 				"taskTitleChanged": "Title changes",
 				"taskDescriptionChanged": "Description changes",
-				"taskCommentCreated": "Someone comments"
+				"taskCommentCreated": "Someone comments",
+				"taskCustomFieldChanged": "Custom field changes"
 			},
 			"activeTitle": "Posting to {{provider}}",
 			"activeDescription": "Turn off to pause without losing the setup.",

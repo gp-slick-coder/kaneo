@@ -27,6 +27,7 @@ export function createGenericWebhookFormSchema(leadTimeMessage: string) {
         taskTitleChanged: z.boolean(),
         taskDescriptionChanged: z.boolean(),
         taskCommentCreated: z.boolean(),
+        taskCustomFieldChanged: z.boolean(),
         taskDeleted: z.boolean(),
         taskMoved: z.boolean(),
         taskDueDateChanged: z.boolean(),

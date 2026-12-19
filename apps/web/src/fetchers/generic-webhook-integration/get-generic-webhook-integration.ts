@@ -15,6 +15,7 @@ export type GenericWebhookIntegration = {
     taskTitleChanged: boolean;
     taskDescriptionChanged: boolean;
     taskCommentCreated: boolean;
+    taskCustomFieldChanged: boolean;
     taskDeleted: boolean;
     taskMoved: boolean;
     taskDueDateChanged: boolean;

@@ -7,6 +7,7 @@ export type GenericWebhookEvents = {
   taskTitleChanged: boolean;
   taskDescriptionChanged: boolean;
   taskCommentCreated: boolean;
+  taskCustomFieldChanged: boolean;
   taskDeleted: boolean;
   taskMoved: boolean;
   taskDueDateChanged: boolean;
@@ -60,6 +61,11 @@ export const GENERIC_WEBHOOK_EVENT_ITEMS: EventChecklistItem<
     labelKey: "settings:genericWebhookIntegration.events.taskDueDateChanged",
   },
   {
+    id: "taskCustomFieldChanged",
+    labelKey:
+      "settings:genericWebhookIntegration.events.taskCustomFieldChanged",
+  },
+  {
     id: "taskCommentCreated",
     labelKey: "settings:genericWebhookIntegration.events.taskCommentCreated",
   },
@@ -79,6 +85,7 @@ export function toGenericWebhookEvents(
     taskTitleChanged: events?.taskTitleChanged ?? false,
     taskDescriptionChanged: events?.taskDescriptionChanged ?? false,
     taskCommentCreated: events?.taskCommentCreated ?? true,
+    taskCustomFieldChanged: events?.taskCustomFieldChanged ?? false,
     taskDeleted: events?.taskDeleted ?? false,
     taskMoved: events?.taskMoved ?? false,
     taskDueDateChanged: events?.taskDueDateChanged ?? false,

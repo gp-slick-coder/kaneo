@@ -1408,6 +1408,7 @@
 				"taskTitleChanged": "Titolo cambiato",
 				"taskDescriptionChanged": "Descrizione cambiata",
 				"taskCommentCreated": "Nuovo commento",
+				"taskCustomFieldChanged": "Campo personalizzato cambiato",
 				"taskDeleted": "Attività eliminata",
 				"taskMoved": "Attività spostata",
 				"taskDueDateChanged": "Data scadenza cambiata",
@@ -2520,6 +2521,7 @@
 			"disconnectTitle": "Disconnettere {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Qualcuno commenta",
+				"taskCustomFieldChanged": "Cambia un campo personalizzato",
 				"taskCreated": "Viene creata un'attività",
 				"taskDescriptionChanged": "Cambia la descrizione",
 				"taskPriorityChanged": "Cambia la priorità",

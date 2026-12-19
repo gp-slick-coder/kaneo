@@ -1144,6 +1144,7 @@
 				"taskTitleChanged": "Judul diubah",
 				"taskDescriptionChanged": "Deskripsi diubah",
 				"taskCommentCreated": "Komentar baru",
+				"taskCustomFieldChanged": "Bidang kustom diubah",
 				"taskDeleted": "Tugas dihapus",
 				"taskMoved": "Tugas dipindahkan",
 				"taskDueDateChanged": "Tenggat diubah",
@@ -2436,6 +2437,7 @@
 			"disconnectTitle": "Putuskan {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Seseorang berkomentar",
+				"taskCustomFieldChanged": "Bidang kustom berubah",
 				"taskCreated": "Tugas dibuat",
 				"taskDescriptionChanged": "Deskripsi berubah",
 				"taskPriorityChanged": "Prioritas berubah",

@@ -997,6 +997,7 @@
 				"taskTitleChanged": "Titel gewijzigd",
 				"taskDescriptionChanged": "Beschrijving gewijzigd",
 				"taskCommentCreated": "Nieuwe reactie",
+				"taskCustomFieldChanged": "Aangepast veld gewijzigd",
 				"taskDeleted": "Taak verwijderd",
 				"taskMoved": "Taak verplaatst",
 				"taskDueDateChanged": "Einddatum gewijzigd",
@@ -2478,6 +2479,7 @@
 			"disconnectTitle": "{{provider}} ontkoppelen?",
 			"events": {
 				"taskCommentCreated": "Iemand reageert",
+				"taskCustomFieldChanged": "Een aangepast veld verandert",
 				"taskCreated": "Een taak wordt aangemaakt",
 				"taskDescriptionChanged": "De beschrijving verandert",
 				"taskPriorityChanged": "De prioriteit verandert",

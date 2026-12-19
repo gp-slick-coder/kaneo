@@ -7,6 +7,7 @@ const integrationEvents = z.object({
   taskTitleChanged: z.boolean(),
   taskDescriptionChanged: z.boolean(),
   taskCommentCreated: z.boolean(),
+  taskCustomFieldChanged: z.boolean(),
 });
 
 const genericWebhookOnlyEvents = {

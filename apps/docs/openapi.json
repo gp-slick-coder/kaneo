@@ -3807,6 +3807,9 @@
           },
           "taskCommentCreated": {
             "type": "boolean"
+          },
+          "taskCustomFieldChanged": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3815,7 +3818,8 @@
           "taskPriorityChanged",
           "taskTitleChanged",
           "taskDescriptionChanged",
-          "taskCommentCreated"
+          "taskCommentCreated",
+          "taskCustomFieldChanged"
         ]
       },
       "DiscordIntegration": {
@@ -22386,6 +22390,9 @@
                       "taskCommentCreated": {
                         "type": "boolean"
                       },
+                      "taskCustomFieldChanged": {
+                        "type": "boolean"
+                      },
                       "taskDeleted": {
                         "type": "boolean"
                       },
@@ -22532,6 +22539,9 @@
                         "type": "boolean"
                       },
                       "taskCommentCreated": {
+                        "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
                         "type": "boolean"
                       },
                       "taskDeleted": {
@@ -22808,6 +22818,9 @@
                       },
                       "taskCommentCreated": {
                         "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
+                        "type": "boolean"
                       }
                     }
                   }
@@ -22930,6 +22943,9 @@
                         "type": "boolean"
                       },
                       "taskCommentCreated": {
+                        "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
                         "type": "boolean"
                       }
                     }
@@ -23182,6 +23198,9 @@
                       },
                       "taskCommentCreated": {
                         "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
+                        "type": "boolean"
                       }
                     }
                   }
@@ -23304,6 +23323,9 @@
                         "type": "boolean"
                       },
                       "taskCommentCreated": {
+                        "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
                         "type": "boolean"
                       }
                     }
@@ -23556,6 +23578,9 @@
                       },
                       "taskCommentCreated": {
                         "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
+                        "type": "boolean"
                       }
                     }
                   }
@@ -23678,6 +23703,9 @@
                         "type": "boolean"
                       },
                       "taskCommentCreated": {
+                        "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
                         "type": "boolean"
                       }
                     }
@@ -23943,6 +23971,9 @@
                       },
                       "taskCommentCreated": {
                         "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
+                        "type": "boolean"
                       }
                     }
                   }
@@ -24091,6 +24122,9 @@
                         "type": "boolean"
                       },
                       "taskCommentCreated": {
+                        "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
                         "type": "boolean"
                       }
                     }

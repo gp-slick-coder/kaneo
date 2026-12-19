@@ -1390,6 +1390,7 @@
 				"taskTitleChanged": "Tiêu đề đã thay đổi",
 				"taskDescriptionChanged": "Mô tả đã thay đổi",
 				"taskCommentCreated": "Bình luận mới",
+				"taskCustomFieldChanged": "Trường tùy chỉnh đã thay đổi",
 				"taskDeleted": "Xóa công việc",
 				"taskMoved": "Di chuyển công việc",
 				"taskDueDateChanged": "Thay đổi ngày đến hạn",
@@ -2436,6 +2437,7 @@
 			"disconnectTitle": "Ngắt kết nối {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Có người bình luận",
+				"taskCustomFieldChanged": "Trường tùy chỉnh thay đổi",
 				"taskCreated": "Một công việc được tạo",
 				"taskDescriptionChanged": "Mô tả thay đổi",
 				"taskPriorityChanged": "Mức ưu tiên thay đổi",

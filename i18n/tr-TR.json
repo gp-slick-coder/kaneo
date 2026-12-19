@@ -1152,6 +1152,7 @@
 				"taskTitleChanged": "Başlık değişti",
 				"taskDescriptionChanged": "Açıklama değişti",
 				"taskCommentCreated": "Yeni yorum",
+				"taskCustomFieldChanged": "Özel alan değişti",
 				"taskDeleted": "Talep silindi",
 				"taskMoved": "Talep taşındı",
 				"taskDueDateChanged": "Bitiş tarihi değişti",
@@ -2478,6 +2479,7 @@
 			"disconnectTitle": "{{provider}} bağlantısı kesilsin mi?",
 			"events": {
 				"taskCommentCreated": "Biri yorum yaptığında",
+				"taskCustomFieldChanged": "Özel alan değiştiğinde",
 				"taskCreated": "Bir talep oluşturulduğunda",
 				"taskDescriptionChanged": "Açıklama değiştiğinde",
 				"taskPriorityChanged": "Öncelik değiştiğinde",

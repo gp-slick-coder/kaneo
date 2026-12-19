@@ -1168,6 +1168,7 @@
 				"taskTitleChanged": "Назву змінено",
 				"taskDescriptionChanged": "Опис змінено",
 				"taskCommentCreated": "Новий коментар",
+				"taskCustomFieldChanged": "Користувацьке поле змінено",
 				"taskDeleted": "Завдання видалено",
 				"taskMoved": "Завдання переміщено",
 				"taskDueDateChanged": "Змінено дату завершення",
@@ -2562,6 +2563,7 @@
 			"disconnectTitle": "Від'єднати {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Хтось залишив коментар",
+				"taskCustomFieldChanged": "Змінилося користувацьке поле",
 				"taskCreated": "Створено завдання",
 				"taskDescriptionChanged": "Змінився опис",
 				"taskPriorityChanged": "Змінився пріоритет",

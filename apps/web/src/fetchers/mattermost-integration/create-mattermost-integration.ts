@@ -12,6 +12,7 @@ export type CreateMattermostIntegrationRequest = {
     taskTitleChanged?: boolean;
     taskDescriptionChanged?: boolean;
     taskCommentCreated?: boolean;
+    taskCustomFieldChanged?: boolean;
   };
 };
 

@@ -10,6 +10,7 @@ export const mattermostEventKeys = [
   "taskTitleChanged",
   "taskDescriptionChanged",
   "taskCommentCreated",
+  "taskCustomFieldChanged",
 ] as const;
 
 export type MattermostEventKey = (typeof mattermostEventKeys)[number];
@@ -28,6 +29,7 @@ export const mattermostConfigSchema = v.object({
       taskTitleChanged: v.optional(v.boolean()),
       taskDescriptionChanged: v.optional(v.boolean()),
       taskCommentCreated: v.optional(v.boolean()),
+      taskCustomFieldChanged: v.optional(v.boolean()),
     }),
   ),
 });
@@ -41,6 +43,7 @@ export const defaultMattermostEvents: Record<MattermostEventKey, boolean> = {
   taskTitleChanged: false,
   taskDescriptionChanged: false,
   taskCommentCreated: true,
+  taskCustomFieldChanged: false,
 };
 
 export function getDefaultMattermostConfig(

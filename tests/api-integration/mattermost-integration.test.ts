@@ -64,6 +64,7 @@ describe("API integration: Mattermost", () => {
         taskStatusChanged: true,
         taskCommentCreated: true,
         taskPriorityChanged: false,
+        taskCustomFieldChanged: false,
       },
     });
     expect(JSON.stringify(body)).not.toContain(webhookUrl);

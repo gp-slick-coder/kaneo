@@ -26,6 +26,12 @@ export type PluginEventMap = {
   "task.description_changed": TaskEventBase;
   "task.due_date_changed": TaskEventBase & Change<string | null>;
   "task.assignee_changed": TaskEventBase & Change<string | null>;
+  "task.custom_field_changed": TaskEventBase &
+    Change<string | null> & {
+      fieldId: string;
+      fieldName: string;
+      fieldType: string;
+    };
   "task.moved": TaskEventBase & {
     fromProjectId: string;
     toProjectId: string;

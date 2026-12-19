@@ -14,6 +14,7 @@ export type SlackIntegration = {
     taskTitleChanged: boolean;
     taskDescriptionChanged: boolean;
     taskCommentCreated: boolean;
+    taskCustomFieldChanged: boolean;
   };
   isActive: boolean | null;
   createdAt: string;

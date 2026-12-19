@@ -187,6 +187,7 @@ Storage stays with the workspace when a project moves, so plugins that store pro
 | `task.description_changed` | A task's description changes | None |
 | `task.due_date_changed` | A task's due date changes | `from`, `to` (`string` or `null`) |
 | `task.assignee_changed` | A task's assignee changes | `from`, `to` (user ID or `null`) |
+| `task.custom_field_changed` | A task's custom field value changes | `fieldId`, `fieldName`, `fieldType` (`string`), `from`, `to` (stored value or `null` when empty) |
 | `task.moved` | A task moves to another project | `fromProjectId`, `toProjectId` (`string`) |
 | `task.deleted` | A task is deleted | `title` (`string`) |
 | `comment.created` | A comment is added to a task | `commentId`, `content` (`string`) |

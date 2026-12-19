@@ -1417,6 +1417,7 @@
 				"taskTitleChanged": "标题已变更",
 				"taskDescriptionChanged": "描述已变更",
 				"taskCommentCreated": "新评论",
+				"taskCustomFieldChanged": "自定义字段已变更",
 				"taskDeleted": "任务已删除",
 				"taskMoved": "任务已移动",
 				"taskDueDateChanged": "截止日期已变更",
@@ -2478,6 +2479,7 @@
 			"disconnectTitle": "断开与 {{provider}} 的连接？",
 			"events": {
 				"taskCommentCreated": "有人评论时",
+				"taskCustomFieldChanged": "自定义字段变更时",
 				"taskCreated": "创建任务时",
 				"taskDescriptionChanged": "描述变更时",
 				"taskPriorityChanged": "优先级变更时",

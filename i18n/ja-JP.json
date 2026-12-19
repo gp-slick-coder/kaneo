@@ -1390,6 +1390,7 @@
 				"taskTitleChanged": "タイトルの変更",
 				"taskDescriptionChanged": "説明の変更",
 				"taskCommentCreated": "新しいコメント",
+				"taskCustomFieldChanged": "カスタムフィールドの変更",
 				"taskDeleted": "タスクの削除",
 				"taskMoved": "タスクの移動",
 				"taskDueDateChanged": "期限の変更",
@@ -2436,6 +2437,7 @@
 			"disconnectTitle": "{{provider}} との接続を解除しますか？",
 			"events": {
 				"taskCommentCreated": "コメントが追加されたとき",
+				"taskCustomFieldChanged": "カスタムフィールドが変更されたとき",
 				"taskCreated": "タスクが作成されたとき",
 				"taskDescriptionChanged": "説明が変更されたとき",
 				"taskPriorityChanged": "優先度が変更されたとき",

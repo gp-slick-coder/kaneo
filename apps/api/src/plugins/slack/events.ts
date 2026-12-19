@@ -6,10 +6,12 @@ import {
   userTable,
   workspaceTable,
 } from "../../database/schema";
+import { describeCustomFieldChange } from "../chat/custom-field-change-text";
 import type {
   PluginContext,
   TaskCommentCreatedEvent,
   TaskCreatedEvent,
+  TaskCustomFieldChangedEvent,
   TaskDescriptionChangedEvent,
   TaskPriorityChangedEvent,
   TaskStatusChangedEvent,
@@ -289,6 +291,29 @@ export async function handleTaskCommentCreated(
     config,
     "New task comment",
     truncate(event.comment.replace(/\s+/g, " "), 200),
+    data,
+  );
+}
+
+export async function handleTaskCustomFieldChanged(
+  event: TaskCustomFieldChangedEvent,
+  context: PluginContext,
+): Promise<void> {
+  const config = normalizeSlackConfig(context.config as SlackConfig);
+  if (!isEnabled(config, "taskCustomFieldChanged")) return;
+
+  const data = await getSlackEventData(
+    event.taskId,
+    event.projectId,
+    event.userId,
+  );
+  if (!data) return;
+
+  const change = describeCustomFieldChange(event);
+  await sendSlackMessage(
+    config,
+    "Task custom field changed",
+    `*${change.field}* changed from *${change.from}* to *${change.to}*.`,
     data,
   );
 }
