@@ -7,6 +7,9 @@ const projectMessageFields = {
   targetTaskId: v.optional(v.string()),
   linksChanged: v.optional(v.boolean()),
   taskTitleChanged: v.optional(v.boolean()),
+  // On a task message: refetch that task's custom field values. On
+  // PROJECT_UPDATED: field definitions changed, so refetch the definitions
+  // and every task's values in the project.
   customFieldsChanged: v.optional(v.boolean()),
 };
 

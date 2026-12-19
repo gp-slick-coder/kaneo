@@ -1,58 +1,50 @@
 import type { ProjectBroadcastMessage } from "./project-message-schema";
 
-export const taskUpdateEvents = [
-  "task.created",
-  "task.updated",
-  "task.deleted",
-  "task.status_changed",
-  "task.priority_changed",
-  "task.unassigned",
-  "task.assignee_changed",
-  "task.due_date_changed",
-  "task.title_changed",
-  "task.description_changed",
-  "task.custom_field_changed",
-  "task.label_assigned",
-  "task.label_unassigned",
-  "task.label_created",
-  "task.labels_updated",
-  "task.label_deleted",
-  "task-relation.created",
-  "task-relation.deleted",
-  "comment.created",
-  "comment.deleted",
-  "comment.updated",
-];
+type TaskMessageType = Exclude<
+  ProjectBroadcastMessage["type"],
+  "TASKS_REORDERED"
+>;
+
+// The only list of forwarded task events; each names its message type.
+const TASK_EVENT_TYPES = {
+  "task.created": "TASK_CREATED",
+  "task.updated": "TASK_UPDATED",
+  "task.deleted": "TASK_DELETED",
+  "task.status_changed": "TASK_UPDATED",
+  "task.priority_changed": "TASK_UPDATED",
+  "task.unassigned": "TASK_UPDATED",
+  "task.assignee_changed": "TASK_UPDATED",
+  "task.due_date_changed": "TASK_UPDATED",
+  "task.title_changed": "TASK_UPDATED",
+  "task.description_changed": "TASK_UPDATED",
+  "task.custom_field_changed": "TASK_UPDATED",
+  "task.label_assigned": "TASK_LABEL_UPDATED",
+  "task.label_unassigned": "TASK_LABEL_UPDATED",
+  "task.label_created": "TASK_LABEL_UPDATED",
+  "task.labels_updated": "TASK_LABEL_UPDATED",
+  "task.label_deleted": "TASK_LABEL_UPDATED",
+  "task-relation.created": "TASK_RELATION_UPDATED",
+  "task-relation.deleted": "TASK_RELATION_UPDATED",
+  "comment.created": "COMMENT_UPDATED",
+  "comment.deleted": "COMMENT_UPDATED",
+  "comment.updated": "COMMENT_UPDATED",
+} as const satisfies Record<string, TaskMessageType>;
+
+export type TaskUpdateEvent = keyof typeof TASK_EVENT_TYPES;
+
+export const taskUpdateEvents = Object.keys(
+  TASK_EVENT_TYPES,
+) as TaskUpdateEvent[];
 
 export function taskEventMessageType(
-  eventName: string,
-): Exclude<ProjectBroadcastMessage["type"], "TASKS_REORDERED"> {
-  switch (eventName) {
-    case "task.created":
-      return "TASK_CREATED";
-    case "task.deleted":
-      return "TASK_DELETED";
-    case "task-relation.created":
-    case "task-relation.deleted":
-      return "TASK_RELATION_UPDATED";
-    case "task.label_assigned":
-    case "task.label_unassigned":
-    case "task.label_created":
-    case "task.labels_updated":
-    case "task.label_deleted":
-      return "TASK_LABEL_UPDATED";
-    case "comment.created":
-    case "comment.deleted":
-    case "comment.updated":
-      return "COMMENT_UPDATED";
-    default:
-      return "TASK_UPDATED";
-  }
+  eventName: TaskUpdateEvent,
+): TaskMessageType {
+  return TASK_EVENT_TYPES[eventName];
 }
 
 /** Refresh hints a task event adds to its broadcast. */
 export function taskEventRefreshHints(
-  eventName: string,
+  eventName: TaskUpdateEvent,
   titleChanged?: boolean,
 ): Pick<ProjectBroadcastMessage, "taskTitleChanged" | "customFieldsChanged"> {
   return {
