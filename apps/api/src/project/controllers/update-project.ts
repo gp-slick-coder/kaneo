@@ -18,6 +18,7 @@ async function updateProject(
   workspaceId: string,
   canShare: boolean,
   includeSubtasks?: boolean,
+  timeTrackingEnabled?: boolean,
 ) {
   return db.transaction(async (tx) => {
     await tx.execute(
@@ -66,6 +67,7 @@ async function updateProject(
         description,
         isPublic,
         ...(includeSubtasks === undefined ? {} : { includeSubtasks }),
+        ...(timeTrackingEnabled === undefined ? {} : { timeTrackingEnabled }),
       })
       .where(eq(projectTable.id, id))
       .returning();

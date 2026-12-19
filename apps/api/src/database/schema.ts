@@ -523,6 +523,9 @@ export const projectTable = pgTable(
       .notNull(),
     isPublic: boolean("is_public").default(false),
     includeSubtasks: boolean("include_subtasks").notNull().default(true),
+    timeTrackingEnabled: boolean("time_tracking_enabled")
+      .notNull()
+      .default(false),
     archivedAt: timestamp("archived_at", { mode: "date" }),
     lastTaskNumber: integer("last_task_number").notNull().default(0),
     position: integer("position").notNull().default(0),

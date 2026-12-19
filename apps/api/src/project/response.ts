@@ -5,6 +5,10 @@ import { boardColumnSchema, boardTaskSchema } from "../task/response";
 export const projectSchema = z
   .object({
     includeSubtasks: z.boolean().optional(),
+    timeTrackingEnabled: z.boolean().openapi({
+      description:
+        "When true, task views show the time tracking area. Hiding it keeps existing time entries.",
+    }),
     id: z.string(),
     workspaceId: z.string(),
     backgroundVersion: z.string().nullable(),

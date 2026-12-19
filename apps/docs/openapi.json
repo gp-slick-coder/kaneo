@@ -869,6 +869,10 @@
           "includeSubtasks": {
             "type": "boolean"
           },
+          "timeTrackingEnabled": {
+            "type": "boolean",
+            "description": "When true, task views show the time tracking area. Hiding it keeps existing time entries."
+          },
           "id": {
             "type": "string"
           },
@@ -929,6 +933,7 @@
           }
         },
         "required": [
+          "timeTrackingEnabled",
           "id",
           "workspaceId",
           "backgroundVersion",
@@ -11329,6 +11334,10 @@
                   },
                   "includeSubtasks": {
                     "type": "boolean"
+                  },
+                  "timeTrackingEnabled": {
+                    "type": "boolean",
+                    "description": "Shows the time tracking area on this project's tasks. Omit to keep the current value."
                   }
                 },
                 "required": [

@@ -582,6 +582,13 @@
       "when": 1797621782791,
       "tag": "0082_activity_task_created_at_index",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1797715619653,
+      "tag": "0083_project_time_tracking_enabled",
+      "breakpoints": true
     }
   ]
 }

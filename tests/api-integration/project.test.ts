@@ -208,6 +208,56 @@ describe("API integration: project creation", () => {
     expect((await update(project.id, "Design", "DSN")).status).toBe(200);
   });
 
+  it("keeps time tracking off until someone with update rights turns it on", async () => {
+    const member = await createWorkspaceMember({ role: "viewer" });
+    const { project } = await createProjectFixture({
+      workspaceId: member.workspace.id,
+      name: "Design",
+      slug: "DES",
+    });
+    mockAuthenticatedSession(member.user);
+    const { app } = createApp();
+    const update = (body: Record<string, unknown>) =>
+      app.request(`/api/project/${project.id}`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Design",
+          icon: "Folder",
+          slug: "DES",
+          description: "",
+          isPublic: false,
+          ...body,
+        }),
+      });
+    const stored = async () =>
+      (
+        await db.query.projectTable.findFirst({
+          where: eq(schema.projectTable.id, project.id),
+        })
+      )?.timeTrackingEnabled;
+
+    expect(await stored()).toBe(false);
+
+    expect((await update({ timeTrackingEnabled: true })).status).toBe(403);
+    expect(await stored()).toBe(false);
+
+    await db
+      .update(schema.workspaceUserTable)
+      .set({ role: "admin" })
+      .where(eq(schema.workspaceUserTable.userId, member.user.id));
+    const enabled = await update({ timeTrackingEnabled: true });
+    expect(enabled.status).toBe(200);
+    expect(await enabled.json()).toMatchObject({ timeTrackingEnabled: true });
+
+    // Saves that omit the flag, like renaming, leave it as it was.
+    expect((await update({ name: "Design 2" })).status).toBe(200);
+    expect(await stored()).toBe(true);
+
+    expect((await update({ timeTrackingEnabled: false })).status).toBe(200);
+    expect(await stored()).toBe(false);
+  });
+
   it("rejects unarchiving a project whose key another project uses", async () => {
     const member = await createWorkspaceMember({ role: "admin" });
     await createProjectFixture({
