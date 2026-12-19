@@ -142,6 +142,9 @@ export type Project = {
   description?: string | null;
   createdAt?: string | null;
   isPublic?: boolean | null;
+  // Absent on servers that predate the per-project switch, which always
+  // showed time tracking.
+  timeTrackingEnabled?: boolean;
   archivedAt?: string | null;
   position?: number | null;
   statistics?: {
