@@ -32,6 +32,14 @@ This is a fork of [usekaneo/kaneo](https://github.com/usekaneo/kaneo). The upstr
 - Upstream `main` is merged into `dev` daily by `.github/workflows/upstream-sync.yml`.
 - This file, `README.md`, `CHANGELOG.md`, `AI_POLICY.md` and the PR template keep the fork's version on upstream merges (`.gitattributes`). For a manual merge, run `git config merge.ours.driver true` once.
 
+## Releases
+
+1. Look up the number of the last [Fork image run](https://github.com/gp-slick-coder/kaneo/actions/workflows/fork-image.yml). The next build is that number plus one.
+2. On `dev`, add an entry to `CHANGELOG.md` with the heading `## <upstream version>-gp.<next build> (YYYY-MM-DD)`. The upstream version is the one in `package.json`.
+3. Merge `dev` into `main`. The workflow builds the image, then creates the tag and GitHub release from that entry.
+
+Every push to `main` uses up a build number. If no entry matches the build's version, the image is published without a GitHub release.
+
 ## Development guidelines
 
 Code style, localization (i18n) and project structure follow upstream: [Development Guidelines](https://github.com/usekaneo/kaneo/blob/main/CONTRIBUTING.md#development-guidelines).

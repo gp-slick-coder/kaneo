@@ -1,0 +1,125 @@
+name: Upstream sync
+
+# Merges usekaneo/kaneo main into this fork's dev branch and opens a PR for it.
+# A merge with conflicts cannot be pushed, so the workflow opens an issue instead.
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.repository != 'usekaneo/kaneo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE: dev
+      BRANCH: sync/upstream-main
+      UPSTREAM: https://github.com/usekaneo/kaneo.git
+      ISSUE_TITLE: 'Upstream sync: merge conflicts'
+
+    steps:
+      - name: Checkout dev
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: dev
+          fetch-depth: 0
+          # The job pushes the sync branch with this token.
+          persist-credentials: true
+
+      - name: Merge upstream main
+        id: merge
+        run: |
+          git fetch --no-tags "$UPSTREAM" main:refs/remotes/upstream/main
+          sha=$(git rev-parse --short upstream/main)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "dev already contains upstream main ($sha)."
+            echo "state=current" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git rev-parse -q --verify "origin/$BRANCH" >/dev/null &&
+            git merge-base --is-ancestor upstream/main "origin/$BRANCH" &&
+            git merge-base --is-ancestor HEAD "origin/$BRANCH"; then
+            echo "$BRANCH already merges upstream main ($sha) into the current dev."
+            echo "state=pending" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Lets .gitattributes keep the fork's own docs (merge=ours).
+          git config merge.ours.driver true
+          if git merge --no-ff --no-edit -m "chore: merge upstream main ($sha)" upstream/main; then
+            echo "state=merged" >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo 'files<<EOF'
+              git diff --name-only --diff-filter=U
+              echo 'EOF'
+            } >> "$GITHUB_OUTPUT"
+            git merge --abort
+            echo "state=conflict" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or refresh the sync PR
+        if: steps.merge.outputs.state == 'merged'
+        env:
+          SHA: ${{ steps.merge.outputs.sha }}
+        run: |
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          {
+            echo "Merges usekaneo/kaneo \`main\` ($SHA) into \`$BASE\`."
+            echo
+            echo 'Upstream commits:'
+            echo
+            git log --no-merges --format='- %s' 'HEAD^1..upstream/main' | head -n 100
+          } > body.md
+          pr=$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --body-file body.md
+          else
+            gh pr create --base "$BASE" --head "$BRANCH" --title 'chore: merge upstream main' --body-file body.md
+          fi
+
+      - name: Report conflicts
+        if: steps.merge.outputs.state == 'conflict'
+        env:
+          SHA: ${{ steps.merge.outputs.sha }}
+          FILES: ${{ steps.merge.outputs.files }}
+        run: |
+          {
+            echo "Merging usekaneo/kaneo \`main\` ($SHA) into \`$BASE\` has conflicts in:"
+            echo
+            while IFS= read -r f; do echo "- \`$f\`"; done <<< "$FILES"
+            cat <<'EOF'
+
+          Resolve them on a branch from `dev` and open a PR to `dev`:
+
+          ```bash
+          git fetch upstream main
+          git switch -c sync/upstream-main-manual origin/dev
+          git merge upstream/main
+          ```
+          EOF
+          } > body.md
+          issue=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number,title \
+            --jq ".[] | select(.title == \"$ISSUE_TITLE\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue edit "$issue" --body-file body.md
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file body.md
+          fi
