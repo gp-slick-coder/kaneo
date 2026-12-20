@@ -158,7 +158,7 @@ export function registerTools(
     "update_project",
     {
       description:
-        "Update project metadata (PATCH-style: only provided fields are changed).",
+        "Update project metadata (PATCH-style: only provided fields are changed). Set timeTrackingEnabled to show or hide the project's time tracking in the task view.",
       inputSchema: z.object({
         id: nonEmptyString,
         name: optionalNonEmptyString,
@@ -166,6 +166,7 @@ export function registerTools(
         slug: optionalNonEmptyString,
         description: z.string().optional(),
         isPublic: z.boolean().optional(),
+        timeTrackingEnabled: z.boolean().optional(),
       }),
     },
     async (args) => {
@@ -206,7 +207,17 @@ export function registerTools(
               ? existing.isPublic
               : false;
 
-        const body = { name, icon, slug, description, isPublic };
+        // The API keeps the stored time tracking setting when it is omitted.
+        const body = {
+          name,
+          icon,
+          slug,
+          description,
+          isPublic,
+          ...(patch.timeTrackingEnabled !== undefined
+            ? { timeTrackingEnabled: patch.timeTrackingEnabled }
+            : {}),
+        };
 
         return client.json(`/api/project/${encodeURIComponent(id)}`, {
           method: "PUT",
@@ -899,7 +910,8 @@ export function registerTools(
     "list_task_time_entries",
     {
       ...readOnly,
-      description: "List the time entries logged against a task.",
+      description:
+        "List the time entries logged against a task. Entries show in the task view only when the project's timeTrackingEnabled is true.",
       inputSchema: z.object({ taskId: nonEmptyString }),
     },
     async (args) =>
@@ -923,7 +935,7 @@ export function registerTools(
     "create_time_entry",
     {
       description:
-        "Log time against a task. Omit endTime to leave the entry running.",
+        "Log time against a task. Omit endTime to leave the entry running. Entries show in the task view only when the project's timeTrackingEnabled is true; use update_project to turn it on.",
       inputSchema: z.object({
         taskId: nonEmptyString,
         startTime: isoDateTimeSchema,
@@ -949,7 +961,7 @@ export function registerTools(
     "update_time_entry",
     {
       description:
-        "Update a time entry. startTime is required; omitting endTime keeps the stored one. startTime cannot be later than the end time.",
+        "Update a time entry. startTime is required; omitting endTime keeps the stored one. startTime cannot be later than the end time. Entries show in the task view only when the project's timeTrackingEnabled is true; use update_project to turn it on.",
       inputSchema: z.object({
         id: nonEmptyString,
         startTime: isoDateTimeSchema,
