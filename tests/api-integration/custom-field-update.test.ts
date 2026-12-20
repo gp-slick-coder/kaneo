@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
 import { createApp } from "../../apps/api/src/index";
 import { mockAuthenticatedSession } from "./helpers/auth";
@@ -9,7 +9,16 @@ import {
   createWorkspaceMember,
 } from "./helpers/fixtures";
 
-beforeEach(resetTestDatabase);
+const events = vi.hoisted(() => ({ publish: vi.fn(async () => undefined) }));
+vi.mock("../../apps/api/src/events", async (original) => ({
+  ...(await original<object>()),
+  publishEvent: events.publish,
+}));
+
+beforeEach(async () => {
+  await resetTestDatabase();
+  events.publish.mockClear();
+});
 
 type FieldSeed = Partial<
   typeof schema.customFieldDefinitionTable.$inferInsert
@@ -119,6 +128,20 @@ describe("PUT /custom-field/{id}", () => {
       name: "T-shirt size",
       options: ["Large", "Medium", "Small"],
       defaultValue: "Medium",
+    });
+  });
+
+  it("tells project viewers to refetch fields and values", async () => {
+    const { project, update } = await fixture({
+      field: { type: "dropdown", options: ["Small", "Medium"] },
+    });
+
+    const response = await update({ options: ["Small", "Medium", "Large"] });
+
+    expect(response.status, await response.clone().text()).toBe(200);
+    expect(events.publish).toHaveBeenCalledWith("project.updated", {
+      projectId: project.id,
+      customFieldsChanged: true,
     });
   });
 

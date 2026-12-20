@@ -69,13 +69,14 @@ it("refreshes only the two affected projects when reopening them after a move", 
       [{ values: ["old"] }],
     );
   }
-  client.setQueryData(["custom-field-values", "task"], []);
+  client.setQueryData(["custom-field-values", "task", "task"], []);
   mocks.values.mockResolvedValue([]);
   mocks.filters.mockResolvedValue([]);
   try {
     await move();
     expect(
-      client.getQueryState(["custom-field-values", "task"])?.isInvalidated,
+      client.getQueryState(["custom-field-values", "task", "task"])
+        ?.isInvalidated,
     ).toBe(true);
     for (const id of ["from", "to", "other"]) {
       const { result, unmount } = open(id);

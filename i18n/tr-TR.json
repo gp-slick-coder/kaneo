@@ -930,7 +930,11 @@
 			"moveDialogTitle": "Başka bir çalışma alanına taşınsın mı?",
 			"moveTargetLabel": "Çalışma alanı",
 			"moving": "Taşınıyor...",
-			"tasksTitle": "Talepler"
+			"tasksTitle": "Talepler",
+			"taskFeaturesTitle": "Görev özellikleri",
+			"taskFeaturesDescription": "Bu projedeki her görevde gösterilen isteğe bağlı alanlar.",
+			"timeTrackingLabel": "Zaman takibi",
+			"timeTrackingHint": "Görevlere harcanan zamanı kaydedin. Kapatıldığında alan gizlenir, ancak kaydedilen süre korunur."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Entegrasyonlar",
@@ -1152,6 +1156,7 @@
 				"taskTitleChanged": "Başlık değişti",
 				"taskDescriptionChanged": "Açıklama değişti",
 				"taskCommentCreated": "Yeni yorum",
+				"taskCustomFieldChanged": "Özel alan değişti",
 				"taskDeleted": "Talep silindi",
 				"taskMoved": "Talep taşındı",
 				"taskDueDateChanged": "Bitiş tarihi değişti",
@@ -2478,6 +2483,7 @@
 			"disconnectTitle": "{{provider}} bağlantısı kesilsin mi?",
 			"events": {
 				"taskCommentCreated": "Biri yorum yaptığında",
+				"taskCustomFieldChanged": "Özel alan değiştiğinde",
 				"taskCreated": "Bir talep oluşturulduğunda",
 				"taskDescriptionChanged": "Açıklama değiştiğinde",
 				"taskPriorityChanged": "Öncelik değiştiğinde",
@@ -3379,6 +3385,9 @@
 			"subtaskOf": "Şunun alt talebi:",
 			"activity": "Aktivite",
 			"noActivity": "Aktivite bulunamadı",
+			"showMoreActivity_one": "{{count}} eski kaydı göster",
+			"showMoreActivity_other": "{{count}} eski kaydı göster",
+			"showLessActivity": "Daha az göster",
 			"openInFullPage": "Tam sayfada aç",
 			"titlePlaceholder": "Başlık eklemek için tıklayın",
 			"addDescription": "Açıklama ekle...",
@@ -5094,6 +5103,9 @@
 				"editComment": "Yorumu düzenle",
 				"edited": "{{time}}, düzenlendi",
 				"entry": "{{name}} {{action}}",
+				"showMore_one": "{{count}} eski kaydı göster",
+				"showMore_other": "{{count}} eski kaydı göster",
+				"showLess": "Daha az göster",
 				"title": "Etkinlik"
 			},
 			"fields": {

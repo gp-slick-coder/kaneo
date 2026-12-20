@@ -930,7 +930,11 @@
 			"moveDialogTitle": "Да се премести во друг работен простор?",
 			"moveTargetLabel": "Работен простор",
 			"moving": "Се преместува...",
-			"tasksTitle": "Задачи"
+			"tasksTitle": "Задачи",
+			"taskFeaturesTitle": "Функции на задачи",
+			"taskFeaturesDescription": "Изборни делови што се прикажуваат кај секоја задача во овој проект.",
+			"timeTrackingLabel": "Следење на време",
+			"timeTrackingHint": "Евидентирајте го времето потрошено на задачи. Исклучувањето го крие делот, но евидентираното време се зачувува."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Интеграции",
@@ -1152,6 +1156,7 @@
 				"taskTitleChanged": "Променет наслов",
 				"taskDescriptionChanged": "Променет опис",
 				"taskCommentCreated": "Нов коментар",
+				"taskCustomFieldChanged": "Променето прилагодено поле",
 				"taskDeleted": "Избришана задача",
 				"taskMoved": "Преместена задача",
 				"taskDueDateChanged": "Променет краен рок",
@@ -2478,6 +2483,7 @@
 			"disconnectTitle": "Да се исклучи {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Некој коментира",
+				"taskCustomFieldChanged": "Прилагодено поле е променето",
 				"taskCreated": "Задача е креирана",
 				"taskDescriptionChanged": "Описот е променет",
 				"taskPriorityChanged": "Приоритетот е променет",
@@ -3379,6 +3385,9 @@
 			"subtaskOf": "Подзадача на",
 			"activity": "Активност",
 			"noActivity": "Нема пронајдена активност",
+			"showMoreActivity_one": "Прикажи {{count}} постар запис",
+			"showMoreActivity_other": "Прикажи {{count}} постари записи",
+			"showLessActivity": "Прикажи помалку",
 			"openInFullPage": "Отвори на цела страница",
 			"titlePlaceholder": "Кликни за да додадеш наслов",
 			"addDescription": "Додади опис...",
@@ -4633,7 +4642,10 @@
 				"edited": "{{time}}, уредено",
 				"deleteTitle": "Да се избрише коментарот?",
 				"deleteMessage": "Ова не може да се врати.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Прикажи {{count}} постар запис",
+				"showMore_other": "Прикажи {{count}} постари записи",
+				"showLess": "Прикажи помалку"
 			},
 			"menu": {
 				"share": "Сподели",

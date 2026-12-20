@@ -946,7 +946,11 @@
 			"moveDialogTitle": "Переместить в другую рабочую область?",
 			"moveTargetLabel": "Рабочая область",
 			"moving": "Перемещение...",
-			"tasksTitle": "Задачи"
+			"tasksTitle": "Задачи",
+			"taskFeaturesTitle": "Функции задач",
+			"taskFeaturesDescription": "Дополнительные разделы, которые показываются в каждой задаче этого проекта.",
+			"timeTrackingLabel": "Учёт времени",
+			"timeTrackingHint": "Учитывайте время, потраченное на задачи. Если выключить, раздел скрывается, но учтённое время сохраняется."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Интеграции",
@@ -1168,6 +1172,7 @@
 				"taskTitleChanged": "Название изменено",
 				"taskDescriptionChanged": "Описание изменено",
 				"taskCommentCreated": "Новый комментарий",
+				"taskCustomFieldChanged": "Пользовательское поле изменено",
 				"taskDeleted": "Задача удалена",
 				"taskMoved": "Задача перемещена",
 				"taskDueDateChanged": "Изменен срок выполнения",
@@ -2570,6 +2575,7 @@
 			"disconnectTitle": "Отключить {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Кто-то оставил комментарий",
+				"taskCustomFieldChanged": "Изменилось пользовательское поле",
 				"taskCreated": "Создана задача",
 				"taskDescriptionChanged": "Изменилось описание",
 				"taskPriorityChanged": "Изменился приоритет",
@@ -3495,6 +3501,11 @@
 			"subtaskOf": "Подзадача",
 			"activity": "Активность",
 			"noActivity": "Активность не найдена",
+			"showMoreActivity_one": "Показать {{count}} более раннюю запись",
+			"showMoreActivity_few": "Показать {{count}} более ранние записи",
+			"showMoreActivity_many": "Показать {{count}} более ранних записей",
+			"showMoreActivity_other": "Показать {{count}} более ранней записи",
+			"showLessActivity": "Свернуть",
 			"openInFullPage": "Открыть на полной странице",
 			"titlePlaceholder": "Нажмите, чтобы добавить название",
 			"addDescription": "Добавить описание...",
@@ -4839,7 +4850,12 @@
 				"edited": "{{time}}, изменено",
 				"deleteTitle": "Удалить комментарий?",
 				"deleteMessage": "Это действие нельзя отменить.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Показать {{count}} более раннюю запись",
+				"showMore_few": "Показать {{count}} более ранние записи",
+				"showMore_many": "Показать {{count}} более ранних записей",
+				"showMore_other": "Показать {{count}} более ранней записи",
+				"showLess": "Свернуть"
 			},
 			"menu": {
 				"share": "Поделиться",

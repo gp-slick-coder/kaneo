@@ -44,6 +44,7 @@ export default function TaskDetailsContent({
   const parentTask = relations.find(
     (rel) => rel.relationType === "subtask" && rel.targetTaskId === taskId,
   )?.sourceTask;
+  const { data: project } = useGetProject({ id: projectId, workspaceId });
   const { data: parentProject } = useGetProject({
     id: parentTask?.projectId ?? "",
     workspaceId,
@@ -102,7 +103,9 @@ export default function TaskDetailsContent({
           projectId={projectId}
           workspaceId={workspaceId}
         />
-        <TaskTimeTracking key={taskId} taskId={taskId} />
+        {project?.timeTrackingEnabled && (
+          <TaskTimeTracking key={taskId} taskId={taskId} />
+        )}
         <ExternalLinksAccordion
           taskId={taskId}
           externalLinks={externalLinks as ExternalLink[]}

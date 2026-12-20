@@ -1168,7 +1168,11 @@
 			"moveDialogTitle": "別のワークスペースに移動しますか？",
 			"moveTargetLabel": "ワークスペース",
 			"moving": "移動しています...",
-			"tasksTitle": "タスク"
+			"tasksTitle": "タスク",
+			"taskFeaturesTitle": "タスクの機能",
+			"taskFeaturesDescription": "このプロジェクトのすべてのタスクに表示される任意のセクションです。",
+			"timeTrackingLabel": "時間の記録",
+			"timeTrackingHint": "タスクに費やした時間を記録します。オフにするとセクションは非表示になりますが、記録した時間は残ります。"
 		},
 		"projectIntegrations": {
 			"pageTitle": "連携",
@@ -1390,6 +1394,7 @@
 				"taskTitleChanged": "タイトルの変更",
 				"taskDescriptionChanged": "説明の変更",
 				"taskCommentCreated": "新しいコメント",
+				"taskCustomFieldChanged": "カスタムフィールドの変更",
 				"taskDeleted": "タスクの削除",
 				"taskMoved": "タスクの移動",
 				"taskDueDateChanged": "期限の変更",
@@ -2436,6 +2441,7 @@
 			"disconnectTitle": "{{provider}} との接続を解除しますか？",
 			"events": {
 				"taskCommentCreated": "コメントが追加されたとき",
+				"taskCustomFieldChanged": "カスタムフィールドが変更されたとき",
 				"taskCreated": "タスクが作成されたとき",
 				"taskDescriptionChanged": "説明が変更されたとき",
 				"taskPriorityChanged": "優先度が変更されたとき",
@@ -3325,6 +3331,8 @@
 			"subtaskOf": "親タスク:",
 			"activity": "アクティビティ",
 			"noActivity": "アクティビティはありません",
+			"showMoreActivity_other": "以前の項目を{{count}}件表示",
+			"showLessActivity": "表示を減らす",
 			"openInFullPage": "フルページで開く",
 			"titlePlaceholder": "クリックしてタイトルを追加",
 			"addDescription": "説明を追加...",
@@ -5010,6 +5018,8 @@
 				"editComment": "コメントを編集",
 				"edited": "{{time}}、編集済み",
 				"entry": "{{name}} {{action}}",
+				"showMore_other": "以前の項目を{{count}}件表示",
+				"showLess": "表示を減らす",
 				"title": "アクティビティ"
 			},
 			"fields": {

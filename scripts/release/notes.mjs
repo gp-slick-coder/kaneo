@@ -9,6 +9,7 @@
 //
 // Preview a range locally:  node scripts/release/notes.mjs v2.20.0 v2.21.0
 import { execFileSync } from "node:child_process";
+import { TICKET_PREFIX } from "./commit-header.mjs";
 
 const SECTIONS = [
   ["feat", "Features"],
@@ -20,22 +21,34 @@ const SECTIONS = [
 ];
 
 const RANK = new Map(SECTIONS.map(([type], index) => [type, index]));
-const SUBJECT = /^(\w+)(?:\(([^)]*)\))?(!)?:\s*(.+)$/;
+const SUBJECT = new RegExp(
+  String.raw`^${TICKET_PREFIX}(\w+)(?:\(([^)]*)\))?(!)?:\s*(.+)$`,
+);
 const BREAKING = /^BREAKING[ -]CHANGE:/m;
 
 const git = (...args) =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
-function parse(commit) {
-  const match = SUBJECT.exec(commit.subject);
+export function parseSubject(subject) {
+  const match = SUBJECT.exec(subject);
   if (!match) return null;
   const [, type, scope, bang, description] = match;
   return {
-    ...commit,
     type: type.toLowerCase(),
     scope: scope || null,
     description,
-    breaking: Boolean(bang) || BREAKING.test(commit.body),
+    bang: Boolean(bang),
+  };
+}
+
+function parse(commit) {
+  const parsed = parseSubject(commit.subject);
+  if (!parsed) return null;
+  const { bang, ...fields } = parsed;
+  return {
+    ...commit,
+    ...fields,
+    breaking: bang || BREAKING.test(commit.body),
   };
 }
 

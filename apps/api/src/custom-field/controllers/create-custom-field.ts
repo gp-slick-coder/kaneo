@@ -1,6 +1,7 @@
 import { eq, max } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
+import { publishEvent } from "../../events";
 import {
   customFieldDefinitionTable,
   projectTable,
@@ -75,6 +76,11 @@ async function createCustomField(
     }
 
     return created;
+  });
+
+  await publishEvent("project.updated", {
+    projectId,
+    customFieldsChanged: true,
   });
 
   return field;

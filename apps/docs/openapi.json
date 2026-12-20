@@ -869,6 +869,10 @@
           "includeSubtasks": {
             "type": "boolean"
           },
+          "timeTrackingEnabled": {
+            "type": "boolean",
+            "description": "When true, task views show the time tracking area. Hiding it keeps existing time entries."
+          },
           "id": {
             "type": "string"
           },
@@ -929,6 +933,7 @@
           }
         },
         "required": [
+          "timeTrackingEnabled",
           "id",
           "workspaceId",
           "backgroundVersion",
@@ -3807,6 +3812,9 @@
           },
           "taskCommentCreated": {
             "type": "boolean"
+          },
+          "taskCustomFieldChanged": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3815,7 +3823,8 @@
           "taskPriorityChanged",
           "taskTitleChanged",
           "taskDescriptionChanged",
-          "taskCommentCreated"
+          "taskCommentCreated",
+          "taskCustomFieldChanged"
         ]
       },
       "DiscordIntegration": {
@@ -11325,6 +11334,10 @@
                   },
                   "includeSubtasks": {
                     "type": "boolean"
+                  },
+                  "timeTrackingEnabled": {
+                    "type": "boolean",
+                    "description": "Shows the time tracking area on this project's tasks. Omit to keep the current value."
                   }
                 },
                 "required": [
@@ -22386,6 +22399,9 @@
                       "taskCommentCreated": {
                         "type": "boolean"
                       },
+                      "taskCustomFieldChanged": {
+                        "type": "boolean"
+                      },
                       "taskDeleted": {
                         "type": "boolean"
                       },
@@ -22532,6 +22548,9 @@
                         "type": "boolean"
                       },
                       "taskCommentCreated": {
+                        "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
                         "type": "boolean"
                       },
                       "taskDeleted": {
@@ -22808,6 +22827,9 @@
                       },
                       "taskCommentCreated": {
                         "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
+                        "type": "boolean"
                       }
                     }
                   }
@@ -22930,6 +22952,9 @@
                         "type": "boolean"
                       },
                       "taskCommentCreated": {
+                        "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
                         "type": "boolean"
                       }
                     }
@@ -23182,6 +23207,9 @@
                       },
                       "taskCommentCreated": {
                         "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
+                        "type": "boolean"
                       }
                     }
                   }
@@ -23304,6 +23332,9 @@
                         "type": "boolean"
                       },
                       "taskCommentCreated": {
+                        "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
                         "type": "boolean"
                       }
                     }
@@ -23556,6 +23587,9 @@
                       },
                       "taskCommentCreated": {
                         "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
+                        "type": "boolean"
                       }
                     }
                   }
@@ -23678,6 +23712,9 @@
                         "type": "boolean"
                       },
                       "taskCommentCreated": {
+                        "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
                         "type": "boolean"
                       }
                     }
@@ -23943,6 +23980,9 @@
                       },
                       "taskCommentCreated": {
                         "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
+                        "type": "boolean"
                       }
                     }
                   }
@@ -24091,6 +24131,9 @@
                         "type": "boolean"
                       },
                       "taskCommentCreated": {
+                        "type": "boolean"
+                      },
+                      "taskCustomFieldChanged": {
                         "type": "boolean"
                       }
                     }

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import updateCustomField, {
   type UpdateCustomFieldRequest,
 } from "@/fetchers/custom-field/update-custom-field";
+import { invalidateCustomFieldDefinitions } from "@/lib/invalidate-custom-field-definitions";
 
 function useUpdateCustomField(projectId: string) {
   const queryClient = useQueryClient();
@@ -21,17 +22,7 @@ function useUpdateCustomField(projectId: string) {
           existing?.map((field) => (field.id === updated.id ? updated : field)),
       );
 
-      return Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["custom-fields", projectId],
-        }),
-        queryClient.invalidateQueries({ queryKey: ["custom-field-values"] }),
-        queryClient.invalidateQueries({
-          queryKey: ["custom-field-filter-values", projectId],
-        }),
-        queryClient.invalidateQueries({ queryKey: ["tasks", projectId] }),
-        queryClient.invalidateQueries({ queryKey: ["task"] }),
-      ]);
+      return invalidateCustomFieldDefinitions(queryClient, projectId);
     },
   });
 }

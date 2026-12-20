@@ -1168,7 +1168,11 @@
 			"moveDialogTitle": "Chuyển sang không gian làm việc khác?",
 			"moveTargetLabel": "Không gian làm việc",
 			"moving": "Đang chuyển...",
-			"tasksTitle": "Công việc"
+			"tasksTitle": "Công việc",
+			"taskFeaturesTitle": "Tính năng công việc",
+			"taskFeaturesDescription": "Các phần tùy chọn hiển thị trên mọi công việc trong dự án này.",
+			"timeTrackingLabel": "Theo dõi thời gian",
+			"timeTrackingHint": "Ghi lại thời gian dành cho công việc. Tắt sẽ ẩn phần này nhưng vẫn giữ thời gian đã ghi."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Tích hợp",
@@ -1390,6 +1394,7 @@
 				"taskTitleChanged": "Tiêu đề đã thay đổi",
 				"taskDescriptionChanged": "Mô tả đã thay đổi",
 				"taskCommentCreated": "Bình luận mới",
+				"taskCustomFieldChanged": "Trường tùy chỉnh đã thay đổi",
 				"taskDeleted": "Xóa công việc",
 				"taskMoved": "Di chuyển công việc",
 				"taskDueDateChanged": "Thay đổi ngày đến hạn",
@@ -2436,6 +2441,7 @@
 			"disconnectTitle": "Ngắt kết nối {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Có người bình luận",
+				"taskCustomFieldChanged": "Trường tùy chỉnh thay đổi",
 				"taskCreated": "Một công việc được tạo",
 				"taskDescriptionChanged": "Mô tả thay đổi",
 				"taskPriorityChanged": "Mức ưu tiên thay đổi",
@@ -3325,6 +3331,8 @@
 			"subtaskOf": "Công việc con của",
 			"activity": "Hoạt động",
 			"noActivity": "Không tìm thấy hoạt động nào",
+			"showMoreActivity_other": "Hiển thị {{count}} mục cũ hơn",
+			"showLessActivity": "Thu gọn",
 			"openInFullPage": "Mở ở trang đầy đủ",
 			"titlePlaceholder": "Nhấp để thêm tiêu đề",
 			"addDescription": "Thêm mô tả...",
@@ -4556,7 +4564,9 @@
 				"edited": "{{time}}, đã sửa",
 				"deleteTitle": "Xóa bình luận?",
 				"deleteMessage": "Không thể hoàn tác thao tác này.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_other": "Hiển thị {{count}} mục cũ hơn",
+				"showLess": "Thu gọn"
 			},
 			"menu": {
 				"share": "Chia sẻ",

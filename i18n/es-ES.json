@@ -813,7 +813,11 @@
 			"moveDialogTitle": "¿Mover a otro espacio de trabajo?",
 			"moveTargetLabel": "Espacio de trabajo",
 			"moving": "Moviendo...",
-			"tasksTitle": "Tareas"
+			"tasksTitle": "Tareas",
+			"taskFeaturesTitle": "Funciones de tareas",
+			"taskFeaturesDescription": "Secciones opcionales que se muestran en cada tarea de este proyecto.",
+			"timeTrackingLabel": "Seguimiento del tiempo",
+			"timeTrackingHint": "Registra el tiempo dedicado a las tareas. Al desactivarlo se oculta la sección, pero se conserva el tiempo registrado."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integraciones",
@@ -1002,6 +1006,7 @@
 				"taskTitleChanged": "Cambio de título",
 				"taskDescriptionChanged": "Cambio de descripción",
 				"taskCommentCreated": "Nuevo comentario",
+				"taskCustomFieldChanged": "Cambio de campo personalizado",
 				"taskDeleted": "Tarea eliminada",
 				"taskMoved": "Tarea movida",
 				"taskDueDateChanged": "Cambio de fecha de vencimiento",
@@ -2520,6 +2525,7 @@
 			"disconnectTitle": "¿Desconectar {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Alguien comenta",
+				"taskCustomFieldChanged": "Cambia un campo personalizado",
 				"taskCreated": "Se crea una tarea",
 				"taskDescriptionChanged": "Cambia la descripción",
 				"taskPriorityChanged": "Cambia la prioridad",
@@ -3433,6 +3439,10 @@
 			"subtaskOf": "Subtarea de",
 			"activity": "Actividad",
 			"noActivity": "No hay actividad",
+			"showMoreActivity_one": "Mostrar {{count}} entrada anterior",
+			"showMoreActivity_many": "Mostrar {{count}} entradas anteriores",
+			"showMoreActivity_other": "Mostrar {{count}} entradas anteriores",
+			"showLessActivity": "Mostrar menos",
 			"openInFullPage": "Abrir en página completa",
 			"titlePlaceholder": "Click para añadir título",
 			"addDescription": "Añadir una descripción...",
@@ -4710,7 +4720,11 @@
 				"edited": "{{time}}, editado",
 				"deleteTitle": "¿Eliminar el comentario?",
 				"deleteMessage": "Esta acción no se puede deshacer.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Mostrar {{count}} entrada anterior",
+				"showMore_many": "Mostrar {{count}} entradas anteriores",
+				"showMore_other": "Mostrar {{count}} entradas anteriores",
+				"showLess": "Mostrar menos"
 			},
 			"menu": {
 				"share": "Compartir",

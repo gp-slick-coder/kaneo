@@ -1093,7 +1093,11 @@
 			"moveDialogTitle": "In anderen Workspace verschieben?",
 			"moveTargetLabel": "Workspace",
 			"moving": "Wird verschoben...",
-			"tasksTitle": "Aufgaben"
+			"tasksTitle": "Aufgaben",
+			"taskFeaturesTitle": "Aufgabenfunktionen",
+			"taskFeaturesDescription": "Optionale Bereiche, die bei jeder Aufgabe in diesem Projekt angezeigt werden.",
+			"timeTrackingLabel": "Zeiterfassung",
+			"timeTrackingHint": "Erfasse die Zeit, die für Aufgaben aufgewendet wird. Ausschalten blendet den Bereich aus, erfasste Zeiten bleiben erhalten."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integrationen",
@@ -1315,6 +1319,7 @@
 				"taskTitleChanged": "Titel geändert",
 				"taskDescriptionChanged": "Beschreibung geändert",
 				"taskCommentCreated": "Neuer Kommentar",
+				"taskCustomFieldChanged": "Benutzerdefiniertes Feld geändert",
 				"taskDeleted": "Aufgabe gelöscht",
 				"taskMoved": "Aufgabe verschoben",
 				"taskDueDateChanged": "Fälligkeitsdatum geändert",
@@ -2478,6 +2483,7 @@
 			"disconnectTitle": "{{provider}} trennen?",
 			"events": {
 				"taskCommentCreated": "Neuen Kommentaren",
+				"taskCustomFieldChanged": "Änderungen an benutzerdefinierten Feldern",
 				"taskCreated": "Neuen Aufgaben",
 				"taskDescriptionChanged": "Beschreibungsänderungen",
 				"taskPriorityChanged": "Prioritätsänderungen",
@@ -3379,6 +3385,9 @@
 			"subtaskOf": "Teilaufgabe von",
 			"activity": "Aktivität",
 			"noActivity": "Keine Aktivität gefunden",
+			"showMoreActivity_one": "{{count}} älteren Eintrag anzeigen",
+			"showMoreActivity_other": "{{count}} ältere Einträge anzeigen",
+			"showLessActivity": "Weniger anzeigen",
 			"openInFullPage": "Auf ganzer Seite öffnen",
 			"titlePlaceholder": "Klicken, um einen Titel hinzuzufügen",
 			"addDescription": "Beschreibung hinzufügen...",
@@ -4633,7 +4642,10 @@
 				"edited": "{{time}}, bearbeitet",
 				"deleteTitle": "Kommentar löschen?",
 				"deleteMessage": "Das kann nicht rückgängig gemacht werden.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "{{count}} älteren Eintrag anzeigen",
+				"showMore_other": "{{count}} ältere Einträge anzeigen",
+				"showLess": "Weniger anzeigen"
 			},
 			"menu": {
 				"share": "Teilen",

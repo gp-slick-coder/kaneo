@@ -111,6 +111,18 @@ export type TaskUnassignedEvent = {
   title: string;
 };
 
+export type TaskCustomFieldChangedEvent = {
+  taskId: string;
+  projectId: string;
+  userId: string | null;
+  title: string;
+  fieldId: string;
+  fieldName: string;
+  fieldType: string;
+  oldValue: string | null;
+  newValue: string | null;
+};
+
 export type TaskEvent =
   | TaskCreatedEvent
   | TaskStatusChangedEvent
@@ -122,7 +134,8 @@ export type TaskEvent =
   | TaskMovedEvent
   | TaskDueDateChangedEvent
   | TaskAssigneeChangedEvent
-  | TaskUnassignedEvent;
+  | TaskUnassignedEvent
+  | TaskCustomFieldChangedEvent;
 
 export type ExternalMetadata = {
   type: "issue" | "pull_request" | "branch";
@@ -168,6 +181,7 @@ export type IntegrationPlugin = {
   onTaskDueDateChanged?: TaskEventHandler<TaskDueDateChangedEvent>;
   onTaskAssigneeChanged?: TaskEventHandler<TaskAssigneeChangedEvent>;
   onTaskUnassigned?: TaskEventHandler<TaskUnassignedEvent>;
+  onTaskCustomFieldChanged?: TaskEventHandler<TaskCustomFieldChangedEvent>;
 
   handleWebhook?: WebhookHandler;
   getTaskMetadata?: MetadataProvider;

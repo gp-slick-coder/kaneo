@@ -1905,6 +1905,10 @@
 			"toastMovedWithUnassigned": "Projektet blev flyttet. Tildelingen blev fjernet fra {{taskCount}} opgave(r).",
 			"toastMoveError": "Kunne ikke flytte projekt",
 			"tasksTitle": "Opgaver",
+			"taskFeaturesTitle": "Opgavefunktioner",
+			"taskFeaturesDescription": "Valgfrie områder, der vises på hver opgave i dette projekt.",
+			"timeTrackingLabel": "Tidsregistrering",
+			"timeTrackingHint": "Registrér tid brugt på opgaver. Slås det fra, skjules området, men registreret tid bevares.",
 			"moveTargetLabel": "Arbejdsområde",
 			"moveDialogTitle": "Flyt til et andet arbejdsområde?",
 			"moveDialogDescription": "Opgaver, der er tildelt personer uden for det nye arbejdsområde, mister deres tildeling, og abonnementer på notifikationer for dette projekt ryddes.",
@@ -2295,6 +2299,7 @@
 				"taskTitleChanged": "Titel ændret",
 				"taskDescriptionChanged": "Beskrivelse ændret",
 				"taskCommentCreated": "Ny kommentar",
+				"taskCustomFieldChanged": "Brugerdefineret felt ændret",
 				"taskDeleted": "Opgave slettet",
 				"taskMoved": "Opgave flyttet",
 				"taskDueDateChanged": "Forfaldsdato ændret",
@@ -2611,7 +2616,8 @@
 				"taskPriorityChanged": "Prioritet ændres",
 				"taskTitleChanged": "Titel ændres",
 				"taskDescriptionChanged": "Beskrivelse ændres",
-				"taskCommentCreated": "Nogen kommenterer"
+				"taskCommentCreated": "Nogen kommenterer",
+				"taskCustomFieldChanged": "Brugerdefinerede felter ændres"
 			},
 			"activeTitle": "Sender til {{provider}}",
 			"activeDescription": "Slå fra for at sætte på pause uden at miste opsætningen.",
@@ -3366,6 +3372,9 @@
 			"subtaskOf": "Underopgave af",
 			"activity": "Aktivitet",
 			"noActivity": "Ingen aktivitet fundet",
+			"showMoreActivity_one": "Vis {{count}} ældre post",
+			"showMoreActivity_other": "Vis {{count}} ældre poster",
+			"showLessActivity": "Vis mindre",
 			"openInFullPage": "Åbn i fuld side",
 			"titlePlaceholder": "Klik for at tilføje en titel",
 			"addDescription": "Tilføj en beskrivelse...",
@@ -4633,7 +4642,10 @@
 				"edited": "{{time}}, redigeret",
 				"deleteTitle": "Slet kommentar?",
 				"deleteMessage": "Dette kan ikke fortrydes.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Vis {{count}} ældre post",
+				"showMore_other": "Vis {{count}} ældre poster",
+				"showLess": "Vis mindre"
 			},
 			"menu": {
 				"share": "Del",

@@ -3,6 +3,7 @@ import { validateMattermostConfig } from "./config";
 import {
   handleTaskCommentCreated,
   handleTaskCreated,
+  handleTaskCustomFieldChanged,
   handleTaskDescriptionChanged,
   handleTaskPriorityChanged,
   handleTaskStatusChanged,
@@ -18,5 +19,6 @@ export const mattermostPlugin: IntegrationPlugin = {
   onTaskTitleChanged: handleTaskTitleChanged,
   onTaskDescriptionChanged: handleTaskDescriptionChanged,
   onTaskCommentCreated: handleTaskCommentCreated,
+  onTaskCustomFieldChanged: handleTaskCustomFieldChanged,
   validateConfig: validateMattermostConfig,
 };

@@ -6,6 +6,7 @@ import { invalidateTaskRelations } from "@/lib/invalidate-task-relations";
 import { useTranslation } from "react-i18next";
 import moveTask from "@/fetchers/task/move-task";
 import { toast } from "@/lib/toast";
+import { taskFieldValuesKey } from "@/lib/task-field-values-key";
 
 export function useMoveTask() {
   const { t } = useTranslation();
@@ -18,7 +19,7 @@ export function useMoveTask() {
       invalidateProjectFieldValues(queryClient, result.sourceProjectId);
       invalidateProjectFieldValues(queryClient, result.destinationProjectId);
       void queryClient.invalidateQueries({
-        queryKey: ["custom-field-values", variables.taskId],
+        queryKey: taskFieldValuesKey(variables.taskId),
       });
       void invalidateTaskRelations(queryClient, variables.taskId);
       toast.success(t("tasks:move.success"), { icon: FolderInputIcon });

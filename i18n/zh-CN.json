@@ -1177,7 +1177,11 @@
 			"moveDialogTitle": "移动到其他工作区？",
 			"moveTargetLabel": "工作区",
 			"moving": "正在移动...",
-			"tasksTitle": "任务"
+			"tasksTitle": "任务",
+			"taskFeaturesTitle": "任务功能",
+			"taskFeaturesDescription": "在此项目的每个任务中显示的可选区域。",
+			"timeTrackingLabel": "时间跟踪",
+			"timeTrackingHint": "记录在任务上花费的时间。关闭后会隐藏此区域，但已记录的时间会保留。"
 		},
 		"projectIntegrations": {
 			"pageTitle": "集成",
@@ -1417,6 +1421,7 @@
 				"taskTitleChanged": "标题已变更",
 				"taskDescriptionChanged": "描述已变更",
 				"taskCommentCreated": "新评论",
+				"taskCustomFieldChanged": "自定义字段已变更",
 				"taskDeleted": "任务已删除",
 				"taskMoved": "任务已移动",
 				"taskDueDateChanged": "截止日期已变更",
@@ -2478,6 +2483,7 @@
 			"disconnectTitle": "断开与 {{provider}} 的连接？",
 			"events": {
 				"taskCommentCreated": "有人评论时",
+				"taskCustomFieldChanged": "自定义字段变更时",
 				"taskCreated": "创建任务时",
 				"taskDescriptionChanged": "描述变更时",
 				"taskPriorityChanged": "优先级变更时",
@@ -3379,6 +3385,8 @@
 			"subtaskOf": "子任务属于",
 			"activity": "活动",
 			"noActivity": "暂无活动",
+			"showMoreActivity_other": "显示 {{count}} 条较早的记录",
+			"showLessActivity": "收起",
 			"openInFullPage": "在新页面打开",
 			"titlePlaceholder": "点击添加标题",
 			"addDescription": "添加描述…",
@@ -5094,6 +5102,8 @@
 				"editComment": "编辑评论",
 				"edited": "{{time}}，已编辑",
 				"entry": "{{name}} {{action}}",
+				"showMore_other": "显示 {{count}} 条较早的记录",
+				"showLess": "收起",
 				"title": "活动"
 			},
 			"fields": {

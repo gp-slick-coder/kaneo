@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import getCustomFieldValuesByTask from "@/fetchers/custom-field/get-custom-field-values-by-task";
+import { taskFieldValuesKey } from "@/lib/task-field-values-key";
 
 function useGetCustomFieldValuesByTask(taskId: string) {
   return useQuery({
-    queryKey: ["custom-field-values", taskId],
+    queryKey: taskFieldValuesKey(taskId),
     queryFn: () => getCustomFieldValuesByTask({ taskId }),
     enabled: !!taskId,
     refetchOnMount: true,

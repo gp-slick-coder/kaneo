@@ -808,7 +808,11 @@
 			"moveDialogTitle": "Naar een andere werkruimte verplaatsen?",
 			"moveTargetLabel": "Werkruimte",
 			"moving": "Verplaatsen...",
-			"tasksTitle": "Taken"
+			"tasksTitle": "Taken",
+			"taskFeaturesTitle": "Taakfuncties",
+			"taskFeaturesDescription": "Optionele onderdelen die bij elke taak in dit project worden getoond.",
+			"timeTrackingLabel": "Tijdregistratie",
+			"timeTrackingHint": "Leg de tijd vast die aan taken wordt besteed. Uitschakelen verbergt het onderdeel, maar vastgelegde tijd blijft bewaard."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integraties",
@@ -997,6 +1001,7 @@
 				"taskTitleChanged": "Titel gewijzigd",
 				"taskDescriptionChanged": "Beschrijving gewijzigd",
 				"taskCommentCreated": "Nieuwe reactie",
+				"taskCustomFieldChanged": "Aangepast veld gewijzigd",
 				"taskDeleted": "Taak verwijderd",
 				"taskMoved": "Taak verplaatst",
 				"taskDueDateChanged": "Einddatum gewijzigd",
@@ -2478,6 +2483,7 @@
 			"disconnectTitle": "{{provider}} ontkoppelen?",
 			"events": {
 				"taskCommentCreated": "Iemand reageert",
+				"taskCustomFieldChanged": "Een aangepast veld verandert",
 				"taskCreated": "Een taak wordt aangemaakt",
 				"taskDescriptionChanged": "De beschrijving verandert",
 				"taskPriorityChanged": "De prioriteit verandert",
@@ -3379,6 +3385,9 @@
 			"subtaskOf": "Subtaak van",
 			"activity": "Activiteit",
 			"noActivity": "Geen activiteit gevonden",
+			"showMoreActivity_one": "{{count}} oudere vermelding tonen",
+			"showMoreActivity_other": "{{count}} oudere vermeldingen tonen",
+			"showLessActivity": "Minder tonen",
 			"openInFullPage": "Openen op volledige pagina",
 			"titlePlaceholder": "Klik om een titel toe te voegen",
 			"addDescription": "Beschrijving toevoegen...",
@@ -5094,6 +5103,9 @@
 				"editComment": "Reactie bewerken",
 				"edited": "{{time}}, bewerkt",
 				"entry": "{{name}} {{action}}",
+				"showMore_one": "{{count}} oudere vermelding tonen",
+				"showMore_other": "{{count}} oudere vermeldingen tonen",
+				"showLess": "Minder tonen",
 				"title": "Activiteit"
 			},
 			"fields": {

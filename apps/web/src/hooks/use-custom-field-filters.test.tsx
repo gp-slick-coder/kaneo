@@ -140,7 +140,7 @@ describe("custom-field filters with project queries", () => {
       rerender();
       expect(getCustomFieldValuesByProject).toHaveBeenCalledTimes(1);
       expect(
-        client.getQueryData(["custom-field-values", task.id]),
+        client.getQueryData(["custom-field-values", "task", task.id]),
       ).toBeUndefined();
 
       await act(async () => resolve([value]));

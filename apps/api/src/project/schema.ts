@@ -25,6 +25,10 @@ export const updateProjectBody = z.object({
   description: z.string(),
   isPublic: z.boolean(),
   includeSubtasks: z.boolean().optional(),
+  timeTrackingEnabled: z.boolean().optional().openapi({
+    description:
+      "Shows the time tracking area on this project's tasks. Omit to keep the current value.",
+  }),
 });
 
 export const reorderProjectsBody = z.object({

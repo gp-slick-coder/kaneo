@@ -930,7 +930,11 @@
 			"moveDialogTitle": "Μετακίνηση σε άλλο χώρο εργασίας;",
 			"moveTargetLabel": "Χώρος εργασίας",
 			"moving": "Γίνεται μετακίνηση...",
-			"tasksTitle": "Εργασίες"
+			"tasksTitle": "Εργασίες",
+			"taskFeaturesTitle": "Λειτουργίες εργασιών",
+			"taskFeaturesDescription": "Προαιρετικές ενότητες που εμφανίζονται σε κάθε εργασία αυτού του έργου.",
+			"timeTrackingLabel": "Παρακολούθηση χρόνου",
+			"timeTrackingHint": "Καταγράψτε τον χρόνο που αφιερώνεται στις εργασίες. Η απενεργοποίηση κρύβει την ενότητα, αλλά ο καταγεγραμμένος χρόνος διατηρείται."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Ενσωματώσεις",
@@ -1128,6 +1132,7 @@
 			"events": {
 				"taskAssigneeChanged": "Αλλαγή ανάθεσης",
 				"taskCommentCreated": "Νέο σχόλιο",
+				"taskCustomFieldChanged": "Αλλαγή προσαρμοσμένου πεδίου",
 				"taskCreated": "Δημιουργία εργασίας",
 				"taskDeleted": "Διαγραφή εργασίας",
 				"taskDescriptionChanged": "Αλλαγή περιγραφής",
@@ -2478,6 +2483,7 @@
 			"disconnectTitle": "Αποσύνδεση του {{provider}};",
 			"events": {
 				"taskCommentCreated": "Κάποιος σχολιάζει",
+				"taskCustomFieldChanged": "Αλλάζει ένα προσαρμοσμένο πεδίο",
 				"taskCreated": "Δημιουργείται εργασία",
 				"taskDescriptionChanged": "Αλλάζει η περιγραφή",
 				"taskPriorityChanged": "Αλλάζει η προτεραιότητα",
@@ -3379,6 +3385,9 @@
 			"subtaskOf": "Υποεργασία του",
 			"activity": "Δραστηριότητα",
 			"noActivity": "Δεν βρέθηκε δραστηριότητα",
+			"showMoreActivity_one": "Εμφάνιση {{count}} παλαιότερης καταχώρισης",
+			"showMoreActivity_other": "Εμφάνιση {{count}} παλαιότερων καταχωρίσεων",
+			"showLessActivity": "Εμφάνιση λιγότερων",
 			"openInFullPage": "Άνοιγμα σε πλήρη σελίδα",
 			"titlePlaceholder": "Κάντε κλικ για να προσθέσετε τίτλο",
 			"addDescription": "Προσθήκη περιγραφής...",
@@ -4633,7 +4642,10 @@
 				"edited": "{{time}}, επεξεργασμένο",
 				"deleteTitle": "Διαγραφή σχολίου;",
 				"deleteMessage": "Αυτή η ενέργεια δεν αναιρείται.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Εμφάνιση {{count}} παλαιότερης καταχώρισης",
+				"showMore_other": "Εμφάνιση {{count}} παλαιότερων καταχωρίσεων",
+				"showLess": "Εμφάνιση λιγότερων"
 			},
 			"menu": {
 				"share": "Κοινοποίηση",

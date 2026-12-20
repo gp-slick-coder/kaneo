@@ -922,7 +922,11 @@
 			"moveDialogTitle": "다른 워크스페이스로 이동할까요?",
 			"moveTargetLabel": "워크스페이스",
 			"moving": "이동 중...",
-			"tasksTitle": "작업"
+			"tasksTitle": "작업",
+			"taskFeaturesTitle": "작업 기능",
+			"taskFeaturesDescription": "이 프로젝트의 모든 작업에 표시되는 선택 영역입니다.",
+			"timeTrackingLabel": "시간 추적",
+			"timeTrackingHint": "작업에 사용한 시간을 기록합니다. 끄면 영역이 숨겨지지만 기록된 시간은 유지됩니다."
 		},
 		"projectIntegrations": {
 			"pageTitle": "연동",
@@ -1144,6 +1148,7 @@
 				"taskTitleChanged": "제목 변경",
 				"taskDescriptionChanged": "설명 변경",
 				"taskCommentCreated": "새 댓글",
+				"taskCustomFieldChanged": "사용자 정의 필드 변경",
 				"taskDeleted": "작업 삭제",
 				"taskMoved": "작업 이동",
 				"taskDueDateChanged": "마감일 변경",
@@ -2436,6 +2441,7 @@
 			"disconnectTitle": "{{provider}} 연결을 해제할까요?",
 			"events": {
 				"taskCommentCreated": "누군가 댓글을 달 때",
+				"taskCustomFieldChanged": "사용자 정의 필드가 변경될 때",
 				"taskCreated": "작업이 생성될 때",
 				"taskDescriptionChanged": "설명이 변경될 때",
 				"taskPriorityChanged": "우선순위가 변경될 때",
@@ -3325,6 +3331,8 @@
 			"subtaskOf": "상위 작업",
 			"activity": "활동",
 			"noActivity": "활동을 찾을 수 없음",
+			"showMoreActivity_other": "이전 항목 {{count}}개 보기",
+			"showLessActivity": "간략히 보기",
 			"openInFullPage": "전체 페이지에서 열기",
 			"titlePlaceholder": "클릭하여 제목 추가",
 			"addDescription": "설명 추가...",
@@ -5010,6 +5018,8 @@
 				"editComment": "댓글 편집",
 				"edited": "{{time}}, 수정됨",
 				"entry": "{{name}} {{action}}",
+				"showMore_other": "이전 항목 {{count}}개 보기",
+				"showLess": "간략히 보기",
 				"title": "활동"
 			},
 			"fields": {

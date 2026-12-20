@@ -1905,6 +1905,10 @@
 			"toastMovedWithUnassigned": "Project moved successfully. {{taskCount}} task(s) were unassigned.",
 			"toastMoveError": "Failed to move project",
 			"tasksTitle": "Tasks",
+			"taskFeaturesTitle": "Task features",
+			"taskFeaturesDescription": "Optional areas shown on every task in this project.",
+			"timeTrackingLabel": "Time tracking",
+			"timeTrackingHint": "Log time spent on tasks. Turning this off hides the area but keeps logged time.",
 			"moveTargetLabel": "Workspace",
 			"moveDialogTitle": "Move to another workspace?",
 			"moveDialogDescription": "Tasks assigned to people outside the new workspace become unassigned, and notification subscriptions for this project are cleared.",
@@ -2295,6 +2299,7 @@
 				"taskTitleChanged": "Title changed",
 				"taskDescriptionChanged": "Description changed",
 				"taskCommentCreated": "New comment",
+				"taskCustomFieldChanged": "Custom field changed",
 				"taskDeleted": "Task deleted",
 				"taskMoved": "Task moved",
 				"taskDueDateChanged": "Due date changed",
@@ -2611,7 +2616,8 @@
 				"taskPriorityChanged": "Priority changes",
 				"taskTitleChanged": "Title changes",
 				"taskDescriptionChanged": "Description changes",
-				"taskCommentCreated": "Someone comments"
+				"taskCommentCreated": "Someone comments",
+				"taskCustomFieldChanged": "Custom field changes"
 			},
 			"activeTitle": "Posting to {{provider}}",
 			"activeDescription": "Turn off to pause without losing the setup.",
@@ -3366,6 +3372,9 @@
 			"subtaskOf": "Subtask of",
 			"activity": "Activity",
 			"noActivity": "No activity found",
+			"showMoreActivity_one": "Show {{count}} older entry",
+			"showMoreActivity_other": "Show {{count}} older entries",
+			"showLessActivity": "Show less",
 			"openInFullPage": "Open in full page",
 			"titlePlaceholder": "Click to add a title",
 			"addDescription": "Add a description...",
@@ -4633,7 +4642,10 @@
 				"edited": "{{time}}, edited",
 				"deleteTitle": "Delete comment?",
 				"deleteMessage": "This can't be undone.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Show {{count}} older entry",
+				"showMore_other": "Show {{count}} older entries",
+				"showLess": "Show less"
 			},
 			"menu": {
 				"share": "Share",

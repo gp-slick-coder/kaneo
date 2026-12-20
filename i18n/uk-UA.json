@@ -946,7 +946,11 @@
 			"moveDialogTitle": "Перемістити до іншого робочого простору?",
 			"moveTargetLabel": "Робочий простір",
 			"moving": "Переміщення...",
-			"tasksTitle": "Завдання"
+			"tasksTitle": "Завдання",
+			"taskFeaturesTitle": "Функції завдань",
+			"taskFeaturesDescription": "Додаткові розділи, які показуються в кожному завданні цього проєкту.",
+			"timeTrackingLabel": "Облік часу",
+			"timeTrackingHint": "Обліковуйте час, витрачений на завдання. Якщо вимкнути, розділ приховується, але облікований час зберігається."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Інтеґрації",
@@ -1168,6 +1172,7 @@
 				"taskTitleChanged": "Назву змінено",
 				"taskDescriptionChanged": "Опис змінено",
 				"taskCommentCreated": "Новий коментар",
+				"taskCustomFieldChanged": "Користувацьке поле змінено",
 				"taskDeleted": "Завдання видалено",
 				"taskMoved": "Завдання переміщено",
 				"taskDueDateChanged": "Змінено дату завершення",
@@ -2562,6 +2567,7 @@
 			"disconnectTitle": "Від'єднати {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Хтось залишив коментар",
+				"taskCustomFieldChanged": "Змінилося користувацьке поле",
 				"taskCreated": "Створено завдання",
 				"taskDescriptionChanged": "Змінився опис",
 				"taskPriorityChanged": "Змінився пріоритет",
@@ -3487,6 +3493,11 @@
 			"subtaskOf": "Підзавдання",
 			"activity": "Активність",
 			"noActivity": "Активність не знайдено",
+			"showMoreActivity_one": "Показати {{count}} старіший запис",
+			"showMoreActivity_few": "Показати {{count}} старіші записи",
+			"showMoreActivity_many": "Показати {{count}} старіших записів",
+			"showMoreActivity_other": "Показати {{count}} старішого запису",
+			"showLessActivity": "Згорнути",
 			"openInFullPage": "Відкрити на повну сторінку",
 			"titlePlaceholder": "Натисніть, щоб додати назву",
 			"addDescription": "Додати опис...",
@@ -4787,7 +4798,12 @@
 				"edited": "{{time}}, змінено",
 				"deleteTitle": "Видалити коментар?",
 				"deleteMessage": "Цю дію не можна скасувати.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Показати {{count}} старіший запис",
+				"showMore_few": "Показати {{count}} старіші записи",
+				"showMore_many": "Показати {{count}} старіших записів",
+				"showMore_other": "Показати {{count}} старішого запису",
+				"showLess": "Згорнути"
 			},
 			"menu": {
 				"share": "Поділитися",

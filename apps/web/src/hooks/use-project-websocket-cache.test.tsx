@@ -665,7 +665,7 @@ it("refreshes custom field values only when a task's fields changed", async () =
     }),
   );
   expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
-    queryKey: ["custom-field-values", "a"],
+    queryKey: ["custom-field-values", "task", "a"],
   });
 
   Socket.current.message("TASK_UPDATED", {
@@ -674,10 +674,26 @@ it("refreshes custom field values only when a task's fields changed", async () =
   });
   await vi.waitFor(() => {
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "a"],
+      queryKey: ["custom-field-values", "task", "a"],
     });
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["custom-field-values", "p"],
+    });
+  });
+});
+
+it("refreshes field definitions and every task's values after a field edit", async () => {
+  renderHook(() => useProjectWebSocket("p"));
+  Socket.current.message("PROJECT_UPDATED", { customFieldsChanged: true });
+  await vi.waitFor(() => {
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["custom-fields", "p"],
+    });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["custom-field-values", "p"],
+    });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["custom-field-values"],
     });
   });
 });
@@ -691,7 +707,7 @@ it("keeps a custom field refresh when a later edit coalesces with it during a bo
   });
   Socket.current.message("TASK_UPDATED", { taskId: "a" });
   expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
-    queryKey: ["custom-field-values", "a"],
+    queryKey: ["custom-field-values", "task", "a"],
   });
 
   mocks.client.getQueryState.mockReturnValue({ fetchStatus: "idle" });
@@ -703,7 +719,7 @@ it("keeps a custom field refresh when a later edit coalesces with it during a bo
   });
   await vi.waitFor(() =>
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "a"],
+      queryKey: ["custom-field-values", "task", "a"],
     }),
   );
 });
@@ -812,7 +828,7 @@ it.each(["TASK_CREATED", "TASK_DELETED", "TASK_MOVED"])(
       });
     if (type === "TASK_MOVED") {
       expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-        queryKey: ["custom-field-values", "a"],
+        queryKey: ["custom-field-values", "task", "a"],
       });
     }
   },

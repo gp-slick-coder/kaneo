@@ -922,7 +922,11 @@
 			"moveDialogTitle": "Pindahkan ke ruang kerja lain?",
 			"moveTargetLabel": "Ruang kerja",
 			"moving": "Memindahkan...",
-			"tasksTitle": "Tugas"
+			"tasksTitle": "Tugas",
+			"taskFeaturesTitle": "Fitur tugas",
+			"taskFeaturesDescription": "Bagian opsional yang ditampilkan di setiap tugas dalam proyek ini.",
+			"timeTrackingLabel": "Pelacakan waktu",
+			"timeTrackingHint": "Catat waktu yang dihabiskan untuk tugas. Menonaktifkannya menyembunyikan bagian ini, tetapi waktu yang tercatat tetap tersimpan."
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integrasi",
@@ -1144,6 +1148,7 @@
 				"taskTitleChanged": "Judul diubah",
 				"taskDescriptionChanged": "Deskripsi diubah",
 				"taskCommentCreated": "Komentar baru",
+				"taskCustomFieldChanged": "Bidang kustom diubah",
 				"taskDeleted": "Tugas dihapus",
 				"taskMoved": "Tugas dipindahkan",
 				"taskDueDateChanged": "Tenggat diubah",
@@ -2436,6 +2441,7 @@
 			"disconnectTitle": "Putuskan {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Seseorang berkomentar",
+				"taskCustomFieldChanged": "Bidang kustom berubah",
 				"taskCreated": "Tugas dibuat",
 				"taskDescriptionChanged": "Deskripsi berubah",
 				"taskPriorityChanged": "Prioritas berubah",
@@ -3325,6 +3331,8 @@
 			"subtaskOf": "Subtugas dari",
 			"activity": "Aktivitas",
 			"noActivity": "Tidak ada aktivitas ditemukan",
+			"showMoreActivity_other": "Tampilkan {{count}} entri lama",
+			"showLessActivity": "Tampilkan lebih sedikit",
 			"openInFullPage": "Buka di halaman penuh",
 			"titlePlaceholder": "Klik untuk menambahkan judul",
 			"addDescription": "Tambahkan deskripsi...",
@@ -4556,7 +4564,9 @@
 				"edited": "{{time}}, diedit",
 				"deleteTitle": "Hapus komentar?",
 				"deleteMessage": "Tindakan ini tidak dapat dibatalkan.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_other": "Tampilkan {{count}} entri lama",
+				"showLess": "Tampilkan lebih sedikit"
 			},
 			"menu": {
 				"share": "Bagikan",

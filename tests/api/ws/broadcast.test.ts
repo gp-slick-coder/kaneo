@@ -245,10 +245,14 @@ describe("broadcastToProject", () => {
   it("keeps custom field hints through batching without field values", async () => {
     const ws = makeFakeWs();
     const conn = addConnection("proj-1", ws, "user-1", "init-1", "workspace");
+    // Field values are for integrations; WebSocket clients refetch them.
     await customFieldHandler({
       projectId: "proj-1",
       taskId: "t1",
       fieldId: "f1",
+      fieldName: "Budget",
+      oldValue: "10",
+      newValue: "20",
     });
     broadcastToProject("proj-1", {
       type: "TASK_UPDATED",

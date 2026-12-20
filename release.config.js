@@ -1,3 +1,8 @@
+import {
+  breakingHeaderPattern,
+  headerPattern,
+} from "./scripts/release/commit-header.mjs";
+
 // RELEASE_TYPE forces the bump instead of deriving it from the commits.
 const forced = process.env.RELEASE_TYPE;
 const forcedBump = forced && forced !== "auto" ? forced : null;
@@ -9,7 +14,11 @@ export default {
       ? { analyzeCommits: () => forcedBump }
       : [
           "@semantic-release/commit-analyzer",
-          { preset: "conventionalcommits" },
+          {
+            preset: "conventionalcommits",
+            // Ticket-prefixed commits ("GH-7: feat: ...") still bump the version.
+            parserOpts: { headerPattern, breakingHeaderPattern },
+          },
         ],
 
     "./scripts/release/notes.mjs",

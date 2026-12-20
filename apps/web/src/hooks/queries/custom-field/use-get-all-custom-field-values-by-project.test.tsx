@@ -31,7 +31,7 @@ describe("project custom-field filter values", () => {
   it("finds values without opening a task and ignores stale task-detail data", () => {
     const { client, wrapper } = setup();
     client.setQueryData(
-      ["custom-field-values", "unopened-task"],
+      ["custom-field-values", "task", "unopened-task"],
       [{ ...fieldValue, value: "S" }],
     );
     const { result } = renderHook(

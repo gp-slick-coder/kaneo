@@ -1177,7 +1177,11 @@
 			"moveDialogTitle": "Başqa iş sahəsinə köçürülsün?",
 			"moveTargetLabel": "İş sahəsi",
 			"moving": "Köçürülür...",
-			"tasksTitle": "Tapşırıqlar"
+			"tasksTitle": "Tapşırıqlar",
+			"taskFeaturesTitle": "Tapşırıq funksiyaları",
+			"taskFeaturesDescription": "Bu layihədəki hər tapşırıqda göstərilən əlavə bölmələr.",
+			"timeTrackingLabel": "Vaxtın izlənməsi",
+			"timeTrackingHint": "Tapşırıqlara sərf olunan vaxtı qeyd edin. Söndürdükdə bölmə gizlənir, lakin qeyd olunmuş vaxt saxlanılır."
 		},
 		"projectIntegrations": {
 			"pageTitle": "İnteqrasiyalar",
@@ -1417,6 +1421,7 @@
 				"taskTitleChanged": "Başlıq dəyişdi",
 				"taskDescriptionChanged": "Təsvir dəyişdi",
 				"taskCommentCreated": "Yeni şərh",
+				"taskCustomFieldChanged": "Fərdi sahə dəyişdi",
 				"taskDeleted": "Tapşırıq silindi",
 				"taskMoved": "Tapşırıq köçürüldü",
 				"taskDueDateChanged": "Son tarix dəyişdi",
@@ -2478,6 +2483,7 @@
 			"disconnectTitle": "{{provider}} ayrılsın?",
 			"events": {
 				"taskCommentCreated": "Kimsə şərh yazdıqda",
+				"taskCustomFieldChanged": "Fərdi sahə dəyişdikdə",
 				"taskCreated": "Tapşırıq yaradıldıqda",
 				"taskDescriptionChanged": "Təsvir dəyişdikdə",
 				"taskPriorityChanged": "Prioritet dəyişdikdə",
@@ -3379,6 +3385,9 @@
 			"subtaskOf": "Əsas tapşırıq",
 			"activity": "Fəaliyyət",
 			"noActivity": "Fəaliyyət tapılmadı",
+			"showMoreActivity_one": "Daha {{count}} köhnə qeydi göstər",
+			"showMoreActivity_other": "Daha {{count}} köhnə qeydi göstər",
+			"showLessActivity": "Daha az göstər",
 			"openInFullPage": "Tam səhifədə aç",
 			"titlePlaceholder": "Başlıq əlavə etmək üçün klikləyin",
 			"addDescription": "Təsvir əlavə et...",
@@ -5094,6 +5103,9 @@
 				"editComment": "Şərhi redaktə et",
 				"edited": "{{time}}, redaktə edilib",
 				"entry": "{{name}} {{action}}",
+				"showMore_one": "Daha {{count}} köhnə qeydi göstər",
+				"showMore_other": "Daha {{count}} köhnə qeydi göstər",
+				"showLess": "Daha az göstər",
 				"title": "Fəaliyyət"
 			},
 			"fields": {

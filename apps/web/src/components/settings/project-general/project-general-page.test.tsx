@@ -59,6 +59,9 @@ vi.mock("./project-background-row", () => ({
   ProjectBackgroundRow: () => null,
 }));
 vi.mock("./project-tasks-section", () => ({ ProjectTasksSection: () => null }));
+vi.mock("./project-task-features-section", () => ({
+  ProjectTaskFeaturesSection: () => null,
+}));
 vi.mock("./project-danger-zone", () => ({ ProjectDangerZone: () => null }));
 
 afterEach(() => {

@@ -1,0 +1,1 @@
+ALTER TABLE "project" ADD COLUMN "time_tracking_enabled" boolean DEFAULT false NOT NULL;

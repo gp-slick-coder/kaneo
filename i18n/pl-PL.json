@@ -1396,6 +1396,7 @@
 				"dueDateReminder": "Przypomnienie o terminie",
 				"taskAssigneeChanged": "Zmieniono osobę przypisaną",
 				"taskCommentCreated": "Nowy komentarz",
+				"taskCustomFieldChanged": "Zmieniono pole niestandardowe",
 				"taskCreated": "Utworzono zadanie",
 				"taskDeleted": "Zadanie usunięto",
 				"taskDescriptionChanged": "Zmieniono opis",
@@ -1769,7 +1770,11 @@
 			"moveDialogTitle": "Przenieść do innego obszaru roboczego?",
 			"moveTargetLabel": "Obszar roboczy",
 			"moving": "Przenoszenie...",
-			"tasksTitle": "Zadania"
+			"tasksTitle": "Zadania",
+			"taskFeaturesTitle": "Funkcje zadań",
+			"taskFeaturesDescription": "Opcjonalne sekcje widoczne w każdym zadaniu tego projektu.",
+			"timeTrackingLabel": "Śledzenie czasu",
+			"timeTrackingHint": "Rejestruj czas poświęcony na zadania. Wyłączenie ukrywa sekcję, ale zachowuje zarejestrowany czas."
 		},
 		"projectIntegrations": {
 			"discordSectionSubtitle": "Wysyłaj aktualizacje zadań projektu na kanał Discord za pomocą webhooka.",
@@ -3255,6 +3260,7 @@
 			"disconnectTitle": "Rozłączyć {{provider}}?",
 			"events": {
 				"taskCommentCreated": "Ktoś doda komentarz",
+				"taskCustomFieldChanged": "Zmieni się pole niestandardowe",
 				"taskCreated": "Zadanie zostanie utworzone",
 				"taskDescriptionChanged": "Zmieni się opis",
 				"taskPriorityChanged": "Zmieni się priorytet",
@@ -3975,6 +3981,11 @@
 				"retrySave": "Retry"
 			},
 			"noActivity": "Nie znaleziono aktywności",
+			"showMoreActivity_one": "Pokaż {{count}} starszy wpis",
+			"showMoreActivity_few": "Pokaż {{count}} starsze wpisy",
+			"showMoreActivity_many": "Pokaż {{count}} starszych wpisów",
+			"showMoreActivity_other": "Pokaż {{count}} starszego wpisu",
+			"showLessActivity": "Pokaż mniej",
 			"openInFullPage": "Otwórz na pełnej stronie",
 			"subtaskOf": "Podzadanie zadania",
 			"titlePlaceholder": "Kliknij, aby dodać tytuł"
@@ -4787,7 +4798,12 @@
 				"edited": "{{time}}, edytowano",
 				"deleteTitle": "Usunąć komentarz?",
 				"deleteMessage": "Tej operacji nie można cofnąć.",
-				"entry": "{{name}} {{action}}"
+				"entry": "{{name}} {{action}}",
+				"showMore_one": "Pokaż {{count}} starszy wpis",
+				"showMore_few": "Pokaż {{count}} starsze wpisy",
+				"showMore_many": "Pokaż {{count}} starszych wpisów",
+				"showMore_other": "Pokaż {{count}} starszego wpisu",
+				"showLess": "Pokaż mniej"
 			},
 			"menu": {
 				"share": "Udostępnij",
