@@ -693,7 +693,7 @@ it("refreshes field definitions and every task's values after a field edit", asy
       queryKey: ["custom-field-values", "p"],
     });
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values"],
+      queryKey: ["custom-field-values", "task"],
     });
   });
 });
