@@ -16,6 +16,7 @@ import useUpdateComment from "@/hooks/mutations/comment/use-update-comment";
 import useDeleteComment from "@/hooks/mutations/comment/use-delete-comment";
 import { useGetColumns } from "./column/use-get-columns";
 import useGetProjects from "./project/use-get-projects";
+import { projectFieldFilterValuesKey } from "@/lib/custom-field-query-keys";
 
 const mocks = vi.hoisted(() => ({
   assigned: vi.fn(),
@@ -235,7 +236,7 @@ describe("personal work refresh", () => {
       { wrapper },
     );
     await waitFor(() => expect(result.current.projects.isSuccess).toBe(true));
-    client.setQueryData(["custom-field-filter-values", "project"], []);
+    client.setQueryData(projectFieldFilterValuesKey("project"), []);
     mocks.projects.mockResolvedValue([
       { id: "project", statistics: { totalTasks: 2 } },
     ]);
@@ -254,7 +255,7 @@ describe("personal work refresh", () => {
     );
     expect(mocks.projects).toHaveBeenCalledTimes(2);
     expect(
-      client.getQueryState(["custom-field-filter-values", "project"])
+      client.getQueryState(projectFieldFilterValuesKey("project"))
         ?.isInvalidated,
     ).toBe(true);
     client.clear();

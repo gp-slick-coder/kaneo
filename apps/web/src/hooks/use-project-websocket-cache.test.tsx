@@ -8,6 +8,12 @@ import {
   vi,
 } from "vite-plus/test";
 import { useProjectWebSocket } from "./use-project-websocket";
+import {
+  allTaskFieldValuesKey,
+  customFieldsKey,
+  projectFieldValuesKey,
+  taskFieldValuesKey,
+} from "@/lib/custom-field-query-keys";
 
 const mocks = vi.hoisted(() => ({
   board: null as unknown,
@@ -665,7 +671,7 @@ it("refreshes custom field values only when a task's fields changed", async () =
     }),
   );
   expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
-    queryKey: ["custom-field-values", "task", "a"],
+    queryKey: taskFieldValuesKey("a"),
   });
 
   Socket.current.message("TASK_UPDATED", {
@@ -674,10 +680,10 @@ it("refreshes custom field values only when a task's fields changed", async () =
   });
   await vi.waitFor(() => {
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "task", "a"],
+      queryKey: taskFieldValuesKey("a"),
     });
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "p"],
+      queryKey: projectFieldValuesKey("p"),
     });
   });
 });
@@ -687,13 +693,13 @@ it("refreshes field definitions and every task's values after a field edit", asy
   Socket.current.message("PROJECT_UPDATED", { customFieldsChanged: true });
   await vi.waitFor(() => {
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-fields", "p"],
+      queryKey: customFieldsKey("p"),
     });
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "p"],
+      queryKey: projectFieldValuesKey("p"),
     });
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "task"],
+      queryKey: allTaskFieldValuesKey,
     });
   });
 });
@@ -707,7 +713,7 @@ it("keeps a custom field refresh when a later edit coalesces with it during a bo
   });
   Socket.current.message("TASK_UPDATED", { taskId: "a" });
   expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
-    queryKey: ["custom-field-values", "task", "a"],
+    queryKey: taskFieldValuesKey("a"),
   });
 
   mocks.client.getQueryState.mockReturnValue({ fetchStatus: "idle" });
@@ -719,7 +725,7 @@ it("keeps a custom field refresh when a later edit coalesces with it during a bo
   });
   await vi.waitFor(() =>
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "task", "a"],
+      queryKey: taskFieldValuesKey("a"),
     }),
   );
 });
@@ -828,7 +834,7 @@ it.each(["TASK_CREATED", "TASK_DELETED", "TASK_MOVED"])(
       });
     if (type === "TASK_MOVED") {
       expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-        queryKey: ["custom-field-values", "task", "a"],
+        queryKey: taskFieldValuesKey("a"),
       });
     }
   },

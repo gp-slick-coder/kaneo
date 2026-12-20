@@ -20,7 +20,7 @@ import {
   hasSyncTaskSample,
   patchSyncTaskTitles,
 } from "@/lib/patch-sync-task-titles";
-import { taskFieldValuesKey } from "@/lib/task-field-values-key";
+import { taskFieldValuesKey } from "@/lib/custom-field-query-keys";
 
 export function createProjectMessageHandler({
   projectId,

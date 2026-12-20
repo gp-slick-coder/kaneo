@@ -1,12 +1,18 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { invalidateAfterFetch } from "./invalidate-after-fetch";
+import {
+  projectFieldFilterValuesKey,
+  projectFieldValuesKey,
+} from "./custom-field-query-keys";
 
 export function invalidateProjectFieldValues(
   client: QueryClient,
   projectId: string,
 ) {
-  for (const prefix of ["custom-field-values", "custom-field-filter-values"]) {
-    const queryKey = [prefix, projectId];
+  for (const queryKey of [
+    projectFieldValuesKey(projectId),
+    projectFieldFilterValuesKey(projectId),
+  ]) {
     // Invalidation reuses a pending first load, which may predate the change.
     for (const query of client.getQueryCache().findAll({
       queryKey,

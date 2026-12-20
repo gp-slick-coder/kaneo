@@ -5,6 +5,11 @@ import { afterEach, expect, it, vi } from "vite-plus/test";
 import useGetCustomFieldFilterValues from "@/hooks/queries/custom-field/use-get-custom-field-filter-values";
 import useGetCustomFieldValuesByProject from "@/hooks/queries/custom-field/use-get-custom-field-values-by-project";
 import { useMoveTask } from "./use-move-task";
+import {
+  projectFieldFilterValuesKey,
+  projectFieldValuesKey,
+  taskFieldValuesKey,
+} from "@/lib/custom-field-query-keys";
 
 const mocks = vi.hoisted(() => ({ values: vi.fn(), filters: vi.fn() }));
 vi.mock("@/fetchers/custom-field/get-custom-field-values-by-project", () => ({
@@ -63,20 +68,16 @@ function setup() {
 it("refreshes only the two affected projects when reopening them after a move", async () => {
   const { client, move, open, dispose } = setup();
   for (const id of ["from", "to", "other"]) {
-    client.setQueryData(["custom-field-values", id], [{ value: "old" }]);
-    client.setQueryData(
-      ["custom-field-filter-values", id],
-      [{ values: ["old"] }],
-    );
+    client.setQueryData(projectFieldValuesKey(id), [{ value: "old" }]);
+    client.setQueryData(projectFieldFilterValuesKey(id), [{ values: ["old"] }]);
   }
-  client.setQueryData(["custom-field-values", "task", "task"], []);
+  client.setQueryData(taskFieldValuesKey("task"), []);
   mocks.values.mockResolvedValue([]);
   mocks.filters.mockResolvedValue([]);
   try {
     await move();
     expect(
-      client.getQueryState(["custom-field-values", "task", "task"])
-        ?.isInvalidated,
+      client.getQueryState(taskFieldValuesKey("task"))?.isInvalidated,
     ).toBe(true);
     for (const id of ["from", "to", "other"]) {
       const { result, unmount } = open(id);

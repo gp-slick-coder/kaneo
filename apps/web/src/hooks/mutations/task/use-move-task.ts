@@ -6,7 +6,7 @@ import { invalidateTaskRelations } from "@/lib/invalidate-task-relations";
 import { useTranslation } from "react-i18next";
 import moveTask from "@/fetchers/task/move-task";
 import { toast } from "@/lib/toast";
-import { taskFieldValuesKey } from "@/lib/task-field-values-key";
+import { taskFieldValuesKey } from "@/lib/custom-field-query-keys";
 
 export function useMoveTask() {
   const { t } = useTranslation();

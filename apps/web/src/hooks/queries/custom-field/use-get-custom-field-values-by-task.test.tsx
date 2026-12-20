@@ -3,6 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { expect, it, vi } from "vite-plus/test";
 import useGetCustomFieldValuesByTask from "./use-get-custom-field-values-by-task";
+import { taskFieldValuesKey } from "@/lib/custom-field-query-keys";
 
 const getValues = vi.hoisted(() => vi.fn());
 
@@ -14,10 +15,9 @@ it("refetches cached values when a task view mounts again", async () => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnMount: false } },
   });
-  client.setQueryData(
-    ["custom-field-values", "task", "task-1"],
-    [{ fieldId: "size", value: "S" }],
-  );
+  client.setQueryData(taskFieldValuesKey("task-1"), [
+    { fieldId: "size", value: "S" },
+  ]);
   getValues.mockResolvedValue([{ fieldId: "size", value: "L" }]);
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
