@@ -22,7 +22,7 @@ This is a fork of [usekaneo/kaneo](https://github.com/usekaneo/kaneo). The upstr
    pnpm test
    ```
    For UI checks see [TESTING.md](TESTING.md).
-4. Commit with [conventional commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, …). A ticket prefix such as `GH-7: ` is allowed. The commit hook checks this.
+4. Commit with [conventional commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, …). A ticket prefix such as `GH-7: ` is allowed. PR titles are checked in CI, local commits are not.
 5. Open a PR against `dev`.
 
 ## Branches
