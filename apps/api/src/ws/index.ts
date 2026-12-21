@@ -16,6 +16,7 @@ import {
   workspaceUserTable,
 } from "../database/schema";
 import { subscribeToEvent } from "../events";
+import type { ProjectUpdated } from "../events/event-map";
 import { trackEventWork } from "../events/pending";
 import { findInaccessibleProjectIds } from "../project-access/find-inaccessible-project-ids";
 import { filterUsersWithProjectAccess } from "../project-access/filter-users-with-project-access";
@@ -1222,12 +1223,7 @@ subscribeToEvent<{ workspaceId: string; projectIds?: string[] }>(
   },
 );
 
-subscribeToEvent<{
-  projectId: string;
-  initiatorId?: string;
-  linksChanged?: boolean;
-  customFieldsChanged?: boolean;
-}>("project.updated", async (data, options) => {
+subscribeToEvent<ProjectUpdated>("project.updated", async (data, options) => {
   const { projectId, initiatorId } = data;
   if (!projectId) return;
 
