@@ -4,7 +4,6 @@ import {
   handleTaskAssigneeChanged,
   handleTaskCommentCreated,
   handleTaskCreated,
-  handleTaskCustomFieldChanged,
   handleTaskDeleted,
   handleTaskDescriptionChanged,
   handleTaskDueDateChanged,
@@ -14,6 +13,7 @@ import {
   handleTaskTitleChanged,
   handleTaskUnassigned,
 } from "./events";
+import { forkGenericWebhookHandlers } from "./fork-events";
 
 export const genericWebhookPlugin: IntegrationPlugin = {
   type: "generic-webhook",
@@ -29,6 +29,6 @@ export const genericWebhookPlugin: IntegrationPlugin = {
   onTaskDueDateChanged: handleTaskDueDateChanged,
   onTaskAssigneeChanged: handleTaskAssigneeChanged,
   onTaskUnassigned: handleTaskUnassigned,
-  onTaskCustomFieldChanged: handleTaskCustomFieldChanged,
+  ...forkGenericWebhookHandlers,
   validateConfig: validateGenericWebhookConfig,
 };

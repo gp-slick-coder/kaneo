@@ -3,12 +3,12 @@ import { validateDiscordConfig } from "./config";
 import {
   handleTaskCommentCreated,
   handleTaskCreated,
-  handleTaskCustomFieldChanged,
   handleTaskDescriptionChanged,
   handleTaskPriorityChanged,
   handleTaskStatusChanged,
   handleTaskTitleChanged,
 } from "./events";
+import { forkDiscordHandlers } from "./fork-events";
 
 export const discordPlugin: IntegrationPlugin = {
   type: "discord",
@@ -19,6 +19,6 @@ export const discordPlugin: IntegrationPlugin = {
   onTaskTitleChanged: handleTaskTitleChanged,
   onTaskDescriptionChanged: handleTaskDescriptionChanged,
   onTaskCommentCreated: handleTaskCommentCreated,
-  onTaskCustomFieldChanged: handleTaskCustomFieldChanged,
+  ...forkDiscordHandlers,
   validateConfig: validateDiscordConfig,
 };
