@@ -3341,6 +3341,7 @@
 		"setCustomField": "{{field}} sahəsini {{value}} olaraq təyin etdi",
 		"changedCustomField": "{{field}} sahəsini {{from}} dəyərindən {{to}} dəyərinə dəyişdi",
 		"clearedCustomField": "{{field}} sahəsini təmizlədi",
+		"changedHiddenCustomField": "xüsusi sahəni dəyişdi",
 		"customFieldYes": "Bəli",
 		"customFieldNo": "Xeyr"
 	},
@@ -4936,6 +4937,7 @@
 				"customFieldSet": "{{field}} sahəsini {{value}} olaraq təyin etdi",
 				"customFieldChanged": "{{field}} sahəsini {{from}} dəyərindən {{to}} dəyərinə dəyişdi",
 				"customFieldCleared": "{{field}} sahəsini təmizlədi",
+				"customFieldHidden": "xüsusi sahəni dəyişdi",
 				"customFieldYes": "Bəli",
 				"customFieldNo": "Xeyr",
 				"titleChanged": "başlığı dəyişdi",

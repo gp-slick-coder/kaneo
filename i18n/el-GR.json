@@ -3341,6 +3341,7 @@
 		"setCustomField": "όρισε το {{field}} σε {{value}}",
 		"changedCustomField": "άλλαξε το {{field}} από {{from}} σε {{to}}",
 		"clearedCustomField": "εκκαθάρισε το {{field}}",
+		"changedHiddenCustomField": "άλλαξε ένα προσαρμοσμένο πεδίο",
 		"customFieldYes": "Ναι",
 		"customFieldNo": "Όχι"
 	},
@@ -5019,6 +5020,7 @@
 				"customFieldSet": "όρισε το {{field}} σε {{value}}",
 				"customFieldChanged": "άλλαξε το {{field}} από {{from}} σε {{to}}",
 				"customFieldCleared": "εκκαθάρισε το {{field}}",
+				"customFieldHidden": "άλλαξε ένα προσαρμοσμένο πεδίο",
 				"customFieldYes": "Ναι",
 				"customFieldNo": "Όχι"
 			},

@@ -3457,6 +3457,7 @@
 		"setCustomField": "установил {{field}}: {{value}}",
 		"changedCustomField": "изменил {{field}} с {{from}} на {{to}}",
 		"clearedCustomField": "очистил {{field}}",
+		"changedHiddenCustomField": "изменил(а) пользовательское поле",
 		"customFieldYes": "Да",
 		"customFieldNo": "Нет"
 	},
@@ -5239,6 +5240,7 @@
 				"customFieldSet": "установил {{field}}: {{value}}",
 				"customFieldChanged": "изменил {{field}} с {{from}} на {{to}}",
 				"customFieldCleared": "очистил {{field}}",
+				"customFieldHidden": "изменил(а) пользовательское поле",
 				"customFieldYes": "Да",
 				"customFieldNo": "Нет"
 			},

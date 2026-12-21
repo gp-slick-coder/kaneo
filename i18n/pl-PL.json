@@ -1283,6 +1283,7 @@
 		"setCustomField": "ustawił(a) {{field}} na {{value}}",
 		"changedCustomField": "zmienił(a) {{field}} z {{from}} na {{to}}",
 		"clearedCustomField": "wyczyścił(a) {{field}}",
+		"changedHiddenCustomField": "zmienił(a) pole niestandardowe",
 		"customFieldYes": "Tak",
 		"customFieldNo": "Nie"
 	},
@@ -5187,6 +5188,7 @@
 				"customFieldSet": "ustawił(a) {{field}} na {{value}}",
 				"customFieldChanged": "zmienił(a) {{field}} z {{from}} na {{to}}",
 				"customFieldCleared": "wyczyścił(a) {{field}}",
+				"customFieldHidden": "zmienił(a) pole niestandardowe",
 				"customFieldYes": "Tak",
 				"customFieldNo": "Nie"
 			},

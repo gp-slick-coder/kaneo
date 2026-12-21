@@ -56,8 +56,10 @@ export function describeCustomFieldChange(
   data: Record<string, unknown>,
   now: Date,
 ): string {
-  const field =
-    typeof data.fieldName === "string" ? data.fieldName : "a custom field";
+  // The API hides the name and values when the change happened in a project
+  // the viewer can't see.
+  if (typeof data.fieldName !== "string") return "changed a custom field";
+  const field = data.fieldName;
   const type = typeof data.fieldType === "string" ? data.fieldType : "";
   const from = formatCustomFieldChangeValue(type, data.oldValue, now);
   const to = formatCustomFieldChangeValue(type, data.newValue, now);

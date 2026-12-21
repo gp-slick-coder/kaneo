@@ -44,7 +44,11 @@ export function describeCustomFieldChange(
   eventData: Record<string, unknown>,
   t: Translate,
 ): string {
-  const field = String(eventData.fieldName ?? "");
+  // The API hides the name and values when the change happened in a project
+  // the viewer can't see.
+  if (typeof eventData.fieldName !== "string")
+    return t("activity:changedHiddenCustomField");
+  const field = eventData.fieldName;
   const type = String(eventData.fieldType ?? "");
   const from = formatCustomFieldChangeValue(type, eventData.oldValue, t);
   const to = formatCustomFieldChangeValue(type, eventData.newValue, t);

@@ -3236,6 +3236,7 @@
 		"setCustomField": "satte {{field}} til {{value}}",
 		"changedCustomField": "ændrede {{field}} fra {{from}} til {{to}}",
 		"clearedCustomField": "ryddede {{field}}",
+		"changedHiddenCustomField": "ændrede et brugerdefineret felt",
 		"customFieldYes": "Ja",
 		"customFieldNo": "Nej",
 		"created": "oprettede denne opgave",
@@ -5019,6 +5020,7 @@
 				"customFieldSet": "satte {{field}} til {{value}}",
 				"customFieldChanged": "ændrede {{field}} fra {{from}} til {{to}}",
 				"customFieldCleared": "ryddede {{field}}",
+				"customFieldHidden": "ændrede et brugerdefineret felt",
 				"customFieldYes": "Ja",
 				"customFieldNo": "Nej"
 			},
