@@ -137,6 +137,8 @@
 				"discardTitle": "Да се отфрли задачата?",
 				"discardDescription": "Незачуваните детали за задачата ќе се изгубат.",
 				"discardButton": "Отфрли ја задачата",
+				"draftRestored": "Вашиот незачуван нацрт е вратен.",
+				"discardDraft": "Отфрли го нацртот",
 				"untitledTask": "Задача без наслов",
 				"labelColors": {
 					"stone": "Камен",

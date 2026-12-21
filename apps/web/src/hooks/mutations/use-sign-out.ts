@@ -4,6 +4,7 @@ import { replayAuthEntrance } from "@/components/auth/auth-entrance";
 import { replayShellEntrance } from "@/components/common/shell-entered";
 import { getIdToken } from "@/fetchers/oauth/get-id-token";
 import { descriptionSaveQueue } from "@/lib/description-save-queue";
+import { clearAllCreateTaskDrafts } from "@/lib/create-task-draft";
 import { i18n } from "@/lib/i18n";
 import { authClient } from "@/lib/auth-client";
 import { signOutState } from "@/lib/sign-out-state";
@@ -49,6 +50,7 @@ function useSignOut(idpLogoutUrl?: string | null) {
           throw new Error(result.error.message);
         }
         descriptionSaveQueue.clear();
+        clearAllCreateTaskDrafts();
         // Drop the signed-out user's data before leaving the app, but keep the
         // instance config and status that the auth pages reuse.
         queryClient.removeQueries({

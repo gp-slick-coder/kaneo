@@ -137,6 +137,8 @@
 				"discardTitle": "Aufgabe verwerfen?",
 				"discardDescription": "Deine ungespeicherten Aufgabendetails gehen verloren.",
 				"discardButton": "Aufgabe verwerfen",
+				"draftRestored": "Dein ungespeicherter Entwurf wurde wiederhergestellt.",
+				"discardDraft": "Entwurf verwerfen",
 				"untitledTask": "Unbenannte Aufgabe",
 				"labelColors": {
 					"stone": "Stein",

@@ -137,6 +137,8 @@
 				"discardTitle": "¿Descartar tarea?",
 				"discardDescription": "Los detalles de la tarea que no hayas guardado se perderán.",
 				"discardButton": "Descartar tarea",
+				"draftRestored": "Se restauró tu borrador sin guardar.",
+				"discardDraft": "Descartar borrador",
 				"untitledTask": "Tarea sin título",
 				"labelColors": {
 					"stone": "Piedra",

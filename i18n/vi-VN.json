@@ -137,6 +137,8 @@
 				"discardTitle": "Hủy công việc?",
 				"discardDescription": "Các chi tiết công việc chưa lưu sẽ bị mất.",
 				"discardButton": "Hủy công việc",
+				"draftRestored": "Đã khôi phục bản nháp chưa lưu của bạn.",
+				"discardDraft": "Hủy bản nháp",
 				"untitledTask": "Công việc chưa đặt tên",
 				"labelColors": {
 					"stone": "Đá",

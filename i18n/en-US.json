@@ -142,6 +142,8 @@
 				"discardTitle": "Discard task?",
 				"discardDescription": "Your unsaved task details will be lost.",
 				"discardButton": "Discard task",
+				"draftRestored": "Restored your unsaved draft.",
+				"discardDraft": "Discard draft",
 				"untitledTask": "Untitled task",
 				"labelColors": {
 					"stone": "Stone",

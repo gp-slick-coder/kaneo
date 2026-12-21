@@ -137,6 +137,8 @@
 				"discardTitle": "Odrzucić zadanie?",
 				"discardDescription": "Niezapisane szczegóły zadania zostaną utracone.",
 				"discardButton": "Odrzuć zadanie",
+				"draftRestored": "Przywrócono niezapisany szkic.",
+				"discardDraft": "Odrzuć szkic",
 				"untitledTask": "Bez tytułu",
 				"labelColors": {
 					"stone": "Kamień",
