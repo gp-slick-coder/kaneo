@@ -1279,7 +1279,12 @@
 		"moved": "przeniósł(ęła) zadanie z \"{{from}}\" do \"{{to}}\"",
 		"setDueDate": "ustawił(a) termin na {{date}}",
 		"unassigned": "usunął(ęła) przypisanie zadania",
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "ustawił(a) {{field}} na {{value}}",
+		"changedCustomField": "zmienił(a) {{field}} z {{from}} na {{to}}",
+		"clearedCustomField": "wyczyścił(a) {{field}}",
+		"customFieldYes": "Tak",
+		"customFieldNo": "Nie"
 	},
 	"settings": {
 		"advancedSettings": "Ustawienia zaawansowane",
@@ -5178,7 +5183,12 @@
 				"renamed": "zmienił(a) nazwę na „{{title}}”",
 				"titleChanged": "zmienił(a) tytuł",
 				"descriptionChanged": "zaktualizował(a) opis",
-				"taskUpdated": "zaktualizował(a) zadanie"
+				"taskUpdated": "zaktualizował(a) zadanie",
+				"customFieldSet": "ustawił(a) {{field}} na {{value}}",
+				"customFieldChanged": "zmienił(a) {{field}} z {{from}} na {{to}}",
+				"customFieldCleared": "wyczyścił(a) {{field}}",
+				"customFieldYes": "Tak",
+				"customFieldNo": "Nie"
 			},
 			"taskCreated": "Przypisano Ci nowe zadanie",
 			"assignedByActor": "{{actor}} przypisał(a) Ci zadanie",

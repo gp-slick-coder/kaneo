@@ -3445,7 +3445,12 @@
 		},
 		"moved": "перемістив завдання з «{{from}}» до «{{to}}»",
 		"created": "створив це завдання",
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "встановив {{field}}: {{value}}",
+		"changedCustomField": "змінив {{field}} з {{from}} на {{to}}",
+		"clearedCustomField": "очистив {{field}}",
+		"customFieldYes": "Так",
+		"customFieldNo": "Ні"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -5178,7 +5183,12 @@
 				"renamed": "перейменував на «{{title}}»",
 				"titleChanged": "змінив назву",
 				"descriptionChanged": "оновив опис",
-				"taskUpdated": "оновив завдання"
+				"taskUpdated": "оновив завдання",
+				"customFieldSet": "встановив {{field}}: {{value}}",
+				"customFieldChanged": "змінив {{field}} з {{from}} на {{to}}",
+				"customFieldCleared": "очистив {{field}}",
+				"customFieldYes": "Так",
+				"customFieldNo": "Ні"
 			},
 			"taskCreated": "Вам призначено нове завдання",
 			"assignedByActor": "{{actor}} призначив вам завдання",

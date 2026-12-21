@@ -3337,7 +3337,12 @@
 			"deleteTitle": "Şərh silinsin?",
 			"failedToDelete": "Şərhi silmək alınmadı"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "{{field}} sahəsini {{value}} olaraq təyin etdi",
+		"changedCustomField": "{{field}} sahəsini {{from}} dəyərindən {{to}} dəyərinə dəyişdi",
+		"clearedCustomField": "{{field}} sahəsini təmizlədi",
+		"customFieldYes": "Bəli",
+		"customFieldNo": "Xeyr"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -4928,6 +4933,11 @@
 				"selfAssigned": "bunu özünə təyin etdi",
 				"statusChanged": "bunu {{from}} statusundan {{to}} statusuna köçürdü",
 				"taskUpdated": "tapşırığı yenilədi",
+				"customFieldSet": "{{field}} sahəsini {{value}} olaraq təyin etdi",
+				"customFieldChanged": "{{field}} sahəsini {{from}} dəyərindən {{to}} dəyərinə dəyişdi",
+				"customFieldCleared": "{{field}} sahəsini təmizlədi",
+				"customFieldYes": "Bəli",
+				"customFieldNo": "Xeyr",
 				"titleChanged": "başlığı dəyişdi",
 				"unassigned": "icraçını sildi"
 			},

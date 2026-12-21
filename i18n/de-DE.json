@@ -3337,7 +3337,12 @@
 			"deleteTitle": "Kommentar löschen?",
 			"failedToDelete": "Kommentar konnte nicht gelöscht werden"
 		},
-		"movedFromOtherProject": "hat die Aufgabe aus einem anderen Projekt nach „{{to}}“ verschoben"
+		"movedFromOtherProject": "hat die Aufgabe aus einem anderen Projekt nach „{{to}}“ verschoben",
+		"setCustomField": "hat {{field}} auf {{value}} gesetzt",
+		"changedCustomField": "hat {{field}} von {{from}} auf {{to}} geändert",
+		"clearedCustomField": "hat {{field}} geleert",
+		"customFieldYes": "Ja",
+		"customFieldNo": "Nein"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -5010,7 +5015,12 @@
 				"renamed": "hat dies in „{{title}}“ umbenannt",
 				"titleChanged": "hat den Titel geändert",
 				"descriptionChanged": "hat die Beschreibung aktualisiert",
-				"taskUpdated": "hat die Aufgabe aktualisiert"
+				"taskUpdated": "hat die Aufgabe aktualisiert",
+				"customFieldSet": "hat {{field}} auf {{value}} gesetzt",
+				"customFieldChanged": "hat {{field}} von {{from}} auf {{to}} geändert",
+				"customFieldCleared": "hat {{field}} geleert",
+				"customFieldYes": "Ja",
+				"customFieldNo": "Nein"
 			},
 			"taskCreated": "Neue Aufgabe für dich",
 			"assignedByActor": "{{actor}} hat dir eine Aufgabe zugewiesen",

@@ -756,6 +756,9 @@ it("refreshes custom field values only when a task's fields changed", async () =
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
       queryKey: projectFieldValuesKey("p"),
     });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["activities", "a"],
+    });
   });
 });
 

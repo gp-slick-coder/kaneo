@@ -3391,7 +3391,12 @@
 			"deleteTitle": "Supprimer le commentaire ?",
 			"failedToDelete": "Échec de la suppression du commentaire"
 		},
-		"movedFromOtherProject": "a déplacé la tâche depuis un autre projet vers « {{to}} »"
+		"movedFromOtherProject": "a déplacé la tâche depuis un autre projet vers « {{to}} »",
+		"setCustomField": "a défini {{field}} sur {{value}}",
+		"changedCustomField": "a modifié {{field}} de {{from}} à {{to}}",
+		"clearedCustomField": "a effacé {{field}}",
+		"customFieldYes": "Oui",
+		"customFieldNo": "Non"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -5094,7 +5099,12 @@
 				"renamed": "l'a renommée « {{title}} »",
 				"titleChanged": "a modifié le titre",
 				"descriptionChanged": "a mis à jour la description",
-				"taskUpdated": "a mis à jour la tâche"
+				"taskUpdated": "a mis à jour la tâche",
+				"customFieldSet": "a défini {{field}} sur {{value}}",
+				"customFieldChanged": "a modifié {{field}} de {{from}} à {{to}}",
+				"customFieldCleared": "a effacé {{field}}",
+				"customFieldYes": "Oui",
+				"customFieldNo": "Non"
 			},
 			"taskCreated": "Nouvelle tâche qui vous est assignée",
 			"assignedByActor": "{{actor}} vous a assigné une tâche",

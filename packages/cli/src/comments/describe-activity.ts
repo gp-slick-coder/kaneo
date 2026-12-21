@@ -2,6 +2,7 @@ import type { TaskActivity } from "../api/activity.js";
 import { PRIORITY_LABELS } from "../render/task-format.js";
 import { statusLabel } from "../search/render-search.js";
 import { plainDescription } from "../tasks/plain-description.js";
+import { describeCustomFieldChange } from "./describe-custom-field-change.js";
 
 export type ActivityActor = {
   readonly id: string | null;
@@ -133,6 +134,8 @@ function describeEvent(
       if (to) return plain(`moved the task from another project to ${to}`);
       return plain("moved the task");
     }
+    case "custom_field_changed":
+      return plain(describeCustomFieldChange(data, lookups.now));
     default:
       return null;
   }

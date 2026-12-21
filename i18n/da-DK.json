@@ -3233,6 +3233,11 @@
 		"changedTitle": "ændrede titel fra \"{{from}}\" til \"{{to}}\"",
 		"moved": "flyttede opgaven fra \"{{from}}\" til \"{{to}}\"",
 		"movedFromOtherProject": "flyttede opgaven fra et andet projekt til \"{{to}}\"",
+		"setCustomField": "satte {{field}} til {{value}}",
+		"changedCustomField": "ændrede {{field}} fra {{from}} til {{to}}",
+		"clearedCustomField": "ryddede {{field}}",
+		"customFieldYes": "Ja",
+		"customFieldNo": "Nej",
 		"created": "oprettede denne opgave",
 		"githubUser": "GitHub-bruger",
 		"comment": {
@@ -5010,7 +5015,12 @@
 				"renamed": "omdøbte denne til “{{title}}”",
 				"titleChanged": "ændrede titlen",
 				"descriptionChanged": "opdaterede beskrivelsen",
-				"taskUpdated": "opdaterede opgaven"
+				"taskUpdated": "opdaterede opgaven",
+				"customFieldSet": "satte {{field}} til {{value}}",
+				"customFieldChanged": "ændrede {{field}} fra {{from}} til {{to}}",
+				"customFieldCleared": "ryddede {{field}}",
+				"customFieldYes": "Ja",
+				"customFieldNo": "Nej"
 			},
 			"taskCreated": "Ny opgave tildelt til dig",
 			"assignedByActor": "{{actor}} tildelte dig en opgave",

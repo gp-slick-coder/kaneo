@@ -3337,7 +3337,12 @@
 			"deleteTitle": "टिप्पणी हटाएँ?",
 			"failedToDelete": "टिप्पणी हटाने में विफल"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "{{field}} को {{value}} पर सेट किया",
+		"changedCustomField": "{{field}} को {{from}} से {{to}} में बदला",
+		"clearedCustomField": "{{field}} साफ़ किया",
+		"customFieldYes": "हाँ",
+		"customFieldNo": "नहीं"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -5010,7 +5015,12 @@
 				"renamed": "ने इसका नाम बदलकर “{{title}}” किया",
 				"titleChanged": "ने शीर्षक बदला",
 				"descriptionChanged": "ने विवरण अपडेट किया",
-				"taskUpdated": "ने कार्य अपडेट किया"
+				"taskUpdated": "ने कार्य अपडेट किया",
+				"customFieldSet": "{{field}} को {{value}} पर सेट किया",
+				"customFieldChanged": "{{field}} को {{from}} से {{to}} में बदला",
+				"customFieldCleared": "{{field}} साफ़ किया",
+				"customFieldYes": "हाँ",
+				"customFieldNo": "नहीं"
 			},
 			"taskCreated": "आपको एक नया कार्य असाइन हुआ",
 			"assignedByActor": "{{actor}} ने आपको एक कार्य असाइन किया",

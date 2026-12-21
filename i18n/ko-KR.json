@@ -3283,7 +3283,12 @@
 			"deleteTitle": "댓글을 삭제할까요?",
 			"failedToDelete": "댓글 삭제에 실패했습니다"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "{{field}}을(를) {{value}}(으)로 설정함",
+		"changedCustomField": "{{field}}을(를) {{from}}에서 {{to}}(으)로 변경함",
+		"clearedCustomField": "{{field}}을(를) 지움",
+		"customFieldYes": "예",
+		"customFieldNo": "아니요"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -4843,6 +4848,11 @@
 				"selfAssigned": "자신에게 할당함",
 				"statusChanged": "{{from}}에서 {{to}}(으)로 이동함",
 				"taskUpdated": "작업을 업데이트함",
+				"customFieldSet": "{{field}}을(를) {{value}}(으)로 설정함",
+				"customFieldChanged": "{{field}}을(를) {{from}}에서 {{to}}(으)로 변경함",
+				"customFieldCleared": "{{field}}을(를) 지움",
+				"customFieldYes": "예",
+				"customFieldNo": "아니요",
 				"titleChanged": "제목을 변경함",
 				"unassigned": "담당자를 해제함"
 			},

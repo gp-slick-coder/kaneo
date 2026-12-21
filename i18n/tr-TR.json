@@ -3337,7 +3337,12 @@
 			"deleteTitle": "Yorum silinsin mi?",
 			"failedToDelete": "Yorum silinemedi"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "{{field}} alanını {{value}} olarak ayarladı",
+		"changedCustomField": "{{field}} alanını {{from}} değerinden {{to}} değerine değiştirdi",
+		"clearedCustomField": "{{field}} alanını temizledi",
+		"customFieldYes": "Evet",
+		"customFieldNo": "Hayır"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -4928,6 +4933,11 @@
 				"selfAssigned": "bunu kendisine atadı",
 				"statusChanged": "bunu {{from}} durumundan {{to}} durumuna taşıdı",
 				"taskUpdated": "talebi güncelledi",
+				"customFieldSet": "{{field}} alanını {{value}} olarak ayarladı",
+				"customFieldChanged": "{{field}} alanını {{from}} değerinden {{to}} değerine değiştirdi",
+				"customFieldCleared": "{{field}} alanını temizledi",
+				"customFieldYes": "Evet",
+				"customFieldNo": "Hayır",
 				"titleChanged": "başlığı değiştirdi",
 				"unassigned": "atanan kişiyi kaldırdı"
 			},

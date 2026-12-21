@@ -3337,7 +3337,12 @@
 			"deleteTitle": "Reactie verwijderen?",
 			"failedToDelete": "Verwijderen van reactie mislukt"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "heeft {{field}} ingesteld op {{value}}",
+		"changedCustomField": "heeft {{field}} gewijzigd van {{from}} naar {{to}}",
+		"clearedCustomField": "heeft {{field}} gewist",
+		"customFieldYes": "Ja",
+		"customFieldNo": "Nee"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -4928,6 +4933,11 @@
 				"selfAssigned": "heeft dit aan zichzelf toegewezen",
 				"statusChanged": "heeft dit verplaatst van {{from}} naar {{to}}",
 				"taskUpdated": "heeft de taak bijgewerkt",
+				"customFieldSet": "heeft {{field}} ingesteld op {{value}}",
+				"customFieldChanged": "heeft {{field}} gewijzigd van {{from}} naar {{to}}",
+				"customFieldCleared": "heeft {{field}} gewist",
+				"customFieldYes": "Ja",
+				"customFieldNo": "Nee",
 				"titleChanged": "heeft de titel gewijzigd",
 				"unassigned": "heeft de toewijzing verwijderd"
 			},

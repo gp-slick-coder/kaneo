@@ -3283,7 +3283,12 @@
 			"deleteTitle": "要刪除留言嗎？",
 			"failedToDelete": "刪除留言失敗"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "將 {{field}} 設為 {{value}}",
+		"changedCustomField": "將 {{field}} 從 {{from}} 變更為 {{to}}",
+		"clearedCustomField": "清除了 {{field}}",
+		"customFieldYes": "是",
+		"customFieldNo": "否"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -4843,6 +4848,11 @@
 				"selfAssigned": "將任務指派給自己",
 				"statusChanged": "將任務從 {{from}} 移至 {{to}}",
 				"taskUpdated": "更新了任務",
+				"customFieldSet": "將 {{field}} 設為 {{value}}",
+				"customFieldChanged": "將 {{field}} 從 {{from}} 變更為 {{to}}",
+				"customFieldCleared": "清除了 {{field}}",
+				"customFieldYes": "是",
+				"customFieldNo": "否",
 				"titleChanged": "變更了標題",
 				"unassigned": "移除了負責人"
 			},
