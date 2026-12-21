@@ -3,12 +3,12 @@ import { validateMattermostConfig } from "./config";
 import {
   handleTaskCommentCreated,
   handleTaskCreated,
-  handleTaskCustomFieldChanged,
   handleTaskDescriptionChanged,
   handleTaskPriorityChanged,
   handleTaskStatusChanged,
   handleTaskTitleChanged,
 } from "./events";
+import { forkMattermostHandlers } from "./fork-events";
 
 export const mattermostPlugin: IntegrationPlugin = {
   type: "mattermost",
@@ -19,6 +19,6 @@ export const mattermostPlugin: IntegrationPlugin = {
   onTaskTitleChanged: handleTaskTitleChanged,
   onTaskDescriptionChanged: handleTaskDescriptionChanged,
   onTaskCommentCreated: handleTaskCommentCreated,
-  onTaskCustomFieldChanged: handleTaskCustomFieldChanged,
+  ...forkMattermostHandlers,
   validateConfig: validateMattermostConfig,
 };

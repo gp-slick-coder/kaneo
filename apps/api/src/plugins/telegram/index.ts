@@ -3,12 +3,12 @@ import { validateTelegramConfig } from "./config";
 import {
   handleTaskCommentCreated,
   handleTaskCreated,
-  handleTaskCustomFieldChanged,
   handleTaskDescriptionChanged,
   handleTaskPriorityChanged,
   handleTaskStatusChanged,
   handleTaskTitleChanged,
 } from "./events";
+import { forkTelegramHandlers } from "./fork-events";
 
 export const telegramPlugin: IntegrationPlugin = {
   type: "telegram",
@@ -19,6 +19,6 @@ export const telegramPlugin: IntegrationPlugin = {
   onTaskTitleChanged: handleTaskTitleChanged,
   onTaskDescriptionChanged: handleTaskDescriptionChanged,
   onTaskCommentCreated: handleTaskCommentCreated,
-  onTaskCustomFieldChanged: handleTaskCustomFieldChanged,
+  ...forkTelegramHandlers,
   validateConfig: async (config) => validateTelegramConfig(config),
 };

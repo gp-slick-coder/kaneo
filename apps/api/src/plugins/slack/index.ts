@@ -3,12 +3,12 @@ import { validateSlackConfig } from "./config";
 import {
   handleTaskCommentCreated,
   handleTaskCreated,
-  handleTaskCustomFieldChanged,
   handleTaskDescriptionChanged,
   handleTaskPriorityChanged,
   handleTaskStatusChanged,
   handleTaskTitleChanged,
 } from "./events";
+import { forkSlackHandlers } from "./fork-events";
 
 export const slackPlugin: IntegrationPlugin = {
   type: "slack",
@@ -19,6 +19,6 @@ export const slackPlugin: IntegrationPlugin = {
   onTaskTitleChanged: handleTaskTitleChanged,
   onTaskDescriptionChanged: handleTaskDescriptionChanged,
   onTaskCommentCreated: handleTaskCommentCreated,
-  onTaskCustomFieldChanged: handleTaskCustomFieldChanged,
+  ...forkSlackHandlers,
   validateConfig: validateSlackConfig,
 };
