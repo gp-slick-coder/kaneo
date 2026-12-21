@@ -31,7 +31,7 @@ export function createProjectBroadcastQueue(
       queues.set(projectId, new Map());
     }
 
-    const messageKey = `${message.type === "TASKS_REORDERED" ? `${message.type}:${randomUUID()}` : message.type}:${message.taskId ?? ""}:${message.sourceTaskId ?? ""}:${message.targetTaskId ?? ""}`;
+    const messageKey = `${message.type === "TASKS_REORDERED" ? `${message.type}:${randomUUID()}` : message.type}:${message.taskId ?? ""}:${message.sourceTaskId ?? ""}:${message.targetTaskId ?? ""}:${message.parentIndicatorOnly ? "parent-indicator" : ""}`;
     const previous = queues.get(projectId)?.get(messageKey);
     queues.get(projectId)?.set(messageKey, {
       message: keepRefreshHints(previous?.message, message),
