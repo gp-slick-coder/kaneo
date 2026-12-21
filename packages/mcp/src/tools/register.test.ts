@@ -4,6 +4,7 @@ import { registerTools } from "./register.js";
 type RegisteredTool = {
   name: string;
   config: {
+    description?: string;
     inputSchema?: { parse: (args: unknown) => unknown };
     annotations?: { readOnlyHint?: boolean };
   };
@@ -326,6 +327,56 @@ describe("registerTools", () => {
       isPublic: false,
     });
     expect(result?.isError).toBe(false);
+  });
+
+  it.each([true, false])(
+    "passes timeTrackingEnabled=%s through update_project",
+    async (timeTrackingEnabled) => {
+      const { server, tools } = createServerMock();
+      const client = {
+        json: vi
+          .fn()
+          .mockResolvedValueOnce({
+            name: "Roadmap",
+            slug: "roadmap",
+            timeTrackingEnabled: !timeTrackingEnabled,
+          })
+          .mockResolvedValueOnce({ id: "project-1" }),
+      };
+
+      registerTools(server as never, { client: client as never });
+
+      await tools.get("update_project")?.handler({
+        id: "project-1",
+        timeTrackingEnabled,
+      });
+
+      const putBody = JSON.parse(
+        String((client.json.mock.calls[1]?.[1] as { body?: string })?.body),
+      );
+      expect(putBody).toMatchObject({ name: "Roadmap", timeTrackingEnabled });
+    },
+  );
+
+  it("accepts timeTrackingEnabled and explains when logged time is visible", () => {
+    const { server, tools } = createServerMock();
+    registerTools(server as never, { client: { json: vi.fn() } as never });
+
+    expect(
+      tools.get("update_project")?.config.inputSchema?.parse({
+        id: "project-1",
+        timeTrackingEnabled: true,
+      }),
+    ).toEqual({ id: "project-1", timeTrackingEnabled: true });
+    for (const name of [
+      "list_task_time_entries",
+      "create_time_entry",
+      "update_time_entry",
+    ]) {
+      expect(tools.get(name)?.config.description).toContain(
+        "timeTrackingEnabled is true",
+      );
+    }
   });
 
   it("returns an MCP error result when the client request fails", async () => {

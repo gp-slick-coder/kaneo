@@ -12,6 +12,10 @@ import {
 import deleteTask from "@/fetchers/task/delete-task";
 import type Task from "@/types/task";
 import { useDeleteTask } from "./use-delete-task";
+import {
+  projectFieldFilterValuesKey,
+  projectFieldValuesKey,
+} from "@/lib/custom-field-query-keys";
 
 vi.mock("@/fetchers/task/delete-task", () => ({
   default: vi.fn(),
@@ -95,9 +99,9 @@ describe("useDeleteTask", () => {
     };
     queryClient.setQueryData(["tasks", project.id], project);
     queryClient.setQueryData(["task", deletedTask.id], deletedTask);
-    queryClient.setQueryData(["custom-field-values", project.id], []);
-    queryClient.setQueryData(["custom-field-filter-values", project.id], []);
-    queryClient.setQueryData(["custom-field-filter-values", "other"], []);
+    queryClient.setQueryData(projectFieldValuesKey(project.id), []);
+    queryClient.setQueryData(projectFieldFilterValuesKey(project.id), []);
+    queryClient.setQueryData(projectFieldFilterValuesKey("other"), []);
     vi.mocked(deleteTask).mockResolvedValue(deletedTask);
 
     const { result } = renderHook(() => useDeleteTask(), { wrapper: Wrapper });
@@ -116,15 +120,15 @@ describe("useDeleteTask", () => {
     expect(cachedProject?.archivedTasks).toEqual([]);
     expect(queryClient.getQueryData(["task", deletedTask.id])).toBeUndefined();
     expect(
-      queryClient.getQueryState(["custom-field-values", project.id])
+      queryClient.getQueryState(projectFieldValuesKey(project.id))
         ?.isInvalidated,
     ).toBe(true);
     expect(
-      queryClient.getQueryState(["custom-field-filter-values", project.id])
+      queryClient.getQueryState(projectFieldFilterValuesKey(project.id))
         ?.isInvalidated,
     ).toBe(true);
     expect(
-      queryClient.getQueryState(["custom-field-filter-values", "other"])
+      queryClient.getQueryState(projectFieldFilterValuesKey("other"))
         ?.isInvalidated,
     ).toBe(false);
     expect(

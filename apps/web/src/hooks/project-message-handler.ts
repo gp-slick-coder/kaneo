@@ -13,13 +13,14 @@ import { patchBoardTask } from "@/lib/patch-board-task";
 import { isPerTaskRelationQuery } from "@/lib/relation-query-keys";
 import { invalidateTaskRelations } from "@/lib/invalidate-task-relations";
 import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
+import { invalidateCustomFieldDefinitions } from "@/lib/invalidate-custom-field-definitions";
 import { keepRefreshHints } from "./keep-refresh-hints";
 import type { ProjectWithTasks } from "@/types/project";
 import {
   hasSyncTaskSample,
   patchSyncTaskTitles,
 } from "@/lib/patch-sync-task-titles";
-import { taskFieldValuesKey } from "@/lib/task-field-values-key";
+import { taskFieldValuesKey } from "@/lib/custom-field-query-keys";
 
 export function createProjectMessageHandler({
   projectId,
@@ -57,12 +58,7 @@ export function createProjectMessageHandler({
       if (message.linksChanged)
         queryClient.invalidateQueries({ queryKey: ["external-links"] });
       if (message.customFieldsChanged) {
-        // A field edit can rewrite the stored values of many tasks at once.
-        queryClient.invalidateQueries({
-          queryKey: ["custom-fields", projectId],
-        });
-        invalidateProjectFieldValues(queryClient, projectId);
-        queryClient.invalidateQueries({ queryKey: ["custom-field-values"] });
+        void invalidateCustomFieldDefinitions(queryClient, projectId);
       }
       return;
     }

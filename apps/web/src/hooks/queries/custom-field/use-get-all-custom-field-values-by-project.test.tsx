@@ -4,6 +4,10 @@ import type { ReactNode } from "react";
 import { describe, expect, it } from "vite-plus/test";
 import useGetCachedCustomFieldValues from "./use-get-all-custom-field-values-by-project";
 import type { CustomFieldValue } from "./use-get-custom-field-values-by-project";
+import {
+  projectFieldValuesKey,
+  taskFieldValuesKey,
+} from "@/lib/custom-field-query-keys";
 
 const fieldValue: CustomFieldValue = {
   id: "value-1",
@@ -20,7 +24,7 @@ function setup() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
-  client.setQueryData(["custom-field-values", "project-1"], [fieldValue]);
+  client.setQueryData(projectFieldValuesKey("project-1"), [fieldValue]);
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
@@ -30,10 +34,9 @@ function setup() {
 describe("project custom-field filter values", () => {
   it("finds values without opening a task and ignores stale task-detail data", () => {
     const { client, wrapper } = setup();
-    client.setQueryData(
-      ["custom-field-values", "task", "unopened-task"],
-      [{ ...fieldValue, value: "S" }],
-    );
+    client.setQueryData(taskFieldValuesKey("unopened-task"), [
+      { ...fieldValue, value: "S" },
+    ]);
     const { result } = renderHook(
       () => useGetCachedCustomFieldValues("project-1"),
       { wrapper },
@@ -53,10 +56,9 @@ describe("project custom-field filter values", () => {
     );
 
     act(() => {
-      client.setQueryData(
-        ["custom-field-values", "project-1"],
-        [{ ...fieldValue, value: "S" }],
-      );
+      client.setQueryData(projectFieldValuesKey("project-1"), [
+        { ...fieldValue, value: "S" },
+      ]);
     });
     await waitFor(() => {
       expect(result.current.getValuesForTask("unopened-task")[0]?.value).toBe(
@@ -67,7 +69,7 @@ describe("project custom-field filter values", () => {
 
   it("does not reuse values after switching to another project", () => {
     const { client, wrapper } = setup();
-    client.setQueryData(["custom-field-values", "project-2"], []);
+    client.setQueryData(projectFieldValuesKey("project-2"), []);
     const { result, rerender } = renderHook(
       ({ projectId }) => useGetCachedCustomFieldValues(projectId),
       { wrapper, initialProps: { projectId: "project-1" } },

@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
 import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
-import { taskFieldValuesKey } from "@/lib/task-field-values-key";
+import { taskFieldValuesKey } from "@/lib/custom-field-query-keys";
 import type { ProjectWithTasks } from "@/types/project";
 import type { DeletedTask } from "./bulk-delete-error";
 import { removeTaskFromProject } from "./remove-task-from-project";

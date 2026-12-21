@@ -1,6 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { invalidateProjectFieldValues } from "./invalidate-project-field-values";
-import { allTaskFieldValuesKey } from "./task-field-values-key";
+import {
+  allTaskFieldValuesKey,
+  customFieldsKey,
+} from "./custom-field-query-keys";
 
 /**
  * Refreshes everything a field definition change can stale: the project's
@@ -14,7 +17,7 @@ export function invalidateCustomFieldDefinitions(
 ) {
   invalidateProjectFieldValues(client, projectId);
   return Promise.all([
-    client.invalidateQueries({ queryKey: ["custom-fields", projectId] }),
+    client.invalidateQueries({ queryKey: customFieldsKey(projectId) }),
     client.invalidateQueries({ queryKey: allTaskFieldValuesKey }),
   ]);
 }
