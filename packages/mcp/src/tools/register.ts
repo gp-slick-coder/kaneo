@@ -172,59 +172,14 @@ export function registerTools(
     },
     async (args) => {
       const { id, ...patch } = args;
-      return run(async () => {
-        const existing = (await client.json(
-          `/api/project/${encodeURIComponent(id)}`,
-          { method: "GET" },
-        )) as Record<string, unknown>;
-        const name =
-          patch.name ??
-          (typeof existing.name === "string" ? existing.name : "");
-        if (!name) {
-          throw new Error("Cannot update project: missing name.");
-        }
-        const icon =
-          patch.icon !== undefined
-            ? patch.icon
-            : typeof existing.icon === "string"
-              ? existing.icon
-              : "Layout";
-        const slug =
-          patch.slug ??
-          (typeof existing.slug === "string" ? existing.slug : "");
-        if (!slug) {
-          throw new Error("Cannot update project: missing slug.");
-        }
-        const description =
-          patch.description !== undefined
-            ? patch.description
-            : typeof existing.description === "string"
-              ? existing.description
-              : "";
-        const isPublic =
-          patch.isPublic !== undefined
-            ? patch.isPublic
-            : typeof existing.isPublic === "boolean"
-              ? existing.isPublic
-              : false;
-
-        // The API keeps the stored time tracking setting when it is omitted.
-        const body = {
-          name,
-          icon,
-          slug,
-          description,
-          isPublic,
-          ...(patch.timeTrackingEnabled !== undefined
-            ? { timeTrackingEnabled: patch.timeTrackingEnabled }
-            : {}),
-        };
-
-        return client.json(`/api/project/${encodeURIComponent(id)}`, {
-          method: "PUT",
-          body: JSON.stringify(body),
-        });
-      });
+      // PATCH changes only the provided fields, so a parallel edit of another
+      // field is not overwritten.
+      return run(() =>
+        client.json(`/api/project/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: JSON.stringify(patch),
+        }),
+      );
     },
   );
 

@@ -37,6 +37,7 @@ import moveProjectCtrl from "./controllers/move-project";
 import reorderProjectsCtrl from "./controllers/reorder-projects";
 import unarchiveProjectCtrl from "./controllers/unarchive-project";
 import updateProjectCtrl from "./controllers/update-project";
+import { patchProjectRoute } from "./patch-project-route";
 import {
   movedProjectSchema,
   projectBackgroundFinalizeSchema,
@@ -536,6 +537,20 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
     return c.json(reordered.map(toPublicProject), 200);
   })
   .openapi(updateProjectRoute, async (c) => {
+    const { id } = c.req.valid("param");
+    const { includeSubtasks, timeTrackingEnabled, ...fields } =
+      c.req.valid("json");
+    const updatedProject = await updateProjectCtrl(
+      id,
+      c.get("workspaceId"),
+      await hasWorkspacePermission(c, { project: ["share"] }),
+      fields,
+      { includeSubtasks, timeTrackingEnabled },
+    );
+    await publishEvent("project.updated", { projectId: id });
+    return c.json(toPublicProject(updatedProject), 200);
+  })
+  .openapi(patchProjectRoute, async (c) => {
     const { id } = c.req.valid("param");
     const { includeSubtasks, timeTrackingEnabled, ...fields } =
       c.req.valid("json");
