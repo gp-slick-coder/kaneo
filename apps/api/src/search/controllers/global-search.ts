@@ -11,6 +11,7 @@ import {
 } from "../../database/schema";
 import { canAccessProject } from "../../project-access/can-access-project";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
+import { historyDetailsVisible } from "../history-details-visible";
 import { escapeLikePattern } from "../like-pattern";
 import { TASK_SHORT_ID_PATTERN } from "../task-short-id";
 
@@ -417,7 +418,8 @@ async function globalSearch(params: SearchParams): Promise<{
   }
 
   if (type === "all" || type === "comments" || type === "activities") {
-    const searchableActivityText = sql<string>`COALESCE(${activityTable.content}, CAST(${activityTable.eventData} AS text), '')`;
+    // History details from projects the viewer can't see stay unsearchable.
+    const searchableActivityText = sql<string>`COALESCE(${activityTable.content}, CASE WHEN ${historyDetailsVisible(resolvedUserId)} THEN CAST(${activityTable.eventData} AS text) END, '')`;
     const activityRelevanceScore = sql<number>`
       CASE
         WHEN LOWER(${searchableActivityText}) LIKE ${searchPattern} THEN 2
