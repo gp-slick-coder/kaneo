@@ -3283,7 +3283,12 @@
 			"deleteTitle": "Xóa bình luận?",
 			"failedToDelete": "Không thể xóa bình luận"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "đã đặt {{field}} thành {{value}}",
+		"changedCustomField": "đã đổi {{field}} từ {{from}} thành {{to}}",
+		"clearedCustomField": "đã xóa {{field}}",
+		"customFieldYes": "Có",
+		"customFieldNo": "Không"
 	},
 	"tasks": {
 		"dateFilter": {

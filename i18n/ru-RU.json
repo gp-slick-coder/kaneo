@@ -3453,7 +3453,12 @@
 		},
 		"moved": "переместил задачу из «{{from}}» в «{{to}}»",
 		"created": "создал эту задачу",
-		"movedFromOtherProject": "переместил задачу из другого проекта в «{{to}}»"
+		"movedFromOtherProject": "переместил задачу из другого проекта в «{{to}}»",
+		"setCustomField": "установил {{field}}: {{value}}",
+		"changedCustomField": "изменил {{field}} с {{from}} на {{to}}",
+		"clearedCustomField": "очистил {{field}}",
+		"customFieldYes": "Да",
+		"customFieldNo": "Нет"
 	},
 	"tasks": {
 		"dateFilter": {

@@ -3337,7 +3337,12 @@
 			"deleteTitle": "Reactie verwijderen?",
 			"failedToDelete": "Verwijderen van reactie mislukt"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "heeft {{field}} ingesteld op {{value}}",
+		"changedCustomField": "heeft {{field}} gewijzigd van {{from}} naar {{to}}",
+		"clearedCustomField": "heeft {{field}} gewist",
+		"customFieldYes": "Ja",
+		"customFieldNo": "Nee"
 	},
 	"tasks": {
 		"dateFilter": {

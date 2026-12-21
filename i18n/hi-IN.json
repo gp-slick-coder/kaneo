@@ -3337,7 +3337,12 @@
 			"deleteTitle": "टिप्पणी हटाएँ?",
 			"failedToDelete": "टिप्पणी हटाने में विफल"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "{{field}} को {{value}} पर सेट किया",
+		"changedCustomField": "{{field}} को {{from}} से {{to}} में बदला",
+		"clearedCustomField": "{{field}} साफ़ किया",
+		"customFieldYes": "हाँ",
+		"customFieldNo": "नहीं"
 	},
 	"tasks": {
 		"dateFilter": {

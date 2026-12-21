@@ -13256,6 +13256,21 @@
 				"movedFromOtherProject": {
 					"type": "string"
 				},
+				"setCustomField": {
+					"type": "string"
+				},
+				"changedCustomField": {
+					"type": "string"
+				},
+				"clearedCustomField": {
+					"type": "string"
+				},
+				"customFieldYes": {
+					"type": "string"
+				},
+				"customFieldNo": {
+					"type": "string"
+				},
 				"created": {
 					"type": "string"
 				},
@@ -13689,6 +13704,11 @@
 				"changedTitle",
 				"moved",
 				"movedFromOtherProject",
+				"setCustomField",
+				"changedCustomField",
+				"clearedCustomField",
+				"customFieldYes",
+				"customFieldNo",
 				"created",
 				"githubUser",
 				"comment"

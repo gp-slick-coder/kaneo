@@ -3391,7 +3391,12 @@
 			"deleteTitle": "Excluir comentário?",
 			"failedToDelete": "Falha ao excluir o comentário"
 		},
-		"movedFromOtherProject": "moveu a tarefa de outro projeto para \"{{to}}\""
+		"movedFromOtherProject": "moveu a tarefa de outro projeto para \"{{to}}\"",
+		"setCustomField": "definiu {{field}} como {{value}}",
+		"changedCustomField": "mudou {{field}} de {{from}} para {{to}}",
+		"clearedCustomField": "limpou {{field}}",
+		"customFieldYes": "Sim",
+		"customFieldNo": "Não"
 	},
 	"tasks": {
 		"dateFilter": {

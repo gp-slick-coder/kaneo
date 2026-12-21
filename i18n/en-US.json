@@ -3233,6 +3233,11 @@
 		"changedTitle": "changed title from \"{{from}}\" to \"{{to}}\"",
 		"moved": "moved task from \"{{from}}\" to \"{{to}}\"",
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "set {{field}} to {{value}}",
+		"changedCustomField": "changed {{field}} from {{from}} to {{to}}",
+		"clearedCustomField": "cleared {{field}}",
+		"customFieldYes": "Yes",
+		"customFieldNo": "No",
 		"created": "created this task",
 		"githubUser": "GitHub User",
 		"comment": {

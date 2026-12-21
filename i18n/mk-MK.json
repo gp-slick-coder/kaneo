@@ -3337,7 +3337,12 @@
 			"deleteTitle": "Да се избрише коментарот?",
 			"failedToDelete": "Неуспешно бришење на коментарот"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "го постави {{field}} на {{value}}",
+		"changedCustomField": "го промени {{field}} од {{from}} во {{to}}",
+		"clearedCustomField": "го исчисти {{field}}",
+		"customFieldYes": "Да",
+		"customFieldNo": "Не"
 	},
 	"tasks": {
 		"dateFilter": {

@@ -21,6 +21,7 @@ function useSetCustomFieldValue(taskId: string, projectId: string) {
       });
       void queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
       void queryClient.invalidateQueries({ queryKey: ["task", taskId] });
+      void queryClient.invalidateQueries({ queryKey: ["activities", taskId] });
     },
   });
 }

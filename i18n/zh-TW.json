@@ -3283,7 +3283,12 @@
 			"deleteTitle": "要刪除留言嗎？",
 			"failedToDelete": "刪除留言失敗"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "將 {{field}} 設為 {{value}}",
+		"changedCustomField": "將 {{field}} 從 {{from}} 變更為 {{to}}",
+		"clearedCustomField": "清除了 {{field}}",
+		"customFieldYes": "是",
+		"customFieldNo": "否"
 	},
 	"tasks": {
 		"dateFilter": {

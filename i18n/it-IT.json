@@ -3391,7 +3391,12 @@
 			"deleteTitle": "Eliminare il commento?",
 			"failedToDelete": "Impossibile eliminare il commento"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "ha impostato {{field}} su {{value}}",
+		"changedCustomField": "ha cambiato {{field}} da {{from}} a {{to}}",
+		"clearedCustomField": "ha svuotato {{field}}",
+		"customFieldYes": "Sì",
+		"customFieldNo": "No"
 	},
 	"tasks": {
 		"dateFilter": {

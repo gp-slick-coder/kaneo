@@ -1279,7 +1279,12 @@
 		"moved": "przeniósł(ęła) zadanie z \"{{from}}\" do \"{{to}}\"",
 		"setDueDate": "ustawił(a) termin na {{date}}",
 		"unassigned": "usunął(ęła) przypisanie zadania",
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "ustawił(a) {{field}} na {{value}}",
+		"changedCustomField": "zmienił(a) {{field}} z {{from}} na {{to}}",
+		"clearedCustomField": "wyczyścił(a) {{field}}",
+		"customFieldYes": "Tak",
+		"customFieldNo": "Nie"
 	},
 	"settings": {
 		"advancedSettings": "Ustawienia zaawansowane",

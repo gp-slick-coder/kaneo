@@ -3445,7 +3445,12 @@
 		},
 		"moved": "перемістив завдання з «{{from}}» до «{{to}}»",
 		"created": "створив це завдання",
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "встановив {{field}}: {{value}}",
+		"changedCustomField": "змінив {{field}} з {{from}} на {{to}}",
+		"clearedCustomField": "очистив {{field}}",
+		"customFieldYes": "Так",
+		"customFieldNo": "Ні"
 	},
 	"tasks": {
 		"dateFilter": {

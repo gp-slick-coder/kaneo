@@ -1,6 +1,7 @@
 import type { WorkspaceActivity } from "@/fetchers/activity/get-workspace-activities";
 import { formatDateMedium } from "@/lib/format";
 import { getPriorityLabel, getStatusDisplayLabel } from "@/lib/i18n/domain";
+import { describeCustomFieldChange } from "@/components/activity/describe-custom-field-change";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -97,6 +98,9 @@ export function describeActivity(activity: WorkspaceActivity, t: Translate) {
               to: String(eventData.toProjectName ?? ""),
             });
       }
+      break;
+    case "custom_field_changed":
+      if (eventData) return describeCustomFieldChange(eventData, t);
       break;
     default:
       break;

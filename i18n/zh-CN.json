@@ -3337,7 +3337,12 @@
 			"deleteTitle": "删除评论？",
 			"failedToDelete": "删除评论失败"
 		},
-		"movedFromOtherProject": "将任务从其它项目移动到「{{to}}」"
+		"movedFromOtherProject": "将任务从其它项目移动到「{{to}}」",
+		"setCustomField": "将 {{field}} 设置为 {{value}}",
+		"changedCustomField": "将 {{field}} 从 {{from}} 更改为 {{to}}",
+		"clearedCustomField": "清空了 {{field}}",
+		"customFieldYes": "是",
+		"customFieldNo": "否"
 	},
 	"tasks": {
 		"dateFilter": {

@@ -3283,7 +3283,12 @@
 			"deleteTitle": "コメントを削除しますか？",
 			"failedToDelete": "コメントの削除に失敗しました"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "{{field}} を {{value}} に設定しました",
+		"changedCustomField": "{{field}} を {{from}} から {{to}} に変更しました",
+		"clearedCustomField": "{{field}} をクリアしました",
+		"customFieldYes": "はい",
+		"customFieldNo": "いいえ"
 	},
 	"tasks": {
 		"dateFilter": {

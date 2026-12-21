@@ -110,6 +110,10 @@ export function createProjectMessageHandler({
       queryClient.invalidateQueries({
         queryKey: taskFieldValuesKey(message.taskId),
       });
+      // The edit also wrote a history entry.
+      queryClient.invalidateQueries({
+        queryKey: ["activities", message.taskId],
+      });
     }
 
     if (

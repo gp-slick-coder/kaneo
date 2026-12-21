@@ -3337,7 +3337,12 @@
 			"deleteTitle": "Διαγραφή σχολίου;",
 			"failedToDelete": "Αποτυχία διαγραφής σχολίου"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "όρισε το {{field}} σε {{value}}",
+		"changedCustomField": "άλλαξε το {{field}} από {{from}} σε {{to}}",
+		"clearedCustomField": "εκκαθάρισε το {{field}}",
+		"customFieldYes": "Ναι",
+		"customFieldNo": "Όχι"
 	},
 	"tasks": {
 		"dateFilter": {
