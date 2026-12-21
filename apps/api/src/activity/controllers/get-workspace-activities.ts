@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import db from "../../database";
+import { redactInaccessibleCustomFields } from "../redact-inaccessible-custom-fields";
 import { redactInaccessibleMoves } from "../redact-inaccessible-moves";
 import {
   activityTable,
@@ -124,7 +125,10 @@ async function getWorkspaceActivities(workspaceId: string, userId: string) {
       excerpt: commentExcerpt(content),
     };
   });
-  return redactInaccessibleMoves(userId, activities);
+  return redactInaccessibleCustomFields(
+    userId,
+    await redactInaccessibleMoves(userId, activities),
+  );
 }
 
 function statusData(value: unknown): Record<string, unknown> | null {

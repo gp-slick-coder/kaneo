@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import db from "../../database";
 import { activityTable } from "../../database/schema";
 import { externalActivityName } from "../external-actor";
+import { redactInaccessibleCustomFields } from "../redact-inaccessible-custom-fields";
 import { redactInaccessibleMoves } from "../redact-inaccessible-moves";
 
 async function getActivitiesFromTaskId(
@@ -22,7 +23,10 @@ async function getActivitiesFromTaskId(
     }
   });
 
-  return redactInaccessibleMoves(viewerId, activities);
+  return redactInaccessibleCustomFields(
+    viewerId,
+    await redactInaccessibleMoves(viewerId, activities),
+  );
 }
 
 export default getActivitiesFromTaskId;
