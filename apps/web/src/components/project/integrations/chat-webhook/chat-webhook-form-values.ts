@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import { type ChatEvents, toChatEvents } from "./chat-events";
 import type { ChatWebhookIntegration } from "./chat-webhook-provider";
+import { forkChatEventFormShape } from "@/lib/fork-chat-events";
 
 export type ChatWebhookFormValues = {
   webhookUrl: string;
@@ -18,7 +19,7 @@ export const chatWebhookFormSchema = z.object({
     taskTitleChanged: z.boolean(),
     taskDescriptionChanged: z.boolean(),
     taskCommentCreated: z.boolean(),
-    taskCustomFieldChanged: z.boolean(),
+    ...forkChatEventFormShape,
   }),
 });
 

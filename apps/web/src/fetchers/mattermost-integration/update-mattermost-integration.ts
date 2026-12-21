@@ -1,3 +1,4 @@
+import type { ForkChatEvents } from "@/lib/fork-chat-events";
 import { getApiUrl } from "@/fetchers/get-api-url";
 import { HttpError } from "@/lib/http-error";
 import type { MattermostIntegration } from "./get-mattermost-integration";
@@ -13,8 +14,7 @@ export type UpdateMattermostIntegrationRequest = {
     taskTitleChanged?: boolean;
     taskDescriptionChanged?: boolean;
     taskCommentCreated?: boolean;
-    taskCustomFieldChanged?: boolean;
-  };
+  } & Partial<ForkChatEvents>;
 };
 
 async function updateMattermostIntegration(

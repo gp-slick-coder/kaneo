@@ -1,5 +1,10 @@
 import * as v from "valibot";
 import { assertPublicDestination } from "../../utils/assert-public-destination";
+import {
+  defaultForkChatEvents,
+  forkChatEventConfigEntries,
+  forkChatEventKeys,
+} from "../chat/fork-chat-events";
 
 export async function assertPublicWebhookDestination(
   webhookUrl: string,
@@ -14,7 +19,7 @@ export const genericWebhookEventKeys = [
   "taskTitleChanged",
   "taskDescriptionChanged",
   "taskCommentCreated",
-  "taskCustomFieldChanged",
+  ...forkChatEventKeys,
   "taskDeleted",
   "taskMoved",
   "taskDueDateChanged",
@@ -59,7 +64,7 @@ export const genericWebhookConfigSchema = v.object({
       taskTitleChanged: v.optional(v.boolean()),
       taskDescriptionChanged: v.optional(v.boolean()),
       taskCommentCreated: v.optional(v.boolean()),
-      taskCustomFieldChanged: v.optional(v.boolean()),
+      ...forkChatEventConfigEntries,
       taskDeleted: v.optional(v.boolean()),
       taskMoved: v.optional(v.boolean()),
       taskDueDateChanged: v.optional(v.boolean()),
@@ -87,7 +92,7 @@ export const defaultGenericWebhookEvents: Record<
   taskTitleChanged: false,
   taskDescriptionChanged: false,
   taskCommentCreated: true,
-  taskCustomFieldChanged: false,
+  ...defaultForkChatEvents,
   taskDeleted: false,
   taskMoved: false,
   taskDueDateChanged: false,

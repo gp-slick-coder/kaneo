@@ -1,4 +1,9 @@
 import * as v from "valibot";
+import {
+  defaultForkChatEvents,
+  forkChatEventConfigEntries,
+  forkChatEventKeys,
+} from "../chat/fork-chat-events";
 
 const slackWebhookUrlPattern =
   /^https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9]+\/[A-Za-z0-9]+\/[A-Za-z0-9]+$/;
@@ -10,7 +15,7 @@ export const slackEventKeys = [
   "taskTitleChanged",
   "taskDescriptionChanged",
   "taskCommentCreated",
-  "taskCustomFieldChanged",
+  ...forkChatEventKeys,
 ] as const;
 
 export type SlackEventKey = (typeof slackEventKeys)[number];
@@ -29,7 +34,7 @@ export const slackConfigSchema = v.object({
       taskTitleChanged: v.optional(v.boolean()),
       taskDescriptionChanged: v.optional(v.boolean()),
       taskCommentCreated: v.optional(v.boolean()),
-      taskCustomFieldChanged: v.optional(v.boolean()),
+      ...forkChatEventConfigEntries,
     }),
   ),
 });
@@ -43,7 +48,7 @@ export const defaultSlackEvents: Record<SlackEventKey, boolean> = {
   taskTitleChanged: false,
   taskDescriptionChanged: false,
   taskCommentCreated: true,
-  taskCustomFieldChanged: false,
+  ...defaultForkChatEvents,
 };
 
 export function getDefaultSlackConfig(webhookUrl: string): SlackConfig {

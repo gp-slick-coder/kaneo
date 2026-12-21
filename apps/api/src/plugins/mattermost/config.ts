@@ -1,5 +1,10 @@
 import * as v from "valibot";
 import { assertPublicWebhookDestination } from "../generic-webhook/config";
+import {
+  defaultForkChatEvents,
+  forkChatEventConfigEntries,
+  forkChatEventKeys,
+} from "../chat/fork-chat-events";
 
 const mattermostWebhookUrlPattern = /^https:\/\/[^\s]+$/;
 
@@ -10,7 +15,7 @@ export const mattermostEventKeys = [
   "taskTitleChanged",
   "taskDescriptionChanged",
   "taskCommentCreated",
-  "taskCustomFieldChanged",
+  ...forkChatEventKeys,
 ] as const;
 
 export type MattermostEventKey = (typeof mattermostEventKeys)[number];
@@ -29,7 +34,7 @@ export const mattermostConfigSchema = v.object({
       taskTitleChanged: v.optional(v.boolean()),
       taskDescriptionChanged: v.optional(v.boolean()),
       taskCommentCreated: v.optional(v.boolean()),
-      taskCustomFieldChanged: v.optional(v.boolean()),
+      ...forkChatEventConfigEntries,
     }),
   ),
 });
@@ -43,7 +48,7 @@ export const defaultMattermostEvents: Record<MattermostEventKey, boolean> = {
   taskTitleChanged: false,
   taskDescriptionChanged: false,
   taskCommentCreated: true,
-  taskCustomFieldChanged: false,
+  ...defaultForkChatEvents,
 };
 
 export function getDefaultMattermostConfig(

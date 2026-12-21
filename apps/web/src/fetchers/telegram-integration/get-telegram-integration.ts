@@ -1,3 +1,4 @@
+import type { ForkChatEvents } from "@/lib/fork-chat-events";
 import { getApiUrl } from "@/fetchers/get-api-url";
 
 import { HttpError } from "@/lib/http-error";
@@ -17,8 +18,7 @@ export type TelegramIntegration = {
     taskTitleChanged: boolean;
     taskDescriptionChanged: boolean;
     taskCommentCreated: boolean;
-    taskCustomFieldChanged: boolean;
-  };
+  } & ForkChatEvents;
   isActive: boolean | null;
   createdAt: string;
   updatedAt: string;

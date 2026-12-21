@@ -4,6 +4,7 @@ import {
   type GenericWebhookEvents,
   toGenericWebhookEvents,
 } from "./generic-webhook-events";
+import { forkChatEventFormShape } from "@/lib/fork-chat-events";
 
 export const MIN_LEAD_TIME_HOURS = 5 / 60;
 export const MAX_LEAD_TIME_HOURS = 720;
@@ -27,7 +28,7 @@ export function createGenericWebhookFormSchema(leadTimeMessage: string) {
         taskTitleChanged: z.boolean(),
         taskDescriptionChanged: z.boolean(),
         taskCommentCreated: z.boolean(),
-        taskCustomFieldChanged: z.boolean(),
+        ...forkChatEventFormShape,
         taskDeleted: z.boolean(),
         taskMoved: z.boolean(),
         taskDueDateChanged: z.boolean(),

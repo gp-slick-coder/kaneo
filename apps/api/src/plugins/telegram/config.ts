@@ -1,5 +1,9 @@
 import * as v from "valibot";
 import { privateDestinationsAllowed } from "../../utils/assert-public-destination";
+import {
+  defaultForkChatEvents,
+  forkChatEventKeys,
+} from "../chat/fork-chat-events";
 
 export const TELEGRAM_API_URL = "https://api.telegram.org";
 
@@ -10,7 +14,7 @@ export const telegramEventKeys = [
   "taskTitleChanged",
   "taskDescriptionChanged",
   "taskCommentCreated",
-  "taskCustomFieldChanged",
+  ...forkChatEventKeys,
 ] as const;
 
 export type TelegramEventKey = (typeof telegramEventKeys)[number];
@@ -77,7 +81,7 @@ export const defaultTelegramEvents: Record<TelegramEventKey, boolean> = {
   taskTitleChanged: false,
   taskDescriptionChanged: false,
   taskCommentCreated: true,
-  taskCustomFieldChanged: false,
+  ...defaultForkChatEvents,
 };
 
 export function normalizeTelegramConfig(
