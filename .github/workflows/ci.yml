@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, "maintenance/*"]
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -323,7 +323,7 @@ jobs:
         run: docker compose --env-file /dev/null -p kaneo-ci -f scripts/ci/compose.yml --profile realtime up -d --wait --wait-timeout 120 app second redis
       - name: Verify Redis fan-out
         run: node scripts/ci/realtime.mjs "$KANEO_CI_APP_ORIGIN" "$KANEO_CI_SECOND_ORIGIN"
-      - name: Upgrade from the latest stable release
+      - name: Upgrade from the latest release for this branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/ci/upgrade.sh

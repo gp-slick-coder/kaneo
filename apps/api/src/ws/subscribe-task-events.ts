@@ -1,6 +1,8 @@
 import { subscribeToEvent } from "../events";
 import {
-  getRelationSourceProject,
+  getRelationTaskProject,
+  getSubtaskChildProjects,
+  getSubtaskChildren,
   getSubtaskParentProjects,
 } from "../task/get-subtask-parent-projects";
 import type {
@@ -63,6 +65,26 @@ export function subscribeTaskEvents({
     }
   }
 
+  function refreshChildIndicators(
+    children: { id: string; projectId: string }[],
+  ) {
+    for (const child of children) {
+      broadcastToProject(child.projectId, {
+        type: "TASK_UPDATED",
+        projectId: child.projectId,
+        taskId: child.id,
+        parentIndicatorOnly: true,
+      });
+    }
+  }
+
+  subscribeToEvent<{ children: { id: string; projectId: string }[] }>(
+    "subtask-children.refresh",
+    async ({ children }) => {
+      refreshChildIndicators(children);
+    },
+  );
+
   subscribeToEvent<{ projects: { projectId: string }[] }>(
     "subtask-parents.refresh",
     async ({ projects }) => {
@@ -96,6 +118,7 @@ export function subscribeTaskEvents({
       initiatorId,
     );
     refreshParentBoards(await getSubtaskParentProjects([taskId]), toProjectId);
+    refreshParentBoards(await getSubtaskChildProjects(taskId));
   });
 
   subscribeToEvent<{
@@ -156,7 +179,7 @@ export function subscribeTaskEvents({
         return;
       }
 
-      const message = {
+      const message: ProjectBroadcastMessage = {
         type,
         projectId,
         taskId,
@@ -164,6 +187,29 @@ export function subscribeTaskEvents({
         targetTaskId: data.targetTaskId,
         ...taskEventRefreshHints(eventName, data.titleChanged),
       };
+      if (type === "TASK_RELATION_UPDATED") {
+        // The event belongs to the source, or to the task being deleted.
+        // Keep IDs from a linked private project off this project's sockets.
+        const linkedKey =
+          taskId === data.sourceTaskId ? "targetTaskId" : "sourceTaskId";
+        const linkedId = data[linkedKey];
+        if (linkedId) {
+          const [linked] = await getRelationTaskProject(linkedId);
+          if (linked?.projectId !== projectId) {
+            message[linkedKey] = undefined;
+            if (linked && linkedKey === "targetTaskId") {
+              broadcastToProject(linked.projectId, {
+                type,
+                projectId: linked.projectId,
+                taskId: linkedId,
+                targetTaskId: linkedId,
+              });
+            } else if (linked) {
+              refreshParentBoards([linked]);
+            }
+          }
+        }
+      }
       if (options?.requireDelivery) await publishRequired(message, initiatorId);
       else broadcastToProject(projectId, message, initiatorId);
       if (
@@ -174,11 +220,9 @@ export function subscribeTaskEvents({
           await getSubtaskParentProjects([taskId]),
           projectId,
         );
-      } else if (eventName === "task-relation.deleted" && data.sourceTaskId) {
-        refreshParentBoards(
-          await getRelationSourceProject(data.sourceTaskId),
-          projectId,
-        );
+      }
+      if (eventName === "task.title_changed" || data.titleChanged) {
+        refreshChildIndicators(await getSubtaskChildren([taskId]));
       }
     });
   }

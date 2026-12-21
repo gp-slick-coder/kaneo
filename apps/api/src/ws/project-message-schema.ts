@@ -11,6 +11,7 @@ const projectMessageFields = {
   // PROJECT_UPDATED: field definitions changed, so refetch the definitions
   // and every task's values in the project.
   customFieldsChanged: v.optional(v.boolean()),
+  parentIndicatorOnly: v.optional(v.boolean()),
 };
 
 export const projectMessageSchema = v.union([
