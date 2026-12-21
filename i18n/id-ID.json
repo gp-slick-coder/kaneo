@@ -4931,7 +4931,12 @@
 				"renamed": "mengganti nama menjadi “{{title}}”",
 				"titleChanged": "mengubah judul",
 				"descriptionChanged": "memperbarui deskripsi",
-				"taskUpdated": "memperbarui tugas"
+				"taskUpdated": "memperbarui tugas",
+				"customFieldSet": "mengatur {{field}} menjadi {{value}}",
+				"customFieldChanged": "mengubah {{field}} dari {{from}} menjadi {{to}}",
+				"customFieldCleared": "mengosongkan {{field}}",
+				"customFieldYes": "Ya",
+				"customFieldNo": "Tidak"
 			},
 			"taskCreated": "Tugas baru ditugaskan kepada Anda",
 			"assignedByActor": "{{actor}} menugaskan tugas kepada Anda",

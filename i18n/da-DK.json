@@ -5015,7 +5015,12 @@
 				"renamed": "omdøbte denne til “{{title}}”",
 				"titleChanged": "ændrede titlen",
 				"descriptionChanged": "opdaterede beskrivelsen",
-				"taskUpdated": "opdaterede opgaven"
+				"taskUpdated": "opdaterede opgaven",
+				"customFieldSet": "satte {{field}} til {{value}}",
+				"customFieldChanged": "ændrede {{field}} fra {{from}} til {{to}}",
+				"customFieldCleared": "ryddede {{field}}",
+				"customFieldYes": "Ja",
+				"customFieldNo": "Nej"
 			},
 			"taskCreated": "Ny opgave tildelt til dig",
 			"assignedByActor": "{{actor}} tildelte dig en opgave",

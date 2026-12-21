@@ -5015,7 +5015,12 @@
 				"renamed": "renamed this to “{{title}}”",
 				"titleChanged": "changed the title",
 				"descriptionChanged": "updated the description",
-				"taskUpdated": "updated the task"
+				"taskUpdated": "updated the task",
+				"customFieldSet": "set {{field}} to {{value}}",
+				"customFieldChanged": "changed {{field}} from {{from}} to {{to}}",
+				"customFieldCleared": "cleared {{field}}",
+				"customFieldYes": "Yes",
+				"customFieldNo": "No"
 			},
 			"taskCreated": "New task assigned to you",
 			"assignedByActor": "{{actor}} assigned you a task",

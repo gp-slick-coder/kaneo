@@ -5015,7 +5015,12 @@
 				"renamed": "τη μετονόμασε σε «{{title}}»",
 				"titleChanged": "άλλαξε τον τίτλο",
 				"descriptionChanged": "ενημέρωσε την περιγραφή",
-				"taskUpdated": "ενημέρωσε την εργασία"
+				"taskUpdated": "ενημέρωσε την εργασία",
+				"customFieldSet": "όρισε το {{field}} σε {{value}}",
+				"customFieldChanged": "άλλαξε το {{field}} από {{from}} σε {{to}}",
+				"customFieldCleared": "εκκαθάρισε το {{field}}",
+				"customFieldYes": "Ναι",
+				"customFieldNo": "Όχι"
 			},
 			"taskCreated": "Σας ανατέθηκε νέα εργασία",
 			"assignedByActor": "Ο/Η {{actor}} σας ανέθεσε μια εργασία",

@@ -20805,6 +20805,21 @@
 								},
 								"taskUpdated": {
 									"type": "string"
+								},
+								"customFieldSet": {
+									"type": "string"
+								},
+								"customFieldChanged": {
+									"type": "string"
+								},
+								"customFieldCleared": {
+									"type": "string"
+								},
+								"customFieldYes": {
+									"type": "string"
+								},
+								"customFieldNo": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -20821,7 +20836,12 @@
 								"renamed",
 								"titleChanged",
 								"descriptionChanged",
-								"taskUpdated"
+								"taskUpdated",
+								"customFieldSet",
+								"customFieldChanged",
+								"customFieldCleared",
+								"customFieldYes",
+								"customFieldNo"
 							]
 						},
 						"taskCreated": {

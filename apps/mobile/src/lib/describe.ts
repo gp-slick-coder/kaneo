@@ -1,4 +1,5 @@
 import type { Json, Notification } from "./api/types";
+import { describeCustomFieldChange } from "./describe-custom-field-change";
 import { formatDate } from "./format";
 import { i18n } from "./i18n";
 import { toPlainText } from "./markdown";
@@ -86,6 +87,8 @@ export function describeActivity(
     }
     case "description_changed":
       return i18n.t("mobile:notificationText.activity.descriptionChanged");
+    case "custom_field_changed":
+      return describeCustomFieldChange(data);
     case "task":
       return content
         ? toPlainText(content)

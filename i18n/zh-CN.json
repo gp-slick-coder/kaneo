@@ -4932,6 +4932,11 @@
 				"selfAssigned": "将任务指派给自己",
 				"statusChanged": "将任务从 {{from}} 移至 {{to}}",
 				"taskUpdated": "更新了任务",
+				"customFieldSet": "将 {{field}} 设置为 {{value}}",
+				"customFieldChanged": "将 {{field}} 从 {{from}} 更改为 {{to}}",
+				"customFieldCleared": "清空了 {{field}}",
+				"customFieldYes": "是",
+				"customFieldNo": "否",
 				"titleChanged": "更改了标题",
 				"unassigned": "移除了负责人"
 			},

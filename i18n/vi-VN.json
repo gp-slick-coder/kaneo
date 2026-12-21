@@ -4931,7 +4931,12 @@
 				"renamed": "đã đổi tên thành “{{title}}”",
 				"titleChanged": "đã đổi tiêu đề",
 				"descriptionChanged": "đã cập nhật mô tả",
-				"taskUpdated": "đã cập nhật công việc"
+				"taskUpdated": "đã cập nhật công việc",
+				"customFieldSet": "đã đặt {{field}} thành {{value}}",
+				"customFieldChanged": "đã đổi {{field}} từ {{from}} thành {{to}}",
+				"customFieldCleared": "đã xóa {{field}}",
+				"customFieldYes": "Có",
+				"customFieldNo": "Không"
 			},
 			"taskCreated": "Bạn được giao một công việc mới",
 			"assignedByActor": "{{actor}} đã giao cho bạn một công việc",

@@ -5015,7 +5015,12 @@
 				"renamed": "hat dies in „{{title}}“ umbenannt",
 				"titleChanged": "hat den Titel geändert",
 				"descriptionChanged": "hat die Beschreibung aktualisiert",
-				"taskUpdated": "hat die Aufgabe aktualisiert"
+				"taskUpdated": "hat die Aufgabe aktualisiert",
+				"customFieldSet": "hat {{field}} auf {{value}} gesetzt",
+				"customFieldChanged": "hat {{field}} von {{from}} auf {{to}} geändert",
+				"customFieldCleared": "hat {{field}} geleert",
+				"customFieldYes": "Ja",
+				"customFieldNo": "Nein"
 			},
 			"taskCreated": "Neue Aufgabe für dich",
 			"assignedByActor": "{{actor}} hat dir eine Aufgabe zugewiesen",

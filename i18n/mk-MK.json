@@ -5015,7 +5015,12 @@
 				"renamed": "ја преименува во „{{title}}“",
 				"titleChanged": "го промени насловот",
 				"descriptionChanged": "го ажурираше описот",
-				"taskUpdated": "ја ажурираше задачата"
+				"taskUpdated": "ја ажурираше задачата",
+				"customFieldSet": "го постави {{field}} на {{value}}",
+				"customFieldChanged": "го промени {{field}} од {{from}} во {{to}}",
+				"customFieldCleared": "го исчисти {{field}}",
+				"customFieldYes": "Да",
+				"customFieldNo": "Не"
 			},
 			"taskCreated": "Ти е доделена нова задача",
 			"assignedByActor": "{{actor}} ти додели задача",

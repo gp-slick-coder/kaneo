@@ -5018,6 +5018,11 @@
 				"selfAssigned": "atribuiu a si",
 				"statusChanged": "moveu de {{from}} para {{to}}",
 				"taskUpdated": "atualizou a tarefa",
+				"customFieldSet": "definiu {{field}} como {{value}}",
+				"customFieldChanged": "mudou {{field}} de {{from}} para {{to}}",
+				"customFieldCleared": "limpou {{field}}",
+				"customFieldYes": "Sim",
+				"customFieldNo": "Não",
 				"titleChanged": "alterou o título",
 				"unassigned": "removeu o responsável"
 			},
