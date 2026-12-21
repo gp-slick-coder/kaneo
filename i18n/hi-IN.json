@@ -3341,6 +3341,7 @@
 		"setCustomField": "{{field}} को {{value}} पर सेट किया",
 		"changedCustomField": "{{field}} को {{from}} से {{to}} में बदला",
 		"clearedCustomField": "{{field}} साफ़ किया",
+		"changedHiddenCustomField": "एक कस्टम फ़ील्ड बदला",
 		"customFieldYes": "हाँ",
 		"customFieldNo": "नहीं"
 	},
@@ -5019,6 +5020,7 @@
 				"customFieldSet": "{{field}} को {{value}} पर सेट किया",
 				"customFieldChanged": "{{field}} को {{from}} से {{to}} में बदला",
 				"customFieldCleared": "{{field}} साफ़ किया",
+				"customFieldHidden": "एक कस्टम फ़ील्ड बदला",
 				"customFieldYes": "हाँ",
 				"customFieldNo": "नहीं"
 			},

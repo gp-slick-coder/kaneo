@@ -46,4 +46,13 @@ describe("describeCustomFieldChange", () => {
       "cleared Estimate",
     );
   });
+
+  it("shows a change from a hidden project without name or values", () => {
+    expect(
+      describeCustomFieldChange(
+        { fieldName: null, fieldType: "text", oldValue: null, newValue: null },
+        now,
+      ),
+    ).toBe("changed a custom field");
+  });
 });

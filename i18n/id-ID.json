@@ -3287,6 +3287,7 @@
 		"setCustomField": "mengatur {{field}} menjadi {{value}}",
 		"changedCustomField": "mengubah {{field}} dari {{from}} menjadi {{to}}",
 		"clearedCustomField": "mengosongkan {{field}}",
+		"changedHiddenCustomField": "mengubah kolom kustom",
 		"customFieldYes": "Ya",
 		"customFieldNo": "Tidak"
 	},
@@ -4935,6 +4936,7 @@
 				"customFieldSet": "mengatur {{field}} menjadi {{value}}",
 				"customFieldChanged": "mengubah {{field}} dari {{from}} menjadi {{to}}",
 				"customFieldCleared": "mengosongkan {{field}}",
+				"customFieldHidden": "mengubah kolom kustom",
 				"customFieldYes": "Ya",
 				"customFieldNo": "Tidak"
 			},

@@ -3341,6 +3341,7 @@
 		"setCustomField": "heeft {{field}} ingesteld op {{value}}",
 		"changedCustomField": "heeft {{field}} gewijzigd van {{from}} naar {{to}}",
 		"clearedCustomField": "heeft {{field}} gewist",
+		"changedHiddenCustomField": "heeft een aangepast veld gewijzigd",
 		"customFieldYes": "Ja",
 		"customFieldNo": "Nee"
 	},
@@ -4936,6 +4937,7 @@
 				"customFieldSet": "heeft {{field}} ingesteld op {{value}}",
 				"customFieldChanged": "heeft {{field}} gewijzigd van {{from}} naar {{to}}",
 				"customFieldCleared": "heeft {{field}} gewist",
+				"customFieldHidden": "heeft een aangepast veld gewijzigd",
 				"customFieldYes": "Ja",
 				"customFieldNo": "Nee",
 				"titleChanged": "heeft de titel gewijzigd",

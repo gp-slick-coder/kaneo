@@ -3287,6 +3287,7 @@
 		"setCustomField": "{{field}} を {{value}} に設定しました",
 		"changedCustomField": "{{field}} を {{from}} から {{to}} に変更しました",
 		"clearedCustomField": "{{field}} をクリアしました",
+		"changedHiddenCustomField": "カスタムフィールドを変更しました",
 		"customFieldYes": "はい",
 		"customFieldNo": "いいえ"
 	},
@@ -4851,6 +4852,7 @@
 				"customFieldSet": "{{field}} を {{value}} に設定しました",
 				"customFieldChanged": "{{field}} を {{from}} から {{to}} に変更しました",
 				"customFieldCleared": "{{field}} をクリアしました",
+				"customFieldHidden": "カスタムフィールドを変更しました",
 				"customFieldYes": "はい",
 				"customFieldNo": "いいえ",
 				"titleChanged": "がタイトルを変更しました",

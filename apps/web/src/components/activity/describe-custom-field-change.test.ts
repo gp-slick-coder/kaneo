@@ -55,4 +55,13 @@ describe("describeCustomFieldChange", () => {
       'activity:clearedCustomField {"field":"Estimate"}',
     );
   });
+
+  it("shows a change from a hidden project without name or values", () => {
+    expect(
+      describeCustomFieldChange(
+        { fieldName: null, fieldType: "text", oldValue: null, newValue: null },
+        t,
+      ),
+    ).toBe("activity:changedHiddenCustomField");
+  });
 });

@@ -3287,6 +3287,7 @@
 		"setCustomField": "{{field}}을(를) {{value}}(으)로 설정함",
 		"changedCustomField": "{{field}}을(를) {{from}}에서 {{to}}(으)로 변경함",
 		"clearedCustomField": "{{field}}을(를) 지움",
+		"changedHiddenCustomField": "사용자 지정 필드를 변경함",
 		"customFieldYes": "예",
 		"customFieldNo": "아니요"
 	},
@@ -4851,6 +4852,7 @@
 				"customFieldSet": "{{field}}을(를) {{value}}(으)로 설정함",
 				"customFieldChanged": "{{field}}을(를) {{from}}에서 {{to}}(으)로 변경함",
 				"customFieldCleared": "{{field}}을(를) 지움",
+				"customFieldHidden": "사용자 지정 필드를 변경함",
 				"customFieldYes": "예",
 				"customFieldNo": "아니요",
 				"titleChanged": "제목을 변경함",

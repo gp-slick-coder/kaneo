@@ -3287,6 +3287,7 @@
 		"setCustomField": "將 {{field}} 設為 {{value}}",
 		"changedCustomField": "將 {{field}} 從 {{from}} 變更為 {{to}}",
 		"clearedCustomField": "清除了 {{field}}",
+		"changedHiddenCustomField": "變更了一個自訂欄位",
 		"customFieldYes": "是",
 		"customFieldNo": "否"
 	},
@@ -4851,6 +4852,7 @@
 				"customFieldSet": "將 {{field}} 設為 {{value}}",
 				"customFieldChanged": "將 {{field}} 從 {{from}} 變更為 {{to}}",
 				"customFieldCleared": "清除了 {{field}}",
+				"customFieldHidden": "變更了一個自訂欄位",
 				"customFieldYes": "是",
 				"customFieldNo": "否",
 				"titleChanged": "變更了標題",

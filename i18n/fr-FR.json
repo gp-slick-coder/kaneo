@@ -3395,6 +3395,7 @@
 		"setCustomField": "a défini {{field}} sur {{value}}",
 		"changedCustomField": "a modifié {{field}} de {{from}} à {{to}}",
 		"clearedCustomField": "a effacé {{field}}",
+		"changedHiddenCustomField": "a modifié un champ personnalisé",
 		"customFieldYes": "Oui",
 		"customFieldNo": "Non"
 	},
@@ -5103,6 +5104,7 @@
 				"customFieldSet": "a défini {{field}} sur {{value}}",
 				"customFieldChanged": "a modifié {{field}} de {{from}} à {{to}}",
 				"customFieldCleared": "a effacé {{field}}",
+				"customFieldHidden": "a modifié un champ personnalisé",
 				"customFieldYes": "Oui",
 				"customFieldNo": "Non"
 			},

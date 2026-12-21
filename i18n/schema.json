@@ -13265,6 +13265,9 @@
 				"clearedCustomField": {
 					"type": "string"
 				},
+				"changedHiddenCustomField": {
+					"type": "string"
+				},
 				"customFieldYes": {
 					"type": "string"
 				},
@@ -13707,6 +13710,7 @@
 				"setCustomField",
 				"changedCustomField",
 				"clearedCustomField",
+				"changedHiddenCustomField",
 				"customFieldYes",
 				"customFieldNo",
 				"created",
@@ -20815,6 +20819,9 @@
 								"customFieldCleared": {
 									"type": "string"
 								},
+								"customFieldHidden": {
+									"type": "string"
+								},
 								"customFieldYes": {
 									"type": "string"
 								},
@@ -20840,6 +20847,7 @@
 								"customFieldSet",
 								"customFieldChanged",
 								"customFieldCleared",
+								"customFieldHidden",
 								"customFieldYes",
 								"customFieldNo"
 							]

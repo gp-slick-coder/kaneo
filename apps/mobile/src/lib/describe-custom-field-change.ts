@@ -51,7 +51,11 @@ export function formatCustomFieldChangeValue(
 /** Sentence (without the actor) for a custom field change, e.g. "changed Estimate from 3 to 5". */
 export function describeCustomFieldChange(data: Json | undefined): string {
   const eventData = record(data);
-  const field = String(eventData.fieldName ?? "");
+  // The API hides the name and values when the change happened in a project
+  // the viewer can't see.
+  if (typeof eventData.fieldName !== "string")
+    return i18n.t("mobile:notificationText.activity.customFieldHidden");
+  const field = eventData.fieldName;
   const type = String(eventData.fieldType ?? "");
   const from = formatCustomFieldChangeValue(type, eventData.oldValue);
   const to = formatCustomFieldChangeValue(type, eventData.newValue);

@@ -3236,6 +3236,7 @@
 		"setCustomField": "set {{field}} to {{value}}",
 		"changedCustomField": "changed {{field}} from {{from}} to {{to}}",
 		"clearedCustomField": "cleared {{field}}",
+		"changedHiddenCustomField": "changed a custom field",
 		"customFieldYes": "Yes",
 		"customFieldNo": "No",
 		"created": "created this task",
@@ -5019,6 +5020,7 @@
 				"customFieldSet": "set {{field}} to {{value}}",
 				"customFieldChanged": "changed {{field}} from {{from}} to {{to}}",
 				"customFieldCleared": "cleared {{field}}",
+				"customFieldHidden": "changed a custom field",
 				"customFieldYes": "Yes",
 				"customFieldNo": "No"
 			},

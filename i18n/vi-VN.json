@@ -3287,6 +3287,7 @@
 		"setCustomField": "đã đặt {{field}} thành {{value}}",
 		"changedCustomField": "đã đổi {{field}} từ {{from}} thành {{to}}",
 		"clearedCustomField": "đã xóa {{field}}",
+		"changedHiddenCustomField": "đã thay đổi một trường tùy chỉnh",
 		"customFieldYes": "Có",
 		"customFieldNo": "Không"
 	},
@@ -4935,6 +4936,7 @@
 				"customFieldSet": "đã đặt {{field}} thành {{value}}",
 				"customFieldChanged": "đã đổi {{field}} từ {{from}} thành {{to}}",
 				"customFieldCleared": "đã xóa {{field}}",
+				"customFieldHidden": "đã thay đổi một trường tùy chỉnh",
 				"customFieldYes": "Có",
 				"customFieldNo": "Không"
 			},

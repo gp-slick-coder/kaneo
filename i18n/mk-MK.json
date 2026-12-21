@@ -3341,6 +3341,7 @@
 		"setCustomField": "го постави {{field}} на {{value}}",
 		"changedCustomField": "го промени {{field}} од {{from}} во {{to}}",
 		"clearedCustomField": "го исчисти {{field}}",
+		"changedHiddenCustomField": "промени прилагодено поле",
 		"customFieldYes": "Да",
 		"customFieldNo": "Не"
 	},
@@ -5019,6 +5020,7 @@
 				"customFieldSet": "го постави {{field}} на {{value}}",
 				"customFieldChanged": "го промени {{field}} од {{from}} во {{to}}",
 				"customFieldCleared": "го исчисти {{field}}",
+				"customFieldHidden": "промени прилагодено поле",
 				"customFieldYes": "Да",
 				"customFieldNo": "Не"
 			},
