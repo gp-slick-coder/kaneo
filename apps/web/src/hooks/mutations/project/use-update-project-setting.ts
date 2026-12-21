@@ -8,19 +8,11 @@ export type ProjectSettingPatch = Partial<
   Pick<UpdateProjectRequest, "isPublic" | "timeTrackingEnabled">
 >;
 
-type Options = {
-  // Runs first, e.g. to save pending form edits. Returning false aborts.
-  beforeSave?: () => Promise<boolean>;
-};
-
-export class ProjectSettingSaveAborted extends Error {}
-
-// Saves one project switch. The update endpoint replaces the whole project,
-// so the body is rebuilt here from the freshest cached project.
+// Saves one project switch. Only the changed setting is sent, so pending or
+// concurrent edits of other project fields are left alone.
 export function useUpdateProjectSetting(
   project: Project | undefined,
   workspaceId: string | undefined,
-  { beforeSave }: Options = {},
 ) {
   const queryClient = useQueryClient();
   const { mutateAsync: updateProject } = useUpdateProject();
@@ -32,24 +24,7 @@ export function useUpdateProjectSetting(
       savingRef.current = true;
 
       try {
-        if (beforeSave && !(await beforeSave())) {
-          throw new ProjectSettingSaveAborted();
-        }
-        const current =
-          queryClient.getQueryData<Project>([
-            "projects",
-            workspaceId,
-            project.id,
-          ]) ?? project;
-        await updateProject({
-          id: current.id,
-          name: current.name,
-          slug: current.slug,
-          description: current.description || "",
-          icon: current.icon || "Layout",
-          isPublic: !!current.isPublic,
-          ...patch,
-        });
+        await updateProject({ id: project.id, ...patch });
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ["projects"] }),
           queryClient.invalidateQueries({
@@ -64,6 +39,6 @@ export function useUpdateProjectSetting(
         savingRef.current = false;
       }
     },
-    [project, workspaceId, beforeSave, updateProject, queryClient],
+    [project, workspaceId, updateProject, queryClient],
   );
 }

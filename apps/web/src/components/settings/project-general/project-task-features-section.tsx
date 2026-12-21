@@ -11,25 +11,19 @@ type ProjectTaskFeaturesSectionProps = {
   projectId: string;
   workspaceId: string | undefined;
   canEdit: boolean;
-  flushPendingSave: () => Promise<boolean>;
 };
 
 export function ProjectTaskFeaturesSection({
   projectId,
   workspaceId,
   canEdit,
-  flushPendingSave,
 }: ProjectTaskFeaturesSectionProps) {
   const { t } = useTranslation();
   const { data: project } = useGetProject({
     id: projectId,
     workspaceId: workspaceId ?? "",
   });
-  const toggleTimeTracking = useToggleTimeTracking(
-    project,
-    workspaceId,
-    flushPendingSave,
-  );
+  const toggleTimeTracking = useToggleTimeTracking(project, workspaceId);
 
   return (
     <SettingsSection
