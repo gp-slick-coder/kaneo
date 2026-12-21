@@ -32,9 +32,11 @@ export type TaskChangeEventData = {
     newStatus: string;
   };
   // Values are stored as the field keeps them (multiselect as a JSON array);
-  // an empty value is null. The name is the field's name at the time.
+  // an empty value is null. The name and project are the field's at the time;
+  // the project stays known after the task moves or the field is deleted.
   custom_field_changed: {
     fieldId: string;
+    projectId: string;
     fieldName: string;
     fieldType: string;
     oldValue: string | null;
@@ -68,15 +70,18 @@ export const MERGEABLE_TASK_CHANGES = {
     fields: ["oldAssigneeId", "newAssigneeId"],
   },
   unassigned: { kind: "assignee", fields: ["oldAssigneeId"] },
-  // Only the same field merges; canMerge also compares fieldId.
   custom_field_changed: {
     kind: "customField",
     fields: ["oldValue", "newValue"],
+    // Only entries for the same field merge.
+    sameKey: "fieldId",
   },
 } as const satisfies {
   [Type in Exclude<TaskChangeType, "moved">]: {
     kind: string;
     fields: ReadonlyArray<keyof TaskChangeEventData[Type]>;
+    // A field both entries must share to merge, e.g. the same custom field.
+    sameKey?: keyof TaskChangeEventData[Type];
   };
 };
 

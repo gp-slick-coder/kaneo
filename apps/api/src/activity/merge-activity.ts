@@ -45,11 +45,9 @@ function requiredFields(type: string): readonly string[] | undefined {
 export function canMerge(previous: MergeableActivity, next: MergeableActivity) {
   const kind = activityKind(next.type);
   if (!kind || activityKind(previous.type) !== kind) return false;
-  // Custom field changes only fold into the same field's entry.
-  if (
-    kind === "customField" &&
-    (!data(next).fieldId || data(previous).fieldId !== data(next).fieldId)
-  )
+  const rule = mergeable(next.type);
+  const key = rule && "sameKey" in rule ? rule.sameKey : undefined;
+  if (key && (!data(next)[key] || data(previous)[key] !== data(next)[key]))
     return false;
   return [previous, next].every((activity) => {
     const fields = requiredFields(activity.type);

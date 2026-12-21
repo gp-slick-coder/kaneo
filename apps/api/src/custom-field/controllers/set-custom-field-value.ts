@@ -17,8 +17,7 @@ import {
   readOptions,
 } from "../choice-options";
 import { touchedNow } from "../../task/touch-when-changed";
-import { recordTaskActivities } from "../../activity/record-task-activities";
-import { customFieldChangeActivity } from "../custom-field-change-activity";
+import { recordCustomFieldChange } from "../custom-field-change-activity";
 
 function isMultiselectEmpty(value: string): boolean {
   if (!value || value.trim().length === 0) return true;
@@ -184,17 +183,13 @@ async function setCustomFieldValue(
         .set(touchedNow)
         .where(eq(taskTable.id, taskId));
 
-    // The task update above holds the row lock merging relies on.
-    const activity = changed
-      ? customFieldChangeActivity({
-          taskId,
-          userId,
-          field,
-          oldValue: current?.value,
-          newValue: normalizedValue,
-        })
-      : null;
-    if (activity) await recordTaskActivities(tx, [activity]);
+    await recordCustomFieldChange(tx, {
+      taskId,
+      userId,
+      field,
+      oldValue: current?.value,
+      newValue: normalizedValue,
+    });
 
     return { result, changed, oldValue: current?.value || null };
   });

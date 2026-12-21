@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import { customFieldChangeActivity } from "./custom-field-change-activity";
 
-const field = { id: "f1", name: "Tags", type: "multiselect" };
+const field = {
+  id: "f1",
+  projectId: "p1",
+  name: "Tags",
+  type: "multiselect",
+};
 
 describe("customFieldChangeActivity", () => {
   it("records the old and new value under the field's current name", () => {
@@ -20,6 +25,7 @@ describe("customFieldChangeActivity", () => {
       content: null,
       eventData: {
         fieldId: "f1",
+        projectId: "p1",
         fieldName: "Tags",
         fieldType: "multiselect",
         oldValue: '["a"]',

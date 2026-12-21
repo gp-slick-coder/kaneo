@@ -33,7 +33,7 @@ async function createFixture() {
     ])
     .returning();
 
-  return { userId: member.user.id, task, estimate, customer };
+  return { userId: member.user.id, project, task, estimate, customer };
 }
 
 function historyOf(taskId: string) {
@@ -50,7 +50,7 @@ describe("API integration: custom field history", () => {
   });
 
   it("records a change with the field name and both values", async () => {
-    const { userId, task, estimate } = await createFixture();
+    const { userId, project, task, estimate } = await createFixture();
 
     await setCustomFieldValue(task.id, estimate.id, "3", userId);
 
@@ -61,6 +61,7 @@ describe("API integration: custom field history", () => {
       userId,
       eventData: {
         fieldId: estimate.id,
+        projectId: project.id,
         fieldName: "Estimate",
         fieldType: "number",
         oldValue: null,

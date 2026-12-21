@@ -14,7 +14,7 @@ export const activitySchema = z
     content: z.string().nullable(),
     eventData: z.unknown().openapi({
       description:
-        "Type-specific payload, e.g. { oldStatus, newStatus } for status_changed or { fieldId, fieldName, fieldType, oldValue, newValue } for custom_field_changed. Null for plain comments.",
+        "Type-specific payload, e.g. { oldStatus, newStatus } for status_changed or { fieldId, projectId, fieldName, fieldType, oldValue, newValue } for custom_field_changed (projectId is the field's project when the change was made). Null for plain comments.",
     }),
     externalUserName: z.string().nullable().openapi({
       description:
