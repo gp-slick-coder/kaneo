@@ -242,12 +242,12 @@ function CreateTaskModalContent({
     canCreateTasks() && (!parentTaskId || canUpdateTasks());
   const canCreateLabelCapability = canCreateLabels();
 
+  const routeProjectId =
+    location.pathname.match(/\/project\/([^/]+)/)?.[1] ?? null;
+  const explicitProjectId = projectId || routeProjectId || "";
   const draft = useCreateTaskDraft({
     workspaceId: workspace?.id,
-    projectId:
-      projectId ||
-      location.pathname.match(/\/project\/([^/]+)/)?.[1] ||
-      undefined,
+    projectId: explicitProjectId || undefined,
     parentTaskId,
   });
   const restoredDraft = draft.initialDraft;
@@ -300,9 +300,6 @@ function CreateTaskModalContent({
   const [selectedColor, setSelectedColor] = useState<LabelColor>("gray");
   const [newLabelName, setNewLabelName] = useState("");
 
-  const routeProjectId =
-    location.pathname.match(/\/project\/([^/]+)/)?.[1] ?? null;
-  const explicitProjectId = projectId || routeProjectId || "";
   const [selectedProjectId, setSelectedProjectId] = useState(
     restoredDraft?.selectedProjectId ?? "",
   );

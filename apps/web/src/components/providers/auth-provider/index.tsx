@@ -7,6 +7,7 @@ import {
 } from "react";
 import { authClient } from "@/lib/auth-client";
 import { descriptionSaveQueue } from "@/lib/description-save-queue";
+import { clearAllCreateTaskDrafts } from "@/lib/create-task-draft";
 import type { User } from "@/types/user";
 import { BootFrame } from "../../common/boot-frame";
 
@@ -33,7 +34,12 @@ function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (isPending || error) return;
     const owner = data?.user.id ?? null;
-    if (previousOwner.current !== owner) descriptionSaveQueue.clear();
+    if (previousOwner.current !== owner) {
+      descriptionSaveQueue.clear();
+      // Any later change of user (sign-out, account switch, expiry) drops
+      // unsaved task drafts; the first load after a reload keeps them.
+      if (previousOwner.current !== undefined) clearAllCreateTaskDrafts();
+    }
     previousOwner.current = owner;
   }, [data?.user.id, isPending, error]);
   const hasLoadedOnce = useRef(false);

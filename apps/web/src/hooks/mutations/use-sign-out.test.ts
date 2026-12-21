@@ -21,7 +21,6 @@ const m = vi.hoisted(() => ({
   clear: vi.fn(),
   clearQueries: vi.fn(),
   clearMutations: vi.fn(),
-  clearDrafts: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-query", () => ({
@@ -43,9 +42,6 @@ vi.mock("@/lib/auth-client", () => ({
 vi.mock("@/fetchers/oauth/get-id-token", () => ({ getIdToken: m.getIdToken }));
 vi.mock("@/lib/description-save-queue", () => ({
   descriptionSaveQueue: { pause: m.pause, drain: m.drain, clear: m.clear },
-}));
-vi.mock("@/lib/create-task-draft", () => ({
-  clearAllCreateTaskDrafts: m.clearDrafts,
 }));
 vi.mock("@/lib/i18n", () => ({ i18n: { t: (key: string) => key } }));
 
@@ -105,7 +101,6 @@ describe("custom OAuth sign-out", () => {
     expect(location.replace).not.toHaveBeenCalled();
     expect(m.navigate).not.toHaveBeenCalled();
     expect(m.clear).toHaveBeenCalledTimes(1);
-    expect(m.clearDrafts).toHaveBeenCalledTimes(1);
     expect(m.resume).toHaveBeenCalledTimes(1);
   });
 
@@ -143,7 +138,6 @@ describe("custom OAuth sign-out", () => {
       expect(signOutState.isRedirecting).toBe(false);
       expect(location.href).toBe("https://kaneo.example.test/dashboard");
       expect(m.clear).not.toHaveBeenCalled();
-      expect(m.clearDrafts).not.toHaveBeenCalled();
       expect(m.resume).toHaveBeenCalledTimes(1);
       handleUnauthorized();
       expect(location.replace).toHaveBeenCalledWith(

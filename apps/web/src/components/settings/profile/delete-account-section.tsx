@@ -15,7 +15,6 @@ import useDeleteAccount, {
   SESSION_TOO_OLD,
 } from "@/hooks/mutations/use-delete-account";
 import { toast } from "@/lib/toast";
-import { clearAllCreateTaskDrafts } from "@/lib/create-task-draft";
 
 type DeleteAccountSectionProps = {
   email: string | undefined;
@@ -43,7 +42,6 @@ export function DeleteAccountSection({ email }: DeleteAccountSectionProps) {
       await deleteAccount();
       setOpen(false);
       queryClient.clear();
-      clearAllCreateTaskDrafts();
       toast.success(t("settings:informationPage.deleteAccount.success"), {
         icon: Trash2Icon,
       });
