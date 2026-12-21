@@ -8,16 +8,17 @@ import {
   projectKeyTakenMessage,
 } from "../project-key";
 
+// Every field is optional. An omitted key keeps the stored value, so one
+// change does not overwrite a concurrent edit of another field, and clients
+// that predate a switch cannot reset it.
 export type ProjectFields = {
-  name: string;
-  icon: string;
-  slug: string;
-  description: string;
-  isPublic: boolean;
+  name?: string;
+  icon?: string;
+  slug?: string;
+  description?: string;
+  isPublic?: boolean;
 };
 
-// Optional per-project switches. An omitted key keeps the stored value, so
-// clients that predate a switch cannot reset it.
 export type ProjectSettingsPatch = {
   includeSubtasks?: boolean;
   timeTrackingEnabled?: boolean;
