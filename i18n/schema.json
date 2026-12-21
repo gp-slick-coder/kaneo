@@ -522,6 +522,12 @@
 								"discardButton": {
 									"type": "string"
 								},
+								"draftRestored": {
+									"type": "string"
+								},
+								"discardDraft": {
+									"type": "string"
+								},
 								"untitledTask": {
 									"type": "string"
 								},
@@ -623,6 +629,8 @@
 								"discardTitle",
 								"discardDescription",
 								"discardButton",
+								"draftRestored",
+								"discardDraft",
 								"untitledTask",
 								"labelColors"
 							]

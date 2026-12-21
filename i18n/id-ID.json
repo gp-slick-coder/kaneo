@@ -137,6 +137,8 @@
 				"discardTitle": "Buang tugas?",
 				"discardDescription": "Detail tugas yang belum disimpan akan hilang.",
 				"discardButton": "Buang tugas",
+				"draftRestored": "Draf yang belum disimpan telah dipulihkan.",
+				"discardDraft": "Buang draf",
 				"untitledTask": "Tugas tanpa judul",
 				"labelColors": {
 					"stone": "Abu Batu",

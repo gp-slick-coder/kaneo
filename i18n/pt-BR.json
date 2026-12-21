@@ -137,6 +137,8 @@
 				"discardTitle": "Descartar tarefa?",
 				"discardDescription": "Os detalhes não salvos da tarefa serão perdidos.",
 				"discardButton": "Descartar tarefa",
+				"draftRestored": "Seu rascunho não salvo foi restaurado.",
+				"discardDraft": "Descartar rascunho",
 				"untitledTask": "Tarefa sem título",
 				"labelColors": {
 					"stone": "Pedra",

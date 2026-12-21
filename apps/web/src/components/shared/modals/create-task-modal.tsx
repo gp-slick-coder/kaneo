@@ -88,7 +88,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { ProjectWithTasks } from "@/types/project";
 import { addCreatedTask } from "./add-created-task";
 import type { TaskRecurrence } from "@/types/task/recurrence";
+import type { CreateTaskDraft } from "@/lib/create-task-draft";
 import { CreateTaskStatusPicker } from "./create-task-status-picker";
+import { CreateTaskDraftNotice } from "./create-task-draft-notice";
+import { useCreateTaskDraft } from "./use-create-task-draft";
 import {
   getInitialTaskColumn,
   selectableTaskColumns,
@@ -239,16 +242,40 @@ function CreateTaskModalContent({
     canCreateTasks() && (!parentTaskId || canUpdateTasks());
   const canCreateLabelCapability = canCreateLabels();
 
-  const [title, setTitle] = useState("");
+  const routeProjectId =
+    location.pathname.match(/\/project\/([^/]+)/)?.[1] ?? null;
+  const explicitProjectId = projectId || routeProjectId || "";
+  const draft = useCreateTaskDraft({
+    workspaceId: workspace?.id,
+    projectId: explicitProjectId || undefined,
+    parentTaskId,
+  });
+  const restoredDraft = draft.initialDraft;
+
+  const [title, setTitle] = useState(restoredDraft?.title ?? "");
   const titleRef = useAutoGrowTextarea(title);
   // The dialog only needs the editor's draft on submit or close. Rendering
   // the full form on every keystroke interrupts composition on Android.
-  const descriptionRef = useRef("");
-  const [priority, setPriority] = useState<Priority>("no-priority");
-  const [assigneeId, setAssigneeId] = useState("");
-  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
-  const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
-  const [recurrence, setRecurrence] = useState<TaskRecurrence | null>(null);
+  const descriptionRef = useRef(restoredDraft?.description ?? "");
+  // A restored description is passed to the editor until the first edit and
+  // then dropped, so the editor stays uncontrolled and keeps later edits when
+  // it is recreated.
+  const [descriptionSeed, setDescriptionSeed] = useState(
+    restoredDraft?.description,
+  );
+  const [priority, setPriority] = useState<Priority>(
+    restoredDraft?.priority ?? "no-priority",
+  );
+  const [assigneeId, setAssigneeId] = useState(restoredDraft?.assigneeId ?? "");
+  const [startDate, setStartDate] = useState<Date | undefined>(() =>
+    restoredDraft?.startDate ? new Date(restoredDraft.startDate) : undefined,
+  );
+  const [dueDate, setDueDate] = useState<Date | undefined>(() =>
+    restoredDraft?.dueDate ? new Date(restoredDraft.dueDate) : undefined,
+  );
+  const [recurrence, setRecurrence] = useState<TaskRecurrence | null>(
+    restoredDraft?.recurrence ?? null,
+  );
   const [startDateOpen, setStartDateOpen] = useState(false);
   const [dueDateOpen, setDueDateOpen] = useState(false);
   const [projectOpen, setProjectOpen] = useState(false);
@@ -256,7 +283,14 @@ function CreateTaskModalContent({
   const [assigneeOpen, setAssigneeOpen] = useState(false);
   const [createMore, setCreateMore] = useState(false);
   const createMoreId = useId();
-  const [labels, setLabels] = useState<Label[]>([]);
+  const [labels, setLabels] = useState<Label[]>(() =>
+    (restoredDraft?.labels ?? []).map((label) => ({
+      ...label,
+      taskId: null,
+      workspaceId: workspace?.id ?? "",
+      createdAt: "",
+    })),
+  );
   const [discardConfirmationOpen, setDiscardConfirmationOpen] = useState(false);
   const [retryConfirmationOpen, setRetryConfirmationOpen] = useState(false);
 
@@ -266,10 +300,9 @@ function CreateTaskModalContent({
   const [selectedColor, setSelectedColor] = useState<LabelColor>("gray");
   const [newLabelName, setNewLabelName] = useState("");
 
-  const routeProjectId =
-    location.pathname.match(/\/project\/([^/]+)/)?.[1] ?? null;
-  const explicitProjectId = projectId || routeProjectId || "";
-  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const [selectedProjectId, setSelectedProjectId] = useState(
+    restoredDraft?.selectedProjectId ?? "",
+  );
   const { data: workspaceProjects } = useGetProjects({
     workspaceId: workspace?.id || "",
   });
@@ -316,10 +349,13 @@ function CreateTaskModalContent({
     refetch: refetchColumns,
     isFetching: columnsFetching,
   } = useGetColumns(open ? resolvedProjectId : "", { refreshOnMount: true });
-  const [chosenStatus, setChosenStatus] = useState<{
-    slug: string;
-    columnId?: string;
-  }>();
+  const [chosenStatus, setChosenStatus] = useState<
+    | {
+        slug: string;
+        columnId?: string;
+      }
+    | undefined
+  >(restoredDraft?.chosenStatus);
   const [requiresStatusSelection, setRequiresStatusSelection] = useState(false);
   const columns = useMemo(
     () => selectableTaskColumns(projectColumns),
@@ -341,7 +377,7 @@ function CreateTaskModalContent({
     (!projectColumns || columnsFetching || columnsError);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const stagedAssetsRef = useRef<string[]>([]);
+  const stagedAssetsRef = useRef<string[]>(restoredDraft?.stagedAssetIds ?? []);
   const pendingUploadsRef = useRef(0);
   const activeRef = useRef(true);
   const submittingRef = useRef(false);
@@ -360,7 +396,7 @@ function CreateTaskModalContent({
 
   const [customFieldValues, setCustomFieldValues] = useState<
     Record<string, string>
-  >({});
+  >(restoredDraft?.customFieldValues ?? {});
 
   const [showMissingRequired, setShowMissingRequired] = useState(false);
   const missingRequired = findMissingRequiredFields(
@@ -376,6 +412,8 @@ function CreateTaskModalContent({
   };
 
   useEffect(() => {
+    // Keep restored draft values until the project's fields have loaded.
+    if (!rawCustomFields) return;
     setCustomFieldValues((previousValues) =>
       Object.fromEntries(
         customFields.map((field) => [
@@ -384,7 +422,7 @@ function CreateTaskModalContent({
         ]),
       ),
     );
-  }, [customFields]);
+  }, [customFields, rawCustomFields]);
 
   const filteredLabels = (() => {
     const searchFiltered = workspaceLabels.filter((label) =>
@@ -423,6 +461,50 @@ function CreateTaskModalContent({
     },
   );
 
+  const readDraft = (): CreateTaskDraft => ({
+    title,
+    description: descriptionRef.current,
+    priority,
+    assigneeId,
+    startDate: startDate?.toISOString(),
+    dueDate: dueDate?.toISOString(),
+    recurrence,
+    chosenStatus,
+    selectedProjectId,
+    labels: labels.map(({ id, name, color }) => ({ id, name, color })),
+    customFieldValues: Object.fromEntries(
+      Object.entries(customFieldValues).filter(
+        ([fieldId, value]) =>
+          value !==
+          (customFields.find((field) => field.id === fieldId)?.defaultValue ??
+            ""),
+      ),
+    ),
+    stagedAssetIds: [...stagedAssetsRef.current],
+  });
+  const readDraftRef = useRef(readDraft);
+  readDraftRef.current = readDraft;
+  const { schedule: scheduleDraft, discard: discardStoredDraft } = draft;
+  const saveDraft = useCallback(
+    () => scheduleDraft(() => readDraftRef.current()),
+    [scheduleDraft],
+  );
+  const draftFields = JSON.stringify([
+    title,
+    priority,
+    assigneeId,
+    startDate,
+    dueDate,
+    recurrence,
+    chosenStatus,
+    selectedProjectId,
+    labels,
+    customFieldValues,
+  ]);
+  useEffect(() => {
+    if (draftFields) saveDraft();
+  }, [draftFields, saveDraft]);
+
   useEffect(() => {
     activeRef.current = true;
     return () => {
@@ -437,6 +519,7 @@ function CreateTaskModalContent({
   };
 
   const closeAndReset = () => {
+    discardStoredDraft();
     setDiscardConfirmationOpen(false);
     handleClose();
   };
@@ -488,6 +571,39 @@ function CreateTaskModalContent({
     },
     [resolvedProjectId, t],
   );
+
+  const resetFormFields = () => {
+    setTitle("");
+    descriptionRef.current = "";
+    setDescriptionSeed(undefined);
+    setPriority("no-priority");
+    setAssigneeId("");
+    setStartDate(undefined);
+    setDueDate(undefined);
+    setRecurrence(null);
+    setLabels([]);
+    setLabelsStep("select");
+    setSearchValue("");
+    setSelectedColor("gray");
+    setNewLabelName("");
+    stagedAssetsRef.current = [];
+    setEditorVersion((version) => version + 1);
+    didSubmitRef.current = false;
+
+    setCustomFieldValues(buildDefaultCustomFieldValues());
+    setShowMissingRequired(false);
+  };
+
+  // Unlike "create more", discarding a restored draft also drops the project
+  // and status it carried, returning the dialog to how it opens fresh.
+  const discardDraft = () => {
+    discardStoredDraft();
+    resetFormFields();
+    setChosenStatus(undefined);
+    setRequiresStatusSelection(false);
+    setSelectedProjectId("");
+    titleRef.current?.focus();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -630,24 +746,8 @@ function CreateTaskModalContent({
       }
 
       if (createMore) {
-        setTitle("");
-        descriptionRef.current = "";
-        setPriority("no-priority");
-        setAssigneeId("");
-        setStartDate(undefined);
-        setDueDate(undefined);
-        setRecurrence(null);
-        setLabels([]);
-        setLabelsStep("select");
-        setSearchValue("");
-        setSelectedColor("gray");
-        setNewLabelName("");
-        stagedAssetsRef.current = [];
-        setEditorVersion((version) => version + 1);
-        didSubmitRef.current = false;
-
-        setCustomFieldValues(buildDefaultCustomFieldValues());
-        setShowMissingRequired(false);
+        discardStoredDraft();
+        resetFormFields();
       } else {
         closeAndReset();
       }
@@ -824,6 +924,9 @@ function CreateTaskModalContent({
           className="flex flex-col flex-1 min-h-0 space-y-6"
         >
           <div className="flex-1 min-h-0 overflow-y-auto space-y-6 px-6">
+            {draft.restored && (
+              <CreateTaskDraftNotice onDiscard={discardDraft} />
+            )}
             {parentTaskTitle && (
               <p className="text-sm text-muted-foreground">
                 {t("tasks:subtasks.parentIndicator", {
@@ -853,8 +956,12 @@ function CreateTaskModalContent({
             <div className="min-h-[200px]">
               <TaskDescriptionEditor
                 key={editorVersion}
+                value={descriptionSeed}
                 onChange={(value) => {
                   descriptionRef.current = value;
+                  if (descriptionSeed !== undefined)
+                    setDescriptionSeed(undefined);
+                  saveDraft();
                 }}
                 placeholder={t(
                   "common:modals.createTask.descriptionPlaceholder",

@@ -138,6 +138,8 @@
 				"discardTitle": "Kassér opgave?",
 				"discardDescription": "Dine ugemte opgavedetaljer går tabt.",
 				"discardButton": "Kassér opgave",
+				"draftRestored": "Dit ikke-gemte udkast er gendannet.",
+				"discardDraft": "Kassér udkast",
 				"untitledTask": "Unavngivet opgave",
 				"labelColors": {
 					"stone": "Sten",

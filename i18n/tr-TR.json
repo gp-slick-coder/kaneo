@@ -137,6 +137,8 @@
 				"discardTitle": "Kaydedilmemiş talep taslağı silinsin mi?",
 				"discardDescription": "Kaydedilmemiş talep ayrıntıları kaybolacak.",
 				"discardButton": "Talep taslağını sil",
+				"draftRestored": "Kaydedilmemiş taslağınız geri yüklendi.",
+				"discardDraft": "Taslağı sil",
 				"untitledTask": "Başlıksız talep",
 				"labelColors": {
 					"stone": "Taş",

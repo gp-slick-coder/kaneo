@@ -137,6 +137,8 @@
 				"discardTitle": "要捨棄任務嗎？",
 				"discardDescription": "尚未儲存的任務內容將會遺失。",
 				"discardButton": "捨棄任務",
+				"draftRestored": "已還原你未儲存的草稿。",
+				"discardDraft": "捨棄草稿",
 				"untitledTask": "未命名任務",
 				"labelColors": {
 					"stone": "岩石灰",

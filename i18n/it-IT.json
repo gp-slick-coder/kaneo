@@ -137,6 +137,8 @@
 				"discardTitle": "Scartare l'attività?",
 				"discardDescription": "I dettagli non salvati dell'attività andranno persi.",
 				"discardButton": "Scarta attività",
+				"draftRestored": "La bozza non salvata è stata ripristinata.",
+				"discardDraft": "Scarta bozza",
 				"untitledTask": "Attività senza titolo",
 				"labelColors": {
 					"stone": "Pietra",

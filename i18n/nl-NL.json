@@ -137,6 +137,8 @@
 				"discardTitle": "Taak verwerpen?",
 				"discardDescription": "Je niet-opgeslagen taakgegevens gaan verloren.",
 				"discardButton": "Taak verwerpen",
+				"draftRestored": "Je niet-opgeslagen concept is hersteld.",
+				"discardDraft": "Concept verwerpen",
 				"untitledTask": "Naamloze taak",
 				"labelColors": {
 					"stone": "Steen",

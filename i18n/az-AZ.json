@@ -137,6 +137,8 @@
 				"discardTitle": "Tapşırıqdan imtina edilsin?",
 				"discardDescription": "Yadda saxlanmamış tapşırıq təfərrüatları itiriləcək.",
 				"discardButton": "Tapşırıqdan imtina et",
+				"draftRestored": "Yadda saxlanmamış qaralamanız bərpa olundu.",
+				"discardDraft": "Qaralamadan imtina et",
 				"untitledTask": "Başlıqsız tapşırıq",
 				"labelColors": {
 					"stone": "Daş rəngi",

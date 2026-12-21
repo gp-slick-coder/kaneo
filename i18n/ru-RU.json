@@ -137,6 +137,8 @@
 				"discardTitle": "Отменить задачу?",
 				"discardDescription": "Несохранённые данные задачи будут потеряны.",
 				"discardButton": "Отменить задачу",
+				"draftRestored": "Несохранённый черновик восстановлен.",
+				"discardDraft": "Удалить черновик",
 				"untitledTask": "Задача без названия",
 				"labelColors": {
 					"stone": "Камень",

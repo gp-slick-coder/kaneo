@@ -137,6 +137,8 @@
 				"discardTitle": "Відхилити завдання?",
 				"discardDescription": "Незбережені дані завдання буде втрачено.",
 				"discardButton": "Відхилити завдання",
+				"draftRestored": "Вашу незбережену чернетку відновлено.",
+				"discardDraft": "Відхилити чернетку",
 				"untitledTask": "Завдання без назви",
 				"labelColors": {
 					"stone": "Камінь",

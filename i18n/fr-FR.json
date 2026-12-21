@@ -137,6 +137,8 @@
 				"discardTitle": "Abandonner la tâche ?",
 				"discardDescription": "Les détails non enregistrés de la tâche seront perdus.",
 				"discardButton": "Abandonner la tâche",
+				"draftRestored": "Votre brouillon non enregistré a été restauré.",
+				"discardDraft": "Abandonner le brouillon",
 				"untitledTask": "Tâche sans titre",
 				"labelColors": {
 					"stone": "Pierre",

@@ -137,6 +137,8 @@
 				"discardTitle": "放弃任务？",
 				"discardDescription": "未保存的任务详情将会丢失。",
 				"discardButton": "放弃任务",
+				"draftRestored": "已恢复你未保存的草稿。",
+				"discardDraft": "放弃草稿",
 				"untitledTask": "未命名任务",
 				"labelColors": {
 					"stone": "石板灰",
