@@ -1777,7 +1777,7 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed."
+            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed, custom_field_changed."
           },
           "createdAt": {
             "type": "string",
@@ -1870,7 +1870,7 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed."
+            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed, custom_field_changed."
           },
           "createdAt": {
             "type": "string",
@@ -1893,7 +1893,7 @@
             ]
           },
           "eventData": {
-            "description": "Type-specific payload, e.g. { oldStatus, newStatus } for status_changed. Null for plain comments."
+            "description": "Type-specific payload, e.g. { oldStatus, newStatus } for status_changed or { fieldId, fieldName, fieldType, oldValue, newValue } for custom_field_changed. Null for plain comments."
           },
           "externalUserName": {
             "type": [
