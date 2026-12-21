@@ -1,4 +1,9 @@
 import * as v from "valibot";
+import {
+  defaultForkChatEvents,
+  forkChatEventConfigEntries,
+  forkChatEventKeys,
+} from "../chat/fork-chat-events";
 
 export const discordEventKeys = [
   "taskCreated",
@@ -7,7 +12,7 @@ export const discordEventKeys = [
   "taskTitleChanged",
   "taskDescriptionChanged",
   "taskCommentCreated",
-  "taskCustomFieldChanged",
+  ...forkChatEventKeys,
 ] as const;
 
 export type DiscordEventKey = (typeof discordEventKeys)[number];
@@ -32,7 +37,7 @@ export const discordConfigSchema = v.object({
       taskTitleChanged: v.optional(v.boolean()),
       taskDescriptionChanged: v.optional(v.boolean()),
       taskCommentCreated: v.optional(v.boolean()),
-      taskCustomFieldChanged: v.optional(v.boolean()),
+      ...forkChatEventConfigEntries,
     }),
   ),
 });
@@ -46,7 +51,7 @@ export const defaultDiscordEvents: Record<DiscordEventKey, boolean> = {
   taskTitleChanged: false,
   taskDescriptionChanged: false,
   taskCommentCreated: true,
-  taskCustomFieldChanged: false,
+  ...defaultForkChatEvents,
 };
 
 export function getDefaultDiscordConfig(webhookUrl: string): DiscordConfig {
