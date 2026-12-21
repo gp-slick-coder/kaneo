@@ -11345,7 +11345,7 @@
           "Projects"
         ],
         "summary": "Update project",
-        "description": "Replace a project's name, icon, slug, description, and visibility.",
+        "description": "Update a project's name, icon, slug, description, visibility, or settings. Omitted fields keep their current value.",
         "parameters": [
           {
             "schema": {
@@ -11385,14 +11385,7 @@
                     "type": "boolean",
                     "description": "Shows the time tracking area on this project's tasks. Omit to keep the current value."
                   }
-                },
-                "required": [
-                  "name",
-                  "icon",
-                  "slug",
-                  "description",
-                  "isPublic"
-                ]
+                }
               }
             }
           }
