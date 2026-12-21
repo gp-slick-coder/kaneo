@@ -17,6 +17,7 @@ export default defineConfig({
         "effect",
         "@effect/platform-node",
         "@effect/platform-node-shared",
+        "@kaneo/libs",
         "@kaneo/mcp",
         "@kaneo/plugin-loader",
         "@kaneo/plugin-sdk",
