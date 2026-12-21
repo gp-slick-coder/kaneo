@@ -292,16 +292,10 @@ describe("registerTools", () => {
     expect(result?.isError).toBe(false);
   });
 
-  it("fetches the current project and sends a full body for update_project", async () => {
+  it("sends only the provided fields in a single PATCH for update_project", async () => {
     const { server, tools } = createServerMock();
     const client = {
-      json: vi
-        .fn()
-        .mockResolvedValueOnce({
-          name: "Roadmap",
-          slug: "roadmap",
-        })
-        .mockResolvedValueOnce({ id: "project-1", name: "Roadmap v2" }),
+      json: vi.fn().mockResolvedValue({ id: "project-1", name: "Roadmap v2" }),
     };
 
     registerTools(server as never, { client: client as never });
@@ -311,20 +305,10 @@ describe("registerTools", () => {
       name: "Roadmap v2",
     });
 
-    expect(client.json).toHaveBeenNthCalledWith(1, "/api/project/project-1", {
-      method: "GET",
-    });
-    const putCall = client.json.mock.calls[1];
-    expect(putCall?.[0]).toBe("/api/project/project-1");
-    const putBody = JSON.parse(
-      String((putCall?.[1] as { body?: string })?.body ?? "{}"),
-    );
-    expect(putBody).toEqual({
-      name: "Roadmap v2",
-      icon: "Layout",
-      slug: "roadmap",
-      description: "",
-      isPublic: false,
+    expect(client.json).toHaveBeenCalledTimes(1);
+    expect(client.json).toHaveBeenCalledWith("/api/project/project-1", {
+      method: "PATCH",
+      body: JSON.stringify({ name: "Roadmap v2" }),
     });
     expect(result?.isError).toBe(false);
   });
@@ -333,16 +317,7 @@ describe("registerTools", () => {
     "passes timeTrackingEnabled=%s through update_project",
     async (timeTrackingEnabled) => {
       const { server, tools } = createServerMock();
-      const client = {
-        json: vi
-          .fn()
-          .mockResolvedValueOnce({
-            name: "Roadmap",
-            slug: "roadmap",
-            timeTrackingEnabled: !timeTrackingEnabled,
-          })
-          .mockResolvedValueOnce({ id: "project-1" }),
-      };
+      const client = { json: vi.fn().mockResolvedValue({ id: "project-1" }) };
 
       registerTools(server as never, { client: client as never });
 
@@ -351,10 +326,11 @@ describe("registerTools", () => {
         timeTrackingEnabled,
       });
 
-      const putBody = JSON.parse(
-        String((client.json.mock.calls[1]?.[1] as { body?: string })?.body),
+      expect(client.json).toHaveBeenCalledTimes(1);
+      const body = JSON.parse(
+        String((client.json.mock.calls[0]?.[1] as { body?: string })?.body),
       );
-      expect(putBody).toMatchObject({ name: "Roadmap", timeTrackingEnabled });
+      expect(body).toEqual({ timeTrackingEnabled });
     },
   );
 
