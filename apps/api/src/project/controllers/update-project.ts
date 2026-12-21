@@ -23,17 +23,18 @@ export type ProjectSettingsPatch = {
   timeTrackingEnabled?: boolean;
 };
 
-function definedSettings(settings: ProjectSettingsPatch) {
+function definedValues<T extends object>(values: T) {
   return Object.fromEntries(
-    Object.entries(settings).filter(([, value]) => value !== undefined),
-  ) as ProjectSettingsPatch;
+    Object.entries(values).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
 }
 
 async function updateProject(
   id: string,
   workspaceId: string,
   canShare: boolean,
-  fields: ProjectFields,
+  // Partial for PATCH: omitted fields keep their stored value.
+  fields: Partial<ProjectFields>,
   settings: ProjectSettingsPatch = {},
 ) {
   const { slug, isPublic } = fields;
@@ -58,14 +59,18 @@ async function updateProject(
       });
     }
 
-    if (isPublic !== existingProject.isPublic && !canShare) {
+    if (
+      isPublic !== undefined &&
+      isPublic !== existingProject.isPublic &&
+      !canShare
+    ) {
       throw new HTTPException(403, {
         message:
           "Changing project visibility requires the project:share permission",
       });
     }
 
-    if (!isSameProjectKey(slug, existingProject.slug)) {
+    if (slug !== undefined && !isSameProjectKey(slug, existingProject.slug)) {
       const keyConflict = await findProjectKeyConflict(tx, workspaceId, slug, {
         excludeProjectId: id,
       });
@@ -76,9 +81,12 @@ async function updateProject(
       }
     }
 
+    const changes = { ...definedValues(fields), ...definedValues(settings) };
+    if (Object.keys(changes).length === 0) return existingProject;
+
     const [updatedProject] = await tx
       .update(projectTable)
-      .set({ ...fields, ...definedSettings(settings) })
+      .set(changes)
       .where(eq(projectTable.id, id))
       .returning();
 
