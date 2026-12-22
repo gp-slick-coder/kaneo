@@ -171,16 +171,11 @@ export const api = {
     icon: string;
     slug: string;
   }) => post<Project>("api/project", body),
+  // Sends only the given fields, so a parallel edit of another field stays.
   updateProject: (
     id: string,
-    body: {
-      name: string;
-      icon: string;
-      slug: string;
-      description: string;
-      isPublic: boolean;
-    },
-  ) => put<Project>(`api/project/${id}`, body),
+    body: { name?: string; slug?: string; isPublic?: boolean },
+  ) => patch<Project>(`api/project/${id}`, body),
   deleteProject: (id: string) => del<unknown>(`api/project/${id}`),
   archiveProject: (id: string) => put<unknown>(`api/project/${id}/archive`),
   unarchiveProject: (id: string) => put<unknown>(`api/project/${id}/unarchive`),
