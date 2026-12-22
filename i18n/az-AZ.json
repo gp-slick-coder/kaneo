@@ -574,6 +574,21 @@
 				"description": "Yoxlamaq üçün dərhal bura qayıdacaqsınız.",
 				"submit": "Daxil ol"
 			}
+		},
+		"oauthApp": {
+			"title": "Tətbiq qoş",
+			"description": "Seçdiyin iş sahəsində aşağıdakı icazələrlə sənin adından hərəkət edə bilər. Yalnız bu qoşulmanı sən başlatmısansa davam et.",
+			"workspace": "İş sahəsi",
+			"chooseWorkspace": "İş sahəsi seç",
+			"noWorkspace": "Hələ heç bir iş sahəsinin üzvü deyilsən.",
+			"permissions": "İcazələr",
+			"expiredDescription": "Tətbiqə qayıt və yenidən qoşul.",
+			"scopes": {
+				"tasksRead": "Layihələri, tapşırıqları və şərhləri oxumaq",
+				"tasksWrite": "Tapşırıqlar yaratmaq və dəyişmək",
+				"commentsWrite": "Şərh yazmaq",
+				"webhooksWrite": "Tapşırıq hadisələrini webhook ilə almaq"
+			}
 		}
 	},
 	"settings": {

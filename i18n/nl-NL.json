@@ -574,6 +574,21 @@
 				"description": "Daarna kom je meteen hier terug om het te controleren.",
 				"submit": "Inloggen"
 			}
+		},
+		"oauthApp": {
+			"title": "Een app koppelen",
+			"description": "De app kan namens jou handelen in de gekozen werkruimte, met de rechten hieronder. Ga alleen verder als je deze koppeling zelf bent gestart.",
+			"workspace": "Werkruimte",
+			"chooseWorkspace": "Kies een werkruimte",
+			"noWorkspace": "Je bent nog geen lid van een werkruimte.",
+			"permissions": "Rechten",
+			"expiredDescription": "Ga terug naar de app en koppel opnieuw.",
+			"scopes": {
+				"tasksRead": "Projecten, taken en opmerkingen lezen",
+				"tasksWrite": "Taken aanmaken en wijzigen",
+				"commentsWrite": "Opmerkingen schrijven",
+				"webhooksWrite": "Taakgebeurtenissen via webhook ontvangen"
+			}
 		}
 	},
 	"settings": {

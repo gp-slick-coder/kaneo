@@ -3,11 +3,19 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { mcpOauthStateTable } from "../database/schema";
 
-export type OauthStateKind = "client" | "code" | "request";
+export type OauthStateKind =
+  | "client"
+  | "code"
+  | "request"
+  | "app-request"
+  | "app-code";
 export const OAUTH_STATE_LIMITS = {
   client: { rows: 1_000, perMinute: 60, perClient: 0, lock: 1 },
   request: { rows: 10_000, perMinute: 300, perClient: 20, lock: 2 },
   code: { rows: 10_000, perMinute: 300, perClient: 20, lock: 3 },
+  // Consent requests and codes of third-party apps (app-integration/oauth).
+  "app-request": { rows: 10_000, perMinute: 300, perClient: 20, lock: 4 },
+  "app-code": { rows: 10_000, perMinute: 300, perClient: 20, lock: 5 },
 } as const;
 export const OAUTH_PAYLOAD_BYTES = 32 * 1024;
 export const EXPIRED_STATE_BATCH = 100;
@@ -105,7 +113,10 @@ export async function putState(
         .delete(mcpOauthStateTable)
         .where(
           and(
-            eq(mcpOauthStateTable.kind, "request"),
+            eq(
+              mcpOauthStateTable.kind,
+              kind === "app-code" ? "app-request" : "request",
+            ),
             eq(mcpOauthStateTable.key, consumeRequestId),
             gt(mcpOauthStateTable.expiresAt, now),
           ),

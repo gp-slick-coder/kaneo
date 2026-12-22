@@ -584,6 +584,21 @@
 				"description": "Zaraz potem wrócisz tutaj, aby go sprawdzić.",
 				"submit": "Zaloguj się"
 			}
+		},
+		"oauthApp": {
+			"title": "Połącz aplikację",
+			"description": "Będzie mogła działać w Twoim imieniu w wybranej przestrzeni roboczej, z poniższymi uprawnieniami. Kontynuuj tylko, jeśli to Ty rozpocząłeś to połączenie.",
+			"workspace": "Przestrzeń robocza",
+			"chooseWorkspace": "Wybierz przestrzeń roboczą",
+			"noWorkspace": "Nie należysz jeszcze do żadnej przestrzeni roboczej.",
+			"permissions": "Uprawnienia",
+			"expiredDescription": "Wróć do aplikacji i połącz się ponownie.",
+			"scopes": {
+				"tasksRead": "Odczyt projektów, zadań i komentarzy",
+				"tasksWrite": "Tworzenie i zmiana zadań",
+				"commentsWrite": "Pisanie komentarzy",
+				"webhooksWrite": "Odbieranie zdarzeń zadań przez webhook"
+			}
 		}
 	},
 	"navigation": {

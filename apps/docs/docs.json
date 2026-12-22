@@ -199,6 +199,7 @@
 							"api-reference/introduction",
 							"api-reference/authentication",
 							"api-reference/errors",
+							"api-reference/oauth-apps",
 							"core/integrations/mcp-stateless"
 						]
 					},

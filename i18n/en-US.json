@@ -574,6 +574,21 @@
 				"description": "You'll come right back here to review it.",
 				"submit": "Sign in"
 			}
+		},
+		"oauthApp": {
+			"title": "Connect an app",
+			"description": "It can act as you in the workspace you choose, with the permissions below. Only continue if you started this connection.",
+			"workspace": "Workspace",
+			"chooseWorkspace": "Choose a workspace",
+			"noWorkspace": "You are not a member of any workspace yet.",
+			"permissions": "Permissions",
+			"expiredDescription": "Go back to the app and connect again.",
+			"scopes": {
+				"tasksRead": "Read projects, tasks and comments",
+				"tasksWrite": "Create and change tasks",
+				"commentsWrite": "Write comments",
+				"webhooksWrite": "Receive task events by webhook"
+			}
 		}
 	},
 	"settings": {

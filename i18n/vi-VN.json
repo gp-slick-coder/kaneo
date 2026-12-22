@@ -569,6 +569,21 @@
 				"description": "Bạn sẽ quay lại đây ngay để xem xét.",
 				"submit": "Đăng nhập"
 			}
+		},
+		"oauthApp": {
+			"title": "Kết nối ứng dụng",
+			"description": "Ứng dụng có thể thay bạn thao tác trong không gian làm việc bạn chọn, với các quyền bên dưới. Chỉ tiếp tục nếu chính bạn đã bắt đầu kết nối này.",
+			"workspace": "Không gian làm việc",
+			"chooseWorkspace": "Chọn không gian làm việc",
+			"noWorkspace": "Bạn chưa là thành viên của không gian làm việc nào.",
+			"permissions": "Quyền",
+			"expiredDescription": "Quay lại ứng dụng và kết nối lại.",
+			"scopes": {
+				"tasksRead": "Đọc dự án, công việc và bình luận",
+				"tasksWrite": "Tạo và thay đổi công việc",
+				"commentsWrite": "Viết bình luận",
+				"webhooksWrite": "Nhận sự kiện công việc qua webhook"
+			}
 		}
 	},
 	"settings": {

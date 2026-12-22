@@ -67,6 +67,7 @@ import { publishEvent } from "./events";
 import { applyInvitationProjectAccess } from "./project-access/apply-invitation-project-access";
 import { resolveInvitationProjectAccess } from "./project-access/resolve-invitation-project-access";
 import { clearMemberProjectAccess } from "./project-access/clear-member-project-access";
+import { revokeMemberAppGrants } from "./app-integration/oauth/revoke-member-grants";
 import { isOwnerRole } from "./project-access/is-owner-role";
 import { publishMemberProjects } from "./project-access/publish-member-projects";
 import { handleMemberAdded } from "./workspace-members/handle-member-added";
@@ -1236,6 +1237,12 @@ export const auth = betterAuth({
             removed.userId,
           ).catch((error) => {
             console.error("Project access cleanup failed:", error);
+          });
+          await revokeMemberAppGrants(
+            removed.organizationId,
+            removed.userId,
+          ).catch((error) => {
+            console.error("App connection cleanup failed:", error);
           });
           await revokeWorkspaceConnections(
             removed.userId,

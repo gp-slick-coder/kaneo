@@ -38,6 +38,10 @@ export const assignedTasksQuery = z.object({
     description:
       "Return only the total, with an empty tasks array, without loading task rows or labels.",
   }),
+  updatedSince: z.string().datetime({ offset: true }).optional().openapi({
+    description:
+      "Only tasks changed at or after this ISO 8601 time, for catching up after missed webhooks.",
+  }),
 });
 
 const priority = z.enum(VALID_PRIORITIES);

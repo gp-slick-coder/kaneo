@@ -22,7 +22,7 @@ function isValidRedirectUri(value: string): boolean {
   }
 }
 
-const redirectUriSchema = z
+export const redirectUriSchema = z
   .string()
   .max(2048)
   .refine(isValidRedirectUri, "Invalid redirect URI");

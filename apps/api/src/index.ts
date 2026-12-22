@@ -1,4 +1,5 @@
 import { startWebhookWorker } from "./admin/webhooks/start-webhook-worker";
+import { startAppWebhookWorker } from "./app-integration/webhooks/worker";
 import "./instrument";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -26,6 +27,10 @@ import { prepareDatabaseStartup } from "./database/prepare-database-startup";
 import { waitForDatabase } from "./database/wait-for-database";
 import { isPendingLabelDeletionError } from "./label/is-pending-label-deletion-error";
 import mcpRoutes, { mcpWellKnownRoutes } from "./mcp";
+import appOAuthRoutes, {
+  appOAuthWellKnownRoutes,
+} from "./app-integration/oauth/public-routes";
+import appIntegrationRoutes from "./app-integration/routes";
 import { migrateColumns } from "./migrations/column-migration";
 import { createRoute, z } from "./openapi";
 import {
@@ -365,10 +370,12 @@ export function createApp() {
   );
 
   api.route("/", mcpRoutes);
+  api.route("/", appOAuthRoutes);
 
   api.use("*", authenticatedApiMiddleware);
 
   const authenticatedRoutes = registerAuthenticatedRoutes(api);
+  api.route("/", appIntegrationRoutes);
 
   app.route(
     "/",
@@ -377,6 +384,15 @@ export function createApp() {
         /\/api\/?$/,
         "",
       ),
+    ),
+  );
+
+  app.route(
+    "/",
+    appOAuthWellKnownRoutes(
+      (process.env.KANEO_API_URL || "http://localhost:1337")
+        .replace(/\/api\/?$/, "")
+        .replace(/\/+$/, ""),
     ),
   );
 
@@ -474,7 +490,11 @@ export async function startServer(
 
   requests.trackUpgrades(server, webSocketServer);
   injectWebSocket(server);
-  const stopWebhookWorker = startWebhookWorker();
+  const stopInstanceWebhookWorker = startWebhookWorker();
+  const stopAppWebhookWorker = startAppWebhookWorker();
+  const stopWebhookWorker = async () => {
+    await Promise.all([stopInstanceWebhookWorker(), stopAppWebhookWorker()]);
+  };
 
   const gracefulShutdown = async () => {
     if (!requests.stop()) return;

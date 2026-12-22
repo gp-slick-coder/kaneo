@@ -348,6 +348,7 @@ export const assignedTasksSchema = z
           statusIcon: z.string().nullable(),
           priority: z.string().openapi({ description: priorityDescription }),
           dueDate: nullableResponseTimestamp,
+          updatedAt: responseTimestamp,
           projectName: z.string(),
           projectSlug: z.string(),
           projectIcon: z.string().nullable(),
