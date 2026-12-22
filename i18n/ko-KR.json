@@ -569,6 +569,21 @@
 				"description": "로그인 후 바로 이곳으로 돌아와 검토할 수 있습니다.",
 				"submit": "로그인"
 			}
+		},
+		"oauthApp": {
+			"title": "앱 연결",
+			"description": "선택한 워크스페이스에서 아래 권한으로 사용자를 대신해 작업할 수 있습니다. 직접 시작한 연결인 경우에만 계속하세요.",
+			"workspace": "워크스페이스",
+			"chooseWorkspace": "워크스페이스 선택",
+			"noWorkspace": "아직 어떤 워크스페이스의 멤버도 아닙니다.",
+			"permissions": "권한",
+			"expiredDescription": "앱으로 돌아가 다시 연결하세요.",
+			"scopes": {
+				"tasksRead": "프로젝트, 작업, 댓글 읽기",
+				"tasksWrite": "작업 만들기 및 변경",
+				"commentsWrite": "댓글 작성",
+				"webhooksWrite": "웹훅으로 작업 이벤트 받기"
+			}
 		}
 	},
 	"settings": {

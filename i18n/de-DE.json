@@ -574,6 +574,21 @@
 				"description": "Danach kommst du direkt hierher zurück, um ihn zu prüfen.",
 				"submit": "Anmelden"
 			}
+		},
+		"oauthApp": {
+			"title": "App verbinden",
+			"description": "Sie kann in dem gewählten Workspace mit den unten genannten Berechtigungen als du handeln. Fahre nur fort, wenn du diese Verbindung selbst gestartet hast.",
+			"workspace": "Workspace",
+			"chooseWorkspace": "Workspace auswählen",
+			"noWorkspace": "Du bist noch in keinem Workspace Mitglied.",
+			"permissions": "Berechtigungen",
+			"expiredDescription": "Geh zurück zur App und verbinde dich erneut.",
+			"scopes": {
+				"tasksRead": "Projekte, Aufgaben und Kommentare lesen",
+				"tasksWrite": "Aufgaben erstellen und ändern",
+				"commentsWrite": "Kommentare schreiben",
+				"webhooksWrite": "Aufgaben-Ereignisse per Webhook empfangen"
+			}
 		}
 	},
 	"settings": {

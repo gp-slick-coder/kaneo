@@ -569,6 +569,21 @@
 				"description": "サインイン後すぐにこのページに戻り、内容を確認できます。",
 				"submit": "サインイン"
 			}
+		},
+		"oauthApp": {
+			"title": "アプリを接続",
+			"description": "選択したワークスペースで、以下の権限を使ってあなたとして操作できます。この接続を自分で開始した場合のみ続行してください。",
+			"workspace": "ワークスペース",
+			"chooseWorkspace": "ワークスペースを選択",
+			"noWorkspace": "まだどのワークスペースにも参加していません。",
+			"permissions": "権限",
+			"expiredDescription": "アプリに戻って、もう一度接続してください。",
+			"scopes": {
+				"tasksRead": "プロジェクト、タスク、コメントの閲覧",
+				"tasksWrite": "タスクの作成と変更",
+				"commentsWrite": "コメントの投稿",
+				"webhooksWrite": "Webhook でタスクのイベントを受信"
+			}
 		}
 	},
 	"settings": {

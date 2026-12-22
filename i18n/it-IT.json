@@ -579,6 +579,21 @@
 				"description": "Tornerai subito qui per esaminarlo.",
 				"submit": "Accedi"
 			}
+		},
+		"oauthApp": {
+			"title": "Collega un'app",
+			"description": "Potrà agire come te nell'area di lavoro che scegli, con i permessi indicati sotto. Continua solo se hai avviato tu questa connessione.",
+			"workspace": "Area di lavoro",
+			"chooseWorkspace": "Scegli un'area di lavoro",
+			"noWorkspace": "Non sei ancora membro di nessuna area di lavoro.",
+			"permissions": "Permessi",
+			"expiredDescription": "Torna all'app e collegati di nuovo.",
+			"scopes": {
+				"tasksRead": "Leggere progetti, attività e commenti",
+				"tasksWrite": "Creare e modificare attività",
+				"commentsWrite": "Scrivere commenti",
+				"webhooksWrite": "Ricevere eventi delle attività tramite webhook"
+			}
 		}
 	},
 	"settings": {

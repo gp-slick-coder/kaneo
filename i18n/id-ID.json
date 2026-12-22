@@ -569,6 +569,21 @@
 				"description": "Anda akan langsung kembali ke sini untuk meninjaunya.",
 				"submit": "Masuk"
 			}
+		},
+		"oauthApp": {
+			"title": "Hubungkan aplikasi",
+			"description": "Aplikasi ini dapat bertindak sebagai Anda di ruang kerja yang Anda pilih, dengan izin di bawah. Lanjutkan hanya jika Anda yang memulai koneksi ini.",
+			"workspace": "Ruang kerja",
+			"chooseWorkspace": "Pilih ruang kerja",
+			"noWorkspace": "Anda belum menjadi anggota ruang kerja mana pun.",
+			"permissions": "Izin",
+			"expiredDescription": "Kembali ke aplikasi dan hubungkan lagi.",
+			"scopes": {
+				"tasksRead": "Membaca proyek, tugas, dan komentar",
+				"tasksWrite": "Membuat dan mengubah tugas",
+				"commentsWrite": "Menulis komentar",
+				"webhooksWrite": "Menerima peristiwa tugas lewat webhook"
+			}
 		}
 	},
 	"settings": {

@@ -574,6 +574,21 @@
 				"description": "İncelemek için hemen buraya geri döneceksiniz.",
 				"submit": "Giriş yap"
 			}
+		},
+		"oauthApp": {
+			"title": "Bir uygulama bağla",
+			"description": "Seçtiğin çalışma alanında, aşağıdaki izinlerle senin adına işlem yapabilir. Yalnızca bu bağlantıyı sen başlattıysan devam et.",
+			"workspace": "Çalışma alanı",
+			"chooseWorkspace": "Bir çalışma alanı seç",
+			"noWorkspace": "Henüz hiçbir çalışma alanının üyesi değilsin.",
+			"permissions": "İzinler",
+			"expiredDescription": "Uygulamaya geri dön ve yeniden bağlan.",
+			"scopes": {
+				"tasksRead": "Projeleri, görevleri ve yorumları okuma",
+				"tasksWrite": "Görev oluşturma ve değiştirme",
+				"commentsWrite": "Yorum yazma",
+				"webhooksWrite": "Görev olaylarını webhook ile alma"
+			}
 		}
 	},
 	"settings": {

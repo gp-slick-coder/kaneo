@@ -574,6 +574,21 @@
 				"description": "登录后会立即返回此处进行审核。",
 				"submit": "登录"
 			}
+		},
+		"oauthApp": {
+			"title": "连接应用",
+			"description": "它可以在你选择的工作区中以你的身份操作，并拥有下列权限。只有在你自己发起此连接时才继续。",
+			"workspace": "工作区",
+			"chooseWorkspace": "选择工作区",
+			"noWorkspace": "你还不是任何工作区的成员。",
+			"permissions": "权限",
+			"expiredDescription": "返回应用并重新连接。",
+			"scopes": {
+				"tasksRead": "读取项目、任务和评论",
+				"tasksWrite": "创建和修改任务",
+				"commentsWrite": "发表评论",
+				"webhooksWrite": "通过 Webhook 接收任务事件"
+			}
 		}
 	},
 	"settings": {

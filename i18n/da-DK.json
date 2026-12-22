@@ -574,6 +574,21 @@
 				"description": "Du kommer direkte tilbage hertil for at gennemgå den.",
 				"submit": "Log ind"
 			}
+		},
+		"oauthApp": {
+			"title": "Forbind en app",
+			"description": "Den kan handle som dig i det arbejdsområde, du vælger, med tilladelserne nedenfor. Fortsæt kun, hvis du selv har startet denne forbindelse.",
+			"workspace": "Arbejdsområde",
+			"chooseWorkspace": "Vælg et arbejdsområde",
+			"noWorkspace": "Du er endnu ikke medlem af noget arbejdsområde.",
+			"permissions": "Tilladelser",
+			"expiredDescription": "Gå tilbage til appen, og forbind igen.",
+			"scopes": {
+				"tasksRead": "Læse projekter, opgaver og kommentarer",
+				"tasksWrite": "Oprette og ændre opgaver",
+				"commentsWrite": "Skrive kommentarer",
+				"webhooksWrite": "Modtage opgavehændelser via webhook"
+			}
 		}
 	},
 	"settings": {
