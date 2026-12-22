@@ -1,5 +1,4 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { CUSTOM_FIELD_QUERY_PREFIXES } from "./custom-field-query-keys";
 
 export function evictWorkspaceCache(client: QueryClient, workspaceId: string) {
   evictPrivateQueries(client, workspaceId);
@@ -126,7 +125,9 @@ function evictPrivateQueries(
       "calendar-feeds",
       "columns",
       "workflow-rules",
-      ...CUSTOM_FIELD_QUERY_PREFIXES,
+      "custom-fields",
+      "custom-field-values",
+      "custom-field-filter-values",
       "time-entries",
       "billing",
       "workspace-users",
