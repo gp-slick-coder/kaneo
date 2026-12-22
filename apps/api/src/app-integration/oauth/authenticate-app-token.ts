@@ -2,10 +2,15 @@ import * as Sentry from "@sentry/node";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { ApiError } from "../../errors/api-error";
+import { rateLimitHeaders } from "../../utils/rate-limit-headers";
+import { appRateLimitRejection, consumeAppRateLimit } from "./rate-limit";
 import { decideAppRoute } from "./route-policy";
 import { verifyAppAccessToken } from "./verify-access-token";
 
-/** Authenticates a `kaneo_at_` bearer token and checks the route against its grant. */
+/**
+ * Authenticates a `kaneo_at_` bearer token, checks the route against its
+ * grant and counts the request against the connection's rate limit.
+ */
 export async function authenticateAppToken(
   c: Context,
   token: string,
@@ -31,6 +36,10 @@ export async function authenticateAppToken(
     });
   }
 
+  const { limited, rateLimit } = await consumeAppRateLimit(grant.grantId);
+  if (limited) throw appRateLimitRejection(rateLimit);
+
+  c.set("apiKeyHeaders", rateLimitHeaders(rateLimit));
   c.set("userId", grant.userId);
   c.set("userEmail", "");
   c.set("user", null);

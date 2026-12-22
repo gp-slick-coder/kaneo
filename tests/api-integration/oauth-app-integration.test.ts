@@ -275,6 +275,102 @@ describe("API integration: OAuth apps", () => {
     expect(body.total).toBe(1);
   });
 
+  it("returns a task with its comments and activity in one request", async () => {
+    const { user, workspace } = await createWorkspaceMember();
+    const { project } = await createProjectFixture({
+      workspaceId: workspace.id,
+    });
+    const [task] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId: project.id,
+        status: "to-do",
+        priority: "low",
+        position: 1,
+        number: 1,
+        title: "With history",
+        userId: user.id,
+      })
+      .returning();
+    await db.insert(schema.activityTable).values([
+      {
+        taskId: task.id,
+        type: "comment",
+        userId: user.id,
+        content: "Please take this",
+      },
+      {
+        taskId: task.id,
+        type: "status_changed",
+        userId: user.id,
+        content: "changed the status",
+      },
+    ]);
+    const { tokens } = await connect(user as User, workspace.id, "tasks:read");
+    const headers = bearer(tokens.access_token);
+
+    const plain = await app.request(`/api/task/${task.id}`, { headers });
+    expect(plain.status).toBe(200);
+    const plainBody = (await plain.json()) as Record<string, unknown>;
+    expect(plainBody.comments).toBeUndefined();
+    expect(plainBody.activities).toBeUndefined();
+
+    const full = await app.request(
+      `/api/task/${task.id}?include=comments,activity`,
+      { headers },
+    );
+    expect(full.status).toBe(200);
+    const body = (await full.json()) as {
+      title: string;
+      comments: Array<{ content: string }>;
+      activities: Array<{ type: string }>;
+    };
+    expect(body.title).toBe("With history");
+    expect(body.comments.map((comment) => comment.content)).toEqual([
+      "Please take this",
+    ]);
+    expect(body.activities.map((activity) => activity.type).sort()).toEqual([
+      "comment",
+      "status_changed",
+    ]);
+
+    const unknown = await app.request(`/api/task/${task.id}?include=files`, {
+      headers,
+    });
+    expect(unknown.status).toBe(400);
+  });
+
+  it("sends rate limit headers and refuses requests over the limit", async () => {
+    const { user, workspace } = await createWorkspaceMember();
+    const { tokens } = await connect(user as User, workspace.id);
+    const headers = bearer(tokens.access_token);
+
+    const first = await app.request("/api/oauth/connection", { headers });
+    expect(first.status).toBe(200);
+    expect(first.headers.get("X-RateLimit-Limit")).toBe("100");
+    expect(first.headers.get("X-RateLimit-Remaining")).toBe("99");
+    expect(Number(first.headers.get("X-RateLimit-Reset"))).toBeGreaterThan(
+      Date.now() / 1000,
+    );
+
+    await db
+      .update(oauthAppGrantTable)
+      .set({ rateLimitCount: 100 })
+      .where(eq(oauthAppGrantTable.userId, user.id));
+    const limited = await app.request("/api/oauth/connection", { headers });
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("X-RateLimit-Remaining")).toBe("0");
+    expect(Number(limited.headers.get("Retry-After"))).toBeGreaterThan(0);
+
+    await db
+      .update(oauthAppGrantTable)
+      .set({ rateLimitWindowStart: new Date(Date.now() - 61_000) })
+      .where(eq(oauthAppGrantTable.userId, user.id));
+    const nextWindow = await app.request("/api/oauth/connection", { headers });
+    expect(nextWindow.status).toBe(200);
+    expect(nextWindow.headers.get("X-RateLimit-Remaining")).toBe("99");
+  });
+
   it("rotates refresh tokens and revokes the connection on late reuse", async () => {
     const { user, workspace } = await createWorkspaceMember();
     const { client, tokens } = await connect(user as User, workspace.id);

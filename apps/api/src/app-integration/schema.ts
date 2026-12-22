@@ -51,6 +51,12 @@ export const oauthAppGrantTable = pgTable(
       .notNull()
       .references(() => workspaceTable.id, { onDelete: "cascade" }),
     scopes: text("scopes").array().notNull(),
+    // Fixed-window request counter shared by all of the grant's access
+    // tokens (see oauth/rate-limit.ts).
+    rateLimitWindowStart: timestamp("rate_limit_window_start", {
+      mode: "date",
+    }),
+    rateLimitCount: integer("rate_limit_count").default(0).notNull(),
     createdAt: timestamp("created_at", { mode: "date" })
       .default(utcNow)
       .notNull(),

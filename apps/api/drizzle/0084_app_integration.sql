@@ -36,6 +36,8 @@ CREATE TABLE "oauth_app_grant" (
 	"user_id" text NOT NULL,
 	"workspace_id" text NOT NULL,
 	"scopes" text[] NOT NULL,
+	"rate_limit_window_start" timestamp,
+	"rate_limit_count" integer DEFAULT 0 NOT NULL,
 	"created_at" timestamp DEFAULT (now() AT TIME ZONE 'utc') NOT NULL
 );
 --> statement-breakpoint

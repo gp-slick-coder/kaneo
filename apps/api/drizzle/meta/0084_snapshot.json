@@ -1,5 +1,5 @@
 {
-  "id": "efbeccab-96d6-4814-87f9-74ff77481817",
+  "id": "fa0e5f1b-f61a-49dc-b44c-36f6b416031f",
   "prevId": "72442042-4292-4269-9c82-92dccb786fbe",
   "version": "7",
   "dialect": "postgresql",
@@ -6974,6 +6974,19 @@
           "type": "text[]",
           "primaryKey": false,
           "notNull": true
+        },
+        "rate_limit_window_start": {
+          "name": "rate_limit_window_start",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rate_limit_count": {
+          "name": "rate_limit_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
         },
         "created_at": {
           "name": "created_at",
