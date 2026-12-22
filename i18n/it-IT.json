@@ -137,6 +137,8 @@
 				"discardTitle": "Scartare l'attività?",
 				"discardDescription": "I dettagli non salvati dell'attività andranno persi.",
 				"discardButton": "Scarta attività",
+				"draftRestored": "La bozza non salvata è stata ripristinata.",
+				"discardDraft": "Scarta bozza",
 				"untitledTask": "Attività senza titolo",
 				"labelColors": {
 					"stone": "Pietra",
@@ -153,7 +155,11 @@
 					"orchid": "Orchidea",
 					"sky": "Cielo"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Lo stato selezionato non è disponibile o è cambiato. Seleziona di nuovo uno stato.",
+				"retryChangeTitle": "Avviare un nuovo tentativo per la sottoattività?",
+				"retryChangeDescription": "La sottoattività precedente potrebbe essere già stata creata o essere ancora in elaborazione. Un nuovo tentativo può creare un duplicato. Controlla prima la bacheca.",
+				"retryChangeConfirm": "Continua a modificare"
 			}
 		},
 		"plugins": {
@@ -572,6 +578,21 @@
 				"title": "Accedi per autorizzare questo client",
 				"description": "Tornerai subito qui per esaminarlo.",
 				"submit": "Accedi"
+			}
+		},
+		"oauthApp": {
+			"title": "Collega un'app",
+			"description": "Potrà agire come te nell'area di lavoro che scegli, con i permessi indicati sotto. Continua solo se hai avviato tu questa connessione.",
+			"workspace": "Area di lavoro",
+			"chooseWorkspace": "Scegli un'area di lavoro",
+			"noWorkspace": "Non sei ancora membro di nessuna area di lavoro.",
+			"permissions": "Permessi",
+			"expiredDescription": "Torna all'app e collegati di nuovo.",
+			"scopes": {
+				"tasksRead": "Leggere progetti, attività e commenti",
+				"tasksWrite": "Creare e modificare attività",
+				"commentsWrite": "Scrivere commenti",
+				"webhooksWrite": "Ricevere eventi delle attività tramite webhook"
 			}
 		}
 	},
@@ -3381,9 +3402,19 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "ha commentato su {{forge}}"
+			"commentedOnForge": "ha commentato su {{forge}}",
+			"deleted": "Commento eliminato",
+			"deleteDescription": "Questo commento verrà eliminato definitivamente.",
+			"deleteTitle": "Eliminare il commento?",
+			"failedToDelete": "Impossibile eliminare il commento"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "ha impostato {{field}} su {{value}}",
+		"changedCustomField": "ha cambiato {{field}} da {{from}} a {{to}}",
+		"clearedCustomField": "ha svuotato {{field}}",
+		"changedHiddenCustomField": "ha modificato un campo personalizzato",
+		"customFieldYes": "Sì",
+		"customFieldNo": "No"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3591,7 +3622,20 @@
 			"deleteAction": "Elimina Attività",
 			"completeAria": "Segna sotto-attività come completata",
 			"progress": "{{completed}} di {{total}} sottoattività completate",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Scollega sottoattività {{title}}",
+			"removeParent": "Scollega attività principale {{title}}",
+			"unlink": "Scollega",
+			"unlinkError": "Impossibile scollegare l'attività",
+			"addExisting": "Collega sottoattività esistente",
+			"chooseParent": "Collega attività principale",
+			"create": "Crea sottoattività",
+			"linkError": "Impossibile collegare l'attività",
+			"loading": "Caricamento attività...",
+			"searchError": "Impossibile caricare le attività",
+			"searchPlaceholder": "Cerca attività...",
+			"searchPrompt": "Digita per cercare attività",
+			"parentIndicator": "Sottoattività di {{title}}"
 		},
 		"properties": {
 			"title": "Proprietà",
@@ -5073,7 +5117,13 @@
 				"renamed": "l'ha rinominata in “{{title}}”",
 				"titleChanged": "ha cambiato il titolo",
 				"descriptionChanged": "ha aggiornato la descrizione",
-				"taskUpdated": "ha aggiornato l'attività"
+				"taskUpdated": "ha aggiornato l'attività",
+				"customFieldSet": "ha impostato {{field}} su {{value}}",
+				"customFieldChanged": "ha cambiato {{field}} da {{from}} a {{to}}",
+				"customFieldCleared": "ha svuotato {{field}}",
+				"customFieldHidden": "ha modificato un campo personalizzato",
+				"customFieldYes": "Sì",
+				"customFieldNo": "No"
 			},
 			"taskCreated": "Nuova attività assegnata a te",
 			"assignedByActor": "{{actor}} ti ha assegnato un'attività",

@@ -137,6 +137,8 @@
 				"discardTitle": "Απόρριψη εργασίας;",
 				"discardDescription": "Οι μη αποθηκευμένες λεπτομέρειες της εργασίας θα χαθούν.",
 				"discardButton": "Απόρριψη εργασίας",
+				"draftRestored": "Το μη αποθηκευμένο προσχέδιό σας επαναφέρθηκε.",
+				"discardDraft": "Απόρριψη προσχεδίου",
 				"untitledTask": "Εργασία χωρίς τίτλο",
 				"labelColors": {
 					"stone": "Πέτρα",
@@ -153,7 +155,11 @@
 					"orchid": "Ορχιδέα",
 					"sky": "Ουρανός"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Η επιλεγμένη κατάσταση δεν είναι διαθέσιμη ή έχει αλλάξει. Επιλέξτε ξανά μια κατάσταση.",
+				"retryChangeTitle": "Νέα προσπάθεια για τη δευτερεύουσα εργασία;",
+				"retryChangeDescription": "Η προηγούμενη εργασία μπορεί να έχει ήδη δημιουργηθεί ή να βρίσκεται ακόμη υπό επεξεργασία. Μια νέα προσπάθεια μπορεί να δημιουργήσει διπλότυπο. Ελέγξτε πρώτα τον πίνακα.",
+				"retryChangeConfirm": "???????? ????????????"
 			}
 		},
 		"plugins": {
@@ -567,6 +573,21 @@
 				"title": "Συνδεθείτε για να εξουσιοδοτήσετε αυτόν τον πελάτη",
 				"description": "Θα επιστρέψετε αμέσως εδώ για να το ελέγξετε.",
 				"submit": "Σύνδεση"
+			}
+		},
+		"oauthApp": {
+			"title": "Σύνδεση εφαρμογής",
+			"description": "Θα μπορεί να ενεργεί ως εσύ στον χώρο εργασίας που θα επιλέξεις, με τα παρακάτω δικαιώματα. Συνέχισε μόνο αν ξεκίνησες εσύ αυτή τη σύνδεση.",
+			"workspace": "Χώρος εργασίας",
+			"chooseWorkspace": "Επίλεξε χώρο εργασίας",
+			"noWorkspace": "Δεν είσαι ακόμη μέλος κανενός χώρου εργασίας.",
+			"permissions": "Δικαιώματα",
+			"expiredDescription": "Επίστρεψε στην εφαρμογή και συνδέσου ξανά.",
+			"scopes": {
+				"tasksRead": "Ανάγνωση έργων, εργασιών και σχολίων",
+				"tasksWrite": "Δημιουργία και αλλαγή εργασιών",
+				"commentsWrite": "Σύνταξη σχολίων",
+				"webhooksWrite": "Λήψη συμβάντων εργασιών μέσω webhook"
 			}
 		}
 	},
@@ -3327,9 +3348,19 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "σχολίασε στο {{forge}}"
+			"commentedOnForge": "σχολίασε στο {{forge}}",
+			"deleted": "Το σχόλιο διαγράφηκε",
+			"deleteDescription": "Αυτό το σχόλιο θα διαγραφεί οριστικά.",
+			"deleteTitle": "Διαγραφή σχολίου;",
+			"failedToDelete": "Αποτυχία διαγραφής σχολίου"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "όρισε το {{field}} σε {{value}}",
+		"changedCustomField": "άλλαξε το {{field}} από {{from}} σε {{to}}",
+		"clearedCustomField": "εκκαθάρισε το {{field}}",
+		"changedHiddenCustomField": "άλλαξε ένα προσαρμοσμένο πεδίο",
+		"customFieldYes": "Ναι",
+		"customFieldNo": "Όχι"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3536,7 +3567,20 @@
 			"deleteAction": "Διαγραφή εργασίας",
 			"completeAria": "Επισήμανση υποεργασίας ως ολοκληρωμένης",
 			"progress": "Ολοκληρώθηκαν {{completed}} από {{total}} υποεργασίες",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Αποσύνδεση δευτερεύουσας εργασίας {{title}}",
+			"removeParent": "Αποσύνδεση κύριας εργασίας {{title}}",
+			"unlink": "Αποσύνδεση",
+			"unlinkError": "Αποτυχία αποσύνδεσης εργασίας",
+			"addExisting": "Σύνδεση υπάρχουσας δευτερεύουσας εργασίας",
+			"chooseParent": "Σύνδεση κύριας εργασίας",
+			"create": "Δημιουργία δευτερεύουσας εργασίας",
+			"linkError": "Αποτυχία σύνδεσης εργασίας",
+			"loading": "Φόρτωση εργασιών...",
+			"searchError": "Αποτυχία φόρτωσης εργασιών",
+			"searchPlaceholder": "Αναζήτηση εργασιών...",
+			"searchPrompt": "Πληκτρολογήστε για αναζήτηση εργασιών",
+			"parentIndicator": "Δευτερεύουσα εργασία της {{title}}"
 		},
 		"properties": {
 			"title": "Ιδιότητες",
@@ -4989,7 +5033,13 @@
 				"renamed": "τη μετονόμασε σε «{{title}}»",
 				"titleChanged": "άλλαξε τον τίτλο",
 				"descriptionChanged": "ενημέρωσε την περιγραφή",
-				"taskUpdated": "ενημέρωσε την εργασία"
+				"taskUpdated": "ενημέρωσε την εργασία",
+				"customFieldSet": "όρισε το {{field}} σε {{value}}",
+				"customFieldChanged": "άλλαξε το {{field}} από {{from}} σε {{to}}",
+				"customFieldCleared": "εκκαθάρισε το {{field}}",
+				"customFieldHidden": "άλλαξε ένα προσαρμοσμένο πεδίο",
+				"customFieldYes": "Ναι",
+				"customFieldNo": "Όχι"
 			},
 			"taskCreated": "Σας ανατέθηκε νέα εργασία",
 			"assignedByActor": "Ο/Η {{actor}} σας ανέθεσε μια εργασία",

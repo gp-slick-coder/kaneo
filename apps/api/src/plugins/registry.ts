@@ -9,7 +9,6 @@ import type {
   TaskAssigneeChangedEvent,
   TaskCommentCreatedEvent,
   TaskCreatedEvent,
-  TaskCustomFieldChangedEvent,
   TaskDeletedEvent,
   TaskDescriptionChangedEvent,
   TaskDueDateChangedEvent,
@@ -20,6 +19,7 @@ import type {
   TaskUnassignedEvent,
 } from "./types";
 import { activeIntegrationCondition } from "./active-integration-condition";
+import { initializeForkEventSubscriptions } from "./fork-registry";
 
 const plugins = new Map<string, IntegrationPlugin>();
 let eventSubscriptionsInitialized = false;
@@ -230,22 +230,7 @@ export function initializeEventSubscriptions(): void {
     });
   });
 
-  subscribeToEvent<TaskCustomFieldChangedEvent>(
-    "task.custom_field_changed",
-    async (data) => {
-      await broadcastTaskCustomFieldChanged({
-        taskId: data.taskId,
-        projectId: data.projectId,
-        userId: data.userId,
-        title: data.title,
-        fieldId: data.fieldId,
-        fieldName: data.fieldName,
-        fieldType: data.fieldType,
-        oldValue: data.oldValue,
-        newValue: data.newValue,
-      });
-    },
-  );
+  initializeForkEventSubscriptions();
 
   for (const event of [
     "task.label_created",
@@ -295,7 +280,7 @@ export function listPlugins(): IntegrationPlugin[] {
   return Array.from(plugins.values());
 }
 
-async function getActiveIntegrations(projectId: string) {
+export async function getActiveIntegrations(projectId: string) {
   return db.query.integrationTable.findMany({
     where: and(
       eq(integrationTable.projectId, projectId),
@@ -307,7 +292,7 @@ async function getActiveIntegrations(projectId: string) {
   });
 }
 
-function createContext(integration: {
+export function createContext(integration: {
   id: string;
   projectId: string;
   config: string;
@@ -543,28 +528,6 @@ export async function broadcastTaskUnassigned(
       await plugin.onTaskUnassigned(event, context);
     } catch (error) {
       console.error(`Plugin ${plugin.type} error on task.unassigned:`, error);
-    }
-  }
-}
-
-export async function broadcastTaskCustomFieldChanged(
-  event: TaskCustomFieldChangedEvent,
-): Promise<void> {
-  const integrations = await getActiveIntegrations(event.projectId);
-
-  for (const integration of integrations) {
-    const plugin = getPlugin(integration.type);
-    if (!plugin?.onTaskCustomFieldChanged) continue;
-
-    const context = createContext(integration);
-
-    try {
-      await plugin.onTaskCustomFieldChanged(event, context);
-    } catch (error) {
-      console.error(
-        `Plugin ${plugin.type} error on task.custom_field_changed:`,
-        error,
-      );
     }
   }
 }

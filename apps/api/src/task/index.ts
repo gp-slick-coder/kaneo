@@ -46,6 +46,11 @@ import getAssignedTasks from "./controllers/get-assigned-tasks";
 import getTaskByTicketId from "./controllers/get-task-by-ticket-id";
 import getTask from "./controllers/get-task";
 import getTasks from "./controllers/get-tasks";
+import {
+  loadTaskIncludes,
+  taskIncludeQuery,
+  taskIncludesSchema,
+} from "./task-includes";
 import importTasks from "./controllers/import-tasks";
 import moveTask from "./controllers/move-task";
 import { patchTask } from "./controllers/patch-task";
@@ -125,7 +130,7 @@ const listAssignedTasksRoute = createRoute({
   tags: ["Tasks"],
   summary: "List my assigned tasks",
   description:
-    "Get the open tasks assigned to the caller across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned; total counts all of them. Set countOnly=true to return just that total without loading task rows or labels.",
+    "Get the open tasks assigned to the caller across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned; total counts all of them. Set countOnly=true to return just that total without loading task rows or labels. Set updatedSince to list only tasks changed since then.",
   middleware: [
     workspaceAccess.fromQuery(),
     requireWorkspacePermission({ project: ["read"], task: ["read"] }),
@@ -305,7 +310,7 @@ const createTaskRoute = createRoute({
   tags: ["Tasks"],
   summary: "Create task",
   description:
-    "Add a task to a project. It is placed in the column named by `status`.",
+    "Add a task to a project. It is placed in the column named by `status`. With parentTaskId, create and link a subtask atomically; the parent must be in the same project and task:update is also required.",
   middleware: [
     workspaceAccess.fromProject("projectId"),
     requireWorkspacePermission({ task: ["create"] }),
@@ -320,11 +325,14 @@ const createTaskRoute = createRoute({
   },
   responses: {
     200: jsonResponse("The created task", taskSchema),
-    400: errorResponse("Invalid body, or a repeating task in a final column"),
+    400: errorResponse(
+      "Invalid body, unavailable parent, or a repeating task in a final column",
+    ),
     403: errorResponse(
-      "No access to the project, or missing task:create permission",
+      "No access to the project, missing task:create, or missing task:update when linking a parent",
     ),
     404: errorResponse("Project not found"),
+    409: errorResponse("The supplied creation ID is already in use"),
   },
 });
 
@@ -368,17 +376,23 @@ const getTaskRoute = createRoute({
   tags: ["Tasks"],
   summary: "Get task",
   description:
-    "Get a single task by ID, with its assignee name. The board view omits descriptions above 64 KiB and includes task and same-project parent subtask progress.",
+    "Get a single task by ID, with its assignee name. The board view omits descriptions above 64 KiB and includes task and same-project parent subtask progress. Set include=comments,activity to return the task's comments and activity feed in the same response.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["read"] }),
   ] as const,
   request: {
     params: taskParam,
-    query: z.object({ view: z.enum(["detail", "board"]).optional() }),
+    query: z.object({
+      view: z.enum(["detail", "board"]).optional(),
+      include: taskIncludeQuery,
+    }),
   },
   responses: {
-    200: jsonResponse("Task details", taskWithAssigneeSchema),
+    200: jsonResponse(
+      "Task details",
+      taskWithAssigneeSchema.extend(taskIncludesSchema.shape),
+    ),
     403: errorResponse("No access to the project, or missing read permission"),
     404: errorResponse("Task not found"),
   },
@@ -911,12 +925,13 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   // Registered ahead of the `/{id}` routes, which would otherwise claim it.
   .openapi(listAssignedTasksRoute, async (c) => {
-    const { workspaceId, countOnly } = c.req.valid("query");
+    const { workspaceId, countOnly, updatedSince } = c.req.valid("query");
     return c.json(
       await getAssignedTasks(
         workspaceId,
         c.get("userId"),
         countOnly === "true",
+        updatedSince ? new Date(updatedSince) : undefined,
       ),
       200,
     );
@@ -1004,7 +1019,18 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       recurrence,
       customFields,
       draftAssetIds,
+      parentTaskId,
+      creationId,
     } = c.req.valid("json");
+
+    if (
+      parentTaskId &&
+      !(await hasWorkspacePermission(c, { task: ["update"] }))
+    ) {
+      throw new HTTPException(403, {
+        message: "Linking a subtask requires task:update permission",
+      });
+    }
 
     const parsedStartDate =
       startDate !== undefined
@@ -1030,6 +1056,8 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       recurrence,
       customFields,
       draftAssetIds,
+      parentTaskId,
+      creationId,
     });
 
     return c.json(task, 200);
@@ -1062,13 +1090,14 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(getTaskRoute, async (c) => {
     const { id } = c.req.valid("param");
 
-    const task = await getTask(
-      id,
-      c.req.valid("query").view === "board",
-      c.get("userId"),
-    );
+    const { view, include } = c.req.valid("query");
+    const task = await getTask(id, view === "board", c.get("userId"));
+    if (!include?.length) return c.json(task, 200);
 
-    return c.json(task, 200);
+    return c.json(
+      { ...task, ...(await loadTaskIncludes(id, c.get("userId"), include)) },
+      200,
+    );
   })
   .openapi(moveTaskRoute, async (c) => {
     const { id } = c.req.valid("param");

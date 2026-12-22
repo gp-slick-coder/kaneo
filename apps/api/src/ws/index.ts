@@ -16,6 +16,7 @@ import {
   workspaceUserTable,
 } from "../database/schema";
 import { subscribeToEvent } from "../events";
+import type { ProjectUpdated } from "../events/event-map";
 import { trackEventWork } from "../events/pending";
 import { findInaccessibleProjectIds } from "../project-access/find-inaccessible-project-ids";
 import { filterUsersWithProjectAccess } from "../project-access/filter-users-with-project-access";
@@ -25,6 +26,12 @@ import {
   instanceAdminRoleSql,
 } from "../utils/instance-admin-role";
 import { isRedisConfigured } from "../redis";
+import {
+  getRelationTaskProject,
+  getSubtaskChildren,
+  getSubtaskChildProjects,
+  getSubtaskParentProjects,
+} from "../task/get-subtask-parent-projects";
 import type {
   BroadcastAdapter,
   BroadcastMessage,
@@ -35,8 +42,6 @@ import type {
 import { InMemoryBroadcastAdapter } from "./in-memory-broadcast-adapter";
 import { RedisBroadcastAdapter } from "./redis-broadcast-adapter";
 import { getProjectReadAccess } from "./project-read-access";
-import { createProjectBroadcastQueue } from "./project-broadcast-queue";
-import { subscribeTaskEvents } from "./subscribe-task-events";
 
 const INSTANCE_ID = randomUUID();
 let revocationDelivery: ReturnType<typeof createRevocationDelivery> | undefined;
@@ -241,9 +246,20 @@ function deliverToLocalUserConnections(
  */
 const projectConnections = new Map<string, Set<ProjectConnection>>();
 
-let adapter: BroadcastAdapter | null = null;
+/**
+ * Batching queues and timers local per-instance.
+ * They accumulate messages before flushing to the broadcast adapter.
+ */
+const projectBroadcastQueues = new Map<
+  string,
+  Map<string, { message: ProjectBroadcastMessage; excludeInitiatorId?: string }>
+>();
+const projectBroadcastTimeouts = new Map<
+  string,
+  ReturnType<typeof setTimeout>
+>();
 
-const projectBroadcastQueue = createProjectBroadcastQueue(() => adapter);
+let adapter: BroadcastAdapter | null = null;
 
 /** Open sockets on this API instance, for the admin system page. */
 export function getLocalRealtimeStats() {
@@ -363,12 +379,30 @@ export async function shutdownWebSocketAdapter() {
   revocationDelivery = undefined;
   receivedRevocations?.stop();
   receivedRevocations = undefined;
-  const pending = projectBroadcastQueue.takePending();
+  const pendingQueues = [...projectBroadcastQueues.entries()];
+
+  for (const timeout of projectBroadcastTimeouts.values()) {
+    clearTimeout(timeout);
+  }
+  projectBroadcastTimeouts.clear();
+  projectBroadcastQueues.clear();
 
   const currentAdapter = adapter;
   if (currentAdapter) {
     await Promise.allSettled(
-      pending.map((broadcast) => currentAdapter.publish(broadcast)),
+      pendingQueues.flatMap(([projectId, queue]) => {
+        // Match the timed flush. Independent access checks can finish out of
+        // order and deliver an older reorder after a newer one.
+        const authorizationBatch = randomUUID();
+        return [...queue.values()].map(({ message, excludeInitiatorId }) =>
+          currentAdapter.publish({
+            projectId,
+            message,
+            excludeInitiatorId,
+            authorizationBatch,
+          }),
+        );
+      }),
     );
   }
 
@@ -377,7 +411,10 @@ export async function shutdownWebSocketAdapter() {
 }
 
 function closeLocalProjectConnections(projectId: string) {
-  projectBroadcastQueue.discard(projectId);
+  const timeout = projectBroadcastTimeouts.get(projectId);
+  if (timeout) clearTimeout(timeout);
+  projectBroadcastTimeouts.delete(projectId);
+  projectBroadcastQueues.delete(projectId);
   const connections = projectConnections.get(projectId);
   projectConnections.delete(projectId);
   for (const conn of connections ?? []) {
@@ -895,7 +932,56 @@ export function broadcastToProject(
     return;
   }
 
-  projectBroadcastQueue.enqueue(projectId, message, excludeInitiatorId);
+  if (!projectBroadcastQueues.has(projectId)) {
+    projectBroadcastQueues.set(projectId, new Map());
+  }
+
+  const messageKey = `${message.type === "TASKS_REORDERED" ? `${message.type}:${crypto.randomUUID()}` : message.type}:${message.taskId ?? ""}:${message.sourceTaskId ?? ""}:${message.targetTaskId ?? ""}:${message.parentIndicatorOnly ? "parent-indicator" : ""}`;
+  const previous = projectBroadcastQueues.get(projectId)?.get(messageKey);
+  projectBroadcastQueues.get(projectId)?.set(messageKey, {
+    message: {
+      ...message,
+      ...(previous?.message.linksChanged ? { linksChanged: true } : {}),
+      ...(previous?.message.taskTitleChanged ? { taskTitleChanged: true } : {}),
+      ...(previous?.message.customFieldsChanged
+        ? { customFieldsChanged: true }
+        : {}),
+    },
+    excludeInitiatorId,
+  });
+
+  if (projectBroadcastTimeouts.has(projectId)) {
+    return;
+  }
+
+  const timeout = setTimeout(() => {
+    projectBroadcastTimeouts.delete(projectId);
+    const queue = projectBroadcastQueues.get(projectId);
+    projectBroadcastQueues.delete(projectId);
+
+    if (!queue || !adapter) return;
+
+    // Only this captured flush may share its authorization snapshot.
+    const authorizationBatch = randomUUID();
+    // Publish each queued message through the adapter
+    for (const { message: msg, excludeInitiatorId: exId } of queue.values()) {
+      void trackEventWork(
+        adapter.publish({
+          projectId,
+          message: msg,
+          excludeInitiatorId: exId,
+          authorizationBatch,
+        }),
+      ).catch((err) => {
+        console.error(
+          `Failed to publish broadcast for project ${projectId}:`,
+          err,
+        );
+      });
+    }
+  }, 100);
+
+  projectBroadcastTimeouts.set(projectId, timeout);
 }
 
 async function publishRequiredProjectBroadcast(
@@ -923,6 +1009,151 @@ async function publishRequiredProjectBroadcast(
     clearTimeout(timer);
   }
 }
+
+type TaskEvent = {
+  titleChanged?: boolean;
+  skipSubtaskParentRefresh?: boolean;
+  id: string | undefined;
+  projectId: string;
+  userId: string;
+  initiatorId?: string;
+  taskId: string;
+  sourceTaskId: string | undefined;
+  targetTaskId: string | undefined;
+};
+
+// Include the initiating window: its local mutation refreshes the child project,
+// while it may be displaying a different parent board. Never send child data.
+function refreshParentBoards(
+  projects: { projectId: string }[],
+  currentProjectId = "",
+) {
+  for (const { projectId } of projects) {
+    if (projectId === currentProjectId) continue;
+    broadcastToProject(projectId, {
+      type: "TASK_RELATION_UPDATED",
+      projectId,
+      taskId: "",
+    });
+  }
+}
+
+function refreshChildIndicators(children: { id: string; projectId: string }[]) {
+  for (const child of children) {
+    broadcastToProject(child.projectId, {
+      type: "TASK_UPDATED",
+      projectId: child.projectId,
+      taskId: child.id,
+      parentIndicatorOnly: true,
+    });
+  }
+}
+
+subscribeToEvent<{ children: { id: string; projectId: string }[] }>(
+  "subtask-children.refresh",
+  async ({ children }) => {
+    refreshChildIndicators(children);
+  },
+);
+
+subscribeToEvent<{ projects: { projectId: string }[] }>(
+  "subtask-parents.refresh",
+  async ({ projects }) => {
+    refreshParentBoards(projects);
+  },
+);
+
+const taskUpdateEvents = [
+  "task.created",
+  "task.updated",
+  "task.deleted",
+  "task.status_changed",
+  "task.priority_changed",
+  "task.unassigned",
+  "task.assignee_changed",
+  "task.due_date_changed",
+  "task.title_changed",
+  "task.description_changed",
+  "task.custom_field_changed",
+  "task.label_assigned",
+  "task.label_unassigned",
+  "task.label_created",
+  "task.labels_updated",
+  "task.label_deleted",
+  "task-relation.created",
+  "task-relation.deleted",
+  "comment.created",
+  "comment.deleted",
+  "comment.updated",
+];
+
+subscribeToEvent<{
+  taskId: string;
+  userId: string;
+  initiatorId?: string;
+  type: string;
+  content: string;
+  fromProjectId: string;
+  fromProjectName: string;
+  toProjectId: string;
+  toProjectName: string;
+  oldStatus: string;
+  newStatus: string;
+}>("task.moved", async (data) => {
+  const { fromProjectId, initiatorId, toProjectId, taskId } = data;
+
+  broadcastToProject(
+    toProjectId,
+    { type: "TASK_MOVED", projectId: toProjectId, taskId },
+    initiatorId,
+  );
+  broadcastToProject(
+    fromProjectId,
+    { type: "TASK_MOVED", projectId: fromProjectId, taskId },
+    initiatorId,
+  );
+  refreshParentBoards(await getSubtaskParentProjects([taskId]), toProjectId);
+  refreshParentBoards(await getSubtaskChildProjects(taskId));
+});
+
+subscribeToEvent<{
+  projectId: string;
+  userId: string;
+  initiatorId?: string;
+}>("task-relation.refresh", async (data) => {
+  const { projectId, initiatorId } = data;
+  if (!projectId) return;
+
+  broadcastToProject(
+    projectId,
+    {
+      type: "TASK_RELATION_UPDATED",
+      projectId,
+      taskId: "",
+      sourceTaskId: undefined,
+      targetTaskId: undefined,
+    },
+    initiatorId,
+  );
+});
+
+// Project-scoped rather than per task: a project move can unassign every task
+// in the project at once, so clients refetch the board once instead of
+// receiving one message per task.
+subscribeToEvent<{
+  projectId: string;
+  userId: string;
+  initiatorId?: string;
+}>("task.bulk_unassigned", async (data) => {
+  const { projectId, initiatorId } = data;
+  if (!projectId) return;
+
+  broadcastToProject(
+    projectId,
+    { type: "TASK_UPDATED", projectId, taskId: "" },
+    initiatorId,
+  );
+});
 
 subscribeToEvent<{ notificationId: string; userId: string }>(
   "notification.created",
@@ -992,12 +1223,7 @@ subscribeToEvent<{ workspaceId: string; projectIds?: string[] }>(
   },
 );
 
-subscribeToEvent<{
-  projectId: string;
-  initiatorId?: string;
-  linksChanged?: boolean;
-  customFieldsChanged?: boolean;
-}>("project.updated", async (data, options) => {
+subscribeToEvent<ProjectUpdated>("project.updated", async (data, options) => {
   const { projectId, initiatorId } = data;
   if (!projectId) return;
 
@@ -1012,8 +1238,107 @@ subscribeToEvent<{
   else broadcastToProject(projectId, message, initiatorId);
 });
 
-subscribeTaskEvents({
-  broadcastToProject,
-  publishRequired: publishRequiredProjectBroadcast,
-  publishNow: (broadcast) => adapter?.publish(broadcast),
+for (const eventName of taskUpdateEvents) {
+  subscribeToEvent<TaskEvent>(eventName, async (data, options) => {
+    const { projectId, initiatorId } = data;
+    const taskId = data.taskId;
+
+    if (!projectId || !taskId) return;
+    let type: ProjectBroadcastMessage["type"];
+    switch (eventName) {
+      case "task.created":
+        type = "TASK_CREATED";
+        break;
+      case "task.deleted":
+        type = "TASK_DELETED";
+        break;
+      case "task-relation.created":
+      case "task-relation.deleted":
+        type = "TASK_RELATION_UPDATED";
+        break;
+      case "task.label_assigned":
+      case "task.label_unassigned":
+      case "task.label_created":
+      case "task.labels_updated":
+      case "task.label_deleted":
+        type = "TASK_LABEL_UPDATED";
+        break;
+      case "comment.created":
+      case "comment.deleted":
+      case "comment.updated":
+        type = "COMMENT_UPDATED";
+        break;
+      default:
+        type = "TASK_UPDATED";
+    }
+
+    if (eventName === "task.label_deleted") {
+      // Cascade deletion waits for this adapter operation rather than growing
+      // the ordinary 100ms broadcast queue behind a slow Redis connection.
+      await adapter?.publish({
+        projectId,
+        message: { type, projectId, taskId },
+        excludeInitiatorId: initiatorId,
+      });
+      return;
+    }
+
+    const message = {
+      type,
+      projectId,
+      taskId,
+      sourceTaskId: data.sourceTaskId,
+      targetTaskId: data.targetTaskId,
+      ...(eventName === "task.title_changed" || data.titleChanged
+        ? { taskTitleChanged: true }
+        : {}),
+      ...(eventName === "task.custom_field_changed"
+        ? { customFieldsChanged: true }
+        : {}),
+    };
+    if (type === "TASK_RELATION_UPDATED") {
+      // The event belongs to the source, or to the task being deleted.
+      // Keep IDs from a linked private project off this project's sockets.
+      const linkedKey =
+        taskId === data.sourceTaskId ? "targetTaskId" : "sourceTaskId";
+      const linkedId = data[linkedKey];
+      if (linkedId) {
+        const [linked] = await getRelationTaskProject(linkedId);
+        if (linked?.projectId !== projectId) {
+          message[linkedKey] = undefined;
+          if (linked && linkedKey === "targetTaskId") {
+            broadcastToProject(linked.projectId, {
+              type,
+              projectId: linked.projectId,
+              taskId: linkedId,
+              targetTaskId: linkedId,
+            });
+          } else if (linked) {
+            refreshParentBoards([linked]);
+          }
+        }
+      }
+    }
+    if (options?.requireDelivery)
+      await publishRequiredProjectBroadcast(message, initiatorId);
+    else broadcastToProject(projectId, message, initiatorId);
+    if (eventName === "task.status_changed" && !data.skipSubtaskParentRefresh) {
+      refreshParentBoards(await getSubtaskParentProjects([taskId]), projectId);
+    }
+    if (eventName === "task.title_changed" || data.titleChanged) {
+      refreshChildIndicators(await getSubtaskChildren([taskId]));
+    }
+  });
+}
+
+subscribeToEvent<{
+  projectId: string;
+  userId: string;
+  tasks: Array<{ id: string; position: number; status?: string }>;
+}>("tasks.reordered", async (data) => {
+  broadcastToProject(data.projectId, {
+    type: "TASKS_REORDERED",
+    projectId: data.projectId,
+    tasks: data.tasks,
+  });
 });

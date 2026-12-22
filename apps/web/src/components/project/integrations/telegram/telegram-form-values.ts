@@ -4,6 +4,7 @@ import {
   toChatEvents,
 } from "@/components/project/integrations/chat-webhook/chat-events";
 import type { TelegramIntegration } from "@/fetchers/telegram-integration/get-telegram-integration";
+import { forkChatEventFormShape } from "@/lib/fork-chat-events";
 
 export type TelegramFormValues = {
   botToken: string;
@@ -27,7 +28,7 @@ export const telegramFormSchema = z.object({
     taskTitleChanged: z.boolean(),
     taskDescriptionChanged: z.boolean(),
     taskCommentCreated: z.boolean(),
-    taskCustomFieldChanged: z.boolean(),
+    ...forkChatEventFormShape,
   }),
 });
 

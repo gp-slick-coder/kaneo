@@ -1,5 +1,6 @@
 import { and, eq, or } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { assertAppGrantWorkspace } from "../app-integration/oauth/grant-context";
 import db, { schema } from "../database";
 import { workspaceArchivedError } from "../workspace/archive/workspace-archived-error";
 import { hasInstanceAdminRole } from "./instance-admin-role";
@@ -14,6 +15,8 @@ export async function validateWorkspaceAccess(
   apiKeyId?: string,
   options: ValidateWorkspaceAccessOptions = {},
 ): Promise<void> {
+  assertAppGrantWorkspace(workspaceId, options.notFoundMessage);
+
   if (apiKeyId) {
     const apiKey = await db
       .select()

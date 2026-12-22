@@ -8,12 +8,10 @@ import {
   workspaceTable,
 } from "../../database/schema";
 import { safeOutboundError } from "../../utils/outbound-request";
-import { describeCustomFieldChange } from "../chat/custom-field-change-text";
 import type {
   PluginContext,
   TaskCommentCreatedEvent,
   TaskCreatedEvent,
-  TaskCustomFieldChangedEvent,
   TaskDescriptionChangedEvent,
   TaskPriorityChangedEvent,
   TaskStatusChangedEvent,
@@ -185,7 +183,7 @@ type DiscordMessageContent = {
   body: string;
 };
 
-async function runDiscordHandler(
+export async function runDiscordHandler(
   context: PluginContext,
   event: {
     taskId: string;
@@ -271,16 +269,5 @@ export async function handleTaskCommentCreated(
   await runDiscordHandler(context, event, "taskCommentCreated", () => ({
     title: "New task comment",
     body: truncate(event.comment.replace(/\s+/g, " "), 200),
-  }));
-}
-
-export async function handleTaskCustomFieldChanged(
-  event: TaskCustomFieldChangedEvent,
-  context: PluginContext,
-): Promise<void> {
-  const change = describeCustomFieldChange(event);
-  await runDiscordHandler(context, event, "taskCustomFieldChanged", () => ({
-    title: "Task custom field changed",
-    body: `**${change.field}** changed from **${change.from}** to **${change.to}**.`,
   }));
 }

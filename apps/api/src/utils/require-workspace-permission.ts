@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { appGrantPermissions } from "../app-integration/oauth/scope-permissions";
 import db, { schema } from "../database";
 import { ApiError } from "../errors/api-error";
 import { isInstanceAdmin } from "./is-instance-admin";
@@ -38,7 +39,8 @@ function apiKeyPermissions(c: Context) {
   const apiKey = c.get("apiKey") as
     | { permissions?: Record<string, string[]> | null }
     | undefined;
-  return apiKey?.permissions ?? null;
+  // OAuth app tokens are capped by their scopes the same way.
+  return apiKey?.permissions ?? appGrantPermissions(c);
 }
 
 function assertApiKeyScope(c: Context, permissions: PermissionMap) {

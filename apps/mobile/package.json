@@ -16,6 +16,7 @@
 		"@expo-google-fonts/geist-mono": "^0.4.3",
 		"@expo/metro-runtime": "~58.0.16",
 		"@kaneo/editor": "workspace:*",
+		"@kaneo/libs": "workspace:*",
 		"@react-native-async-storage/async-storage": "2.2.0",
 		"@tanstack/react-query": "^5.105.0",
 		"@tiptap/core": "^3.32.0",

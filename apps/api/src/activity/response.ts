@@ -1,7 +1,7 @@
 import { responseTimestamp, z } from "../openapi";
 
 const activityTypeDescription =
-  "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed.";
+  "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed, custom_field_changed.";
 
 export const activitySchema = z
   .object({
@@ -14,7 +14,7 @@ export const activitySchema = z
     content: z.string().nullable(),
     eventData: z.unknown().openapi({
       description:
-        "Type-specific payload, e.g. { oldStatus, newStatus } for status_changed. Null for plain comments.",
+        "Type-specific payload, e.g. { oldStatus, newStatus } for status_changed or { fieldId, projectId, fieldName, fieldType, oldValue, newValue } for custom_field_changed (projectId is the field's project when the change was made; fieldName, oldValue and newValue are null when the viewer can't access that project). Null for plain comments.",
     }),
     externalUserName: z.string().nullable().openapi({
       description:

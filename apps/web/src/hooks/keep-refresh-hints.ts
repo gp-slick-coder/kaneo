@@ -2,7 +2,8 @@ import type { ProjectBroadcastMessage } from "@kaneo/libs";
 
 // Hints that ask clients to refetch more than the task itself. Coalescing
 // keeps the latest message, so a hint from an earlier one must survive.
-// The API keeps the same list in apps/api/src/ws/keep-refresh-hints.ts.
+// The API keeps the same hints when it batches in broadcastToProject
+// (apps/api/src/ws/index.ts).
 export const STICKY_REFRESH_HINTS = [
   "linksChanged",
   "taskTitleChanged",

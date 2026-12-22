@@ -137,6 +137,8 @@
 				"discardTitle": "要捨棄任務嗎？",
 				"discardDescription": "尚未儲存的任務內容將會遺失。",
 				"discardButton": "捨棄任務",
+				"draftRestored": "已還原你未儲存的草稿。",
+				"discardDraft": "捨棄草稿",
 				"untitledTask": "未命名任務",
 				"labelColors": {
 					"stone": "岩石灰",
@@ -153,7 +155,11 @@
 					"orchid": "蘭花紫",
 					"sky": "天空藍"
 				},
-				"statusLoadError": "無法載入專案狀態。"
+				"statusLoadError": "無法載入專案狀態。",
+				"statusChangedError": "所選的狀態無法使用或已變更。請重新選擇狀態。",
+				"retryChangeTitle": "開始新的子任務建立嘗試？",
+				"retryChangeDescription": "先前的子任務可能已建立或仍在處理中。新的嘗試可能產生重複任務，請先檢查看板。",
+				"retryChangeConfirm": "????"
 			}
 		},
 		"plugins": {
@@ -562,6 +568,21 @@
 				"title": "登入以授權此用戶端",
 				"description": "登入後會立即回到這裡進行審查。",
 				"submit": "登入"
+			}
+		},
+		"oauthApp": {
+			"title": "連接應用程式",
+			"description": "它可以在你選擇的工作區中以你的身分操作，並擁有下列權限。只有在你自己發起此連線時才繼續。",
+			"workspace": "工作區",
+			"chooseWorkspace": "選擇工作區",
+			"noWorkspace": "你還不是任何工作區的成員。",
+			"permissions": "權限",
+			"expiredDescription": "返回應用程式並重新連接。",
+			"scopes": {
+				"tasksRead": "讀取專案、任務和留言",
+				"tasksWrite": "建立和修改任務",
+				"commentsWrite": "撰寫留言",
+				"webhooksWrite": "透過 Webhook 接收任務事件"
 			}
 		}
 	},
@@ -3273,9 +3294,19 @@
 			},
 			"importedFrom": "匯入自 {{source}}",
 			"importedBy": "由 {{name}} 匯入",
-			"commentedOnForge": "在 {{forge}} 上留言"
+			"commentedOnForge": "在 {{forge}} 上留言",
+			"deleted": "留言已刪除",
+			"deleteDescription": "這則留言將永久刪除。",
+			"deleteTitle": "要刪除留言嗎？",
+			"failedToDelete": "刪除留言失敗"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "將 {{field}} 設為 {{value}}",
+		"changedCustomField": "將 {{field}} 從 {{from}} 變更為 {{to}}",
+		"clearedCustomField": "清除了 {{field}}",
+		"changedHiddenCustomField": "變更了一個自訂欄位",
+		"customFieldYes": "是",
+		"customFieldNo": "否"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3481,7 +3512,20 @@
 			"deleteAction": "刪除任務",
 			"completeAria": "將子任務標記為完成",
 			"progress": "已完成 {{completed}}/{{total}} 個子任務",
-			"noCompletionColumn": "此專案沒有對應的欄可用來完成或重新開啟這個子任務。"
+			"noCompletionColumn": "此專案沒有對應的欄可用來完成或重新開啟這個子任務。",
+			"removeChild": "取消連結子任務 {{title}}",
+			"removeParent": "取消連結父任務 {{title}}",
+			"unlink": "取消連結",
+			"unlinkError": "無法取消連結任務",
+			"addExisting": "連結現有子任務",
+			"chooseParent": "連結父任務",
+			"create": "建立子任務",
+			"linkError": "無法連結任務",
+			"loading": "正在載入任務...",
+			"searchError": "無法載入任務",
+			"searchPlaceholder": "搜尋任務...",
+			"searchPrompt": "輸入內容以搜尋任務",
+			"parentIndicator": "{{title}} 的子任務"
 		},
 		"properties": {
 			"title": "屬性",
@@ -4822,6 +4866,12 @@
 				"selfAssigned": "將任務指派給自己",
 				"statusChanged": "將任務從 {{from}} 移至 {{to}}",
 				"taskUpdated": "更新了任務",
+				"customFieldSet": "將 {{field}} 設為 {{value}}",
+				"customFieldChanged": "將 {{field}} 從 {{from}} 變更為 {{to}}",
+				"customFieldCleared": "清除了 {{field}}",
+				"customFieldHidden": "變更了一個自訂欄位",
+				"customFieldYes": "是",
+				"customFieldNo": "否",
 				"titleChanged": "變更了標題",
 				"unassigned": "移除了負責人"
 			},

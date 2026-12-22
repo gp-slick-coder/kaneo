@@ -45,6 +45,10 @@ function requiredFields(type: string): readonly string[] | undefined {
 export function canMerge(previous: MergeableActivity, next: MergeableActivity) {
   const kind = activityKind(next.type);
   if (!kind || activityKind(previous.type) !== kind) return false;
+  const rule = mergeable(next.type);
+  const key = rule && "sameKey" in rule ? rule.sameKey : undefined;
+  if (key && (!data(next)[key] || data(previous)[key] !== data(next)[key]))
+    return false;
   return [previous, next].every((activity) => {
     const fields = requiredFields(activity.type);
     const values = data(activity);

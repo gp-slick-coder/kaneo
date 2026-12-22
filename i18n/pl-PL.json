@@ -137,6 +137,8 @@
 				"discardTitle": "Odrzucić zadanie?",
 				"discardDescription": "Niezapisane szczegóły zadania zostaną utracone.",
 				"discardButton": "Odrzuć zadanie",
+				"draftRestored": "Przywrócono niezapisany szkic.",
+				"discardDraft": "Odrzuć szkic",
 				"untitledTask": "Bez tytułu",
 				"labelColors": {
 					"stone": "Kamień",
@@ -153,7 +155,11 @@
 					"orchid": "Orchidea",
 					"sky": "Niebo"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Wybrany status jest niedostępny lub uległ zmianie. Wybierz status ponownie.",
+				"retryChangeTitle": "Rozpocząć nową próbę utworzenia podzadania?",
+				"retryChangeDescription": "Poprzednie podzadanie mogło już zostać utworzone lub nadal jest przetwarzane. Nowa próba może utworzyć duplikat. Najpierw sprawdź tablicę.",
+				"retryChangeConfirm": "Kontynuuj edycj?"
 			}
 		},
 		"plugins": {
@@ -577,6 +583,21 @@
 				"title": "Zaloguj się, aby autoryzować tego klienta",
 				"description": "Zaraz potem wrócisz tutaj, aby go sprawdzić.",
 				"submit": "Zaloguj się"
+			}
+		},
+		"oauthApp": {
+			"title": "Połącz aplikację",
+			"description": "Będzie mogła działać w Twoim imieniu w wybranej przestrzeni roboczej, z poniższymi uprawnieniami. Kontynuuj tylko, jeśli to Ty rozpocząłeś to połączenie.",
+			"workspace": "Przestrzeń robocza",
+			"chooseWorkspace": "Wybierz przestrzeń roboczą",
+			"noWorkspace": "Nie należysz jeszcze do żadnej przestrzeni roboczej.",
+			"permissions": "Uprawnienia",
+			"expiredDescription": "Wróć do aplikacji i połącz się ponownie.",
+			"scopes": {
+				"tasksRead": "Odczyt projektów, zadań i komentarzy",
+				"tasksWrite": "Tworzenie i zmiana zadań",
+				"commentsWrite": "Pisanie komentarzy",
+				"webhooksWrite": "Odbieranie zdarzeń zadań przez webhook"
 			}
 		}
 	},
@@ -1264,14 +1285,24 @@
 			"viewGithubProfile": "Wyświetl profil GitHub",
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "commented on {{forge}}"
+			"commentedOnForge": "commented on {{forge}}",
+			"deleted": "Usunięto komentarz",
+			"deleteDescription": "Ten komentarz zostanie trwale usunięty.",
+			"deleteTitle": "Usunąć komentarz?",
+			"failedToDelete": "Nie udało się usunąć komentarza"
 		},
 		"created": "utworzył(a) to zadanie",
 		"githubUser": "Użytkownik GitHub",
 		"moved": "przeniósł(ęła) zadanie z \"{{from}}\" do \"{{to}}\"",
 		"setDueDate": "ustawił(a) termin na {{date}}",
 		"unassigned": "usunął(ęła) przypisanie zadania",
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "ustawił(a) {{field}} na {{value}}",
+		"changedCustomField": "zmienił(a) {{field}} z {{from}} na {{to}}",
+		"clearedCustomField": "wyczyścił(a) {{field}}",
+		"changedHiddenCustomField": "zmienił(a) pole niestandardowe",
+		"customFieldYes": "Tak",
+		"customFieldNo": "Nie"
 	},
 	"settings": {
 		"advancedSettings": "Ustawienia zaawansowane",
@@ -4242,7 +4273,20 @@
 			"inputPlaceholder": "Tytuł podzadania...",
 			"title": "Podzadania",
 			"progress": "Ukończone podzadania: {{completed}} z {{total}}",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Odłącz podzadanie {{title}}",
+			"removeParent": "Odłącz zadanie nadrzędne {{title}}",
+			"unlink": "Odłącz",
+			"unlinkError": "Nie udało się odłączyć zadania",
+			"addExisting": "Połącz istniejące podzadanie",
+			"chooseParent": "Połącz zadanie nadrzędne",
+			"create": "Utwórz podzadanie",
+			"linkError": "Nie udało się połączyć zadania",
+			"loading": "Ładowanie zadań...",
+			"searchError": "Nie udało się załadować zadań",
+			"searchPlaceholder": "Szukaj zadań...",
+			"searchPrompt": "Wpisz tekst, aby wyszukać zadania",
+			"parentIndicator": "Podzadanie zadania {{title}}"
 		},
 		"update": {
 			"error": "Nie udało się zaktualizować zadania"
@@ -5157,7 +5201,13 @@
 				"renamed": "zmienił(a) nazwę na „{{title}}”",
 				"titleChanged": "zmienił(a) tytuł",
 				"descriptionChanged": "zaktualizował(a) opis",
-				"taskUpdated": "zaktualizował(a) zadanie"
+				"taskUpdated": "zaktualizował(a) zadanie",
+				"customFieldSet": "ustawił(a) {{field}} na {{value}}",
+				"customFieldChanged": "zmienił(a) {{field}} z {{from}} na {{to}}",
+				"customFieldCleared": "wyczyścił(a) {{field}}",
+				"customFieldHidden": "zmienił(a) pole niestandardowe",
+				"customFieldYes": "Tak",
+				"customFieldNo": "Nie"
 			},
 			"taskCreated": "Przypisano Ci nowe zadanie",
 			"assignedByActor": "{{actor}} przypisał(a) Ci zadanie",

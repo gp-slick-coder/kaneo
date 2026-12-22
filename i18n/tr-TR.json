@@ -137,6 +137,8 @@
 				"discardTitle": "Kaydedilmemiş talep taslağı silinsin mi?",
 				"discardDescription": "Kaydedilmemiş talep ayrıntıları kaybolacak.",
 				"discardButton": "Talep taslağını sil",
+				"draftRestored": "Kaydedilmemiş taslağınız geri yüklendi.",
+				"discardDraft": "Taslağı sil",
 				"untitledTask": "Başlıksız talep",
 				"labelColors": {
 					"stone": "Taş",
@@ -153,7 +155,11 @@
 					"orchid": "Orkide",
 					"sky": "Gökyüzü"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Seçtiğiniz durum kullanılamıyor veya değişti. Yeniden bir durum seçin.",
+				"retryChangeTitle": "Alt görev için yeni bir deneme başlatılsın mı?",
+				"retryChangeDescription": "Önceki alt görev oluşturulmuş veya hâlâ işleniyor olabilir. Yeni bir deneme yinelenen bir görev oluşturabilir. Önce panoyu kontrol edin.",
+				"retryChangeConfirm": "D?zenlemeye devam et"
 			}
 		},
 		"plugins": {
@@ -567,6 +573,21 @@
 				"title": "Bu istemciyi yetkilendirmek için giriş yapın",
 				"description": "İncelemek için hemen buraya geri döneceksiniz.",
 				"submit": "Giriş yap"
+			}
+		},
+		"oauthApp": {
+			"title": "Bir uygulama bağla",
+			"description": "Seçtiğin çalışma alanında, aşağıdaki izinlerle senin adına işlem yapabilir. Yalnızca bu bağlantıyı sen başlattıysan devam et.",
+			"workspace": "Çalışma alanı",
+			"chooseWorkspace": "Bir çalışma alanı seç",
+			"noWorkspace": "Henüz hiçbir çalışma alanının üyesi değilsin.",
+			"permissions": "İzinler",
+			"expiredDescription": "Uygulamaya geri dön ve yeniden bağlan.",
+			"scopes": {
+				"tasksRead": "Projeleri, görevleri ve yorumları okuma",
+				"tasksWrite": "Görev oluşturma ve değiştirme",
+				"commentsWrite": "Yorum yazma",
+				"webhooksWrite": "Görev olaylarını webhook ile alma"
 			}
 		}
 	},
@@ -3327,9 +3348,19 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "{{forge}}'da yorum yaptı"
+			"commentedOnForge": "{{forge}}'da yorum yaptı",
+			"deleted": "Yorum silindi",
+			"deleteDescription": "Bu yorum kalıcı olarak silinecek.",
+			"deleteTitle": "Yorum silinsin mi?",
+			"failedToDelete": "Yorum silinemedi"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "{{field}} alanını {{value}} olarak ayarladı",
+		"changedCustomField": "{{field}} alanını {{from}} değerinden {{to}} değerine değiştirdi",
+		"clearedCustomField": "{{field}} alanını temizledi",
+		"changedHiddenCustomField": "özel bir alanı değiştirdi",
+		"customFieldYes": "Evet",
+		"customFieldNo": "Hayır"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3536,7 +3567,20 @@
 			"deleteAction": "Talebi Sil",
 			"completeAria": "Alt talebi tamamlandı olarak işaretle",
 			"progress": "{{total}} alt görevin {{completed}} tanesi tamamlandı",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "{{title}} alt görevinin bağlantısını kaldır",
+			"removeParent": "{{title}} üst görevinin bağlantısını kaldır",
+			"unlink": "Bağlantıyı kaldır",
+			"unlinkError": "Görev bağlantısı kaldırılamadı",
+			"addExisting": "Mevcut alt görevi bağla",
+			"chooseParent": "Üst görevi bağla",
+			"create": "Alt görev oluştur",
+			"linkError": "Görev bağlanamadı",
+			"loading": "Görevler yükleniyor...",
+			"searchError": "Görevler yüklenemedi",
+			"searchPlaceholder": "Görevlerde ara...",
+			"searchPrompt": "Görev aramak için yazın",
+			"parentIndicator": "{{title}} görevinin alt görevi"
 		},
 		"properties": {
 			"title": "Özellikler",
@@ -4907,6 +4951,12 @@
 				"selfAssigned": "bunu kendisine atadı",
 				"statusChanged": "bunu {{from}} durumundan {{to}} durumuna taşıdı",
 				"taskUpdated": "talebi güncelledi",
+				"customFieldSet": "{{field}} alanını {{value}} olarak ayarladı",
+				"customFieldChanged": "{{field}} alanını {{from}} değerinden {{to}} değerine değiştirdi",
+				"customFieldCleared": "{{field}} alanını temizledi",
+				"customFieldHidden": "özel bir alanı değiştirdi",
+				"customFieldYes": "Evet",
+				"customFieldNo": "Hayır",
 				"titleChanged": "başlığı değiştirdi",
 				"unassigned": "atanan kişiyi kaldırdı"
 			},

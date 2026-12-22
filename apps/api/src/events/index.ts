@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { EventEmitter } from "node:events";
+import type { PublishedEventData } from "./event-map";
 import { drainEventWork, trackEventWork } from "./pending";
 
 const EVENTS = new EventEmitter();
@@ -19,9 +20,9 @@ export async function shutdownEventBus(): Promise<void> {
   EVENTS.removeAllListeners();
 }
 
-export async function publishEvent(
-  eventType: string,
-  data: unknown,
+export async function publishEvent<K extends string>(
+  eventType: K,
+  data: PublishedEventData<K>,
   options?: EventOptions,
 ): Promise<void> {
   let enhancedData = null;

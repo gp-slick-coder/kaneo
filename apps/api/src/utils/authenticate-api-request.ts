@@ -2,6 +2,8 @@ import * as Sentry from "@sentry/node";
 import { APIError } from "better-auth/api";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { authenticateAppToken } from "../app-integration/oauth/authenticate-app-token";
+import { isAppAccessToken } from "../app-integration/oauth/tokens";
 import { apiKeyRejection } from "./api-key-rejection";
 import { getUserSession } from "./get-user-session";
 import { type ApiKeyRateLimit, rateLimitHeaders } from "./rate-limit-headers";
@@ -100,6 +102,11 @@ export async function authenticateApiRequest(c: Context): Promise<void> {
       throw apiKeyRejection(apiKeyResult);
     }
     setApiKeyContext(c, apiKeyResult);
+    return;
+  }
+
+  if (token && isAppAccessToken(token)) {
+    await authenticateAppToken(c, token);
     return;
   }
 

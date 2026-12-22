@@ -32,6 +32,15 @@ This is a fork of [usekaneo/kaneo](https://github.com/usekaneo/kaneo). The upstr
 - Upstream `main` is merged into `dev` daily by `.github/workflows/upstream-sync.yml`.
 - This file, `README.md`, `CHANGELOG.md`, `AI_POLICY.md` and the PR template keep the fork's version on upstream merges (`.gitattributes`). For a manual merge, run `git config merge.ours.driver true` once.
 
+## Changing upstream files
+
+Files that also exist upstream (`git cat-file -e upstream/main:<file>`) are merged daily, so keep `git diff upstream/main -- <file>` as small as possible:
+
+- Do not split, move, rename or reformat upstream code, even when the file is large. Git can only merge upstream changes into code that stays where upstream has it.
+- Put fork code in fork-only files and hook it in with as few lines as possible.
+
+Example: live board updates stay in upstream's layout in `apps/api/src/ws/index.ts`. The fork only adds the `customFieldsChanged` lines and the `task.custom_field_changed` event there. When resolving a conflict in that file, keep those lines; `tests/api/ws/broadcast.test.ts` fails if the custom field event stops reaching boards.
+
 ## Releases
 
 1. Look up the number of the last [Fork image run](https://github.com/gp-slick-coder/kaneo/actions/workflows/fork-image.yml). The next build is that number plus one.

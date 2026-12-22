@@ -137,6 +137,8 @@
 				"discardTitle": "कार्य छोड़ें?",
 				"discardDescription": "आपके सहेजे नहीं गए कार्य विवरण खो जाएँगे।",
 				"discardButton": "कार्य छोड़ें",
+				"draftRestored": "आपका बिना सहेजा ड्राफ़्ट वापस लाया गया।",
+				"discardDraft": "ड्राफ़्ट छोड़ें",
 				"untitledTask": "बिना शीर्षक कार्य",
 				"labelColors": {
 					"stone": "पत्थर",
@@ -153,7 +155,11 @@
 					"orchid": "ऑर्किड",
 					"sky": "आकाश"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "चुनी गई स्थिति उपलब्ध नहीं है या बदल गई है। फिर से कोई स्थिति चुनें।",
+				"retryChangeTitle": "उपकार्य के लिए नया प्रयास शुरू करें?",
+				"retryChangeDescription": "पिछला उपकार्य बन चुका हो सकता है या अभी संसाधित हो रहा हो सकता है। नया प्रयास डुप्लिकेट बना सकता है। पहले बोर्ड जाँचें।",
+				"retryChangeConfirm": "?????? ???? ????"
 			}
 		},
 		"plugins": {
@@ -567,6 +573,21 @@
 				"title": "इस क्लाइंट को अधिकृत करने के लिए साइन इन करें",
 				"description": "इसकी समीक्षा करने के लिए आप तुरंत यहीं वापस आएँगे।",
 				"submit": "साइन इन करें"
+			}
+		},
+		"oauthApp": {
+			"title": "ऐप कनेक्ट करें",
+			"description": "यह आपके चुने हुए वर्कस्पेस में नीचे दी गई अनुमतियों के साथ आपकी ओर से काम कर सकता है। केवल तभी जारी रखें जब यह कनेक्शन आपने शुरू किया हो।",
+			"workspace": "वर्कस्पेस",
+			"chooseWorkspace": "वर्कस्पेस चुनें",
+			"noWorkspace": "आप अभी किसी वर्कस्पेस के सदस्य नहीं हैं।",
+			"permissions": "अनुमतियाँ",
+			"expiredDescription": "ऐप पर वापस जाएँ और फिर से कनेक्ट करें।",
+			"scopes": {
+				"tasksRead": "प्रोजेक्ट, कार्य और टिप्पणियाँ पढ़ना",
+				"tasksWrite": "कार्य बनाना और बदलना",
+				"commentsWrite": "टिप्पणियाँ लिखना",
+				"webhooksWrite": "वेबहुक से कार्य इवेंट प्राप्त करना"
 			}
 		}
 	},
@@ -3327,9 +3348,19 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "{{forge}} पर टिप्पणी की"
+			"commentedOnForge": "{{forge}} पर टिप्पणी की",
+			"deleted": "टिप्पणी हटा दी गई",
+			"deleteDescription": "यह टिप्पणी हमेशा के लिए हटा दी जाएगी।",
+			"deleteTitle": "टिप्पणी हटाएँ?",
+			"failedToDelete": "टिप्पणी हटाने में विफल"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "{{field}} को {{value}} पर सेट किया",
+		"changedCustomField": "{{field}} को {{from}} से {{to}} में बदला",
+		"clearedCustomField": "{{field}} साफ़ किया",
+		"changedHiddenCustomField": "एक कस्टम फ़ील्ड बदला",
+		"customFieldYes": "हाँ",
+		"customFieldNo": "नहीं"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3536,7 +3567,20 @@
 			"deleteAction": "कार्य हटाएँ",
 			"completeAria": "उप-कार्य को पूर्ण चिह्नित करें",
 			"progress": "{{total}} में से {{completed}} उपकार्य पूरे हुए",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "उपकार्य {{title}} का संबंध हटाएँ",
+			"removeParent": "मुख्य कार्य {{title}} का संबंध हटाएँ",
+			"unlink": "संबंध हटाएँ",
+			"unlinkError": "कार्य का संबंध हटाना विफल रहा",
+			"addExisting": "मौजूदा उपकार्य जोड़ें",
+			"chooseParent": "मुख्य कार्य जोड़ें",
+			"create": "उपकार्य बनाएँ",
+			"linkError": "कार्य जोड़ना विफल रहा",
+			"loading": "कार्य लोड हो रहे हैं...",
+			"searchError": "कार्य लोड नहीं हो सके",
+			"searchPlaceholder": "कार्य खोजें...",
+			"searchPrompt": "कार्य खोजने के लिए लिखें",
+			"parentIndicator": "{{title}} का उपकार्य"
 		},
 		"properties": {
 			"title": "गुण",
@@ -4989,7 +5033,13 @@
 				"renamed": "ने इसका नाम बदलकर “{{title}}” किया",
 				"titleChanged": "ने शीर्षक बदला",
 				"descriptionChanged": "ने विवरण अपडेट किया",
-				"taskUpdated": "ने कार्य अपडेट किया"
+				"taskUpdated": "ने कार्य अपडेट किया",
+				"customFieldSet": "{{field}} को {{value}} पर सेट किया",
+				"customFieldChanged": "{{field}} को {{from}} से {{to}} में बदला",
+				"customFieldCleared": "{{field}} साफ़ किया",
+				"customFieldHidden": "एक कस्टम फ़ील्ड बदला",
+				"customFieldYes": "हाँ",
+				"customFieldNo": "नहीं"
 			},
 			"taskCreated": "आपको एक नया कार्य असाइन हुआ",
 			"assignedByActor": "{{actor}} ने आपको एक कार्य असाइन किया",

@@ -137,6 +137,8 @@
 				"discardTitle": "Hủy công việc?",
 				"discardDescription": "Các chi tiết công việc chưa lưu sẽ bị mất.",
 				"discardButton": "Hủy công việc",
+				"draftRestored": "Đã khôi phục bản nháp chưa lưu của bạn.",
+				"discardDraft": "Hủy bản nháp",
 				"untitledTask": "Công việc chưa đặt tên",
 				"labelColors": {
 					"stone": "Đá",
@@ -153,7 +155,11 @@
 					"orchid": "Tím phong lan",
 					"sky": "Xanh da trời"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Trạng thái đã chọn không khả dụng hoặc đã thay đổi. Hãy chọn lại trạng thái.",
+				"retryChangeTitle": "Bắt đầu lần thử mới cho tác vụ phụ?",
+				"retryChangeDescription": "Tác vụ phụ trước đó có thể đã được tạo hoặc vẫn đang được xử lý. Lần thử mới có thể tạo bản trùng lặp. Hãy kiểm tra bảng trước.",
+				"retryChangeConfirm": "Ti?p t?c ch?nh s?a"
 			}
 		},
 		"plugins": {
@@ -562,6 +568,21 @@
 				"title": "Đăng nhập để cấp quyền cho ứng dụng này",
 				"description": "Bạn sẽ quay lại đây ngay để xem xét.",
 				"submit": "Đăng nhập"
+			}
+		},
+		"oauthApp": {
+			"title": "Kết nối ứng dụng",
+			"description": "Ứng dụng có thể thay bạn thao tác trong không gian làm việc bạn chọn, với các quyền bên dưới. Chỉ tiếp tục nếu chính bạn đã bắt đầu kết nối này.",
+			"workspace": "Không gian làm việc",
+			"chooseWorkspace": "Chọn không gian làm việc",
+			"noWorkspace": "Bạn chưa là thành viên của không gian làm việc nào.",
+			"permissions": "Quyền",
+			"expiredDescription": "Quay lại ứng dụng và kết nối lại.",
+			"scopes": {
+				"tasksRead": "Đọc dự án, công việc và bình luận",
+				"tasksWrite": "Tạo và thay đổi công việc",
+				"commentsWrite": "Viết bình luận",
+				"webhooksWrite": "Nhận sự kiện công việc qua webhook"
 			}
 		}
 	},
@@ -3273,9 +3294,19 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "đã bình luận trên {{forge}}"
+			"commentedOnForge": "đã bình luận trên {{forge}}",
+			"deleted": "Đã xóa bình luận",
+			"deleteDescription": "Bình luận này sẽ bị xóa vĩnh viễn.",
+			"deleteTitle": "Xóa bình luận?",
+			"failedToDelete": "Không thể xóa bình luận"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "đã đặt {{field}} thành {{value}}",
+		"changedCustomField": "đã đổi {{field}} từ {{from}} thành {{to}}",
+		"clearedCustomField": "đã xóa {{field}}",
+		"changedHiddenCustomField": "đã thay đổi một trường tùy chỉnh",
+		"customFieldYes": "Có",
+		"customFieldNo": "Không"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3481,7 +3512,20 @@
 			"deleteAction": "Xóa công việc",
 			"completeAria": "Đánh dấu hoàn thành công việc con",
 			"progress": "Đã hoàn thành {{completed}} trên {{total}} công việc con",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Hủy liên kết tác vụ phụ {{title}}",
+			"removeParent": "Hủy liên kết tác vụ chính {{title}}",
+			"unlink": "Hủy liên kết",
+			"unlinkError": "Không thể hủy liên kết tác vụ",
+			"addExisting": "Liên kết tác vụ phụ hiện có",
+			"chooseParent": "Liên kết tác vụ chính",
+			"create": "Tạo tác vụ phụ",
+			"linkError": "Không thể liên kết tác vụ",
+			"loading": "Đang tải tác vụ...",
+			"searchError": "Không thể tải tác vụ",
+			"searchPlaceholder": "Tìm tác vụ...",
+			"searchPrompt": "Nhập để tìm tác vụ",
+			"parentIndicator": "Tác vụ phụ của {{title}}"
 		},
 		"properties": {
 			"title": "Thuộc tính",
@@ -4905,7 +4949,13 @@
 				"renamed": "đã đổi tên thành “{{title}}”",
 				"titleChanged": "đã đổi tiêu đề",
 				"descriptionChanged": "đã cập nhật mô tả",
-				"taskUpdated": "đã cập nhật công việc"
+				"taskUpdated": "đã cập nhật công việc",
+				"customFieldSet": "đã đặt {{field}} thành {{value}}",
+				"customFieldChanged": "đã đổi {{field}} từ {{from}} thành {{to}}",
+				"customFieldCleared": "đã xóa {{field}}",
+				"customFieldHidden": "đã thay đổi một trường tùy chỉnh",
+				"customFieldYes": "Có",
+				"customFieldNo": "Không"
 			},
 			"taskCreated": "Bạn được giao một công việc mới",
 			"assignedByActor": "{{actor}} đã giao cho bạn một công việc",

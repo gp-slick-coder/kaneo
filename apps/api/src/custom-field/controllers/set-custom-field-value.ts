@@ -17,6 +17,7 @@ import {
   readOptions,
 } from "../choice-options";
 import { touchedNow } from "../../task/touch-when-changed";
+import { recordCustomFieldChange } from "../custom-field-change-activity";
 
 function isMultiselectEmpty(value: string): boolean {
   if (!value || value.trim().length === 0) return true;
@@ -181,6 +182,14 @@ async function setCustomFieldValue(
         .update(taskTable)
         .set(touchedNow)
         .where(eq(taskTable.id, taskId));
+
+    await recordCustomFieldChange(tx, {
+      taskId,
+      userId,
+      field,
+      oldValue: current?.value,
+      newValue: normalizedValue,
+    });
 
     return { result, changed, oldValue: current?.value || null };
   });
