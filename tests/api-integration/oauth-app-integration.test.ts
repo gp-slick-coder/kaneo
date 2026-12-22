@@ -22,6 +22,7 @@ import { subscribeAppWebhookEvents } from "../../apps/api/src/app-integration/we
 import db, { schema } from "../../apps/api/src/database";
 import { drainEventWork } from "../../apps/api/src/events/pending";
 import { createApp } from "../../apps/api/src/index";
+import { handleMemberRemoved } from "../../apps/api/src/workspace-members/handle-member-removed";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
@@ -524,6 +525,83 @@ describe("API integration: OAuth apps", () => {
     });
     expect(revoke.status).toBe(200);
     expect(await db.select().from(appWebhookSubscriptionTable)).toHaveLength(0);
+    const after = await app.request("/api/oauth/connection", {
+      headers: bearer(tokens.access_token),
+    });
+    expect(after.status).toBe(401);
+  });
+
+  it("refuses task routes outside the app allowlist even with every scope", async () => {
+    const { user, workspace } = await createWorkspaceMember({
+      role: "owner",
+    });
+    const { project } = await createProjectFixture({
+      workspaceId: workspace.id,
+    });
+    const [task] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId: project.id,
+        status: "to-do",
+        priority: "low",
+        position: 1,
+        number: 1,
+        title: "Keep me",
+        userId: user.id,
+      })
+      .returning();
+    const { tokens } = await connect(user as User, workspace.id);
+    const headers = bearer(tokens.access_token);
+
+    const remove = await app.request(`/api/task/${task.id}`, {
+      method: "DELETE",
+      headers,
+    });
+    expect(remove.status).toBe(403);
+    expect(await remove.json()).toMatchObject({ code: "APP_ROUTE" });
+
+    // Would match the allowed POST /task/{projectId} by shape alone.
+    const reorder = await app.request("/api/task/reorder", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    expect(reorder.status).toBe(403);
+    expect(await reorder.json()).toMatchObject({ code: "APP_ROUTE" });
+
+    const status = await app.request(`/api/task/status/${task.id}`, {
+      method: "PUT",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "done" }),
+    });
+    expect(status.status).toBe(200);
+  });
+
+  it("ends the connection when the member leaves the workspace", async () => {
+    const { user, workspace } = await createWorkspaceMember();
+    const { tokens } = await connect(user as User, workspace.id);
+
+    await db
+      .delete(schema.workspaceUserTable)
+      .where(eq(schema.workspaceUserTable.userId, user.id));
+    await handleMemberRemoved({
+      workspaceId: workspace.id,
+      userId: user.id,
+      userRole: null,
+    });
+    expect(
+      await db
+        .select()
+        .from(oauthAppGrantTable)
+        .where(eq(oauthAppGrantTable.userId, user.id)),
+    ).toHaveLength(0);
+
+    await db.insert(schema.workspaceUserTable).values({
+      workspaceId: workspace.id,
+      userId: user.id,
+      role: "member",
+      joinedAt: new Date(),
+    });
     const after = await app.request("/api/oauth/connection", {
       headers: bearer(tokens.access_token),
     });
