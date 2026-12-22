@@ -184,6 +184,14 @@ After downtime, list the open tasks assigned to the connected user that changed 
 GET /api/task/assigned?workspaceId=…&updatedSince=2026-12-21T09:00:00Z
 ```
 
+Load a task together with its comments and activity feed in one request:
+
+```
+GET /api/task/{id}?include=comments,activity
+```
+
+The response adds `comments` (oldest first) and `activities` (newest first, including comments) to the task.
+
 ## Disconnect
 
 Revoke the access or the refresh token:
@@ -198,5 +206,6 @@ Either one ends the whole connection: all its tokens stop working and its webhoo
 ## Limits
 
 - Comments are at most 10,000 characters.
+- Each connection may make 100 API requests per minute. Every response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (Unix seconds); over the limit Kaneo answers 429 with `Retry-After`.
 - Access tokens last one hour; refresh tokens expire after 180 days without use.
 - Up to 10 webhook subscriptions per connection; the delivery log keeps the newest 100 per subscription.

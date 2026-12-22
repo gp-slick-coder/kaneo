@@ -1780,6 +1780,138 @@
           }
         ]
       },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/CommentAuthor"
+          }
+        },
+        "required": [
+          "id",
+          "taskId",
+          "userId",
+          "content",
+          "createdAt",
+          "updatedAt",
+          "user"
+        ]
+      },
+      "CommentAuthor": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "image"
+        ]
+      },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed, custom_field_changed."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventData": {
+            "description": "Type-specific payload, e.g. { oldStatus, newStatus } for status_changed or { fieldId, projectId, fieldName, fieldType, oldValue, newValue } for custom_field_changed (projectId is the field's project when the change was made; fieldName, oldValue and newValue are null when the viewer can't access that project). Null for plain comments."
+          },
+          "externalUserName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "External author of an imported or synced comment. For a status change, the display name includes the provider and the person who moved the task."
+          },
+          "externalUserAvatar": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "externalSource": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Source of the activity, such as planka, trello, jira, plane, linear, kaneo, github, gitea, or gitlab."
+          },
+          "externalUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "taskId",
+          "type",
+          "createdAt",
+          "updatedAt",
+          "userId",
+          "content",
+          "externalUserName",
+          "externalUserAvatar",
+          "externalSource",
+          "externalUrl"
+        ]
+      },
       "MoveTaskResult": {
         "type": "object",
         "properties": {
@@ -2095,138 +2227,6 @@
           "taskNumber",
           "projectId",
           "projectSlug"
-        ]
-      },
-      "Activity": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "taskId": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string",
-            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed, custom_field_changed."
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "userId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "content": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "eventData": {
-            "description": "Type-specific payload, e.g. { oldStatus, newStatus } for status_changed or { fieldId, projectId, fieldName, fieldType, oldValue, newValue } for custom_field_changed (projectId is the field's project when the change was made; fieldName, oldValue and newValue are null when the viewer can't access that project). Null for plain comments."
-          },
-          "externalUserName": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "External author of an imported or synced comment. For a status change, the display name includes the provider and the person who moved the task."
-          },
-          "externalUserAvatar": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "externalSource": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Source of the activity, such as planka, trello, jira, plane, linear, kaneo, github, gitea, or gitlab."
-          },
-          "externalUrl": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "taskId",
-          "type",
-          "createdAt",
-          "updatedAt",
-          "userId",
-          "content",
-          "externalUserName",
-          "externalUserAvatar",
-          "externalSource",
-          "externalUrl"
-        ]
-      },
-      "Comment": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "taskId": {
-            "type": "string"
-          },
-          "userId": {
-            "type": "string"
-          },
-          "content": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "user": {
-            "$ref": "#/components/schemas/CommentAuthor"
-          }
-        },
-        "required": [
-          "id",
-          "taskId",
-          "userId",
-          "content",
-          "createdAt",
-          "updatedAt",
-          "user"
-        ]
-      },
-      "CommentAuthor": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "image": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "name",
-          "image"
         ]
       },
       "TimeEntryWithUser": {
@@ -15041,7 +15041,7 @@
           "Tasks"
         ],
         "summary": "Get task",
-        "description": "Get a single task by ID, with its assignee name. The board view omits descriptions above 64 KiB and includes task and same-project parent subtask progress.",
+        "description": "Get a single task by ID, with its assignee name. The board view omits descriptions above 64 KiB and includes task and same-project parent subtask progress. Set include=comments,activity to return the task's comments and activity feed in the same response.",
         "parameters": [
           {
             "schema": {
@@ -15062,6 +15062,17 @@
             "required": false,
             "name": "view",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated extras to return with the task: comments (oldest first), activity (newest first, including comments). Saves separate requests to the comment and activity endpoints.",
+              "example": "comments,activity"
+            },
+            "required": false,
+            "description": "Comma-separated extras to return with the task: comments (oldest first), activity (newest first, including comments). Saves separate requests to the comment and activity endpoints.",
+            "name": "include",
+            "in": "query"
           }
         ],
         "responses": {
@@ -15070,7 +15081,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TaskWithAssignee"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TaskWithAssignee"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "comments": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Comment"
+                          },
+                          "description": "The task's comments, when include contains comments."
+                        },
+                        "activities": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Activity"
+                          },
+                          "description": "The task's activity feed, when include contains activity."
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
