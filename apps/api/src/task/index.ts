@@ -46,6 +46,11 @@ import getAssignedTasks from "./controllers/get-assigned-tasks";
 import getTaskByTicketId from "./controllers/get-task-by-ticket-id";
 import getTask from "./controllers/get-task";
 import getTasks from "./controllers/get-tasks";
+import {
+  loadTaskIncludes,
+  taskIncludeQuery,
+  taskIncludesSchema,
+} from "./task-includes";
 import importTasks from "./controllers/import-tasks";
 import moveTask from "./controllers/move-task";
 import { patchTask } from "./controllers/patch-task";
@@ -371,17 +376,23 @@ const getTaskRoute = createRoute({
   tags: ["Tasks"],
   summary: "Get task",
   description:
-    "Get a single task by ID, with its assignee name. The board view omits descriptions above 64 KiB and includes task and same-project parent subtask progress.",
+    "Get a single task by ID, with its assignee name. The board view omits descriptions above 64 KiB and includes task and same-project parent subtask progress. Set include=comments,activity to return the task's comments and activity feed in the same response.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["read"] }),
   ] as const,
   request: {
     params: taskParam,
-    query: z.object({ view: z.enum(["detail", "board"]).optional() }),
+    query: z.object({
+      view: z.enum(["detail", "board"]).optional(),
+      include: taskIncludeQuery,
+    }),
   },
   responses: {
-    200: jsonResponse("Task details", taskWithAssigneeSchema),
+    200: jsonResponse(
+      "Task details",
+      taskWithAssigneeSchema.extend(taskIncludesSchema.shape),
+    ),
     403: errorResponse("No access to the project, or missing read permission"),
     404: errorResponse("Task not found"),
   },
@@ -1079,13 +1090,14 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(getTaskRoute, async (c) => {
     const { id } = c.req.valid("param");
 
-    const task = await getTask(
-      id,
-      c.req.valid("query").view === "board",
-      c.get("userId"),
-    );
+    const { view, include } = c.req.valid("query");
+    const task = await getTask(id, view === "board", c.get("userId"));
+    if (!include?.length) return c.json(task, 200);
 
-    return c.json(task, 200);
+    return c.json(
+      { ...task, ...(await loadTaskIncludes(id, c.get("userId"), include)) },
+      200,
+    );
   })
   .openapi(moveTaskRoute, async (c) => {
     const { id } = c.req.valid("param");
