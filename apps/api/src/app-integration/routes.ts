@@ -7,6 +7,7 @@ import {
   responseTimestamp,
   z,
 } from "../openapi";
+import appConnectionRoutes from "./connections/routes";
 import { getConnectionInfo } from "./oauth/connection-info";
 import { appConnectionSchema } from "./oauth/schemas";
 import { requireAppGrant } from "./require-app-grant";
@@ -179,6 +180,7 @@ const appIntegrationRoutes = apiRouter()
       ),
       200,
     ),
-  );
+  )
+  .route("/", appConnectionRoutes);
 
 export default appIntegrationRoutes;

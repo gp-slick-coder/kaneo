@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { User } from "better-auth/types";
@@ -24,6 +24,15 @@ import { drainEventWork } from "../../apps/api/src/events/pending";
 import { createApp } from "../../apps/api/src/index";
 import { handleMemberRemoved } from "../../apps/api/src/workspace-members/handle-member-removed";
 import { mockAuthenticatedSession } from "./helpers/auth";
+import {
+  basic,
+  bearer,
+  connectApp,
+  form,
+  origin,
+  redirectUri,
+  registerClient,
+} from "./helpers/oauth-app/connect-app";
 import { resetTestDatabase } from "./helpers/database";
 import {
   createProjectFixture,
@@ -32,8 +41,8 @@ import {
 import { addWorkspaceMember } from "./helpers/project-access/add-workspace-member";
 
 const { app } = createApp();
-const redirectUri = "https://app.example.com/kaneo/callback";
-const origin = "http://localhost:5173";
+const connect = (user: User, workspaceId: string, scope?: string) =>
+  connectApp(app, user, workspaceId, scope);
 
 type Received = {
   headers: Record<string, string | string[] | undefined>;
@@ -71,101 +80,6 @@ beforeEach(async () => {
   await resetTestDatabase();
   received.length = 0;
 });
-
-function form(params: Record<string, string>) {
-  return new URLSearchParams(params).toString();
-}
-
-function basic(clientId: string, secret: string) {
-  return `Basic ${Buffer.from(`${encodeURIComponent(clientId)}:${encodeURIComponent(secret)}`).toString("base64")}`;
-}
-
-async function registerClient() {
-  const response = await app.request("/api/oauth/register", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      client_name: "Light Factory",
-      redirect_uris: [redirectUri],
-    }),
-  });
-  expect(response.status).toBe(201);
-  return (await response.json()) as {
-    client_id: string;
-    client_secret: string;
-    token_endpoint_auth_method: string;
-  };
-}
-
-async function connect(user: User, workspaceId: string, scope?: string) {
-  const client = await registerClient();
-  const verifier = randomBytes(32).toString("base64url");
-  const challenge = createHash("sha256").update(verifier).digest("base64url");
-  const query = new URLSearchParams({
-    response_type: "code",
-    client_id: client.client_id,
-    redirect_uri: redirectUri,
-    code_challenge: challenge,
-    code_challenge_method: "S256",
-    state: "xyz",
-    ...(scope ? { scope } : {}),
-  });
-  const authorize = await app.request(`/api/oauth/authorize?${query}`);
-  expect(authorize.status).toBe(302);
-  const consent = new URL(authorize.headers.get("location") ?? "");
-  expect(consent.pathname).toBe("/oauth/authorize");
-  const requestId = consent.searchParams.get("request_id") ?? "";
-
-  const details = await app.request(
-    `/api/oauth/authorize/request/${requestId}`,
-  );
-  expect(await details.json()).toMatchObject({
-    client_name: "Light Factory",
-    redirect_uri: redirectUri,
-  });
-
-  mockAuthenticatedSession(user);
-  const decision = await app.request(
-    `/api/oauth/authorize/request/${requestId}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Origin: origin },
-      body: JSON.stringify({ approved: true, workspaceId }),
-    },
-  );
-  expect(decision.status).toBe(200);
-  const back = new URL(
-    ((await decision.json()) as { redirect: string }).redirect,
-  );
-  expect(back.searchParams.get("state")).toBe("xyz");
-  const code = back.searchParams.get("code") ?? "";
-
-  const token = await app.request("/api/oauth/token", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Authorization: basic(client.client_id, client.client_secret),
-    },
-    body: form({
-      grant_type: "authorization_code",
-      code,
-      redirect_uri: redirectUri,
-      code_verifier: verifier,
-    }),
-  });
-  expect(token.status).toBe(200);
-  const tokens = (await token.json()) as {
-    access_token: string;
-    refresh_token: string;
-    expires_in: number;
-    scope: string;
-    workspace: { id: string; name: string };
-    user: { id: string };
-  };
-  return { client, tokens };
-}
-
-const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 
 describe("API integration: OAuth apps", () => {
   it("connects through consent and returns the user and workspace", async () => {
@@ -611,7 +525,7 @@ describe("API integration: OAuth apps", () => {
   it("does not let a member connect an app to a workspace they are not in", async () => {
     const { user } = await createWorkspaceMember();
     const other = await createWorkspaceMember();
-    const client = await registerClient();
+    const client = await registerClient(app);
     const query = new URLSearchParams({
       response_type: "code",
       client_id: client.client_id,
