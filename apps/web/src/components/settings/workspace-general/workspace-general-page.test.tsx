@@ -37,6 +37,10 @@ vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
+vi.mock(
+  "@/components/settings/app-connections/workspace-app-connections-section",
+  () => ({ WorkspaceAppConnectionsSection: () => null }),
+);
 vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
   default: () => ({ user: { id: "u1" } }),
 }));
@@ -51,6 +55,7 @@ vi.mock("@/hooks/queries/workspace/use-get-full-workspace", () => ({
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canManageWorkspace: () => true,
+    canManageSettings: () => true,
     canDeleteWorkspace: () => m.canDelete,
     isOwner: m.isOwner,
   }),

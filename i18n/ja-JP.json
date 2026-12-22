@@ -850,6 +850,24 @@
 				"neverExpires": "無期限"
 			}
 		},
+		"appConnections": {
+			"title": "接続済みアプリ",
+			"mineDescription": "ワークスペースであなたとして操作することを許可したアプリです。接続を解除するとすぐに停止し、再接続にはあなたの承認が必要です。",
+			"workspaceDescription": "メンバーがこのワークスペースに接続したアプリです。各アプリは承認したメンバーとして操作します。",
+			"emptyTitle": "接続済みのアプリはありません",
+			"emptyDescription": "ワークスペースに接続したアプリがここに表示されます。",
+			"workspaceEmptyTitle": "このワークスペースに接続されたアプリはありません",
+			"connected": "{{date}} に接続",
+			"actsAs": "{{name}} として操作",
+			"disconnect": "接続を解除",
+			"disconnecting": "解除中…",
+			"disconnectApp": "{{name}} の接続を解除",
+			"confirmTitle": "{{name}} の接続を解除しますか？",
+			"confirmDescription": "{{name}} はすぐに動作しなくなり、作成した Webhook は削除されます。再び使うには、もう一度接続する必要があります。",
+			"toastDisconnected": "{{name}} の接続を解除しました",
+			"toastDisconnectError": "アプリの接続を解除できませんでした。もう一度お試しください。",
+			"loadError": "接続済みアプリを読み込めませんでした。もう一度お試しください。"
+		},
 		"workspaceGeneral": {
 			"pageTitle": "一般設定",
 			"title": "一般",

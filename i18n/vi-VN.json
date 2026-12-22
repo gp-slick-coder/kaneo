@@ -850,6 +850,24 @@
 				"neverExpires": "Không bao giờ hết hạn"
 			}
 		},
+		"appConnections": {
+			"title": "Ứng dụng đã kết nối",
+			"mineDescription": "Các ứng dụng bạn cho phép thay mặt bạn trong một không gian làm việc. Ngắt kết nối sẽ dừng ứng dụng ngay; để kết nối lại cần có sự chấp thuận của bạn.",
+			"workspaceDescription": "Các ứng dụng mà thành viên đã kết nối với không gian làm việc này. Mỗi ứng dụng hoạt động với tư cách thành viên đã chấp thuận nó.",
+			"emptyTitle": "Không có ứng dụng đã kết nối",
+			"emptyDescription": "Các ứng dụng bạn kết nối với một không gian làm việc sẽ hiển thị ở đây.",
+			"workspaceEmptyTitle": "Không có ứng dụng nào kết nối với không gian làm việc này",
+			"connected": "Đã kết nối ngày {{date}}",
+			"actsAs": "Hoạt động với tư cách {{name}}",
+			"disconnect": "Ngắt kết nối",
+			"disconnecting": "Đang ngắt kết nối…",
+			"disconnectApp": "Ngắt kết nối {{name}}",
+			"confirmTitle": "Ngắt kết nối {{name}}?",
+			"confirmDescription": "{{name}} ngừng hoạt động ngay lập tức và các webhook nó đã tạo sẽ bị xóa. Để dùng lại, cần kết nối lại.",
+			"toastDisconnected": "Đã ngắt kết nối {{name}}",
+			"toastDisconnectError": "Không thể ngắt kết nối ứng dụng. Vui lòng thử lại.",
+			"loadError": "Không thể tải các ứng dụng đã kết nối. Vui lòng thử lại."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "Cài đặt chung",
 			"title": "Chung",

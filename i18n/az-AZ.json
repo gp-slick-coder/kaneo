@@ -858,6 +858,24 @@
 				"neverExpires": "Müddəti bitmir"
 			}
 		},
+		"appConnections": {
+			"title": "Qoşulmuş tətbiqlər",
+			"mineDescription": "İş sahəsində sizin adınızdan hərəkət etməsinə icazə verdiyiniz tətbiqlər. Ayırdığınız tətbiq dərhal dayanır; yenidən qoşulmaq üçün razılığınız lazımdır.",
+			"workspaceDescription": "Üzvlərin bu iş sahəsinə qoşduğu tətbiqlər. Hər biri onu təsdiqləyən üzv kimi hərəkət edir.",
+			"emptyTitle": "Qoşulmuş tətbiq yoxdur",
+			"emptyDescription": "İş sahəsinə qoşduğunuz tətbiqlər burada görünəcək.",
+			"workspaceEmptyTitle": "Bu iş sahəsinə heç bir tətbiq qoşulmayıb",
+			"connected": "{{date}} tarixində qoşulub",
+			"actsAs": "{{name}} kimi hərəkət edir",
+			"disconnect": "Ayır",
+			"disconnecting": "Ayrılır…",
+			"disconnectApp": "{{name}} tətbiqini ayır",
+			"confirmTitle": "{{name}} ayrılsın?",
+			"confirmDescription": "{{name}} dərhal işləməyi dayandırır və yaratdığı webhook-lar silinir. Yenidən istifadə etmək üçün onu təkrar qoşmaq lazımdır.",
+			"toastDisconnected": "{{name}} ayrıldı",
+			"toastDisconnectError": "Tətbiqi ayırmaq mümkün olmadı. Yenidən cəhd edin.",
+			"loadError": "Qoşulmuş tətbiqləri yükləmək mümkün olmadı. Yenidən cəhd edin."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "Ümumi parametrlər",
 			"title": "Ümumi",

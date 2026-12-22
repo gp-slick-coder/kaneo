@@ -5174,6 +5174,78 @@
 					},
 					"required": ["createdModal", "table", "createDialog", "row"]
 				},
+				"appConnections": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"mineDescription": {
+							"type": "string"
+						},
+						"workspaceDescription": {
+							"type": "string"
+						},
+						"emptyTitle": {
+							"type": "string"
+						},
+						"emptyDescription": {
+							"type": "string"
+						},
+						"workspaceEmptyTitle": {
+							"type": "string"
+						},
+						"connected": {
+							"type": "string"
+						},
+						"actsAs": {
+							"type": "string"
+						},
+						"disconnect": {
+							"type": "string"
+						},
+						"disconnecting": {
+							"type": "string"
+						},
+						"disconnectApp": {
+							"type": "string"
+						},
+						"confirmTitle": {
+							"type": "string"
+						},
+						"confirmDescription": {
+							"type": "string"
+						},
+						"toastDisconnected": {
+							"type": "string"
+						},
+						"toastDisconnectError": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"mineDescription",
+						"workspaceDescription",
+						"emptyTitle",
+						"emptyDescription",
+						"workspaceEmptyTitle",
+						"connected",
+						"actsAs",
+						"disconnect",
+						"disconnecting",
+						"disconnectApp",
+						"confirmTitle",
+						"confirmDescription",
+						"toastDisconnected",
+						"toastDisconnectError",
+						"loadError"
+					]
+				},
 				"workspaceGeneral": {
 					"type": "object",
 					"additionalProperties": false,
@@ -12094,6 +12166,7 @@
 				"managedProfile",
 				"developerPage",
 				"apiKey",
+				"appConnections",
 				"workspaceGeneral",
 				"workspaceRoles",
 				"workspaceLabels",

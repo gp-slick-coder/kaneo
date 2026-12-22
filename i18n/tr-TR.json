@@ -858,6 +858,24 @@
 				"neverExpires": "Süresi dolmaz"
 			}
 		},
+		"appConnections": {
+			"title": "Bağlı uygulamalar",
+			"mineDescription": "Bir çalışma alanında sizin adınıza işlem yapmasına izin verdiğiniz uygulamalar. Bağlantısını kestiğiniz uygulama hemen durur; yeniden bağlanmak için onayınız gerekir.",
+			"workspaceDescription": "Üyelerin bu çalışma alanına bağladığı uygulamalar. Her biri onu onaylayan üye olarak işlem yapar.",
+			"emptyTitle": "Bağlı uygulama yok",
+			"emptyDescription": "Bir çalışma alanına bağladığınız uygulamalar burada görünür.",
+			"workspaceEmptyTitle": "Bu çalışma alanına bağlı uygulama yok",
+			"connected": "{{date}} tarihinde bağlandı",
+			"actsAs": "{{name}} olarak işlem yapar",
+			"disconnect": "Bağlantıyı kes",
+			"disconnecting": "Bağlantı kesiliyor…",
+			"disconnectApp": "{{name}} bağlantısını kes",
+			"confirmTitle": "{{name}} bağlantısı kesilsin mi?",
+			"confirmDescription": "{{name}} hemen çalışmayı durdurur ve oluşturduğu webhook'lar silinir. Yeniden kullanmak için tekrar bağlanması gerekir.",
+			"toastDisconnected": "{{name}} bağlantısı kesildi",
+			"toastDisconnectError": "Uygulamanın bağlantısı kesilemedi. Lütfen tekrar deneyin.",
+			"loadError": "Bağlı uygulamalar yüklenemedi. Lütfen tekrar deneyin."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "Genel Ayarlar",
 			"title": "Genel",

@@ -205,6 +205,13 @@ curl -X POST https://kaneo.example.com/api/oauth/revoke \
 
 Either one ends the whole connection: all its tokens stop working and its webhook subscriptions and delivery logs are deleted. Unknown tokens are accepted silently, as RFC 7009 requires.
 
+People can end a connection from Kaneo, too, with the same effect. Your app then gets `401` on its next request and `invalid_grant` when it refreshes, and has to ask for consent again.
+
+- The user who approved the app sees it under **Settings → Account → API keys → Connected apps**. The same list is available to a signed-in session as `GET /api/oauth/grants`, and `DELETE /api/oauth/grants/{id}` disconnects one.
+- Members who may manage workspace settings see every app in the workspace, with the member it acts as, under **Settings → Workspace → General → Connected apps**, or with `GET /api/workspace/{workspaceId}/app-connections`, and can disconnect any of them with `DELETE /api/workspace/{workspaceId}/app-connections/{id}`.
+
+These routes need a user session: API keys and app tokens are refused.
+
 ## Limits
 
 - Comments are at most 10,000 characters.

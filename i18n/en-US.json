@@ -1288,6 +1288,24 @@
 				"actions": "Actions for {{name}}"
 			}
 		},
+		"appConnections": {
+			"title": "Connected apps",
+			"mineDescription": "Apps you allowed to act as you in a workspace. Disconnecting one stops it right away; it needs your approval to connect again.",
+			"workspaceDescription": "Apps that members connected to this workspace. Each one acts as the member who approved it.",
+			"emptyTitle": "No connected apps",
+			"emptyDescription": "Apps you connect to a workspace appear here.",
+			"workspaceEmptyTitle": "No apps are connected to this workspace",
+			"connected": "Connected {{date}}",
+			"actsAs": "Acts as {{name}}",
+			"disconnect": "Disconnect",
+			"disconnecting": "Disconnecting…",
+			"disconnectApp": "Disconnect {{name}}",
+			"confirmTitle": "Disconnect {{name}}?",
+			"confirmDescription": "{{name}} stops working right away and the webhooks it created are deleted. To use it again, it has to be connected again.",
+			"toastDisconnected": "{{name}} disconnected",
+			"toastDisconnectError": "Could not disconnect the app. Please try again.",
+			"loadError": "Could not load connected apps. Please try again."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "General Settings",
 			"title": "General",

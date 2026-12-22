@@ -1353,6 +1353,24 @@
 				"neverExpires": "Nigdy nie wygasa"
 			}
 		},
+		"appConnections": {
+			"title": "Połączone aplikacje",
+			"mineDescription": "Aplikacje, którym pozwoliłeś działać w Twoim imieniu w obszarze roboczym. Odłączenie aplikacji natychmiast ją zatrzymuje; aby połączyć się ponownie, będzie potrzebować Twojej zgody.",
+			"workspaceDescription": "Aplikacje połączone z tym obszarem roboczym przez członków. Każda działa jako członek, który ją zatwierdził.",
+			"emptyTitle": "Brak połączonych aplikacji",
+			"emptyDescription": "Tutaj pojawią się aplikacje połączone z obszarem roboczym.",
+			"workspaceEmptyTitle": "Z tym obszarem roboczym nie połączono żadnej aplikacji",
+			"connected": "Połączono {{date}}",
+			"actsAs": "Działa jako {{name}}",
+			"disconnect": "Odłącz",
+			"disconnecting": "Odłączanie…",
+			"disconnectApp": "Odłącz {{name}}",
+			"confirmTitle": "Odłączyć {{name}}?",
+			"confirmDescription": "{{name}} natychmiast przestaje działać, a utworzone przez nią webhooki zostają usunięte. Aby znów jej używać, trzeba ją połączyć ponownie.",
+			"toastDisconnected": "Odłączono {{name}}",
+			"toastDisconnectError": "Nie udało się odłączyć aplikacji. Spróbuj ponownie.",
+			"loadError": "Nie udało się wczytać połączonych aplikacji. Spróbuj ponownie."
+		},
 		"apiKeys": "Klucze API",
 		"columnEditor": {
 			"markDoneAria": "Oznacz {{name}} jako kolumnę ukończonych zadań",

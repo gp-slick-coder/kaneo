@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import PageTitle from "@/components/page-title";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
+import { WorkspaceAppConnectionsSection } from "@/components/settings/app-connections/workspace-app-connections-section";
 import { AutosaveNote } from "@/components/settings/autosave-note";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { OwnershipSection } from "@/components/settings/workspace-general/ownership-section";
@@ -19,7 +20,7 @@ export function WorkspaceGeneralPage() {
   const { data: fullWorkspace } = useGetFullWorkspace({
     workspaceId: workspace?.id,
   });
-  const { canManageWorkspace, canDeleteWorkspace, isOwner } =
+  const { canManageWorkspace, canManageSettings, canDeleteWorkspace, isOwner } =
     useWorkspacePermission();
   const canEdit = canManageWorkspace();
   const canDelete = canDeleteWorkspace();
@@ -51,6 +52,9 @@ export function WorkspaceGeneralPage() {
             members={fullWorkspace?.members ?? []}
             currentUserId={currentUser?.id}
           />
+        ) : null}
+        {canManageSettings() ? (
+          <WorkspaceAppConnectionsSection workspaceId={workspace?.id} />
         ) : null}
         {canDelete ? (
           <WorkspaceDangerZone
