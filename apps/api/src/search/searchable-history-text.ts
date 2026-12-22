@@ -9,9 +9,11 @@ import { projectAccessCondition } from "../project-access/project-access-conditi
 type SearchableKeys<Type extends TaskChangeType> = {
   // Details the history shows for this kind of change.
   keys: ReadonlyArray<keyof TaskChangeEventData[Type]>;
-  // Project ids the entry refers to; its details only match when the viewer
-  // can see every one, as the history hides them otherwise.
-  projectKeys?: ReadonlyArray<keyof TaskChangeEventData[Type]>;
+  // Shown key → the project id the history redacts it by. A key only matches
+  // when the viewer can see that project, as the history hides it otherwise.
+  scopedBy?: Partial<
+    Record<keyof TaskChangeEventData[Type], keyof TaskChangeEventData[Type]>
+  >;
   // Values are slugs like `in-progress`, which the history shows as
   // "In Progress".
   slugs?: boolean;
@@ -31,15 +33,22 @@ const SEARCHABLE_HISTORY_KEYS = {
   unassigned: { keys: [] },
   moved: {
     keys: ["fromProjectName", "toProjectName"],
-    projectKeys: ["fromProjectId", "toProjectId"],
+    scopedBy: {
+      fromProjectName: "fromProjectId",
+      toProjectName: "toProjectId",
+    },
   },
   custom_field_changed: {
     keys: ["fieldName", "oldValue", "newValue"],
-    projectKeys: ["projectId"],
+    scopedBy: {
+      fieldName: "projectId",
+      oldValue: "projectId",
+      newValue: "projectId",
+    },
   },
 } as const satisfies { [Type in TaskChangeType]: SearchableKeys<Type> };
 
-// Matches how the history redacts these ids: an entry without one stays
+// Matches how the history redacts by these ids: a detail without one stays
 // visible, and a deleted project counts as hidden.
 function referencedProjectVisible(userId: string, projectId: SQL) {
   return sql`(
@@ -61,24 +70,22 @@ function searchableText(
   userId: string,
   entry: {
     keys: ReadonlyArray<PropertyKey>;
-    projectKeys?: ReadonlyArray<PropertyKey>;
+    scopedBy?: Partial<Record<PropertyKey, PropertyKey>>;
     slugs?: boolean;
   },
 ) {
   if (entry.keys.length === 0) return sql`NULL`;
-  const text = sql`concat_ws(' ', ${sql.join(
-    entry.keys.map((key) =>
-      entry.slugs ? sql`translate(${detail(key)}, '-_', '  ')` : detail(key),
-    ),
-    sql`, `,
-  )})`;
-  const projectKeys = entry.projectKeys ?? [];
-  if (projectKeys.length === 0) return text;
-  const visible = sql.join(
-    projectKeys.map((key) => referencedProjectVisible(userId, detail(key))),
-    sql` AND `,
-  );
-  return sql`CASE WHEN ${visible} THEN ${text} END`;
+  const details = entry.keys.map((key) => {
+    const value = entry.slugs
+      ? sql`translate(${detail(key)}, '-_', '  ')`
+      : detail(key);
+    const projectKey = entry.scopedBy?.[key];
+    return projectKey
+      ? sql`CASE WHEN ${referencedProjectVisible(userId, detail(projectKey))} THEN ${value} END`
+      : value;
+  });
+  // concat_ws skips the details hidden as NULL.
+  return sql`concat_ws(' ', ${sql.join(details, sql`, `)})`;
 }
 
 /**

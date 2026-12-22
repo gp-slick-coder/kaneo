@@ -127,3 +127,30 @@ describe("search across history details", () => {
     expect(await historyHits(ctx.workspace.id, "Marigold")).toEqual([]);
   });
 });
+
+describe("search across a move from a hidden project", () => {
+  it("matches the destination the history shows, not the hidden source", async () => {
+    const ctx = await createRestrictedWorkspace();
+    await db
+      .update(schema.projectTable)
+      .set({ name: "Orchid Rollout" })
+      .where(eq(schema.projectTable.id, ctx.alpha.id));
+    await db
+      .update(schema.projectTable)
+      .set({ name: "Tulip Launch" })
+      .where(eq(schema.projectTable.id, ctx.beta.id));
+    const betaOnly = await addWorkspaceMember(ctx.workspace.id);
+    await restrictToProjects(ctx.workspace.id, betaOnly.id, [ctx.beta.id]);
+
+    mockAuthenticatedSession(ctx.owner);
+    const moved = await projectAccessApi()(`/task/move/${ctx.alphaTask.id}`, {
+      method: "PUT",
+      body: { destinationProjectId: ctx.beta.id },
+    });
+    expect(moved.status).toBe(200);
+
+    mockAuthenticatedSession(betaOnly);
+    expect(await historyHits(ctx.workspace.id, "Tulip Launch")).toHaveLength(1);
+    expect(await historyHits(ctx.workspace.id, "Orchid Rollout")).toEqual([]);
+  });
+});
