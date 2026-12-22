@@ -42,11 +42,13 @@ The response contains `client_id` and, for confidential clients (the default, `t
 | Scope | Allows |
 | --- | --- |
 | `tasks:read` | Read projects, columns, tasks, comments, activity, labels, relations, custom fields, members of the workspace, and receive webhook payloads |
-| `tasks:write` | Create and change tasks: status, assignee, title, description, labels, relations, custom field values, time entries, external links |
+| `tasks:write` | Create and change single tasks: status, priority, assignee, due date, title, description, labels, relations, custom field values, time entries, external links. It does not cover deleting tasks, bulk edits, imports, moving tasks to another project or file uploads |
 | `comments:write` | Write, edit and delete comments |
 | `webhooks:write` | Manage the app's webhook subscriptions |
 
 Omitting `scope` requests all of them. The consent page lists the requested permissions. What the token can do is also limited by the user's own role in the workspace.
+
+Each scope opens a fixed list of endpoints. Endpoints added to Kaneo later stay closed to apps until they are added to that list.
 
 ## Connect
 
@@ -87,7 +89,7 @@ Store `workspace.id` to know which workspace the connection belongs to. `GET /ap
 
 ## Use and refresh tokens
 
-Send the access token as `Authorization: Bearer kaneo_at_…` to the [REST API](/api-reference/introduction). Requests for another workspace answer 404. Endpoints outside the scopes above, such as account settings, sessions, API keys, notifications, workspace settings and administration, answer 403 with code `APP_ROUTE`; a missing scope answers 403 with code `APP_SCOPE`.
+Send the access token as `Authorization: Bearer kaneo_at_…` to the [REST API](/api-reference/introduction). Requests for another workspace answer 404. Endpoints outside that list, such as deleting tasks, account settings, sessions, API keys, notifications, workspace settings and administration, answer 403 with code `APP_ROUTE`; a missing scope answers 403 with code `APP_SCOPE`.
 
 Refresh before the hour is over:
 
@@ -103,7 +105,7 @@ Every refresh returns a new refresh token; store it and discard the old one. A r
 If a refresh response is lost, retry with the same refresh token within two minutes: Kaneo replaces the pair it issued. Presenting a rotated refresh token later is treated as a leak and disconnects the app.
 </Warning>
 
-The connection stops working when the user leaves the workspace, is banned, or the workspace is archived. It resumes if that is undone, as long as the refresh token has not expired.
+The connection ends for good when the user leaves or is removed from the workspace: its tokens and webhook subscriptions are deleted, and the app has to ask for consent again. It pauses while the user is banned or the workspace is archived and resumes if that is undone, as long as the refresh token has not expired.
 
 ## Webhooks
 

@@ -10,6 +10,11 @@ import {
   getAppAuthorizationRequest,
 } from "./authorization";
 import { authenticateAppClient, registerAppClient } from "./clients";
+
+// These routes share the /oauth prefix with upstream's oauth module
+// (/oauth/id-token) and sit next to the MCP OAuth server. Hono answers with
+// the first registered match, so after an upstream merge check that no
+// upstream route claims the same method and path.
 import { readClientCredentials } from "./client-credentials";
 import { appOAuthMetadata, appOAuthMetadataPath } from "./metadata";
 import { parseScopes } from "./scopes";
