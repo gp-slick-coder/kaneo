@@ -1,13 +1,24 @@
+// First key segments of every custom field query. Workspace eviction spreads
+// these into its private prefixes, so a renamed key cannot outlive a switch.
+export const CUSTOM_FIELD_QUERY_PREFIXES = [
+  "custom-fields",
+  "custom-field-values",
+  "custom-field-filter-values",
+] as const;
+
+const [fieldsPrefix, valuesPrefix, filterValuesPrefix] =
+  CUSTOM_FIELD_QUERY_PREFIXES;
+
 export function customFieldsKey(projectId: string) {
-  return ["custom-fields", projectId] as const;
+  return [fieldsPrefix, projectId] as const;
 }
 
 export function projectFieldValuesKey(projectId: string) {
-  return ["custom-field-values", projectId] as const;
+  return [valuesPrefix, projectId] as const;
 }
 
 export function projectFieldFilterValuesKey(projectId: string) {
-  return ["custom-field-filter-values", projectId] as const;
+  return [filterValuesPrefix, projectId] as const;
 }
 
 /**
@@ -16,7 +27,7 @@ export function projectFieldFilterValuesKey(projectId: string) {
  * `projectFieldValuesKey(projectId)`. A project invalidation then reaches
  * only that project, and the task queries can be invalidated as a group.
  */
-export const allTaskFieldValuesKey = ["custom-field-values", "task"] as const;
+export const allTaskFieldValuesKey = [valuesPrefix, "task"] as const;
 
 export function taskFieldValuesKey(taskId: string) {
   return [...allTaskFieldValuesKey, taskId] as const;
