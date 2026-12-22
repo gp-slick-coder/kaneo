@@ -14,7 +14,6 @@ import type {
   TaskAssigneeChangedEvent,
   TaskCommentCreatedEvent,
   TaskCreatedEvent,
-  TaskCustomFieldChangedEvent,
   TaskDeletedEvent,
   TaskDescriptionChangedEvent,
   TaskDueDateChangedEvent,
@@ -201,7 +200,7 @@ async function deliverWebhookEvent(
   }
 }
 
-async function sendEvent(
+export async function sendEvent(
   config: GenericWebhookConfig,
   eventName: string,
   taskId: string,
@@ -544,32 +543,6 @@ export async function handleTaskUnassigned(
     event.userId,
     {
       title: event.title,
-    },
-  );
-}
-
-export async function handleTaskCustomFieldChanged(
-  event: TaskCustomFieldChangedEvent,
-  context: PluginContext,
-): Promise<void> {
-  const config = normalizeGenericWebhookConfig(
-    context.config as GenericWebhookConfig,
-  );
-  if (!isEnabled(config, "taskCustomFieldChanged")) return;
-
-  await sendEvent(
-    config,
-    "task.custom_field_changed",
-    event.taskId,
-    event.projectId,
-    event.userId,
-    {
-      title: event.title,
-      fieldId: event.fieldId,
-      fieldName: event.fieldName,
-      fieldType: event.fieldType,
-      oldValue: event.oldValue,
-      newValue: event.newValue,
     },
   );
 }

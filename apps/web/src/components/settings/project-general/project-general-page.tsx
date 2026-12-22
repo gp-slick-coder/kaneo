@@ -49,7 +49,6 @@ export function ProjectGeneralPage() {
           projectId={projectId}
           workspaceId={workspace?.id}
           canEdit={canEdit}
-          flushPendingSave={flushPendingSave}
         />
         {project ? (
           <ProjectTasksSection

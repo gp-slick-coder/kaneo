@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { EventEmitter } from "node:events";
+import type { PublishedEventData, SubscribedEventData } from "./event-map";
 import { drainEventWork, trackEventWork } from "./pending";
 
 const EVENTS = new EventEmitter();
@@ -19,9 +20,9 @@ export async function shutdownEventBus(): Promise<void> {
   EVENTS.removeAllListeners();
 }
 
-export async function publishEvent(
-  eventType: string,
-  data: unknown,
+export async function publishEvent<K extends string>(
+  eventType: K,
+  data: PublishedEventData<K>,
   options?: EventOptions,
 ): Promise<void> {
   let enhancedData = null;
@@ -51,12 +52,18 @@ export async function publishEvent(
   }
 }
 
-export async function subscribeToEvent<T>(
-  eventType: string,
-  handler: (data: T, options?: EventOptions) => Promise<void>,
+export async function subscribeToEvent<K extends string>(
+  eventType: K,
+  handler: (
+    data: SubscribedEventData<K>,
+    options?: EventOptions,
+  ) => Promise<void>,
 ): Promise<void> {
   try {
-    const handle = async (payload: EventPayload<T>, options?: EventOptions) => {
+    const handle = async (
+      payload: EventPayload<SubscribedEventData<K>>,
+      options?: EventOptions,
+    ) => {
       try {
         await handler(payload.data, options);
       } catch (error) {

@@ -1,3 +1,4 @@
+import type { ForkChatEvents } from "@/lib/fork-chat-events";
 import { getApiUrl } from "@/fetchers/get-api-url";
 import { HttpError } from "@/lib/http-error";
 import type { GenericWebhookIntegration } from "./get-generic-webhook-integration";
@@ -12,14 +13,13 @@ export type CreateGenericWebhookIntegrationRequest = {
     taskTitleChanged?: boolean;
     taskDescriptionChanged?: boolean;
     taskCommentCreated?: boolean;
-    taskCustomFieldChanged?: boolean;
     taskDeleted?: boolean;
     taskMoved?: boolean;
     taskDueDateChanged?: boolean;
     taskAssigneeChanged?: boolean;
     taskUnassigned?: boolean;
     dueDateReminder?: boolean;
-  };
+  } & Partial<ForkChatEvents>;
   dueDateReminderLeadTimeMinutes?: number;
 };
 

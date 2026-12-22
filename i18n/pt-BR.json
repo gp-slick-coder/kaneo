@@ -137,6 +137,8 @@
 				"discardTitle": "Descartar tarefa?",
 				"discardDescription": "Os detalhes não salvos da tarefa serão perdidos.",
 				"discardButton": "Descartar tarefa",
+				"draftRestored": "Seu rascunho não salvo foi restaurado.",
+				"discardDraft": "Descartar rascunho",
 				"untitledTask": "Tarefa sem título",
 				"labelColors": {
 					"stone": "Pedra",
@@ -153,7 +155,11 @@
 					"orchid": "Orquídea",
 					"sky": "Céu"
 				},
-				"statusLoadError": "Não foi possível carregar os status dos projetos."
+				"statusLoadError": "Não foi possível carregar os status dos projetos.",
+				"statusChangedError": "O status selecionado não está disponível ou foi alterado. Selecione um status novamente.",
+				"retryChangeTitle": "Iniciar uma nova tentativa de subtarefa?",
+				"retryChangeDescription": "A subtarefa anterior pode já ter sido criada ou ainda estar sendo processada. Uma nova tentativa pode criar uma duplicata. Confira o quadro primeiro.",
+				"retryChangeConfirm": "Continuar editando"
 			}
 		},
 		"plugins": {
@@ -573,6 +579,21 @@
 				"description": "Você voltará para cá logo em seguida para revisá-lo.",
 				"submit": "Entrar"
 			}
+		},
+		"oauthApp": {
+			"title": "Conectar um app",
+			"description": "Ele poderá agir como você no espaço de trabalho escolhido, com as permissões abaixo. Continue apenas se você iniciou esta conexão.",
+			"workspace": "Espaço de trabalho",
+			"chooseWorkspace": "Escolha um espaço de trabalho",
+			"noWorkspace": "Você ainda não é membro de nenhum espaço de trabalho.",
+			"permissions": "Permissões",
+			"expiredDescription": "Volte ao app e conecte novamente.",
+			"scopes": {
+				"tasksRead": "Ler projetos, tarefas e comentários",
+				"tasksWrite": "Criar e alterar tarefas",
+				"commentsWrite": "Escrever comentários",
+				"webhooksWrite": "Receber eventos de tarefas por webhook"
+			}
 		}
 	},
 	"settings": {
@@ -844,6 +865,24 @@
 				"expires": "Expira em {{date}}",
 				"neverExpires": "Nunca expira"
 			}
+		},
+		"appConnections": {
+			"title": "Apps conectados",
+			"mineDescription": "Apps que você permitiu agir como você em um workspace. Desconectar um o interrompe imediatamente; ele precisará da sua aprovação para se conectar de novo.",
+			"workspaceDescription": "Apps que membros conectaram a este workspace. Cada um age como o membro que o aprovou.",
+			"emptyTitle": "Nenhum app conectado",
+			"emptyDescription": "Os apps que você conectar a um workspace aparecem aqui.",
+			"workspaceEmptyTitle": "Nenhum app está conectado a este workspace",
+			"connected": "Conectado em {{date}}",
+			"actsAs": "Age como {{name}}",
+			"disconnect": "Desconectar",
+			"disconnecting": "Desconectando…",
+			"disconnectApp": "Desconectar {{name}}",
+			"confirmTitle": "Desconectar {{name}}?",
+			"confirmDescription": "{{name}} para de funcionar imediatamente e os webhooks que ele criou são excluídos. Para usá-lo de novo, será preciso conectá-lo novamente.",
+			"toastDisconnected": "{{name}} desconectado",
+			"toastDisconnectError": "Não foi possível desconectar o app. Tente novamente.",
+			"loadError": "Não foi possível carregar os apps conectados. Tente novamente."
 		},
 		"workspaceGeneral": {
 			"pageTitle": "Configurações gerais",
@@ -3381,9 +3420,19 @@
 			},
 			"importedFrom": "Importado de {{source}}",
 			"importedBy": "Importado por {{name}}",
-			"commentedOnForge": "comentou no {{forge}}"
+			"commentedOnForge": "comentou no {{forge}}",
+			"deleted": "Comentário excluído",
+			"deleteDescription": "Este comentário será excluído permanentemente.",
+			"deleteTitle": "Excluir comentário?",
+			"failedToDelete": "Falha ao excluir o comentário"
 		},
-		"movedFromOtherProject": "moveu a tarefa de outro projeto para \"{{to}}\""
+		"movedFromOtherProject": "moveu a tarefa de outro projeto para \"{{to}}\"",
+		"setCustomField": "definiu {{field}} como {{value}}",
+		"changedCustomField": "mudou {{field}} de {{from}} para {{to}}",
+		"clearedCustomField": "limpou {{field}}",
+		"changedHiddenCustomField": "alterou um campo personalizado",
+		"customFieldYes": "Sim",
+		"customFieldNo": "Não"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3591,7 +3640,20 @@
 			"deleteAction": "Excluir tarefa",
 			"completeAria": "Marcar subtarefa como concluída",
 			"progress": "{{completed}} de {{total}} subtarefas concluídas",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Desvincular subtarefa {{title}}",
+			"removeParent": "Desvincular tarefa principal {{title}}",
+			"unlink": "Desvincular",
+			"unlinkError": "Não foi possível desvincular a tarefa",
+			"addExisting": "Vincular subtarefa existente",
+			"chooseParent": "Vincular tarefa principal",
+			"create": "Criar subtarefa",
+			"linkError": "Não foi possível vincular a tarefa",
+			"loading": "Carregando tarefas...",
+			"searchError": "Não foi possível carregar as tarefas",
+			"searchPlaceholder": "Buscar tarefas...",
+			"searchPrompt": "Digite para buscar tarefas",
+			"parentIndicator": "Subtarefa de {{title}}"
 		},
 		"properties": {
 			"title": "Propriedades",
@@ -4992,6 +5054,12 @@
 				"selfAssigned": "atribuiu a si",
 				"statusChanged": "moveu de {{from}} para {{to}}",
 				"taskUpdated": "atualizou a tarefa",
+				"customFieldSet": "definiu {{field}} como {{value}}",
+				"customFieldChanged": "mudou {{field}} de {{from}} para {{to}}",
+				"customFieldCleared": "limpou {{field}}",
+				"customFieldHidden": "alterou um campo personalizado",
+				"customFieldYes": "Sim",
+				"customFieldNo": "Não",
 				"titleChanged": "alterou o título",
 				"unassigned": "removeu o responsável"
 			},

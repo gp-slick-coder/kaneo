@@ -12,7 +12,14 @@ import {
   TagIcon,
   SquarePlusIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { CustomFieldChip } from "@/components/custom-fields/custom-field-chip";
 import {
@@ -55,6 +62,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import useCreateLabel from "@/hooks/mutations/label/use-create-label";
 import useCreateTask from "@/hooks/mutations/task/use-create-task";
@@ -73,13 +81,25 @@ import { isComposing } from "@/lib/is-composing";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
 import { toast } from "@/lib/toast";
+import { HttpError } from "@/lib/http-error";
 import { useAutoGrowTextarea } from "@/hooks/use-auto-grow-textarea";
 import { stripLineBreaks } from "@/lib/strip-line-breaks";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ProjectWithTasks } from "@/types/project";
 import { addCreatedTask } from "./add-created-task";
-import type { TaskRecurrence } from "@/types/task/recurrence";
+import {
+  type CreateTaskDraft,
+  isCreateTaskDraftEmpty,
+} from "@/lib/create-task-draft";
 import { CreateTaskStatusPicker } from "./create-task-status-picker";
+import { CreateTaskDraftNotice } from "./create-task-draft-notice";
+import { useCreateTaskDraft } from "./use-create-task-draft";
+import {
+  CREATE_TASK_FORM_FIELDS,
+  createTaskDraftFromForm,
+  createTaskFormFromDraft,
+} from "./create-task-form";
+import { useFieldSetters } from "./use-field-setters";
 import {
   getInitialTaskColumn,
   selectableTaskColumns,
@@ -89,8 +109,11 @@ type CreateTaskModalProps = {
   open: boolean;
   onClose: () => void;
   status?: string;
+  initialColumnId?: string | null;
   projectId?: string;
   instant?: boolean;
+  parentTaskId?: string;
+  parentTaskTitle?: string;
 };
 
 type Priority = "no-priority" | "low" | "medium" | "high" | "urgent";
@@ -125,11 +148,17 @@ function CreateTaskModalContent({
   open,
   onClose,
   status,
+  initialColumnId,
   projectId,
   instant = false,
+  parentTaskId,
+  parentTaskTitle,
 }: CreateTaskModalProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const pendingSubtaskRef = useRef<{ id: string; payload: string } | null>(
+    null,
+  );
 
   const labelColors = useMemo(
     () =>
@@ -217,27 +246,68 @@ function CreateTaskModalContent({
   const { canCreateTasks, canCreateLabels, canUpdateTasks } =
     useWorkspacePermission();
   const canAddTaskLabels = canCreateLabels() && canUpdateTasks();
-  const canCreateTaskCapability = canCreateTasks();
+  const canCreateTaskCapability =
+    canCreateTasks() && (!parentTaskId || canUpdateTasks());
   const canCreateLabelCapability = canCreateLabels();
 
-  const [title, setTitle] = useState("");
+  const routeProjectId =
+    location.pathname.match(/\/project\/([^/]+)/)?.[1] ?? null;
+  const explicitProjectId = projectId || routeProjectId || "";
+  const draft = useCreateTaskDraft({
+    workspaceId: workspace?.id,
+    projectId: explicitProjectId || undefined,
+    parentTaskId,
+  });
+  const restoredDraft = draft.initialDraft;
+
+  // Every field a draft keeps lives in this one state, so drafts, "create
+  // more" and the unsaved-changes check cover new fields automatically.
+  const [form, setForm] = useState(() =>
+    createTaskFormFromDraft(restoredDraft),
+  );
+  const {
+    title,
+    priority,
+    assigneeId,
+    startDate,
+    dueDate,
+    recurrence,
+    chosenStatus,
+    selectedProjectId,
+    labels,
+    customFieldValues,
+  } = form;
+  const {
+    setTitle,
+    setPriority,
+    setAssigneeId,
+    setStartDate,
+    setDueDate,
+    setRecurrence,
+    setChosenStatus,
+    setSelectedProjectId,
+    setLabels,
+    setCustomFieldValues,
+  } = useFieldSetters(CREATE_TASK_FORM_FIELDS, setForm);
   const titleRef = useAutoGrowTextarea(title);
   // The dialog only needs the editor's draft on submit or close. Rendering
   // the full form on every keystroke interrupts composition on Android.
-  const descriptionRef = useRef("");
-  const [priority, setPriority] = useState<Priority>("no-priority");
-  const [assigneeId, setAssigneeId] = useState("");
-  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
-  const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
-  const [recurrence, setRecurrence] = useState<TaskRecurrence | null>(null);
+  const descriptionRef = useRef(restoredDraft?.description ?? "");
+  // A restored description is passed to the editor until the first edit and
+  // then dropped, so the editor stays uncontrolled and keeps later edits when
+  // it is recreated.
+  const [descriptionSeed, setDescriptionSeed] = useState(
+    restoredDraft?.description,
+  );
   const [startDateOpen, setStartDateOpen] = useState(false);
   const [dueDateOpen, setDueDateOpen] = useState(false);
   const [projectOpen, setProjectOpen] = useState(false);
   const [priorityOpen, setPriorityOpen] = useState(false);
   const [assigneeOpen, setAssigneeOpen] = useState(false);
   const [createMore, setCreateMore] = useState(false);
-  const [labels, setLabels] = useState<Label[]>([]);
+  const createMoreId = useId();
   const [discardConfirmationOpen, setDiscardConfirmationOpen] = useState(false);
+  const [retryConfirmationOpen, setRetryConfirmationOpen] = useState(false);
 
   const [labelsOpen, setLabelsOpen] = useState(false);
   const [labelsStep, setLabelsStep] = useState<PopoverStep>("select");
@@ -245,10 +315,6 @@ function CreateTaskModalContent({
   const [selectedColor, setSelectedColor] = useState<LabelColor>("gray");
   const [newLabelName, setNewLabelName] = useState("");
 
-  const routeProjectId =
-    location.pathname.match(/\/project\/([^/]+)/)?.[1] ?? null;
-  const explicitProjectId = projectId || routeProjectId || "";
-  const [selectedProjectId, setSelectedProjectId] = useState("");
   const { data: workspaceProjects } = useGetProjects({
     workspaceId: workspace?.id || "",
   });
@@ -295,10 +361,7 @@ function CreateTaskModalContent({
     refetch: refetchColumns,
     isFetching: columnsFetching,
   } = useGetColumns(open ? resolvedProjectId : "", { refreshOnMount: true });
-  const [chosenStatus, setChosenStatus] = useState<{
-    slug: string;
-    columnId?: string;
-  }>();
+  const [requiresStatusSelection, setRequiresStatusSelection] = useState(false);
   const columns = useMemo(
     () => selectableTaskColumns(projectColumns),
     [projectColumns],
@@ -312,14 +375,14 @@ function CreateTaskModalContent({
   const canSetRecurrence = !currentColumn?.isFinal;
   useEffect(() => {
     if (!canSetRecurrence) setRecurrence(null);
-  }, [canSetRecurrence]);
+  }, [canSetRecurrence, setRecurrence]);
   const awaitingColumns =
-    (!status || !!chosenStatus) &&
+    (!status || !!chosenStatus || initialColumnId != null) &&
     Boolean(resolvedProjectId) &&
     (!projectColumns || columnsFetching || columnsError);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const stagedAssetsRef = useRef<string[]>([]);
+  const stagedAssetsRef = useRef<string[]>(restoredDraft?.stagedAssetIds ?? []);
   const pendingUploadsRef = useRef(0);
   const activeRef = useRef(true);
   const submittingRef = useRef(false);
@@ -336,10 +399,6 @@ function CreateTaskModalContent({
 
   const customFields = useMemo(() => rawCustomFields ?? [], [rawCustomFields]);
 
-  const [customFieldValues, setCustomFieldValues] = useState<
-    Record<string, string>
-  >({});
-
   const [showMissingRequired, setShowMissingRequired] = useState(false);
   const missingRequired = findMissingRequiredFields(
     customFields,
@@ -354,6 +413,8 @@ function CreateTaskModalContent({
   };
 
   useEffect(() => {
+    // Keep restored draft values until the project's fields have loaded.
+    if (!rawCustomFields) return;
     setCustomFieldValues((previousValues) =>
       Object.fromEntries(
         customFields.map((field) => [
@@ -362,7 +423,7 @@ function CreateTaskModalContent({
         ]),
       ),
     );
-  }, [customFields]);
+  }, [customFields, rawCustomFields, setCustomFieldValues]);
 
   const filteredLabels = (() => {
     const searchFiltered = workspaceLabels.filter((label) =>
@@ -393,13 +454,26 @@ function CreateTaskModalContent({
     }, {});
   }, [customFields]);
 
-  const hasCustomFieldChanges = Object.entries(customFieldValues).some(
-    ([fieldId, value]) => {
-      const field = customFields.find((f) => f.id === fieldId);
-      const defaultValue = field?.defaultValue ?? "";
-      return value !== defaultValue;
-    },
+  const readDraft = (): CreateTaskDraft =>
+    createTaskDraftFromForm(
+      form,
+      {
+        description: descriptionRef.current,
+        stagedAssetIds: stagedAssetsRef.current,
+      },
+      customFields,
+    );
+  const readDraftRef = useRef(readDraft);
+  readDraftRef.current = readDraft;
+  const { schedule: scheduleDraft, discard: discardStoredDraft } = draft;
+  const saveDraft = useCallback(
+    () => scheduleDraft(() => readDraftRef.current()),
+    [scheduleDraft],
   );
+  const draftFields = JSON.stringify(form);
+  useEffect(() => {
+    if (draftFields) saveDraft();
+  }, [draftFields, saveDraft]);
 
   useEffect(() => {
     activeRef.current = true;
@@ -415,6 +489,7 @@ function CreateTaskModalContent({
   };
 
   const closeAndReset = () => {
+    discardStoredDraft();
     setDiscardConfirmationOpen(false);
     handleClose();
   };
@@ -422,20 +497,7 @@ function CreateTaskModalContent({
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen) return;
 
-    const hasUnsavedChanges = Boolean(
-      title.trim() ||
-      descriptionRef.current.trim() ||
-      priority !== "no-priority" ||
-      assigneeId ||
-      startDate ||
-      dueDate ||
-      recurrence ||
-      chosenStatus ||
-      selectedProjectId ||
-      labels.length > 0 ||
-      stagedAssetsRef.current.length > 0 ||
-      hasCustomFieldChanges,
-    );
+    const hasUnsavedChanges = !isCreateTaskDraftEmpty(readDraft());
 
     if (hasUnsavedChanges && !didSubmitRef.current) {
       setDiscardConfirmationOpen(true);
@@ -467,6 +529,37 @@ function CreateTaskModalContent({
     [resolvedProjectId, t],
   );
 
+  // "Create more" keeps the project and status for the next task.
+  const resetFormFields = ({ keepProjectAndStatus = true } = {}) => {
+    setForm((values) => ({
+      ...createTaskFormFromDraft(null),
+      customFieldValues: buildDefaultCustomFieldValues(),
+      ...(keepProjectAndStatus && {
+        chosenStatus: values.chosenStatus,
+        selectedProjectId: values.selectedProjectId,
+      }),
+    }));
+    descriptionRef.current = "";
+    setDescriptionSeed(undefined);
+    setLabelsStep("select");
+    setSearchValue("");
+    setSelectedColor("gray");
+    setNewLabelName("");
+    stagedAssetsRef.current = [];
+    setEditorVersion((version) => version + 1);
+    didSubmitRef.current = false;
+    setShowMissingRequired(false);
+  };
+
+  // Unlike "create more", discarding a restored draft also drops the project
+  // and status it carried, returning the dialog to how it opens fresh.
+  const discardDraft = () => {
+    discardStoredDraft();
+    resetFormFields({ keepProjectAndStatus: false });
+    setRequiresStatusSelection(false);
+    titleRef.current?.focus();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (
@@ -475,6 +568,7 @@ function CreateTaskModalContent({
       pendingUploadsRef.current > 0 ||
       !canCreateTaskCapability ||
       awaitingColumns ||
+      requiresStatusSelection ||
       !title.trim() ||
       !resolvedProjectId ||
       assigneeUnconfirmed ||
@@ -495,36 +589,46 @@ function CreateTaskModalContent({
     submittingRef.current = true;
     setIsSubmitting(true);
     const description = descriptionRef.current.trim();
+    let firstSubtaskAttempt = false;
     try {
       let submitStatus = taskStatus;
-      if (!status || chosenStatus) {
+      if (!status || chosenStatus || initialColumnId != null) {
         const workflow = await refetchColumns();
         if (!activeRef.current) return;
         if (workflow.isError || !workflow.data)
           throw new Error(t("common:modals.createTask.statusLoadError"));
-        if (!chosenStatus) {
+        const selectedColumn =
+          chosenStatus ??
+          (initialColumnId != null && status
+            ? { slug: status, columnId: initialColumnId }
+            : undefined);
+        if (!selectedColumn) {
           submitStatus = getInitialTaskColumn(workflow.data)?.slug ?? "planned";
-        } else if (chosenStatus.slug !== "planned") {
+        } else if (
+          selectedColumn.slug !== "planned" ||
+          (!chosenStatus && initialColumnId != null)
+        ) {
           const target = selectableTaskColumns(workflow.data).find(
-            (column) => column.slug === chosenStatus.slug,
+            (column) => column.slug === selectedColumn.slug,
           );
           if (
             !target ||
-            target.id !== chosenStatus.columnId ||
+            target.id !== selectedColumn.columnId ||
             (target.isFinal && recurrence)
           ) {
             setChosenStatus(undefined);
-            throw new Error(t("common:modals.createTask.statusLoadError"));
+            setRequiresStatusSelection(true);
+            throw new Error(t("common:modals.createTask.statusChangedError"));
           }
         }
       }
-      didSubmitRef.current = true;
-      const savedTask = await createTask({
+      const taskInput = {
         title: title.trim(),
         description,
         userId: selectedUser?.id ?? "",
         priority,
         projectId: resolvedProjectId,
+        parentTaskId,
         startDate: startDate ? startDate.toISOString() : undefined,
         dueDate: dueDate ? dueDate.toISOString() : undefined,
         recurrence: canSetRecurrence ? (recurrence ?? undefined) : undefined,
@@ -544,7 +648,26 @@ function CreateTaskModalContent({
             fieldId: field.id,
             value: customFieldValues[field.id] ?? "",
           })),
-      });
+      };
+      let creationId: string | undefined;
+      if (parentTaskId) {
+        const payload = JSON.stringify(taskInput);
+        const pending = pendingSubtaskRef.current;
+        firstSubtaskAttempt = !pending;
+        if (pending && pending.payload !== payload) {
+          setRetryConfirmationOpen(true);
+          return;
+        }
+        creationId =
+          pending?.id ??
+          Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+            byte.toString(16).padStart(2, "0"),
+          ).join("");
+        pendingSubtaskRef.current = { id: creationId, payload };
+      }
+      didSubmitRef.current = true;
+      const savedTask = await createTask({ ...taskInput, creationId });
+      pendingSubtaskRef.current = null;
 
       if (activeRef.current) {
         queryClient.setQueryData<ProjectWithTasks>(
@@ -578,28 +701,20 @@ function CreateTaskModalContent({
       }
 
       if (createMore) {
-        setTitle("");
-        descriptionRef.current = "";
-        setPriority("no-priority");
-        setAssigneeId("");
-        setStartDate(undefined);
-        setDueDate(undefined);
-        setRecurrence(null);
-        setLabels([]);
-        setLabelsStep("select");
-        setSearchValue("");
-        setSelectedColor("gray");
-        setNewLabelName("");
-        stagedAssetsRef.current = [];
-        setEditorVersion((version) => version + 1);
-        didSubmitRef.current = false;
-
-        setCustomFieldValues(buildDefaultCustomFieldValues());
-        setShowMissingRequired(false);
+        discardStoredDraft();
+        resetFormFields();
       } else {
         closeAndReset();
       }
     } catch (error) {
+      if (
+        firstSubtaskAttempt &&
+        error instanceof HttpError &&
+        error.status < 500 &&
+        error.status !== 409
+      ) {
+        pendingSubtaskRef.current = null;
+      }
       didSubmitRef.current = false;
       if (!activeRef.current) {
         return;
@@ -639,6 +754,7 @@ function CreateTaskModalContent({
       if (
         !open ||
         discardConfirmationOpen ||
+        retryConfirmationOpen ||
         isComposing(e) ||
         e.target === titleRef.current
       )
@@ -649,7 +765,7 @@ function CreateTaskModalContent({
         titleRef.current?.form?.requestSubmit();
       }
     },
-    [open, discardConfirmationOpen, titleRef],
+    [open, discardConfirmationOpen, retryConfirmationOpen, titleRef],
   );
 
   useEffect(() => {
@@ -675,7 +791,7 @@ function CreateTaskModalContent({
     } else {
       setLabels([
         ...labels,
-        { ...label, taskId: null, workspaceId: label.workspaceId ?? "" },
+        { id: label.id, name: label.name, color: label.color },
       ]);
     }
   };
@@ -746,7 +862,9 @@ function CreateTaskModalContent({
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem className="text-foreground font-medium text-sm">
-                  {t("common:modals.createTask.title")}
+                  {parentTaskId
+                    ? t("tasks:subtasks.create")
+                    : t("common:modals.createTask.title")}
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
@@ -761,6 +879,16 @@ function CreateTaskModalContent({
           className="flex flex-col flex-1 min-h-0 space-y-6"
         >
           <div className="flex-1 min-h-0 overflow-y-auto space-y-6 px-6">
+            {draft.restored && (
+              <CreateTaskDraftNotice onDiscard={discardDraft} />
+            )}
+            {parentTaskTitle && (
+              <p className="text-sm text-muted-foreground">
+                {t("tasks:subtasks.parentIndicator", {
+                  title: parentTaskTitle,
+                })}
+              </p>
+            )}
             <textarea
               ref={titleRef}
               rows={1}
@@ -783,8 +911,12 @@ function CreateTaskModalContent({
             <div className="min-h-[200px]">
               <TaskDescriptionEditor
                 key={editorVersion}
+                value={descriptionSeed}
                 onChange={(value) => {
                   descriptionRef.current = value;
+                  if (descriptionSeed !== undefined)
+                    setDescriptionSeed(undefined);
+                  saveDraft();
                 }}
                 placeholder={t(
                   "common:modals.createTask.descriptionPlaceholder",
@@ -882,13 +1014,14 @@ function CreateTaskModalContent({
                   columnsError ||
                   isSubmitting
                 }
-                onSelect={(slug) =>
+                onSelect={(slug) => {
                   setChosenStatus({
                     slug,
                     columnId: columns.find((column) => column.slug === slug)
                       ?.id,
-                  })
-                }
+                  });
+                  setRequiresStatusSelection(false);
+                }}
               />
 
               <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
@@ -1271,15 +1404,22 @@ function CreateTaskModalContent({
               </Button>
             </div>
           )}
+          {requiresStatusSelection && (
+            <p role="alert" className="px-6 py-2 text-sm text-destructive">
+              {t("common:modals.createTask.statusChangedError")}
+            </p>
+          )}
           <DialogFooter className="flex-shrink-0 border-t border-border bg-background px-6 py-4">
-            <div className="flex items-center gap-3 mr-auto">
-              <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer hover:text-foreground transition-colors">
-                <input
-                  type="checkbox"
-                  checked={createMore}
-                  onChange={(e) => setCreateMore(e.target.checked)}
-                  className="rounded border-border bg-background text-primary focus:ring-ring focus:ring-offset-0 focus:ring-2 transition-[border-color,box-shadow]"
-                />
+            <div className="mr-auto flex items-center gap-2">
+              <Switch
+                id={createMoreId}
+                checked={createMore}
+                onCheckedChange={setCreateMore}
+              />
+              <label
+                htmlFor={createMoreId}
+                className="cursor-pointer text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
                 {t("common:modals.createTask.createMore")}
               </label>
             </div>
@@ -1312,6 +1452,7 @@ function CreateTaskModalContent({
                 assigneeUnconfirmed ||
                 isSubmitting ||
                 awaitingColumns ||
+                requiresStatusSelection ||
                 isPreparingDraft
               }
               aria-busy={isPreparingDraft || isSubmitting}
@@ -1352,6 +1493,39 @@ function CreateTaskModalContent({
               onClick={closeAndReset}
             >
               {t("common:modals.createTask.discardButton")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog
+        open={retryConfirmationOpen}
+        onOpenChange={setRetryConfirmationOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("common:modals.createTask.retryChangeTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("common:modals.createTask.retryChangeDescription")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose
+              render={<Button type="button" variant="outline" size="sm" />}
+            >
+              {t("common:actions.cancel")}
+            </AlertDialogClose>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => {
+                pendingSubtaskRef.current = null;
+                setRetryConfirmationOpen(false);
+              }}
+            >
+              {t("common:modals.createTask.retryChangeConfirm")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

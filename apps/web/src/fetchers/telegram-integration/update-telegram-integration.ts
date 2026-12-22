@@ -1,3 +1,4 @@
+import type { ForkChatEvents } from "@/lib/fork-chat-events";
 import { getApiUrl } from "@/fetchers/get-api-url";
 import { HttpError } from "@/lib/http-error";
 import type { TelegramIntegration } from "./get-telegram-integration";
@@ -17,8 +18,7 @@ export type UpdateTelegramIntegrationRequest = {
     taskTitleChanged?: boolean;
     taskDescriptionChanged?: boolean;
     taskCommentCreated?: boolean;
-    taskCustomFieldChanged?: boolean;
-  };
+  } & Partial<ForkChatEvents>;
 };
 
 async function updateTelegramIntegration(

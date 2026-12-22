@@ -1,4 +1,9 @@
 import type { EventChecklistItem } from "@/components/project/integrations/event-checklist/event-checklist-item";
+import {
+  type ForkChatEvents,
+  forkChatEventItems,
+  toForkChatEvents,
+} from "@/lib/fork-chat-events";
 
 export type ChatEvents = {
   taskCreated: boolean;
@@ -7,8 +12,7 @@ export type ChatEvents = {
   taskTitleChanged: boolean;
   taskDescriptionChanged: boolean;
   taskCommentCreated: boolean;
-  taskCustomFieldChanged: boolean;
-};
+} & ForkChatEvents;
 
 export const CHAT_EVENT_ITEMS: EventChecklistItem<keyof ChatEvents>[] = [
   {
@@ -35,10 +39,7 @@ export const CHAT_EVENT_ITEMS: EventChecklistItem<keyof ChatEvents>[] = [
     id: "taskCommentCreated",
     labelKey: "settings:chatIntegrations.events.taskCommentCreated",
   },
-  {
-    id: "taskCustomFieldChanged",
-    labelKey: "settings:chatIntegrations.events.taskCustomFieldChanged",
-  },
+  ...forkChatEventItems("chat"),
 ];
 
 export function toChatEvents(events?: Partial<ChatEvents> | null): ChatEvents {
@@ -49,6 +50,6 @@ export function toChatEvents(events?: Partial<ChatEvents> | null): ChatEvents {
     taskTitleChanged: events?.taskTitleChanged ?? false,
     taskDescriptionChanged: events?.taskDescriptionChanged ?? false,
     taskCommentCreated: events?.taskCommentCreated ?? true,
-    taskCustomFieldChanged: events?.taskCustomFieldChanged ?? false,
+    ...toForkChatEvents(events),
   };
 }

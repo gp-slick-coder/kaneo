@@ -137,6 +137,8 @@
 				"discardTitle": "Aufgabe verwerfen?",
 				"discardDescription": "Deine ungespeicherten Aufgabendetails gehen verloren.",
 				"discardButton": "Aufgabe verwerfen",
+				"draftRestored": "Dein ungespeicherter Entwurf wurde wiederhergestellt.",
+				"discardDraft": "Entwurf verwerfen",
 				"untitledTask": "Unbenannte Aufgabe",
 				"labelColors": {
 					"stone": "Stein",
@@ -153,7 +155,11 @@
 					"orchid": "Orchidee",
 					"sky": "Himmel"
 				},
-				"statusLoadError": "Die Projektstatus konnten nicht geladen werden."
+				"statusLoadError": "Die Projektstatus konnten nicht geladen werden.",
+				"statusChangedError": "Der ausgewählte Status ist nicht verfügbar oder wurde geändert. Wähle erneut einen Status.",
+				"retryChangeTitle": "Neuen Versuch für die Teilaufgabe starten?",
+				"retryChangeDescription": "Die vorherige Teilaufgabe wurde möglicherweise bereits erstellt oder wird noch verarbeitet. Ein neuer Versuch kann ein Duplikat erzeugen. Überprüfe zuerst das Board.",
+				"retryChangeConfirm": "Bearbeitung fortsetzen"
 			}
 		},
 		"plugins": {
@@ -567,6 +573,21 @@
 				"title": "Melde dich an, um diesen Client zu autorisieren",
 				"description": "Danach kommst du direkt hierher zurück, um ihn zu prüfen.",
 				"submit": "Anmelden"
+			}
+		},
+		"oauthApp": {
+			"title": "App verbinden",
+			"description": "Sie kann in dem gewählten Workspace mit den unten genannten Berechtigungen als du handeln. Fahre nur fort, wenn du diese Verbindung selbst gestartet hast.",
+			"workspace": "Workspace",
+			"chooseWorkspace": "Workspace auswählen",
+			"noWorkspace": "Du bist noch in keinem Workspace Mitglied.",
+			"permissions": "Berechtigungen",
+			"expiredDescription": "Geh zurück zur App und verbinde dich erneut.",
+			"scopes": {
+				"tasksRead": "Projekte, Aufgaben und Kommentare lesen",
+				"tasksWrite": "Aufgaben erstellen und ändern",
+				"commentsWrite": "Kommentare schreiben",
+				"webhooksWrite": "Aufgaben-Ereignisse per Webhook empfangen"
 			}
 		}
 	},
@@ -999,6 +1020,24 @@
 				"expires": "Läuft am {{date}} ab",
 				"neverExpires": "Läuft nie ab"
 			}
+		},
+		"appConnections": {
+			"title": "Verbundene Apps",
+			"mineDescription": "Apps, die du in einem Workspace als dich handeln lässt. Trennst du eine, hört sie sofort auf; um sich wieder zu verbinden, braucht sie erneut deine Zustimmung.",
+			"workspaceDescription": "Apps, die Mitglieder mit diesem Workspace verbunden haben. Jede handelt als das Mitglied, das sie zugelassen hat.",
+			"emptyTitle": "Keine verbundenen Apps",
+			"emptyDescription": "Apps, die du mit einem Workspace verbindest, erscheinen hier.",
+			"workspaceEmptyTitle": "Mit diesem Workspace ist keine App verbunden",
+			"connected": "Verbunden am {{date}}",
+			"actsAs": "Handelt als {{name}}",
+			"disconnect": "Trennen",
+			"disconnecting": "Wird getrennt…",
+			"disconnectApp": "{{name}} trennen",
+			"confirmTitle": "{{name}} trennen?",
+			"confirmDescription": "{{name}} funktioniert sofort nicht mehr, und die angelegten Webhooks werden gelöscht. Um sie wieder zu nutzen, muss sie neu verbunden werden.",
+			"toastDisconnected": "{{name}} getrennt",
+			"toastDisconnectError": "Die App konnte nicht getrennt werden. Bitte versuche es erneut.",
+			"loadError": "Verbundene Apps konnten nicht geladen werden. Bitte versuche es erneut."
 		},
 		"workspaceGeneral": {
 			"pageTitle": "Allgemeine Einstellungen",
@@ -3327,9 +3366,19 @@
 			},
 			"importedFrom": "Importiert aus {{source}}",
 			"importedBy": "Importiert von {{name}}",
-			"commentedOnForge": "hat auf {{forge}} kommentiert"
+			"commentedOnForge": "hat auf {{forge}} kommentiert",
+			"deleted": "Kommentar gelöscht",
+			"deleteDescription": "Dieser Kommentar wird dauerhaft gelöscht.",
+			"deleteTitle": "Kommentar löschen?",
+			"failedToDelete": "Kommentar konnte nicht gelöscht werden"
 		},
-		"movedFromOtherProject": "hat die Aufgabe aus einem anderen Projekt nach „{{to}}“ verschoben"
+		"movedFromOtherProject": "hat die Aufgabe aus einem anderen Projekt nach „{{to}}“ verschoben",
+		"setCustomField": "hat {{field}} auf {{value}} gesetzt",
+		"changedCustomField": "hat {{field}} von {{from}} auf {{to}} geändert",
+		"clearedCustomField": "hat {{field}} geleert",
+		"changedHiddenCustomField": "hat ein benutzerdefiniertes Feld geändert",
+		"customFieldYes": "Ja",
+		"customFieldNo": "Nein"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3529,6 +3578,19 @@
 			"addAction": "Hinzufügen",
 			"empty": "Noch keine Teilaufgaben",
 			"createError": "Teilaufgabe konnte nicht erstellt werden",
+			"create": "Teilaufgabe erstellen",
+			"addExisting": "Vorhandene Teilaufgabe verknüpfen",
+			"chooseParent": "Übergeordnete Aufgabe verknüpfen",
+			"parentIndicator": "Teilaufgabe von {{title}}",
+			"searchPlaceholder": "Aufgaben suchen...",
+			"searchPrompt": "Zum Suchen eingeben",
+			"searchError": "Aufgaben konnten nicht geladen werden",
+			"loading": "Aufgaben werden geladen...",
+			"linkError": "Aufgabe konnte nicht verknüpft werden",
+			"unlink": "Verknüpfung lösen",
+			"removeChild": "Verknüpfung zur Teilaufgabe {{title}} lösen",
+			"removeParent": "Verknüpfung zur übergeordneten Aufgabe {{title}} lösen",
+			"unlinkError": "Verknüpfung konnte nicht gelöst werden",
 			"deleteSuccess": "Aufgabe erfolgreich gelöscht",
 			"deleteError": "Aufgabe konnte nicht gelöscht werden",
 			"deleteDialogTitle": "Aufgabe löschen?",
@@ -4989,7 +5051,13 @@
 				"renamed": "hat dies in „{{title}}“ umbenannt",
 				"titleChanged": "hat den Titel geändert",
 				"descriptionChanged": "hat die Beschreibung aktualisiert",
-				"taskUpdated": "hat die Aufgabe aktualisiert"
+				"taskUpdated": "hat die Aufgabe aktualisiert",
+				"customFieldSet": "hat {{field}} auf {{value}} gesetzt",
+				"customFieldChanged": "hat {{field}} von {{from}} auf {{to}} geändert",
+				"customFieldCleared": "hat {{field}} geleert",
+				"customFieldHidden": "hat ein benutzerdefiniertes Feld geändert",
+				"customFieldYes": "Ja",
+				"customFieldNo": "Nein"
 			},
 			"taskCreated": "Neue Aufgabe für dich",
 			"assignedByActor": "{{actor}} hat dir eine Aufgabe zugewiesen",

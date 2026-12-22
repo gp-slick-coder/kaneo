@@ -137,6 +137,8 @@
 				"discardTitle": "Buang tugas?",
 				"discardDescription": "Detail tugas yang belum disimpan akan hilang.",
 				"discardButton": "Buang tugas",
+				"draftRestored": "Draf yang belum disimpan telah dipulihkan.",
+				"discardDraft": "Buang draf",
 				"untitledTask": "Tugas tanpa judul",
 				"labelColors": {
 					"stone": "Abu Batu",
@@ -153,7 +155,11 @@
 					"orchid": "Ungu Anggrek",
 					"sky": "Biru Langit"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Status yang dipilih tidak tersedia atau telah berubah. Pilih kembali status.",
+				"retryChangeTitle": "Mulai percobaan subtugas baru?",
+				"retryChangeDescription": "Subtugas sebelumnya mungkin sudah dibuat atau masih diproses. Percobaan baru dapat membuat duplikat. Periksa papan terlebih dahulu.",
+				"retryChangeConfirm": "Lanjutkan mengedit"
 			}
 		},
 		"plugins": {
@@ -563,6 +569,21 @@
 				"description": "Anda akan langsung kembali ke sini untuk meninjaunya.",
 				"submit": "Masuk"
 			}
+		},
+		"oauthApp": {
+			"title": "Hubungkan aplikasi",
+			"description": "Aplikasi ini dapat bertindak sebagai Anda di ruang kerja yang Anda pilih, dengan izin di bawah. Lanjutkan hanya jika Anda yang memulai koneksi ini.",
+			"workspace": "Ruang kerja",
+			"chooseWorkspace": "Pilih ruang kerja",
+			"noWorkspace": "Anda belum menjadi anggota ruang kerja mana pun.",
+			"permissions": "Izin",
+			"expiredDescription": "Kembali ke aplikasi dan hubungkan lagi.",
+			"scopes": {
+				"tasksRead": "Membaca proyek, tugas, dan komentar",
+				"tasksWrite": "Membuat dan mengubah tugas",
+				"commentsWrite": "Menulis komentar",
+				"webhooksWrite": "Menerima peristiwa tugas lewat webhook"
+			}
 		}
 	},
 	"settings": {
@@ -828,6 +849,24 @@
 				"expires": "Kedaluwarsa {{date}}",
 				"neverExpires": "Tidak pernah kedaluwarsa"
 			}
+		},
+		"appConnections": {
+			"title": "Aplikasi terhubung",
+			"mineDescription": "Aplikasi yang Anda izinkan bertindak sebagai Anda di sebuah workspace. Memutuskan aplikasi akan langsung menghentikannya; untuk terhubung lagi diperlukan persetujuan Anda.",
+			"workspaceDescription": "Aplikasi yang dihubungkan anggota ke workspace ini. Setiap aplikasi bertindak sebagai anggota yang menyetujuinya.",
+			"emptyTitle": "Tidak ada aplikasi terhubung",
+			"emptyDescription": "Aplikasi yang Anda hubungkan ke workspace akan muncul di sini.",
+			"workspaceEmptyTitle": "Tidak ada aplikasi yang terhubung ke workspace ini",
+			"connected": "Terhubung {{date}}",
+			"actsAs": "Bertindak sebagai {{name}}",
+			"disconnect": "Putuskan",
+			"disconnecting": "Memutuskan…",
+			"disconnectApp": "Putuskan {{name}}",
+			"confirmTitle": "Putuskan {{name}}?",
+			"confirmDescription": "{{name}} langsung berhenti bekerja dan webhook yang dibuatnya dihapus. Untuk menggunakannya lagi, aplikasi harus dihubungkan ulang.",
+			"toastDisconnected": "{{name}} diputuskan",
+			"toastDisconnectError": "Tidak dapat memutuskan aplikasi. Silakan coba lagi.",
+			"loadError": "Tidak dapat memuat aplikasi terhubung. Silakan coba lagi."
 		},
 		"workspaceGeneral": {
 			"pageTitle": "Pengaturan Umum",
@@ -3273,9 +3312,19 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "berkomentar di {{forge}}"
+			"commentedOnForge": "berkomentar di {{forge}}",
+			"deleted": "Komentar dihapus",
+			"deleteDescription": "Komentar ini akan dihapus secara permanen.",
+			"deleteTitle": "Hapus komentar?",
+			"failedToDelete": "Gagal menghapus komentar"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "mengatur {{field}} menjadi {{value}}",
+		"changedCustomField": "mengubah {{field}} dari {{from}} menjadi {{to}}",
+		"clearedCustomField": "mengosongkan {{field}}",
+		"changedHiddenCustomField": "mengubah kolom kustom",
+		"customFieldYes": "Ya",
+		"customFieldNo": "Tidak"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3481,7 +3530,20 @@
 			"deleteAction": "Hapus Tugas",
 			"completeAria": "Tandai subtugas selesai",
 			"progress": "{{completed}} dari {{total}} subtugas selesai",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Hapus tautan subtugas {{title}}",
+			"removeParent": "Hapus tautan tugas induk {{title}}",
+			"unlink": "Hapus tautan",
+			"unlinkError": "Gagal menghapus tautan tugas",
+			"addExisting": "Tautkan subtugas yang ada",
+			"chooseParent": "Tautkan tugas induk",
+			"create": "Buat subtugas",
+			"linkError": "Gagal menautkan tugas",
+			"loading": "Memuat tugas...",
+			"searchError": "Gagal memuat tugas",
+			"searchPlaceholder": "Cari tugas...",
+			"searchPrompt": "Ketik untuk mencari tugas",
+			"parentIndicator": "Subtugas dari {{title}}"
 		},
 		"properties": {
 			"title": "Properti",
@@ -4905,7 +4967,13 @@
 				"renamed": "mengganti nama menjadi “{{title}}”",
 				"titleChanged": "mengubah judul",
 				"descriptionChanged": "memperbarui deskripsi",
-				"taskUpdated": "memperbarui tugas"
+				"taskUpdated": "memperbarui tugas",
+				"customFieldSet": "mengatur {{field}} menjadi {{value}}",
+				"customFieldChanged": "mengubah {{field}} dari {{from}} menjadi {{to}}",
+				"customFieldCleared": "mengosongkan {{field}}",
+				"customFieldHidden": "mengubah kolom kustom",
+				"customFieldYes": "Ya",
+				"customFieldNo": "Tidak"
 			},
 			"taskCreated": "Tugas baru ditugaskan kepada Anda",
 			"assignedByActor": "{{actor}} menugaskan tugas kepada Anda",

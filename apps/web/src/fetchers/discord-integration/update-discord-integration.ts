@@ -1,3 +1,4 @@
+import type { ForkChatEvents } from "@/lib/fork-chat-events";
 import { getApiUrl } from "@/fetchers/get-api-url";
 import { HttpError } from "@/lib/http-error";
 import type { DiscordIntegration } from "./get-discord-integration";
@@ -13,8 +14,7 @@ export type UpdateDiscordIntegrationRequest = {
     taskTitleChanged?: boolean;
     taskDescriptionChanged?: boolean;
     taskCommentCreated?: boolean;
-    taskCustomFieldChanged?: boolean;
-  };
+  } & Partial<ForkChatEvents>;
 };
 
 async function updateDiscordIntegration(

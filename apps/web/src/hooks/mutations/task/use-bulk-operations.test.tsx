@@ -2,6 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { expect, it, vi } from "vite-plus/test";
 import { useBulkOperations } from "./use-bulk-operations";
+import {
+  projectFieldFilterValuesKey,
+  taskFieldValuesKey,
+} from "@/lib/custom-field-query-keys";
 
 const patch = vi.hoisted(() => vi.fn());
 const remove = vi.hoisted(() => vi.fn());
@@ -22,8 +26,8 @@ it("reconciles successful deletions even when another deletion fails first", asy
   client.setQueryData(["tasks", "p"], board);
   client.setQueryData(["task", task.id], task);
   client.setQueryData(["task", keep.id], keep);
-  client.setQueryData(["custom-field-values", "task", task.id], ["deleted"]);
-  client.setQueryData(["custom-field-values", "task", keep.id], ["untouched"]);
+  client.setQueryData(taskFieldValuesKey(task.id), ["deleted"]);
+  client.setQueryData(taskFieldValuesKey(keep.id), ["untouched"]);
   client.setQueryData(
     ["task-relations", "parent"],
     [
@@ -31,7 +35,7 @@ it("reconciles successful deletions even when another deletion fails first", asy
       { sourceTaskId: "parent", targetTaskId: keep.id },
     ],
   );
-  client.setQueryData(["custom-field-filter-values", "p"], []);
+  client.setQueryData(projectFieldFilterValuesKey("p"), []);
   remove.mockRejectedValueOnce(new Error("failed")).mockResolvedValueOnce(task);
   const { result, unmount } = renderHook(useBulkOperations, {
     wrapper: ({ children }) => (
@@ -49,17 +53,15 @@ it("reconciles successful deletions even when another deletion fails first", asy
     });
     expect(client.getQueryData(["task", task.id])).toBeUndefined();
     expect(client.getQueryData(["task", keep.id])).toEqual(keep);
-    expect(
-      client.getQueryData(["custom-field-values", "task", task.id]),
-    ).toBeUndefined();
-    expect(
-      client.getQueryData(["custom-field-values", "task", keep.id]),
-    ).toEqual(["untouched"]);
+    expect(client.getQueryData(taskFieldValuesKey(task.id))).toBeUndefined();
+    expect(client.getQueryData(taskFieldValuesKey(keep.id))).toEqual([
+      "untouched",
+    ]);
     expect(client.getQueryData(["task-relations", "parent"])).toEqual([
       { sourceTaskId: "parent", targetTaskId: keep.id },
     ]);
     expect(
-      client.getQueryState(["custom-field-filter-values", "p"])?.isInvalidated,
+      client.getQueryState(projectFieldFilterValuesKey("p"))?.isInvalidated,
     ).toBe(true);
   } finally {
     unmount();

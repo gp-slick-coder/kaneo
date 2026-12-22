@@ -137,6 +137,8 @@
 				"discardTitle": "Taak verwerpen?",
 				"discardDescription": "Je niet-opgeslagen taakgegevens gaan verloren.",
 				"discardButton": "Taak verwerpen",
+				"draftRestored": "Je niet-opgeslagen concept is hersteld.",
+				"discardDraft": "Concept verwerpen",
 				"untitledTask": "Naamloze taak",
 				"labelColors": {
 					"stone": "Steen",
@@ -153,7 +155,11 @@
 					"orchid": "Orchidee",
 					"sky": "Hemel"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "De gekozen status is niet beschikbaar of is gewijzigd. Kies opnieuw een status.",
+				"retryChangeTitle": "Een nieuwe poging voor de subtaak starten?",
+				"retryChangeDescription": "De vorige subtaak is mogelijk al aangemaakt of wordt nog verwerkt. Een nieuwe poging kan een duplicaat maken. Controleer eerst het bord.",
+				"retryChangeConfirm": "Doorgaan met bewerken"
 			}
 		},
 		"plugins": {
@@ -568,6 +574,21 @@
 				"description": "Daarna kom je meteen hier terug om het te controleren.",
 				"submit": "Inloggen"
 			}
+		},
+		"oauthApp": {
+			"title": "Een app koppelen",
+			"description": "De app kan namens jou handelen in de gekozen werkruimte, met de rechten hieronder. Ga alleen verder als je deze koppeling zelf bent gestart.",
+			"workspace": "Werkruimte",
+			"chooseWorkspace": "Kies een werkruimte",
+			"noWorkspace": "Je bent nog geen lid van een werkruimte.",
+			"permissions": "Rechten",
+			"expiredDescription": "Ga terug naar de app en koppel opnieuw.",
+			"scopes": {
+				"tasksRead": "Projecten, taken en opmerkingen lezen",
+				"tasksWrite": "Taken aanmaken en wijzigen",
+				"commentsWrite": "Opmerkingen schrijven",
+				"webhooksWrite": "Taakgebeurtenissen via webhook ontvangen"
+			}
 		}
 	},
 	"settings": {
@@ -714,6 +735,24 @@
 				"expires": "Verloopt op {{date}}",
 				"neverExpires": "Verloopt nooit"
 			}
+		},
+		"appConnections": {
+			"title": "Verbonden apps",
+			"mineDescription": "Apps die je in een workspace namens jou laat handelen. Als je er een loskoppelt, stopt die meteen; om opnieuw te verbinden is weer jouw toestemming nodig.",
+			"workspaceDescription": "Apps die leden met deze workspace hebben verbonden. Elke app handelt namens het lid dat haar heeft goedgekeurd.",
+			"emptyTitle": "Geen verbonden apps",
+			"emptyDescription": "Apps die je met een workspace verbindt, verschijnen hier.",
+			"workspaceEmptyTitle": "Er zijn geen apps met deze workspace verbonden",
+			"connected": "Verbonden op {{date}}",
+			"actsAs": "Handelt als {{name}}",
+			"disconnect": "Loskoppelen",
+			"disconnecting": "Bezig met loskoppelen…",
+			"disconnectApp": "{{name}} loskoppelen",
+			"confirmTitle": "{{name}} loskoppelen?",
+			"confirmDescription": "{{name}} werkt meteen niet meer en de webhooks die de app heeft gemaakt worden verwijderd. Om haar weer te gebruiken, moet ze opnieuw worden verbonden.",
+			"toastDisconnected": "{{name}} losgekoppeld",
+			"toastDisconnectError": "De app kon niet worden losgekoppeld. Probeer het opnieuw.",
+			"loadError": "Verbonden apps konden niet worden geladen. Probeer het opnieuw."
 		},
 		"workspaceGeneral": {
 			"pageTitle": "Algemene instellingen",
@@ -3327,9 +3366,19 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "heeft gereageerd op {{forge}}"
+			"commentedOnForge": "heeft gereageerd op {{forge}}",
+			"deleted": "Reactie verwijderd",
+			"deleteDescription": "Deze reactie wordt permanent verwijderd.",
+			"deleteTitle": "Reactie verwijderen?",
+			"failedToDelete": "Verwijderen van reactie mislukt"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "heeft {{field}} ingesteld op {{value}}",
+		"changedCustomField": "heeft {{field}} gewijzigd van {{from}} naar {{to}}",
+		"clearedCustomField": "heeft {{field}} gewist",
+		"changedHiddenCustomField": "heeft een aangepast veld gewijzigd",
+		"customFieldYes": "Ja",
+		"customFieldNo": "Nee"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3536,7 +3585,20 @@
 			"deleteAction": "Taak verwijderen",
 			"completeAria": "Markeer subtaak als voltooid",
 			"progress": "{{completed}} van {{total}} subtaken voltooid",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Subtaak {{title}} ontkoppelen",
+			"removeParent": "Bovenliggende taak {{title}} ontkoppelen",
+			"unlink": "Ontkoppelen",
+			"unlinkError": "Taak ontkoppelen mislukt",
+			"addExisting": "Bestaande subtaak koppelen",
+			"chooseParent": "Bovenliggende taak koppelen",
+			"create": "Subtaak aanmaken",
+			"linkError": "Taak koppelen mislukt",
+			"loading": "Taken laden...",
+			"searchError": "Taken laden mislukt",
+			"searchPlaceholder": "Taken zoeken...",
+			"searchPrompt": "Typ om taken te zoeken",
+			"parentIndicator": "Subtaak van {{title}}"
 		},
 		"properties": {
 			"title": "Eigenschappen",
@@ -4907,6 +4969,12 @@
 				"selfAssigned": "heeft dit aan zichzelf toegewezen",
 				"statusChanged": "heeft dit verplaatst van {{from}} naar {{to}}",
 				"taskUpdated": "heeft de taak bijgewerkt",
+				"customFieldSet": "heeft {{field}} ingesteld op {{value}}",
+				"customFieldChanged": "heeft {{field}} gewijzigd van {{from}} naar {{to}}",
+				"customFieldCleared": "heeft {{field}} gewist",
+				"customFieldHidden": "heeft een aangepast veld gewijzigd",
+				"customFieldYes": "Ja",
+				"customFieldNo": "Nee",
 				"titleChanged": "heeft de titel gewijzigd",
 				"unassigned": "heeft de toewijzing verwijderd"
 			},

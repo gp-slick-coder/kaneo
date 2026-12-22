@@ -137,6 +137,8 @@
 				"discardTitle": "Да се отфрли задачата?",
 				"discardDescription": "Незачуваните детали за задачата ќе се изгубат.",
 				"discardButton": "Отфрли ја задачата",
+				"draftRestored": "Вашиот незачуван нацрт е вратен.",
+				"discardDraft": "Отфрли го нацртот",
 				"untitledTask": "Задача без наслов",
 				"labelColors": {
 					"stone": "Камен",
@@ -153,7 +155,11 @@
 					"orchid": "Орхидеја",
 					"sky": "Небо"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Избраниот статус не е достапен или е променет. Избери статус повторно.",
+				"retryChangeTitle": "Да се започне нов обид за подзадачата?",
+				"retryChangeDescription": "Претходната подзадача можеби е веќе создадена или сè уште се обработува. Нов обид може да создаде дупликат. Прво проверете ја таблата.",
+				"retryChangeConfirm": "???????? ?? ?????????"
 			}
 		},
 		"plugins": {
@@ -568,6 +574,21 @@
 				"description": "Веднаш потоа ќе се вратиш тука за да го прегледаш.",
 				"submit": "Најави се"
 			}
+		},
+		"oauthApp": {
+			"title": "Поврзи апликација",
+			"description": "Таа ќе може да дејствува во ваше име во работниот простор што ќе го изберете, со дозволите подолу. Продолжете само ако вие ја започнавте оваа врска.",
+			"workspace": "Работен простор",
+			"chooseWorkspace": "Изберете работен простор",
+			"noWorkspace": "Сè уште не сте член на ниту еден работен простор.",
+			"permissions": "Дозволи",
+			"expiredDescription": "Вратете се во апликацијата и поврзете се повторно.",
+			"scopes": {
+				"tasksRead": "Читање проекти, задачи и коментари",
+				"tasksWrite": "Креирање и менување задачи",
+				"commentsWrite": "Пишување коментари",
+				"webhooksWrite": "Примање настани за задачи преку webhook"
+			}
 		}
 	},
 	"settings": {
@@ -836,6 +857,24 @@
 				"expires": "Истекува {{date}}",
 				"neverExpires": "Никогаш не истекува"
 			}
+		},
+		"appConnections": {
+			"title": "Поврзани апликации",
+			"mineDescription": "Апликации на кои им дозволивте да дејствуваат како вас во работен простор. Исклучувањето веднаш ја запира апликацијата; за повторно поврзување ѝ треба ваша согласност.",
+			"workspaceDescription": "Апликации што членовите ги поврзале со овој работен простор. Секоја дејствува како членот што ја одобрил.",
+			"emptyTitle": "Нема поврзани апликации",
+			"emptyDescription": "Апликациите што ќе ги поврзете со работен простор ќе се појават тука.",
+			"workspaceEmptyTitle": "Нема апликации поврзани со овој работен простор",
+			"connected": "Поврзана на {{date}}",
+			"actsAs": "Дејствува како {{name}}",
+			"disconnect": "Исклучи",
+			"disconnecting": "Се исклучува…",
+			"disconnectApp": "Исклучи {{name}}",
+			"confirmTitle": "Да се исклучи {{name}}?",
+			"confirmDescription": "{{name}} веднаш престанува да работи, а вебхуците што ги создала се бришат. За повторно користење, мора повторно да се поврзе.",
+			"toastDisconnected": "{{name}} е исклучена",
+			"toastDisconnectError": "Апликацијата не можеше да се исклучи. Обидете се повторно.",
+			"loadError": "Поврзаните апликации не можеа да се вчитаат. Обидете се повторно."
 		},
 		"workspaceGeneral": {
 			"pageTitle": "Општи поставки",
@@ -3327,9 +3366,19 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "коментираше на {{forge}}"
+			"commentedOnForge": "коментираше на {{forge}}",
+			"deleted": "Коментарот е избришан",
+			"deleteDescription": "Овој коментар ќе биде трајно избришан.",
+			"deleteTitle": "Да се избрише коментарот?",
+			"failedToDelete": "Неуспешно бришење на коментарот"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "го постави {{field}} на {{value}}",
+		"changedCustomField": "го промени {{field}} од {{from}} во {{to}}",
+		"clearedCustomField": "го исчисти {{field}}",
+		"changedHiddenCustomField": "промени прилагодено поле",
+		"customFieldYes": "Да",
+		"customFieldNo": "Не"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3536,7 +3585,20 @@
 			"deleteAction": "Избриши задача",
 			"completeAria": "Означи ја подзадачата како завршена",
 			"progress": "Завршени се {{completed}} од {{total}} подзадачи",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Отстрани врска со подзадачата {{title}}",
+			"removeParent": "Отстрани врска со родителската задача {{title}}",
+			"unlink": "Отстрани врска",
+			"unlinkError": "Неуспешно отстранување на врската",
+			"addExisting": "Поврзи постојна подзадача",
+			"chooseParent": "Поврзи родителска задача",
+			"create": "Создај подзадача",
+			"linkError": "Неуспешно поврзување задача",
+			"loading": "Се вчитуваат задачи...",
+			"searchError": "Неуспешно вчитување задачи",
+			"searchPlaceholder": "Пребарај задачи...",
+			"searchPrompt": "Внесете текст за пребарување задачи",
+			"parentIndicator": "Подзадача на {{title}}"
 		},
 		"properties": {
 			"title": "Својства",
@@ -4989,7 +5051,13 @@
 				"renamed": "ја преименува во „{{title}}“",
 				"titleChanged": "го промени насловот",
 				"descriptionChanged": "го ажурираше описот",
-				"taskUpdated": "ја ажурираше задачата"
+				"taskUpdated": "ја ажурираше задачата",
+				"customFieldSet": "го постави {{field}} на {{value}}",
+				"customFieldChanged": "го промени {{field}} од {{from}} во {{to}}",
+				"customFieldCleared": "го исчисти {{field}}",
+				"customFieldHidden": "промени прилагодено поле",
+				"customFieldYes": "Да",
+				"customFieldNo": "Не"
 			},
 			"taskCreated": "Ти е доделена нова задача",
 			"assignedByActor": "{{actor}} ти додели задача",

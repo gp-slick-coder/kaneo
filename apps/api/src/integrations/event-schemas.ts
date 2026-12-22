@@ -1,4 +1,5 @@
 import { z } from "../openapi";
+import { forkIntegrationEvents } from "./fork-event-toggles";
 
 const integrationEvents = z.object({
   taskCreated: z.boolean(),
@@ -7,7 +8,7 @@ const integrationEvents = z.object({
   taskTitleChanged: z.boolean(),
   taskDescriptionChanged: z.boolean(),
   taskCommentCreated: z.boolean(),
-  taskCustomFieldChanged: z.boolean(),
+  ...forkIntegrationEvents,
 });
 
 const genericWebhookOnlyEvents = {

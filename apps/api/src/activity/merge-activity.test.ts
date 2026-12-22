@@ -116,3 +116,44 @@ describe("mergeActivity", () => {
     ).toBe(true);
   });
 });
+
+describe("custom field changes", () => {
+  const change = (
+    fieldId: string,
+    oldValue: string | null,
+    newValue: string | null,
+  ) => ({
+    type: "custom_field_changed",
+    eventData: {
+      fieldId,
+      fieldName: "Estimate",
+      fieldType: "number",
+      oldValue,
+      newValue,
+    },
+  });
+
+  it("merges only edits of the same field", () => {
+    expect(canMerge(change("f1", null, "3"), change("f1", "3", "5"))).toBe(
+      true,
+    );
+    expect(canMerge(change("f1", null, "3"), change("f2", "3", "5"))).toBe(
+      false,
+    );
+    expect(
+      canMerge(change("f1", null, "3"), {
+        type: "title_changed",
+        eventData: { oldTitle: "a", newTitle: "b" },
+      }),
+    ).toBe(false);
+  });
+
+  it("keeps the first old value and drops the entry when undone", () => {
+    expect(
+      mergeActivity(change("f1", null, "3"), change("f1", "3", "5")),
+    ).toEqual(change("f1", null, "5"));
+    expect(
+      mergeActivity(change("f1", "3", "5"), change("f1", "5", "3")),
+    ).toBeNull();
+  });
+});

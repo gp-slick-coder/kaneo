@@ -315,6 +315,29 @@
             ],
             "description": "Direct subtasks in the workspace. Completion follows the child's final columns and is preserved on archive. Public boards count only children in public projects."
           },
+          "subtaskParents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "projectId"
+              ]
+            },
+            "description": "Accessible parent tasks; omitted from public boards."
+          },
           "labels": {
             "type": "array",
             "items": {
@@ -830,6 +853,239 @@
           "redirect"
         ]
       },
+      "OAuthAppClientRegistration": {
+        "type": "object",
+        "properties": {
+          "client_id": {
+            "type": "string"
+          },
+          "client_secret": {
+            "type": "string",
+            "description": "Only for confidential clients, and only in this response. Kaneo stores a hash."
+          },
+          "client_secret_expires_at": {
+            "type": "number"
+          },
+          "client_id_issued_at": {
+            "type": "number"
+          },
+          "client_name": {
+            "type": "string"
+          },
+          "redirect_uris": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "token_endpoint_auth_method": {
+            "type": "string",
+            "enum": [
+              "client_secret_basic",
+              "client_secret_post",
+              "none"
+            ]
+          },
+          "grant_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "authorization_code",
+                "refresh_token"
+              ]
+            }
+          },
+          "response_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "code"
+              ]
+            }
+          },
+          "scope": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "client_id_issued_at",
+          "client_name",
+          "redirect_uris",
+          "token_endpoint_auth_method",
+          "grant_types",
+          "response_types",
+          "scope"
+        ]
+      },
+      "OAuthAppAuthorizationRequest": {
+        "type": "object",
+        "properties": {
+          "client_name": {
+            "type": "string"
+          },
+          "redirect_uri": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tasks:read",
+                "tasks:write",
+                "comments:write",
+                "webhooks:write"
+              ]
+            }
+          }
+        },
+        "required": [
+          "client_name",
+          "redirect_uri",
+          "scopes"
+        ]
+      },
+      "OAuthAppAuthorizationDecision": {
+        "type": "object",
+        "properties": {
+          "redirect": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "redirect"
+        ]
+      },
+      "OAuthAppTokenResponse": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "token_type": {
+            "type": "string",
+            "enum": [
+              "Bearer"
+            ]
+          },
+          "expires_in": {
+            "type": "number"
+          },
+          "refresh_token": {
+            "type": "string",
+            "description": "Single use: every refresh returns a new refresh token. Presenting a rotated refresh token again after two minutes revokes the connection."
+          },
+          "scope": {
+            "type": "string"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "email"
+            ]
+          },
+          "workspace": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "slug"
+            ]
+          }
+        },
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in",
+          "refresh_token",
+          "scope"
+        ]
+      },
+      "OAuthAppTokenRequest": {
+        "type": "object",
+        "properties": {
+          "grant_type": {
+            "type": "string",
+            "enum": [
+              "authorization_code",
+              "refresh_token"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "redirect_uri": {
+            "type": "string"
+          },
+          "code_verifier": {
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "client_secret": {
+            "type": "string",
+            "description": "For client_secret_post. Prefer HTTP Basic authentication (client_secret_basic)."
+          }
+        },
+        "required": [
+          "grant_type"
+        ]
+      },
+      "OAuthAppRevokeRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "token_type_hint": {
+            "type": "string",
+            "enum": [
+              "access_token",
+              "refresh_token"
+            ]
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "client_secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
       "OAuthIdToken": {
         "type": "object",
         "properties": {
@@ -1172,6 +1428,10 @@
             ],
             "format": "date-time"
           },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "projectName": {
             "type": "string"
           },
@@ -1201,6 +1461,7 @@
           "statusIcon",
           "priority",
           "dueDate",
+          "updatedAt",
           "projectName",
           "projectSlug",
           "projectIcon",
@@ -1453,6 +1714,29 @@
                   "total"
                 ]
               },
+              "subtaskParents": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "projectId"
+                  ]
+                },
+                "description": "Accessible parent tasks in the compact board view."
+              },
               "parentSubtaskCounts": {
                 "type": "array",
                 "items": {
@@ -1494,6 +1778,138 @@
               "assigneeId"
             ]
           }
+        ]
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/CommentAuthor"
+          }
+        },
+        "required": [
+          "id",
+          "taskId",
+          "userId",
+          "content",
+          "createdAt",
+          "updatedAt",
+          "user"
+        ]
+      },
+      "CommentAuthor": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "image"
+        ]
+      },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed, custom_field_changed."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventData": {
+            "description": "Type-specific payload, e.g. { oldStatus, newStatus } for status_changed or { fieldId, projectId, fieldName, fieldType, oldValue, newValue } for custom_field_changed (projectId is the field's project when the change was made; fieldName, oldValue and newValue are null when the viewer can't access that project). Null for plain comments."
+          },
+          "externalUserName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "External author of an imported or synced comment. For a status change, the display name includes the provider and the person who moved the task."
+          },
+          "externalUserAvatar": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "externalSource": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Source of the activity, such as planka, trello, jira, plane, linear, kaneo, github, gitea, or gitlab."
+          },
+          "externalUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "taskId",
+          "type",
+          "createdAt",
+          "updatedAt",
+          "userId",
+          "content",
+          "externalUserName",
+          "externalUserAvatar",
+          "externalSource",
+          "externalUrl"
         ]
       },
       "MoveTaskResult": {
@@ -1731,7 +2147,7 @@
           },
           "type": {
             "type": "string",
-            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed."
+            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed, custom_field_changed."
           },
           "createdAt": {
             "type": "string",
@@ -1811,138 +2227,6 @@
           "taskNumber",
           "projectId",
           "projectSlug"
-        ]
-      },
-      "Activity": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "taskId": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string",
-            "description": "One of: comment, task, create, status_changed, priority_changed, assignee_changed, unassigned, due_date_changed, title_changed, description_changed."
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "userId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "content": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "eventData": {
-            "description": "Type-specific payload, e.g. { oldStatus, newStatus } for status_changed. Null for plain comments."
-          },
-          "externalUserName": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "External author of an imported or synced comment. For a status change, the display name includes the provider and the person who moved the task."
-          },
-          "externalUserAvatar": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "externalSource": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Source of the activity, such as planka, trello, jira, plane, linear, kaneo, github, gitea, or gitlab."
-          },
-          "externalUrl": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "taskId",
-          "type",
-          "createdAt",
-          "updatedAt",
-          "userId",
-          "content",
-          "externalUserName",
-          "externalUserAvatar",
-          "externalSource",
-          "externalUrl"
-        ]
-      },
-      "Comment": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "taskId": {
-            "type": "string"
-          },
-          "userId": {
-            "type": "string"
-          },
-          "content": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "user": {
-            "$ref": "#/components/schemas/CommentAuthor"
-          }
-        },
-        "required": [
-          "id",
-          "taskId",
-          "userId",
-          "content",
-          "createdAt",
-          "updatedAt",
-          "user"
-        ]
-      },
-      "CommentAuthor": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "image": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "name",
-          "image"
         ]
       },
       "TimeEntryWithUser": {
@@ -7380,6 +7664,338 @@
           "storage",
           "workspaces"
         ]
+      },
+      "OAuthAppConnection": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "email"
+            ]
+          },
+          "workspace": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "slug"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tasks:read",
+                "tasks:write",
+                "comments:write",
+                "webhooks:write"
+              ]
+            }
+          },
+          "client": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "user",
+          "workspace",
+          "scopes",
+          "client"
+        ]
+      },
+      "CreatedAppWebhookSubscription": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AppWebhookSubscription"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "secret": {
+                "type": "string",
+                "description": "Signing secret, returned only here. Verify X-Kaneo-Signature (t=<unix seconds>,v1=<hex HMAC-SHA256 of `<t>.<raw body>`>) with it."
+              }
+            },
+            "required": [
+              "secret"
+            ]
+          }
+        ]
+      },
+      "AppWebhookSubscription": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "task.created",
+                "task.assigned",
+                "task.unassigned",
+                "task.status_changed",
+                "task.deleted",
+                "comment.created"
+              ]
+            }
+          },
+          "workspaceId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "events",
+          "workspaceId",
+          "createdAt"
+        ]
+      },
+      "AppWebhookDelivery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "task.created",
+              "task.assigned",
+              "task.unassigned",
+              "task.status_changed",
+              "task.deleted",
+              "comment.created"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed"
+            ]
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "statusCode": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastAttemptAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "nextAttemptAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "event",
+          "state",
+          "attempts",
+          "statusCode",
+          "errorCode",
+          "createdAt",
+          "lastAttemptAt",
+          "nextAttemptAt"
+        ]
+      },
+      "UserAppConnection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "client": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tasks:read",
+                "tasks:write",
+                "comments:write",
+                "webhooks:write"
+              ]
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "workspace": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "slug"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "client",
+          "scopes",
+          "createdAt",
+          "workspace"
+        ]
+      },
+      "WorkspaceAppConnection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "client": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tasks:read",
+                "tasks:write",
+                "comments:write",
+                "webhooks:write"
+              ]
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "email"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "client",
+          "scopes",
+          "createdAt",
+          "user"
+        ]
       }
     },
     "parameters": {}
@@ -10879,6 +11495,478 @@
         }
       }
     },
+    "/oauth/register": {
+      "post": {
+        "operationId": "registerOAuthAppClient",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Register OAuth app",
+        "description": "RFC 7591 dynamic client registration for apps that act on a user's behalf in one workspace. Confidential clients (the default) get a client secret once; public clients rely on PKCE. A client that never completes a connection is removed after 7 days; a connected one is kept, so a hosted app can register once and reuse its credentials.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "redirect_uris": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "minItems": 1,
+                    "maxItems": 10
+                  },
+                  "client_name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "token_endpoint_auth_method": {
+                    "type": "string",
+                    "enum": [
+                      "client_secret_basic",
+                      "client_secret_post",
+                      "none"
+                    ],
+                    "description": "How the client authenticates at the token endpoint. Defaults to client_secret_basic, which issues a client secret; none registers a public client protected by PKCE alone."
+                  },
+                  "grant_types": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "authorization_code",
+                        "refresh_token"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "response_types": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "code"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 1
+                  },
+                  "scope": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "redirect_uris"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registered client",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthAppClientRegistration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid client metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many registrations; retry later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/authorize": {
+      "get": {
+        "operationId": "authorizeOAuthApp",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Start app authorization",
+        "description": "Begin an authorization code flow with PKCE (S256). Redirects the browser to Kaneo's consent page, where the user signs in, picks the workspace the app is limited to, and approves or denies.",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "code"
+              ]
+            },
+            "required": true,
+            "name": "response_type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": true,
+            "name": "client_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "required": true,
+            "name": "redirect_uri",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$",
+              "description": "PKCE challenge; only S256 is accepted."
+            },
+            "required": true,
+            "description": "PKCE challenge; only S256 is accepted.",
+            "name": "code_challenge",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "S256"
+              ]
+            },
+            "required": true,
+            "name": "code_challenge_method",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Space-separated scopes: tasks:read, tasks:write, comments:write, webhooks:write. Omit to request all of them."
+            },
+            "required": false,
+            "description": "Space-separated scopes: tasks:read, tasks:write, comments:write, webhooks:write. Omit to request all of them.",
+            "name": "scope",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 2048,
+              "description": "Opaque client state, returned unchanged."
+            },
+            "required": false,
+            "description": "Opaque client state, returned unchanged.",
+            "name": "state",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to the consent page or back to the app"
+          },
+          "400": {
+            "description": "Invalid authorization request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/authorize/request/{requestId}": {
+      "get": {
+        "operationId": "getOAuthAppAuthorizationRequest",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Get app consent request",
+        "description": "The app name, redirect URI and requested scopes of a pending consent request, for the consent page.",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": true,
+            "name": "requestId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorization request details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthAppAuthorizationRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid OAuth client",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or expired authorization request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "decideOAuthAppAuthorizationRequest",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Decide app consent request",
+        "description": "Approve (for one workspace the signed-in user belongs to) or deny a pending consent request. Requires a browser session from the Kaneo web app.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": true,
+            "name": "requestId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "approved": {
+                    "type": "boolean"
+                  },
+                  "workspaceId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Workspace the app is limited to. Required when approving; the signed-in user must be a member."
+                  }
+                },
+                "required": [
+                  "approved"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Where to send the browser next",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthAppAuthorizationDecision"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or OAuth client",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Untrusted request origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown request, or workspace the user is not a member of",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/oauth/token": {
+      "post": {
+        "operationId": "getOAuthAppToken",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Get app tokens",
+        "description": "Exchange an authorization code (with its PKCE verifier) or a refresh token for a one-hour access token and a new refresh token. Confidential clients authenticate with HTTP Basic or client_secret in the body. The response also names the user and workspace the app is connected to.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthAppTokenRequest"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthAppTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthAppTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or grant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Client authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/revoke": {
+      "post": {
+        "operationId": "revokeOAuthAppToken",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Revoke app connection",
+        "description": "RFC 7009 token revocation. Revoking the access or the refresh token disconnects the app: all its tokens for this connection stop working and the webhook subscriptions it created are deleted. Unknown tokens are accepted silently.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthAppRevokeRequest"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthAppRevokeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Revoked, or the token was unknown"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Client authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/oauth/id-token": {
       "get": {
         "operationId": "getOAuthIdToken",
@@ -11299,7 +12387,7 @@
           "Projects"
         ],
         "summary": "Update project",
-        "description": "Replace a project's name, icon, slug, description, and visibility.",
+        "description": "Update a project's name, icon, slug, description, visibility, or settings. Omitted fields keep their current value.",
         "parameters": [
           {
             "schema": {
@@ -11339,14 +12427,124 @@
                     "type": "boolean",
                     "description": "Shows the time tracking area on this project's tasks. Omit to keep the current value."
                   }
-                },
-                "required": [
-                  "name",
-                  "icon",
-                  "slug",
-                  "description",
-                  "isPublic"
-                ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, missing project:update, or missing project:share when visibility changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another project in the workspace uses the new key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchProject",
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Partially update project",
+        "description": "Change only the provided project fields. Omitted fields keep their stored value.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "isPublic": {
+                    "type": "boolean"
+                  },
+                  "includeSubtasks": {
+                    "type": "boolean"
+                  },
+                  "timeTrackingEnabled": {
+                    "type": "boolean",
+                    "description": "Shows the time tracking area on this project's tasks. Omit to keep the current value."
+                  }
+                }
               }
             }
           }
@@ -12676,7 +13874,7 @@
           "Tasks"
         ],
         "summary": "List my assigned tasks",
-        "description": "Get the open tasks assigned to the caller across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned; total counts all of them. Set countOnly=true to return just that total without loading task rows or labels.",
+        "description": "Get the open tasks assigned to the caller across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned; total counts all of them. Set countOnly=true to return just that total without loading task rows or labels. Set updatedSince to list only tasks changed since then.",
         "parameters": [
           {
             "schema": {
@@ -12699,6 +13897,17 @@
             "required": false,
             "description": "Return only the total, with an empty tasks array, without loading task rows or labels.",
             "name": "countOnly",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Only tasks changed at or after this ISO 8601 time, for catching up after missed webhooks."
+            },
+            "required": false,
+            "description": "Only tasks changed at or after this ISO 8601 time, for catching up after missed webhooks.",
+            "name": "updatedSince",
             "in": "query"
           }
         ],
@@ -13562,7 +14771,7 @@
           "Tasks"
         ],
         "summary": "Create task",
-        "description": "Add a task to a project. It is placed in the column named by `status`.",
+        "description": "Add a task to a project. It is placed in the column named by `status`. With parentTaskId, create and link a subtask atomically; the parent must be in the same project and task:update is also required.",
         "parameters": [
           {
             "schema": {
@@ -13627,6 +14836,16 @@
                     },
                     "maxItems": 100
                   },
+                  "parentTaskId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Create a subtask of this task in the same project."
+                  },
+                  "creationId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$",
+                    "description": "Client-generated 128-bit hexadecimal task ID for safely retrying subtask creation. Requires parentTaskId; reusing an existing ID returns 409."
+                  },
                   "customFields": {
                     "type": "array",
                     "items": {
@@ -13668,7 +14887,7 @@
             }
           },
           "400": {
-            "description": "Invalid body, or a repeating task in a final column",
+            "description": "Invalid body, unavailable parent, or a repeating task in a final column",
             "content": {
               "application/json": {
                 "schema": {
@@ -13688,7 +14907,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing task:create permission",
+            "description": "No access to the project, missing task:create, or missing task:update when linking a parent",
             "content": {
               "application/json": {
                 "schema": {
@@ -13699,6 +14918,16 @@
           },
           "404": {
             "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The supplied creation ID is already in use",
             "content": {
               "application/json": {
                 "schema": {
@@ -13942,7 +15171,7 @@
           "Tasks"
         ],
         "summary": "Get task",
-        "description": "Get a single task by ID, with its assignee name. The board view omits descriptions above 64 KiB and includes task and same-project parent subtask progress.",
+        "description": "Get a single task by ID, with its assignee name. The board view omits descriptions above 64 KiB and includes task and same-project parent subtask progress. Set include=comments,activity to return the task's comments and activity feed in the same response.",
         "parameters": [
           {
             "schema": {
@@ -13963,6 +15192,17 @@
             "required": false,
             "name": "view",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated extras to return with the task: comments (oldest first), activity (newest first, including comments). Saves separate requests to the comment and activity endpoints.",
+              "example": "comments,activity"
+            },
+            "required": false,
+            "description": "Comma-separated extras to return with the task: comments (oldest first), activity (newest first, including comments). Saves separate requests to the comment and activity endpoints.",
+            "name": "include",
+            "in": "query"
           }
         ],
         "responses": {
@@ -13971,7 +15211,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TaskWithAssignee"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TaskWithAssignee"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "comments": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Comment"
+                          },
+                          "description": "The task's comments, when include contains comments."
+                        },
+                        "activities": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Activity"
+                          },
+                          "description": "The task's activity feed, when include contains activity."
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -31221,6 +32484,574 @@
           },
           "409": {
             "description": "The plugin is still installed, or plugins are turned off with DISABLE_PLUGINS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/oauth/connection": {
+      "get": {
+        "operationId": "getOAuthAppConnection",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Get app connection",
+        "description": "The user, workspace and scopes an OAuth app token acts with. Only for OAuth app tokens.",
+        "responses": {
+          "200": {
+            "description": "Connection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthAppConnection"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only OAuth app tokens can use this endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/app-webhook": {
+      "post": {
+        "operationId": "createAppWebhook",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Create app webhook",
+        "description": "Subscribe a URL to task events in the whole workspace of the app's connection, including projects created later, limited to projects its user can see. Independent of project webhooks. Deliveries carry X-Kaneo-Delivery, X-Kaneo-Event, X-Kaneo-Timestamp and X-Kaneo-Signature, and failed ones (network errors, timeouts, 408, 429, 5xx) are retried with backoff for about 21 hours. Revoking the app's tokens deletes its subscriptions. Requires the webhooks:write scope; at most 10 per connection.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri"
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "task.created",
+                        "task.assigned",
+                        "task.unassigned",
+                        "task.status_changed",
+                        "task.deleted",
+                        "comment.created"
+                      ]
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "url",
+                  "events"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Subscription with its signing secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedAppWebhookSubscription"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or non-public URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only OAuth app tokens can use this endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Subscription limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listAppWebhooks",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "List app webhooks",
+        "description": "The webhook subscriptions of the calling app connection.",
+        "responses": {
+          "200": {
+            "description": "Subscriptions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AppWebhookSubscription"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only OAuth app tokens can use this endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/app-webhook/{id}": {
+      "delete": {
+        "operationId": "deleteAppWebhook",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Delete app webhook",
+        "description": "Delete a subscription and its delivery log.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only OAuth app tokens can use this endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Subscription not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/app-webhook/{id}/deliveries": {
+      "get": {
+        "operationId": "listAppWebhookDeliveries",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "List app webhook deliveries",
+        "description": "The newest 100 deliveries of a subscription, newest first, with their state, attempts and last HTTP status.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deliveries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AppWebhookDelivery"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only OAuth app tokens can use this endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Subscription not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/oauth/grants": {
+      "get": {
+        "operationId": "listMyAppConnections",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "List my app connections",
+        "description": "The OAuth apps the signed-in user approved, one entry per workspace, with their scopes.",
+        "responses": {
+          "200": {
+            "description": "Connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserAppConnection"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires a user session; API keys and app tokens are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/oauth/grants/{id}": {
+      "delete": {
+        "operationId": "deleteMyAppConnection",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Disconnect my app",
+        "description": "End one of the signed-in user's app connections. Its tokens stop working at once and the webhook subscriptions it created are deleted; the app needs new consent to connect again.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disconnected"
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires a user session; API keys and app tokens are refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such connection of the user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/workspace/{workspaceId}/app-connections": {
+      "get": {
+        "operationId": "listWorkspaceAppConnections",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "List workspace app connections",
+        "description": "Every OAuth app connected to the workspace, with the member it acts as and its scopes. Requires workspace:manage_settings.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Connections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceAppConnection"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing workspace:manage_settings, or not a user session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/workspace/{workspaceId}/app-connections/{id}": {
+      "delete": {
+        "operationId": "deleteWorkspaceAppConnection",
+        "tags": [
+          "OAuth apps"
+        ],
+        "summary": "Disconnect workspace app",
+        "description": "End any member's app connection in the workspace. Its tokens stop working at once and the webhook subscriptions it created are deleted. Requires workspace:manage_settings.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disconnected"
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing workspace:manage_settings, or not a user session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or connection not found",
             "content": {
               "application/json": {
                 "schema": {

@@ -3,6 +3,7 @@ import updateCustomField, {
   type UpdateCustomFieldRequest,
 } from "@/fetchers/custom-field/update-custom-field";
 import { invalidateCustomFieldDefinitions } from "@/lib/invalidate-custom-field-definitions";
+import { customFieldsKey } from "@/lib/custom-field-query-keys";
 
 function useUpdateCustomField(projectId: string) {
   const queryClient = useQueryClient();
@@ -17,7 +18,7 @@ function useUpdateCustomField(projectId: string) {
     }) => updateCustomField(id, data),
     onSuccess: (updated) => {
       queryClient.setQueryData(
-        ["custom-fields", projectId],
+        customFieldsKey(projectId),
         (existing: Array<typeof updated> | undefined) =>
           existing?.map((field) => (field.id === updated.id ? updated : field)),
       );

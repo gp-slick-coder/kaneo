@@ -8,6 +8,12 @@ import {
   vi,
 } from "vite-plus/test";
 import { useProjectWebSocket } from "./use-project-websocket";
+import {
+  allTaskFieldValuesKey,
+  customFieldsKey,
+  projectFieldValuesKey,
+  taskFieldValuesKey,
+} from "@/lib/custom-field-query-keys";
 
 const mocks = vi.hoisted(() => ({
   board: null as unknown,
@@ -92,6 +98,77 @@ afterEach(() => {
 });
 
 describe("board realtime races", () => {
+  it("refreshes only child indicators without reloading the board", async () => {
+    mocks.board = {
+      id: "p",
+      columns: [
+        {
+          id: "todo",
+          slug: "todo",
+          tasks: Array.from({ length: 6 }, (_, index) => ({
+            id: `child-${index}`,
+            title: `Child ${index}`,
+            subtaskParents: [{ id: "parent", title: "Old", projectId: "p" }],
+          })),
+        },
+      ],
+      plannedTasks: [],
+      archivedTasks: [],
+    };
+    mocks.getTask.mockReset().mockResolvedValue({
+      subtaskParents: [{ id: "parent", title: "New", projectId: "p" }],
+      title: "Must not overwrite other task fields",
+    });
+    renderHook(() => useProjectWebSocket("p"));
+    for (let index = 0; index < 6; index++) {
+      Socket.current.message("TASK_UPDATED", {
+        taskId: `child-${index}`,
+        parentIndicatorOnly: true,
+      });
+    }
+    await vi.waitFor(() =>
+      expect(mocks.board).toMatchObject({
+        columns: [
+          {
+            tasks: Array.from({ length: 6 }, (_, index) => ({
+              title: `Child ${index}`,
+              subtaskParents: [{ title: "New" }],
+            })),
+          },
+        ],
+      }),
+    );
+    expect(mocks.getTask).toHaveBeenCalledTimes(6);
+    expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
+      queryKey: ["tasks", "p"],
+    });
+  });
+
+  it("discards parent metadata from an old response after the board changes", async () => {
+    let finish!: (value: unknown) => void;
+    mocks.getTask.mockReset().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderHook(() => useProjectWebSocket("p"));
+    Socket.current.message("TASK_UPDATED", {
+      taskId: "a",
+      parentIndicatorOnly: true,
+    });
+    Socket.current.message("PROJECT_UPDATED", {});
+    finish({ subtaskParents: [{ id: "secret", title: "Private" }] });
+    await vi.waitFor(() =>
+      expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+        queryKey: ["tasks", "p"],
+      }),
+    );
+    expect(mocks.board).not.toMatchObject({
+      columns: [{ tasks: [{ subtaskParents: [{ title: "Private" }] }] }],
+    });
+  });
+
   it("clears a completed task's repeat rule and refreshes for its successor", async () => {
     const recurrence = { frequency: "weekly", interval: 1, timeZone: "UTC" };
     mocks.board = {
@@ -665,7 +742,7 @@ it("refreshes custom field values only when a task's fields changed", async () =
     }),
   );
   expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
-    queryKey: ["custom-field-values", "task", "a"],
+    queryKey: taskFieldValuesKey("a"),
   });
 
   Socket.current.message("TASK_UPDATED", {
@@ -674,10 +751,13 @@ it("refreshes custom field values only when a task's fields changed", async () =
   });
   await vi.waitFor(() => {
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "task", "a"],
+      queryKey: taskFieldValuesKey("a"),
     });
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "p"],
+      queryKey: projectFieldValuesKey("p"),
+    });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["activities", "a"],
     });
   });
 });
@@ -687,13 +767,13 @@ it("refreshes field definitions and every task's values after a field edit", asy
   Socket.current.message("PROJECT_UPDATED", { customFieldsChanged: true });
   await vi.waitFor(() => {
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-fields", "p"],
+      queryKey: customFieldsKey("p"),
     });
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "p"],
+      queryKey: projectFieldValuesKey("p"),
     });
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values"],
+      queryKey: allTaskFieldValuesKey,
     });
   });
 });
@@ -707,7 +787,7 @@ it("keeps a custom field refresh when a later edit coalesces with it during a bo
   });
   Socket.current.message("TASK_UPDATED", { taskId: "a" });
   expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
-    queryKey: ["custom-field-values", "task", "a"],
+    queryKey: taskFieldValuesKey("a"),
   });
 
   mocks.client.getQueryState.mockReturnValue({ fetchStatus: "idle" });
@@ -719,7 +799,7 @@ it("keeps a custom field refresh when a later edit coalesces with it during a bo
   });
   await vi.waitFor(() =>
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["custom-field-values", "task", "a"],
+      queryKey: taskFieldValuesKey("a"),
     }),
   );
 });
@@ -828,7 +908,7 @@ it.each(["TASK_CREATED", "TASK_DELETED", "TASK_MOVED"])(
       });
     if (type === "TASK_MOVED") {
       expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-        queryKey: ["custom-field-values", "task", "a"],
+        queryKey: taskFieldValuesKey("a"),
       });
     }
   },

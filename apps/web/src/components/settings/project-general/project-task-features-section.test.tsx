@@ -29,7 +29,6 @@ const m = vi.hoisted(() => ({
     | undefined,
   updateProject: vi.fn(),
   invalidateQueries: vi.fn(),
-  getQueryData: vi.fn(),
   toastError: vi.fn(),
 }));
 
@@ -45,23 +44,18 @@ vi.mock("@/hooks/mutations/project/use-update-project", () => ({
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({
     invalidateQueries: m.invalidateQueries,
-    getQueryData: m.getQueryData,
   }),
 }));
 vi.mock("@/lib/toast", () => ({ toast: { error: m.toastError } }));
 
 const label = { name: "settings:projectGeneral.timeTrackingLabel" };
 
-function renderSection({
-  canEdit = true,
-  flushPendingSave = async () => true,
-} = {}) {
+function renderSection({ canEdit = true } = {}) {
   return render(
     <ProjectTaskFeaturesSection
       projectId="p1"
       workspaceId="w1"
       canEdit={canEdit}
-      flushPendingSave={flushPendingSave}
     />,
   );
 }
@@ -79,7 +73,6 @@ describe("ProjectTaskFeaturesSection", () => {
     };
     m.updateProject.mockResolvedValue({});
     m.invalidateQueries.mockResolvedValue(undefined);
-    m.getQueryData.mockReturnValue(undefined);
   });
 
   afterEach(() => {
@@ -95,34 +88,27 @@ describe("ProjectTaskFeaturesSection", () => {
     );
   });
 
-  it("turns time tracking on and keeps the other project fields", async () => {
-    const flushPendingSave = vi.fn(async () => true);
-    renderSection({ flushPendingSave });
+  it("turns time tracking on and sends only that setting", async () => {
+    renderSection();
     fireEvent.click(screen.getByRole("switch", label));
 
     await waitFor(() =>
       expect(m.updateProject).toHaveBeenCalledWith({
         id: "p1",
-        name: "Website",
-        slug: "WEB",
-        description: "",
-        icon: "Layout",
-        isPublic: true,
         timeTrackingEnabled: true,
       }),
     );
-    expect(flushPendingSave).toHaveBeenCalled();
     expect(m.invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["projects", "w1", "p1"],
     });
   });
 
-  it("does not save when pending project edits fail to save", async () => {
-    renderSection({ flushPendingSave: async () => false });
+  it("shows an error when the setting fails to save", async () => {
+    m.updateProject.mockRejectedValue(new Error("Nope"));
+    renderSection();
     fireEvent.click(screen.getByRole("switch", label));
 
-    await waitFor(() => expect(m.toastError).toHaveBeenCalled());
-    expect(m.updateProject).not.toHaveBeenCalled();
+    await waitFor(() => expect(m.toastError).toHaveBeenCalledWith("Nope"));
   });
 
   it("is read-only without permission to edit the project", () => {

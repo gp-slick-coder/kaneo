@@ -25,7 +25,6 @@ const projectA = {
   slug: "A",
   description: "Description A",
   icon: "Layout",
-  isPublic: false,
 };
 const projectB = {
   ...projectA,

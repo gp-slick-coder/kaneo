@@ -9,7 +9,6 @@ import type {
   TaskAssigneeChangedEvent,
   TaskCommentCreatedEvent,
   TaskCreatedEvent,
-  TaskCustomFieldChangedEvent,
   TaskDeletedEvent,
   TaskDescriptionChangedEvent,
   TaskDueDateChangedEvent,
@@ -20,6 +19,7 @@ import type {
   TaskUnassignedEvent,
 } from "./types";
 import { activeIntegrationCondition } from "./active-integration-condition";
+import { initializeForkEventSubscriptions } from "./fork-registry";
 
 const plugins = new Map<string, IntegrationPlugin>();
 let eventSubscriptionsInitialized = false;
@@ -37,17 +37,7 @@ export function initializeEventSubscriptions(): void {
     return;
   }
 
-  subscribeToEvent<{
-    taskId: string;
-    userId: string;
-    currentUserId?: string | null;
-    title: string;
-    description: string;
-    priority: string;
-    status: string;
-    number: number;
-    projectId: string;
-  }>("task.created", async (data) => {
+  subscribeToEvent("task.created", async (data) => {
     await broadcastTaskCreated({
       taskId: data.taskId,
       projectId: data.projectId,
@@ -61,110 +51,75 @@ export function initializeEventSubscriptions(): void {
     });
   });
 
-  subscribeToEvent<{
-    taskId: string;
-    userId: string | null;
-    oldStatus: string;
-    newStatus: string;
-    sourceIntegrationId?: string;
-    title: string;
-    projectId: string;
-  }>("task.status_changed", async (data) => {
+  // Task change events come from partial task rows, so their payload types
+  // allow a missing old or new value. Integrations need both to report or
+  // sync a change, and a missing actor means nobody in particular.
+  subscribeToEvent("task.status_changed", async (data) => {
+    if (data.oldStatus === undefined || data.newStatus === undefined) return;
     await broadcastTaskStatusChanged({
       sourceIntegrationId: data.sourceIntegrationId,
       taskId: data.taskId,
       projectId: data.projectId,
-      userId: data.userId,
+      userId: data.userId ?? null,
       oldStatus: data.oldStatus,
       newStatus: data.newStatus,
       title: data.title,
     });
   });
 
-  subscribeToEvent<{
-    taskId: string;
-    userId: string | null;
-    oldPriority: string;
-    newPriority: string;
-    title: string;
-    projectId: string;
-  }>("task.priority_changed", async (data) => {
+  subscribeToEvent("task.priority_changed", async (data) => {
     await broadcastTaskPriorityChanged({
       taskId: data.taskId,
       projectId: data.projectId,
-      userId: data.userId,
-      oldPriority: data.oldPriority,
-      newPriority: data.newPriority,
+      userId: data.userId ?? null,
+      oldPriority: data.oldPriority ?? null,
+      newPriority: data.newPriority ?? null,
       title: data.title,
     });
   });
 
-  subscribeToEvent<TaskTitleChangedEvent>(
-    "task.title_changed",
-    async (data) => {
-      await broadcastTaskTitleChanged({
-        sourceIntegrationId: data.sourceIntegrationId,
-        taskId: data.taskId,
-        projectId: data.projectId,
-        userId: data.userId,
-        oldTitle: data.oldTitle,
-        newTitle: data.newTitle,
-      });
-    },
-  );
+  subscribeToEvent("task.title_changed", async (data) => {
+    if (data.oldTitle === undefined) return;
+    await broadcastTaskTitleChanged({
+      sourceIntegrationId: data.sourceIntegrationId,
+      taskId: data.taskId,
+      projectId: data.projectId,
+      userId: data.userId ?? null,
+      oldTitle: data.oldTitle,
+      newTitle: data.newTitle,
+    });
+  });
 
-  subscribeToEvent<TaskDescriptionChangedEvent>(
-    "task.description_changed",
-    async (data) => {
-      await broadcastTaskDescriptionChanged({
-        sourceIntegrationId: data.sourceIntegrationId,
-        taskId: data.taskId,
-        projectId: data.projectId,
-        userId: data.userId,
-        oldDescription: data.oldDescription,
-        newDescription: data.newDescription,
-      });
-    },
-  );
+  subscribeToEvent("task.description_changed", async (data) => {
+    await broadcastTaskDescriptionChanged({
+      sourceIntegrationId: data.sourceIntegrationId,
+      taskId: data.taskId,
+      projectId: data.projectId,
+      userId: data.userId ?? null,
+      oldDescription: data.oldDescription ?? null,
+      newDescription: data.newDescription ?? null,
+    });
+  });
 
-  subscribeToEvent<{
-    taskId: string;
-    userId: string;
-    comment: string;
-    projectId: string;
-  }>("comment.created", async (data) => {
+  subscribeToEvent("comment.created", async (data) => {
     await broadcastTaskCommentCreated({
       taskId: data.taskId,
       projectId: data.projectId,
-      userId: data.userId,
+      userId: data.userId ?? null,
       comment: data.comment,
     });
   });
 
-  subscribeToEvent<{
-    taskId: string;
-    userId: string | null;
-    title: string;
-    projectId: string;
-  }>("task.deleted", async (data) => {
+  subscribeToEvent("task.deleted", async (data) => {
     await broadcastTaskDeleted({
       taskId: data.taskId,
       projectId: data.projectId,
-      userId: data.userId,
+      userId: data.userId ?? null,
       title: data.title,
     });
   });
 
-  subscribeToEvent<{
-    taskId: string;
-    userId: string | null;
-    fromProjectId: string;
-    fromProjectName: string;
-    toProjectId: string;
-    toProjectName: string;
-    oldStatus: string;
-    newStatus: string;
-  }>("task.moved", async (data) => {
+  subscribeToEvent("task.moved", async (data) => {
     await broadcastTaskMoved({
       taskId: data.taskId,
       projectId: data.toProjectId,
@@ -178,74 +133,40 @@ export function initializeEventSubscriptions(): void {
     });
   });
 
-  subscribeToEvent<{
-    taskId: string;
-    userId: string | null;
-    oldDueDate: Date | null;
-    newDueDate: Date | null;
-    title: string;
-    projectId: string;
-  }>("task.due_date_changed", async (data) => {
+  subscribeToEvent("task.due_date_changed", async (data) => {
     await broadcastTaskDueDateChanged({
       taskId: data.taskId,
       projectId: data.projectId,
-      userId: data.userId,
+      userId: data.userId ?? null,
       title: data.title,
-      oldDueDate: data.oldDueDate,
-      newDueDate: data.newDueDate,
+      oldDueDate: data.oldDueDate ?? null,
+      newDueDate: data.newDueDate ?? null,
     });
   });
 
-  subscribeToEvent<{
-    taskId: string;
-    userId: string | null;
-    oldAssignee: string | null;
-    newAssignee: string | undefined;
-    newAssigneeId: string;
-    title: string;
-    projectId: string;
-  }>("task.assignee_changed", async (data) => {
+  subscribeToEvent("task.assignee_changed", async (data) => {
+    if (!data.newAssigneeId) return;
     await broadcastTaskAssigneeChanged({
       taskId: data.taskId,
       projectId: data.projectId,
-      userId: data.userId,
+      userId: data.userId ?? null,
       title: data.title,
-      oldAssignee: data.oldAssignee,
+      oldAssignee: data.oldAssignee ?? null,
       newAssignee: data.newAssignee,
       newAssigneeId: data.newAssigneeId,
     });
   });
 
-  subscribeToEvent<{
-    taskId: string;
-    userId: string | null;
-    title: string;
-    projectId: string;
-  }>("task.unassigned", async (data) => {
+  subscribeToEvent("task.unassigned", async (data) => {
     await broadcastTaskUnassigned({
       taskId: data.taskId,
       projectId: data.projectId,
-      userId: data.userId,
+      userId: data.userId ?? null,
       title: data.title,
     });
   });
 
-  subscribeToEvent<TaskCustomFieldChangedEvent>(
-    "task.custom_field_changed",
-    async (data) => {
-      await broadcastTaskCustomFieldChanged({
-        taskId: data.taskId,
-        projectId: data.projectId,
-        userId: data.userId,
-        title: data.title,
-        fieldId: data.fieldId,
-        fieldName: data.fieldName,
-        fieldType: data.fieldType,
-        oldValue: data.oldValue,
-        newValue: data.newValue,
-      });
-    },
-  );
+  initializeForkEventSubscriptions();
 
   for (const event of [
     "task.label_created",
@@ -253,35 +174,25 @@ export function initializeEventSubscriptions(): void {
     "task.label_assigned",
     "task.label_unassigned",
     "task.labels_updated",
-  ]) {
-    subscribeToEvent<{ projectId: string; taskId: string }>(
-      event,
-      async (data) => {
-        await reconcileTaskSync(data.projectId, data.taskId);
-      },
-    );
+  ] as const) {
+    subscribeToEvent(event, async (data) => {
+      // A label change without a task has nothing to sync.
+      if (!data.taskId) return;
+      await reconcileTaskSync(data.projectId, data.taskId);
+    });
   }
-  subscribeToEvent<{ taskId: string; toProjectId: string }>(
-    "task.moved",
-    async (data) => {
-      await reconcileTaskSync(data.toProjectId, data.taskId, undefined, {
-        includeLegacyGithub: true,
-      });
-    },
-  );
-  subscribeToEvent<{ projectId: string; integrationId: string }>(
-    "integration.sync_rules_changed",
-    async (data) => {
-      await reconcileProjectSync(data.projectId, data.integrationId);
-    },
-  );
+  subscribeToEvent("task.moved", async (data) => {
+    await reconcileTaskSync(data.toProjectId, data.taskId, undefined, {
+      includeLegacyGithub: true,
+    });
+  });
+  subscribeToEvent("integration.sync_rules_changed", async (data) => {
+    await reconcileProjectSync(data.projectId, data.integrationId);
+  });
 
-  subscribeToEvent<{ projectId: string; integrationId?: string }>(
-    "integration.sync_labels_changed",
-    async (data) => {
-      await reconcileProjectSync(data.projectId, data.integrationId);
-    },
-  );
+  subscribeToEvent("integration.sync_labels_changed", async (data) => {
+    await reconcileProjectSync(data.projectId, data.integrationId);
+  });
 
   eventSubscriptionsInitialized = true;
   console.log("✓ Plugin event subscriptions initialized");
@@ -295,7 +206,7 @@ export function listPlugins(): IntegrationPlugin[] {
   return Array.from(plugins.values());
 }
 
-async function getActiveIntegrations(projectId: string) {
+export async function getActiveIntegrations(projectId: string) {
   return db.query.integrationTable.findMany({
     where: and(
       eq(integrationTable.projectId, projectId),
@@ -307,7 +218,7 @@ async function getActiveIntegrations(projectId: string) {
   });
 }
 
-function createContext(integration: {
+export function createContext(integration: {
   id: string;
   projectId: string;
   config: string;
@@ -543,28 +454,6 @@ export async function broadcastTaskUnassigned(
       await plugin.onTaskUnassigned(event, context);
     } catch (error) {
       console.error(`Plugin ${plugin.type} error on task.unassigned:`, error);
-    }
-  }
-}
-
-export async function broadcastTaskCustomFieldChanged(
-  event: TaskCustomFieldChangedEvent,
-): Promise<void> {
-  const integrations = await getActiveIntegrations(event.projectId);
-
-  for (const integration of integrations) {
-    const plugin = getPlugin(integration.type);
-    if (!plugin?.onTaskCustomFieldChanged) continue;
-
-    const context = createContext(integration);
-
-    try {
-      await plugin.onTaskCustomFieldChanged(event, context);
-    } catch (error) {
-      console.error(
-        `Plugin ${plugin.type} error on task.custom_field_changed:`,
-        error,
-      );
     }
   }
 }

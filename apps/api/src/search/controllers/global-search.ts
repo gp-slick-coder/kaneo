@@ -12,6 +12,7 @@ import {
 import { canAccessProject } from "../../project-access/can-access-project";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { escapeLikePattern } from "../like-pattern";
+import { searchableHistoryText } from "../searchable-history-text";
 import { TASK_SHORT_ID_PATTERN } from "../task-short-id";
 
 type SearchParams = {
@@ -417,7 +418,7 @@ async function globalSearch(params: SearchParams): Promise<{
   }
 
   if (type === "all" || type === "comments" || type === "activities") {
-    const searchableActivityText = sql<string>`COALESCE(${activityTable.content}, CAST(${activityTable.eventData} AS text), '')`;
+    const searchableActivityText = searchableHistoryText(resolvedUserId);
     const activityRelevanceScore = sql<number>`
       CASE
         WHEN LOWER(${searchableActivityText}) LIKE ${searchPattern} THEN 2

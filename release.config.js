@@ -2,13 +2,16 @@ import {
   breakingHeaderPattern,
   headerPattern,
 } from "./scripts/release/commit-header.mjs";
+import { releaseBranch } from "./scripts/release/release-branch.mjs";
+
+const branch = releaseBranch(process.env.GITHUB_REF) ?? { name: "main" };
 
 // RELEASE_TYPE forces the bump instead of deriving it from the commits.
 const forced = process.env.RELEASE_TYPE;
 const forcedBump = forced && forced !== "auto" ? forced : null;
 
 export default {
-  branches: ["main"],
+  branches: [branch.name],
   plugins: [
     forcedBump
       ? { analyzeCommits: () => forcedBump }
@@ -50,6 +53,8 @@ export default {
       },
     ],
 
-    "@semantic-release/github",
+    branch.line
+      ? "./scripts/release/publish-maintenance.mjs"
+      : "@semantic-release/github",
   ],
 };

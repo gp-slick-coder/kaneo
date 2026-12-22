@@ -4,6 +4,7 @@ import {
   count,
   desc,
   eq,
+  gte,
   inArray,
   isNull,
   ne,
@@ -34,6 +35,7 @@ async function getAssignedTasks(
   workspaceId: string,
   userId: string,
   countOnly = false,
+  updatedSince?: Date,
 ) {
   const openAndMine = and(
     eq(projectTable.workspaceId, workspaceId),
@@ -46,6 +48,7 @@ async function getAssignedTasks(
         and ${columnTable.projectId} = ${taskTable.projectId}
     ), ${taskIsCompleted})`,
     projectAccessCondition(userId, projectTable.id),
+    updatedSince ? gte(taskTable.updatedAt, updatedSince) : undefined,
   );
 
   const totalsQuery = db
@@ -91,6 +94,7 @@ async function getAssignedTasks(
         statusIcon: statusColumn.icon,
         priority: taskTable.priority,
         dueDate: taskTable.dueDate,
+        updatedAt: taskTable.updatedAt,
         projectName: projectTable.name,
         projectSlug: projectTable.slug,
         projectIcon: projectTable.icon,

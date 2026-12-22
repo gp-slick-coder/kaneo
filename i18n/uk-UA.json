@@ -137,6 +137,8 @@
 				"discardTitle": "Відхилити завдання?",
 				"discardDescription": "Незбережені дані завдання буде втрачено.",
 				"discardButton": "Відхилити завдання",
+				"draftRestored": "Вашу незбережену чернетку відновлено.",
+				"discardDraft": "Відхилити чернетку",
 				"untitledTask": "Завдання без назви",
 				"labelColors": {
 					"stone": "Камінь",
@@ -153,7 +155,11 @@
 					"orchid": "Орхідея",
 					"sky": "Небо"
 				},
-				"statusLoadError": "Project statuses couldn’t be loaded."
+				"statusLoadError": "Project statuses couldn’t be loaded.",
+				"statusChangedError": "Вибраний статус недоступний або змінився. Виберіть статус ще раз.",
+				"retryChangeTitle": "Почати нову спробу створення підзавдання?",
+				"retryChangeDescription": "Попереднє підзавдання вже могло бути створене або ще обробляється. Нова спроба може створити дублікат. Спочатку перевірте дошку.",
+				"retryChangeConfirm": "?????????? ???????????"
 			}
 		},
 		"plugins": {
@@ -578,6 +584,21 @@
 				"description": "Одразу після входу ви повернетеся сюди, щоб перевірити запит.",
 				"submit": "Увійти"
 			}
+		},
+		"oauthApp": {
+			"title": "Під'єднати застосунок",
+			"description": "Він зможе діяти від вашого імені у вибраному робочому просторі з наведеними нижче дозволами. Продовжуйте, лише якщо ви самі почали це під'єднання.",
+			"workspace": "Робочий простір",
+			"chooseWorkspace": "Виберіть робочий простір",
+			"noWorkspace": "Ви ще не є учасником жодного робочого простору.",
+			"permissions": "Дозволи",
+			"expiredDescription": "Поверніться до застосунку й під'єднайтеся знову.",
+			"scopes": {
+				"tasksRead": "Читання проєктів, завдань і коментарів",
+				"tasksWrite": "Створення та зміна завдань",
+				"commentsWrite": "Написання коментарів",
+				"webhooksWrite": "Отримання подій завдань через вебхук"
+			}
 		}
 	},
 	"settings": {
@@ -852,6 +873,24 @@
 				"expires": "Діє до {{date}}",
 				"neverExpires": "Безстроковий"
 			}
+		},
+		"appConnections": {
+			"title": "Підключені застосунки",
+			"mineDescription": "Застосунки, яким ви дозволили діяти від вашого імені в робочому просторі. Відключений застосунок одразу припиняє роботу; для повторного підключення потрібна ваша згода.",
+			"workspaceDescription": "Застосунки, які учасники підключили до цього робочого простору. Кожен діє від імені учасника, що його схвалив.",
+			"emptyTitle": "Немає підключених застосунків",
+			"emptyDescription": "Тут з'являться застосунки, які ви підключите до робочого простору.",
+			"workspaceEmptyTitle": "До цього робочого простору не підключено жодного застосунку",
+			"connected": "Підключено {{date}}",
+			"actsAs": "Діє як {{name}}",
+			"disconnect": "Відключити",
+			"disconnecting": "Відключення…",
+			"disconnectApp": "Відключити {{name}}",
+			"confirmTitle": "Відключити {{name}}?",
+			"confirmDescription": "{{name}} одразу припинить роботу, а створені ним вебхуки буде видалено. Щоб знову ним користуватися, його потрібно підключити заново.",
+			"toastDisconnected": "{{name}} відключено",
+			"toastDisconnectError": "Не вдалося відключити застосунок. Спробуйте ще раз.",
+			"loadError": "Не вдалося завантажити підключені застосунки. Спробуйте ще раз."
 		},
 		"workspaceGeneral": {
 			"pageTitle": "Загальні налаштування",
@@ -3433,11 +3472,21 @@
 			},
 			"importedFrom": "Imported from {{source}}",
 			"importedBy": "Imported by {{name}}",
-			"commentedOnForge": "прокоментував на {{forge}}"
+			"commentedOnForge": "прокоментував на {{forge}}",
+			"deleted": "Коментар видалено",
+			"deleteDescription": "Цей коментар буде видалено назавжди.",
+			"deleteTitle": "Видалити коментар?",
+			"failedToDelete": "Не вдалося видалити коментар"
 		},
 		"moved": "перемістив завдання з «{{from}}» до «{{to}}»",
 		"created": "створив це завдання",
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
+		"setCustomField": "встановив {{field}}: {{value}}",
+		"changedCustomField": "змінив {{field}} з {{from}} на {{to}}",
+		"clearedCustomField": "очистив {{field}}",
+		"changedHiddenCustomField": "змінив(ла) користувацьке поле",
+		"customFieldYes": "Так",
+		"customFieldNo": "Ні"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3646,7 +3695,20 @@
 			"deleteAction": "Видалити завдання",
 			"completeAria": "Позначити підзавдання виконаним",
 			"progress": "Виконано підзавдань: {{completed}} із {{total}}",
-			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask."
+			"noCompletionColumn": "This project has no matching column for completing or reopening this subtask.",
+			"removeChild": "Від'єднати підзавдання {{title}}",
+			"removeParent": "Від'єднати батьківське завдання {{title}}",
+			"unlink": "Від'єднати",
+			"unlinkError": "Не вдалося від'єднати завдання",
+			"addExisting": "Пов'язати наявне підзавдання",
+			"chooseParent": "Пов'язати батьківське завдання",
+			"create": "Створити підзавдання",
+			"linkError": "Не вдалося пов'язати завдання",
+			"loading": "Завантаження завдань...",
+			"searchError": "Не вдалося завантажити завдання",
+			"searchPlaceholder": "Пошук завдань...",
+			"searchPrompt": "Введіть текст для пошуку завдань",
+			"parentIndicator": "Підзавдання для {{title}}"
 		},
 		"properties": {
 			"title": "Властивості",
@@ -5157,7 +5219,13 @@
 				"renamed": "перейменував на «{{title}}»",
 				"titleChanged": "змінив назву",
 				"descriptionChanged": "оновив опис",
-				"taskUpdated": "оновив завдання"
+				"taskUpdated": "оновив завдання",
+				"customFieldSet": "встановив {{field}}: {{value}}",
+				"customFieldChanged": "змінив {{field}} з {{from}} на {{to}}",
+				"customFieldCleared": "очистив {{field}}",
+				"customFieldHidden": "змінив(ла) користувацьке поле",
+				"customFieldYes": "Так",
+				"customFieldNo": "Ні"
 			},
 			"taskCreated": "Вам призначено нове завдання",
 			"assignedByActor": "{{actor}} призначив вам завдання",

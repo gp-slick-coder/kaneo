@@ -137,6 +137,8 @@
 				"discardTitle": "放弃任务？",
 				"discardDescription": "未保存的任务详情将会丢失。",
 				"discardButton": "放弃任务",
+				"draftRestored": "已恢复你未保存的草稿。",
+				"discardDraft": "放弃草稿",
 				"untitledTask": "未命名任务",
 				"labelColors": {
 					"stone": "石板灰",
@@ -153,7 +155,11 @@
 					"orchid": "兰花紫",
 					"sky": "天空蓝"
 				},
-				"statusLoadError": "项目状态加载失败。"
+				"statusLoadError": "项目状态加载失败。",
+				"statusChangedError": "所选状态不可用或已更改。请重新选择状态。",
+				"retryChangeTitle": "开始新的子任务创建尝试？",
+				"retryChangeDescription": "之前的子任务可能已经创建或仍在处理中。新的尝试可能产生重复任务，请先检查看板。",
+				"retryChangeConfirm": "????"
 			}
 		},
 		"plugins": {
@@ -568,6 +574,21 @@
 				"description": "登录后会立即返回此处进行审核。",
 				"submit": "登录"
 			}
+		},
+		"oauthApp": {
+			"title": "连接应用",
+			"description": "它可以在你选择的工作区中以你的身份操作，并拥有下列权限。只有在你自己发起此连接时才继续。",
+			"workspace": "工作区",
+			"chooseWorkspace": "选择工作区",
+			"noWorkspace": "你还不是任何工作区的成员。",
+			"permissions": "权限",
+			"expiredDescription": "返回应用并重新连接。",
+			"scopes": {
+				"tasksRead": "读取项目、任务和评论",
+				"tasksWrite": "创建和修改任务",
+				"commentsWrite": "发表评论",
+				"webhooksWrite": "通过 Webhook 接收任务事件"
+			}
 		}
 	},
 	"settings": {
@@ -836,6 +857,24 @@
 				"expires": "{{date}} 到期",
 				"neverExpires": "永不过期"
 			}
+		},
+		"appConnections": {
+			"title": "已连接的应用",
+			"mineDescription": "你允许在工作区中以你的身份操作的应用。断开连接后应用会立即停止；再次连接需要你重新授权。",
+			"workspaceDescription": "成员连接到此工作区的应用。每个应用都以批准它的成员身份操作。",
+			"emptyTitle": "没有已连接的应用",
+			"emptyDescription": "你连接到工作区的应用会显示在这里。",
+			"workspaceEmptyTitle": "此工作区没有已连接的应用",
+			"connected": "连接于 {{date}}",
+			"actsAs": "以 {{name}} 的身份操作",
+			"disconnect": "断开连接",
+			"disconnecting": "正在断开…",
+			"disconnectApp": "断开 {{name}}",
+			"confirmTitle": "断开 {{name}}？",
+			"confirmDescription": "{{name}} 将立即停止工作，其创建的 Webhook 也会被删除。若要再次使用，需要重新连接。",
+			"toastDisconnected": "已断开 {{name}}",
+			"toastDisconnectError": "无法断开应用连接，请重试。",
+			"loadError": "无法加载已连接的应用，请重试。"
 		},
 		"workspaceGeneral": {
 			"pageTitle": "常规设置",
@@ -3327,9 +3366,19 @@
 			},
 			"importedFrom": "从 {{source}} 导入",
 			"importedBy": "由 {{name}} 导入",
-			"commentedOnForge": "在 {{forge}} 上评论"
+			"commentedOnForge": "在 {{forge}} 上评论",
+			"deleted": "评论已删除",
+			"deleteDescription": "这条评论将被永久删除。",
+			"deleteTitle": "删除评论？",
+			"failedToDelete": "删除评论失败"
 		},
-		"movedFromOtherProject": "将任务从其它项目移动到「{{to}}」"
+		"movedFromOtherProject": "将任务从其它项目移动到「{{to}}」",
+		"setCustomField": "将 {{field}} 设置为 {{value}}",
+		"changedCustomField": "将 {{field}} 从 {{from}} 更改为 {{to}}",
+		"clearedCustomField": "清空了 {{field}}",
+		"changedHiddenCustomField": "更改了一个自定义字段",
+		"customFieldYes": "是",
+		"customFieldNo": "否"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3535,7 +3584,20 @@
 			"deleteAction": "删除任务",
 			"completeAria": "将子任务标记为完成",
 			"progress": "已完成 {{completed}}/{{total}} 个子任务",
-			"noCompletionColumn": "此项目没有可用于完成或重新打开该子任务的列。"
+			"noCompletionColumn": "此项目没有可用于完成或重新打开该子任务的列。",
+			"removeChild": "取消关联子任务 {{title}}",
+			"removeParent": "取消关联父任务 {{title}}",
+			"unlink": "取消关联",
+			"unlinkError": "无法取消关联任务",
+			"addExisting": "关联现有子任务",
+			"chooseParent": "关联父任务",
+			"create": "创建子任务",
+			"linkError": "无法关联任务",
+			"loading": "正在加载任务...",
+			"searchError": "无法加载任务",
+			"searchPlaceholder": "搜索任务...",
+			"searchPrompt": "输入内容以搜索任务",
+			"parentIndicator": "{{title}} 的子任务"
 		},
 		"properties": {
 			"title": "属性",
@@ -4906,6 +4968,12 @@
 				"selfAssigned": "将任务指派给自己",
 				"statusChanged": "将任务从 {{from}} 移至 {{to}}",
 				"taskUpdated": "更新了任务",
+				"customFieldSet": "将 {{field}} 设置为 {{value}}",
+				"customFieldChanged": "将 {{field}} 从 {{from}} 更改为 {{to}}",
+				"customFieldCleared": "清空了 {{field}}",
+				"customFieldHidden": "更改了一个自定义字段",
+				"customFieldYes": "是",
+				"customFieldNo": "否",
 				"titleChanged": "更改了标题",
 				"unassigned": "移除了负责人"
 			},

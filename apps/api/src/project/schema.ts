@@ -18,12 +18,14 @@ export const createProjectBody = z.object({
   slug: z.string(),
 });
 
+// Every field is optional: an omitted field keeps its stored value, so a
+// client can change one setting without resending (and overwriting) the rest.
 export const updateProjectBody = z.object({
-  name: z.string(),
-  icon: z.string(),
-  slug: z.string(),
-  description: z.string(),
-  isPublic: z.boolean(),
+  name: z.string().optional(),
+  icon: z.string().optional(),
+  slug: z.string().optional(),
+  description: z.string().optional(),
+  isPublic: z.boolean().optional(),
   includeSubtasks: z.boolean().optional(),
   timeTrackingEnabled: z.boolean().optional().openapi({
     description:

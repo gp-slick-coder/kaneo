@@ -3,6 +3,7 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { useTaskFilterOptions } from "./use-task-filter-options";
+import { customFieldsKey } from "@/lib/custom-field-query-keys";
 
 vi.mock(
   "@/hooks/queries/workspace-users/use-get-active-workspace-users",
@@ -22,7 +23,7 @@ const field = {
   name: "Size",
   options: ["S", "L"],
 };
-const key = ["custom-fields", "p"];
+const key = customFieldsKey("p");
 
 function renderFilters(fields: unknown, values: unknown) {
   const client = new QueryClient({

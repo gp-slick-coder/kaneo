@@ -1,0 +1,220 @@
+---
+title: OAuth apps
+description: Connect a hosted app to one Kaneo workspace with OAuth, refresh tokens, and workspace-wide webhooks, without pasted API keys.
+---
+
+An OAuth app acts as one Kaneo user in one workspace. A typical case is an agent account (for example "Agent 01") that picks up tasks assigned to it and hands them back with a comment. The customer clicks **Connect Kaneo** in the app, signs in as that user on Kaneo's consent page, chooses the workspace, and approves. The connection then keeps working on its own: access tokens last one hour and are renewed with refresh tokens.
+
+<Info>
+These endpoints are separate from the [MCP server](/core/integrations/mcp), which keeps its own OAuth flow at `/api/mcp/*`.
+</Info>
+
+## Discovery
+
+The issuer is `<your API URL>/api/oauth`. Its [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414) metadata is served at:
+
+```
+GET /.well-known/oauth-authorization-server/api/oauth
+GET /api/.well-known/oauth-authorization-server/api/oauth
+```
+
+| Endpoint | Path |
+| --- | --- |
+| Registration ([RFC 7591](https://www.rfc-editor.org/rfc/rfc7591)) | `POST /api/oauth/register` |
+| Authorization | `GET /api/oauth/authorize` |
+| Token | `POST /api/oauth/token` |
+| Revocation ([RFC 7009](https://www.rfc-editor.org/rfc/rfc7009)) | `POST /api/oauth/revoke` |
+
+## Register the app
+
+Registration is open. Register once per Kaneo instance and keep the credentials: a client that completed at least one connection is kept; one that never did is removed after 7 days.
+
+```bash
+curl -X POST https://kaneo.example.com/api/oauth/register \
+  -H "Content-Type: application/json" \
+  -d '{"client_name": "Light Factory", "redirect_uris": ["https://portal.example.com/kaneo/callback"]}'
+```
+
+The response contains `client_id` and, for confidential clients (the default, `token_endpoint_auth_method: client_secret_basic`), a `client_secret`. The secret is shown only once. Register with `"token_endpoint_auth_method": "none"` for a public client that relies on PKCE alone.
+
+## Scopes
+
+| Scope | Allows |
+| --- | --- |
+| `tasks:read` | Read projects, columns, tasks, comments, activity, labels, relations, custom fields, members of the workspace, and receive webhook payloads |
+| `tasks:write` | Create and change single tasks: status, priority, assignee, due date, title, description, labels, relations, custom field values, time entries, external links. It does not cover deleting tasks, bulk edits, imports, moving tasks to another project or file uploads |
+| `comments:write` | Write, edit and delete comments |
+| `webhooks:write` | Manage the app's webhook subscriptions |
+
+Omitting `scope` requests all of them. The consent page lists the requested permissions. What the token can do is also limited by the user's own role in the workspace.
+
+Each scope opens a fixed list of endpoints. Endpoints added to Kaneo later stay closed to apps until they are added to that list.
+
+## Connect
+
+1. Send the browser to the authorization endpoint with PKCE (S256 only):
+
+   ```
+   GET /api/oauth/authorize?response_type=code
+     &client_id=…&redirect_uri=…
+     &code_challenge=…&code_challenge_method=S256
+     &scope=tasks:read tasks:write comments:write webhooks:write
+     &state=…
+   ```
+
+2. Kaneo shows its consent page. The user signs in, picks a workspace they belong to, and approves. The browser returns to `redirect_uri` with `code` and `state` (or `error=access_denied`).
+
+3. Exchange the code:
+
+   ```bash
+   curl -X POST https://kaneo.example.com/api/oauth/token \
+     -u "$CLIENT_ID:$CLIENT_SECRET" \
+     -d grant_type=authorization_code -d code=… \
+     -d redirect_uri=… -d code_verifier=…
+   ```
+
+   ```json
+   {
+     "access_token": "kaneo_at_…",
+     "token_type": "Bearer",
+     "expires_in": 3600,
+     "refresh_token": "kaneo_rt_…",
+     "scope": "tasks:read tasks:write comments:write webhooks:write",
+     "user": { "id": "…", "name": "Agent 01", "email": "agent01@example.com" },
+     "workspace": { "id": "…", "name": "Acme", "slug": "acme" }
+   }
+   ```
+
+Store `workspace.id` to know which workspace the connection belongs to. `GET /api/oauth/connection` returns the same user, workspace and scopes for a valid access token.
+
+## Use and refresh tokens
+
+Send the access token as `Authorization: Bearer kaneo_at_…` to the [REST API](/api-reference/introduction). Requests for another workspace answer 404. Endpoints outside that list, such as deleting tasks, account settings, sessions, API keys, notifications, workspace settings and administration, answer 403 with code `APP_ROUTE`; a missing scope answers 403 with code `APP_SCOPE`.
+
+Refresh before the hour is over:
+
+```bash
+curl -X POST https://kaneo.example.com/api/oauth/token \
+  -u "$CLIENT_ID:$CLIENT_SECRET" \
+  -d grant_type=refresh_token -d refresh_token=kaneo_rt_…
+```
+
+Every refresh returns a new refresh token; store it and discard the old one. A refresh token expires after 180 days without use.
+
+<Warning>
+If a refresh response is lost, retry with the same refresh token within two minutes: Kaneo replaces the pair it issued. Presenting a rotated refresh token later is treated as a leak and disconnects the app.
+</Warning>
+
+The connection ends for good when the user leaves or is removed from the workspace: its tokens and webhook subscriptions are deleted, and the app has to ask for consent again. It pauses while the user is banned or the workspace is archived and resumes if that is undone, as long as the refresh token has not expired.
+
+## Webhooks
+
+With `webhooks:write`, an app subscribes to events in the whole workspace, including projects created later. Subscriptions are independent of the [project webhooks](/core/integrations/outgoing-webhooks) customers configure themselves. Events only cover projects the connected user can see.
+
+```bash
+curl -X POST https://kaneo.example.com/api/app-webhook \
+  -H "Authorization: Bearer kaneo_at_…" -H "Content-Type: application/json" \
+  -d '{"url": "https://portal.example.com/kaneo/events", "events": ["task.assigned", "comment.created"]}'
+```
+
+The response includes the subscription's signing `secret`, returned only once. A connection can have up to 10 subscriptions. `GET /api/app-webhook` lists them, `DELETE /api/app-webhook/{id}` removes one, and `GET /api/app-webhook/{id}/deliveries` shows the newest 100 deliveries with state, attempts and HTTP status.
+
+| Event | When |
+| --- | --- |
+| `task.created` | A task is created |
+| `task.assigned` | A task gets an assignee, including when it is created with one |
+| `task.unassigned` | A task's assignee is removed |
+| `task.status_changed` | A task moves to another status |
+| `task.deleted` | A task is deleted |
+| `comment.created` | A comment is added to a task |
+
+### Payload
+
+```json
+{
+  "id": "z1x2…",
+  "type": "task.assigned",
+  "createdAt": "2026-12-21T10:00:00.000Z",
+  "workspaceId": "…",
+  "projectId": "…",
+  "taskId": "…",
+  "actorId": "…",
+  "data": {
+    "assigneeId": "…",
+    "previousAssigneeId": null,
+    "task": { "id": "…", "number": 42, "title": "Fix login", "status": "to-do", "assigneeId": "…" }
+  }
+}
+```
+
+`actorId` is the user who made the change, or null for changes from integrations. `data` holds `assigneeId`/`previousAssigneeId` for assignment events, `oldStatus`/`newStatus` for status changes, and `comment` (`id`, `content`) for comments. All events except `task.deleted` include the task's current `task` summary.
+
+### Headers and signature
+
+| Header | Value |
+| --- | --- |
+| `X-Kaneo-Delivery` | Delivery ID, equal to the payload `id` and stable across retries; use it to ignore duplicates |
+| `X-Kaneo-Event` | Event type |
+| `X-Kaneo-Timestamp` | Unix time in seconds of this attempt |
+| `X-Kaneo-Signature` | `t=<timestamp>,v1=<hex HMAC-SHA256 of "<timestamp>.<raw body>">` |
+
+Verify the signature with the subscription secret and reject old timestamps (for example older than five minutes) to block replays:
+
+```ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function verify(secret: string, header: string, body: string) {
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=")));
+  const expected = createHmac("sha256", secret).update(`${parts.t}.${body}`).digest("hex");
+  const given = Buffer.from(parts.v1 ?? "");
+  const fresh = Math.abs(Date.now() / 1000 - Number(parts.t)) < 300;
+  return fresh && given.length === expected.length && timingSafeEqual(Buffer.from(expected), given);
+}
+```
+
+### Retries
+
+Answer with any 2xx status within 10 seconds. Network errors, timeouts, 408, 429 and 5xx responses are retried after 10 seconds, 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours and 12 hours (8 attempts, about 21 hours). Other responses fail the delivery right away. Deliveries go only to public addresses unless the instance sets `KANEO_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS=true`.
+
+Signing secrets are derived from the instance's `AUTH_SECRET`. If an administrator rotates it, recreate the subscriptions.
+
+### Catching up
+
+After downtime, list the open tasks assigned to the connected user that changed since the last sync:
+
+```
+GET /api/task/assigned?workspaceId=…&updatedSince=2026-12-21T09:00:00Z
+```
+
+Load a task together with its comments and activity feed in one request:
+
+```
+GET /api/task/{id}?include=comments,activity
+```
+
+The response adds `comments` (oldest first) and `activities` (newest first, including comments) to the task.
+
+## Disconnect
+
+Revoke the access or the refresh token:
+
+```bash
+curl -X POST https://kaneo.example.com/api/oauth/revoke \
+  -u "$CLIENT_ID:$CLIENT_SECRET" -d token=kaneo_rt_…
+```
+
+Either one ends the whole connection: all its tokens stop working and its webhook subscriptions and delivery logs are deleted. Unknown tokens are accepted silently, as RFC 7009 requires.
+
+People can end a connection from Kaneo, too, with the same effect. Your app then gets `401` on its next request and `invalid_grant` when it refreshes, and has to ask for consent again.
+
+- The user who approved the app sees it under **Settings → Account → API keys → Connected apps**. The same list is available to a signed-in session as `GET /api/oauth/grants`, and `DELETE /api/oauth/grants/{id}` disconnects one.
+- Members who may manage workspace settings see every app in the workspace, with the member it acts as, under **Settings → Workspace → General → Connected apps**, or with `GET /api/workspace/{workspaceId}/app-connections`, and can disconnect any of them with `DELETE /api/workspace/{workspaceId}/app-connections/{id}`.
+
+These routes need a user session: API keys and app tokens are refused.
+
+## Limits
+
+- Comments are at most 10,000 characters.
+- Each connection may make 100 API requests per minute. Every response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (Unix seconds); over the limit Kaneo answers 429 with `Retry-After`.
+- Access tokens last one hour; refresh tokens expire after 180 days without use.
+- Up to 10 webhook subscriptions per connection; the delivery log keeps the newest 100 per subscription.

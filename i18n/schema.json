@@ -429,6 +429,9 @@
 								"statusLoadError": {
 									"type": "string"
 								},
+								"statusChangedError": {
+									"type": "string"
+								},
 								"taskTitlePlaceholder": {
 									"type": "string"
 								},
@@ -448,6 +451,15 @@
 									"type": "string"
 								},
 								"createError": {
+									"type": "string"
+								},
+								"retryChangeTitle": {
+									"type": "string"
+								},
+								"retryChangeDescription": {
+									"type": "string"
+								},
+								"retryChangeConfirm": {
 									"type": "string"
 								},
 								"priority": {
@@ -508,6 +520,12 @@
 									"type": "string"
 								},
 								"discardButton": {
+									"type": "string"
+								},
+								"draftRestored": {
+									"type": "string"
+								},
+								"discardDraft": {
 									"type": "string"
 								},
 								"untitledTask": {
@@ -580,6 +598,7 @@
 								"title",
 								"description",
 								"statusLoadError",
+								"statusChangedError",
 								"taskTitlePlaceholder",
 								"descriptionPlaceholder",
 								"chooseProjectForImages",
@@ -587,6 +606,9 @@
 								"successCreated",
 								"successUpdated",
 								"createError",
+								"retryChangeTitle",
+								"retryChangeDescription",
+								"retryChangeConfirm",
 								"priority",
 								"statusFallback",
 								"startDate",
@@ -607,6 +629,8 @@
 								"discardTitle",
 								"discardDescription",
 								"discardButton",
+								"draftRestored",
+								"discardDraft",
 								"untitledTask",
 								"labelColors"
 							]
@@ -2249,6 +2273,67 @@
 						}
 					},
 					"required": ["authorize", "expired", "signIn"]
+				},
+				"oauthApp": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"workspace": {
+							"type": "string"
+						},
+						"chooseWorkspace": {
+							"type": "string"
+						},
+						"noWorkspace": {
+							"type": "string"
+						},
+						"permissions": {
+							"type": "string"
+						},
+						"expiredDescription": {
+							"type": "string"
+						},
+						"scopes": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"tasksRead": {
+									"type": "string"
+								},
+								"tasksWrite": {
+									"type": "string"
+								},
+								"commentsWrite": {
+									"type": "string"
+								},
+								"webhooksWrite": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"tasksRead",
+								"tasksWrite",
+								"commentsWrite",
+								"webhooksWrite"
+							]
+						}
+					},
+					"required": [
+						"title",
+						"description",
+						"workspace",
+						"chooseWorkspace",
+						"noWorkspace",
+						"permissions",
+						"expiredDescription",
+						"scopes"
+					]
 				}
 			},
 			"required": [
@@ -2266,7 +2351,8 @@
 				"passwordReset",
 				"page",
 				"device",
-				"mcp"
+				"mcp",
+				"oauthApp"
 			]
 		},
 		"settings": {
@@ -5087,6 +5173,78 @@
 						}
 					},
 					"required": ["createdModal", "table", "createDialog", "row"]
+				},
+				"appConnections": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"mineDescription": {
+							"type": "string"
+						},
+						"workspaceDescription": {
+							"type": "string"
+						},
+						"emptyTitle": {
+							"type": "string"
+						},
+						"emptyDescription": {
+							"type": "string"
+						},
+						"workspaceEmptyTitle": {
+							"type": "string"
+						},
+						"connected": {
+							"type": "string"
+						},
+						"actsAs": {
+							"type": "string"
+						},
+						"disconnect": {
+							"type": "string"
+						},
+						"disconnecting": {
+							"type": "string"
+						},
+						"disconnectApp": {
+							"type": "string"
+						},
+						"confirmTitle": {
+							"type": "string"
+						},
+						"confirmDescription": {
+							"type": "string"
+						},
+						"toastDisconnected": {
+							"type": "string"
+						},
+						"toastDisconnectError": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"mineDescription",
+						"workspaceDescription",
+						"emptyTitle",
+						"emptyDescription",
+						"workspaceEmptyTitle",
+						"connected",
+						"actsAs",
+						"disconnect",
+						"disconnecting",
+						"disconnectApp",
+						"confirmTitle",
+						"confirmDescription",
+						"toastDisconnected",
+						"toastDisconnectError",
+						"loadError"
+					]
 				},
 				"workspaceGeneral": {
 					"type": "object",
@@ -12008,6 +12166,7 @@
 				"managedProfile",
 				"developerPage",
 				"apiKey",
+				"appConnections",
 				"workspaceGeneral",
 				"workspaceRoles",
 				"workspaceLabels",
@@ -13240,6 +13399,24 @@
 				"movedFromOtherProject": {
 					"type": "string"
 				},
+				"setCustomField": {
+					"type": "string"
+				},
+				"changedCustomField": {
+					"type": "string"
+				},
+				"clearedCustomField": {
+					"type": "string"
+				},
+				"changedHiddenCustomField": {
+					"type": "string"
+				},
+				"customFieldYes": {
+					"type": "string"
+				},
+				"customFieldNo": {
+					"type": "string"
+				},
 				"created": {
 					"type": "string"
 				},
@@ -13266,6 +13443,18 @@
 							"type": "string"
 						},
 						"failedToUpdate": {
+							"type": "string"
+						},
+						"deleteTitle": {
+							"type": "string"
+						},
+						"deleteDescription": {
+							"type": "string"
+						},
+						"deleted": {
+							"type": "string"
+						},
+						"failedToDelete": {
 							"type": "string"
 						},
 						"edit": {
@@ -13631,6 +13820,10 @@
 						"mustBeLoggedInToEdit",
 						"updated",
 						"failedToUpdate",
+						"deleteTitle",
+						"deleteDescription",
+						"deleted",
+						"failedToDelete",
 						"edit",
 						"editPlaceholder",
 						"save",
@@ -13657,6 +13850,12 @@
 				"changedTitle",
 				"moved",
 				"movedFromOtherProject",
+				"setCustomField",
+				"changedCustomField",
+				"clearedCustomField",
+				"changedHiddenCustomField",
+				"customFieldYes",
+				"customFieldNo",
 				"created",
 				"githubUser",
 				"comment"
@@ -14393,6 +14592,45 @@
 						"createError": {
 							"type": "string"
 						},
+						"create": {
+							"type": "string"
+						},
+						"addExisting": {
+							"type": "string"
+						},
+						"chooseParent": {
+							"type": "string"
+						},
+						"parentIndicator": {
+							"type": "string"
+						},
+						"searchPlaceholder": {
+							"type": "string"
+						},
+						"searchPrompt": {
+							"type": "string"
+						},
+						"searchError": {
+							"type": "string"
+						},
+						"loading": {
+							"type": "string"
+						},
+						"linkError": {
+							"type": "string"
+						},
+						"unlink": {
+							"type": "string"
+						},
+						"removeChild": {
+							"type": "string"
+						},
+						"removeParent": {
+							"type": "string"
+						},
+						"unlinkError": {
+							"type": "string"
+						},
 						"deleteSuccess": {
 							"type": "string"
 						},
@@ -14420,6 +14658,19 @@
 						"addAction",
 						"empty",
 						"createError",
+						"create",
+						"addExisting",
+						"chooseParent",
+						"parentIndicator",
+						"searchPlaceholder",
+						"searchPrompt",
+						"searchError",
+						"loading",
+						"linkError",
+						"unlink",
+						"removeChild",
+						"removeParent",
+						"unlinkError",
 						"deleteSuccess",
 						"deleteError",
 						"deleteDialogTitle",
@@ -20701,6 +20952,24 @@
 								},
 								"taskUpdated": {
 									"type": "string"
+								},
+								"customFieldSet": {
+									"type": "string"
+								},
+								"customFieldChanged": {
+									"type": "string"
+								},
+								"customFieldCleared": {
+									"type": "string"
+								},
+								"customFieldHidden": {
+									"type": "string"
+								},
+								"customFieldYes": {
+									"type": "string"
+								},
+								"customFieldNo": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -20717,7 +20986,13 @@
 								"renamed",
 								"titleChanged",
 								"descriptionChanged",
-								"taskUpdated"
+								"taskUpdated",
+								"customFieldSet",
+								"customFieldChanged",
+								"customFieldCleared",
+								"customFieldHidden",
+								"customFieldYes",
+								"customFieldNo"
 							]
 						},
 						"taskCreated": {

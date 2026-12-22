@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ApiKeyCreatedDialog } from "@/components/settings/api-keys/api-key-created-dialog";
 import type { ApiKeyItem } from "@/components/settings/api-keys/api-key-item";
 import { ApiKeyRow } from "@/components/settings/api-keys/api-key-row";
+import { MyAppConnectionsSection } from "@/components/settings/app-connections/my-app-connections-section";
 import { CreateApiKeyDialog } from "@/components/settings/api-keys/create-api-key-dialog";
 import { DeleteApiKeyDialog } from "@/components/settings/api-keys/delete-api-key-dialog";
 import { SettingsCard } from "@/components/settings/settings-card";
@@ -83,6 +84,7 @@ export function ApiKeysSettings() {
             {t("settings:developerPage.keysNote")}
           </SettingsNote>
         </SettingsSection>
+        <MyAppConnectionsSection />
       </SettingsPage>
 
       <CreateApiKeyDialog

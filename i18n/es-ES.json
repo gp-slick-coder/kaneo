@@ -137,6 +137,8 @@
 				"discardTitle": "¿Descartar tarea?",
 				"discardDescription": "Los detalles de la tarea que no hayas guardado se perderán.",
 				"discardButton": "Descartar tarea",
+				"draftRestored": "Se restauró tu borrador sin guardar.",
+				"discardDraft": "Descartar borrador",
 				"untitledTask": "Tarea sin título",
 				"labelColors": {
 					"stone": "Piedra",
@@ -153,7 +155,11 @@
 					"orchid": "Orquídea",
 					"sky": "Cielo"
 				},
-				"statusLoadError": "No se pudieron cargar los estados del proyecto."
+				"statusLoadError": "No se pudieron cargar los estados del proyecto.",
+				"statusChangedError": "El estado seleccionado no está disponible o ha cambiado. Vuelve a elegir un estado.",
+				"retryChangeTitle": "¿Iniciar un nuevo intento de subtarea?",
+				"retryChangeDescription": "La subtarea anterior puede haberse creado o seguir procesándose. Un nuevo intento puede crear un duplicado. Revisa primero el tablero.",
+				"retryChangeConfirm": "Seguir editando"
 			}
 		},
 		"plugins": {
@@ -573,6 +579,21 @@
 				"description": "Volverás aquí enseguida para revisarlo.",
 				"submit": "Iniciar sesión"
 			}
+		},
+		"oauthApp": {
+			"title": "Conectar una aplicación",
+			"description": "Podrá actuar en tu nombre en el espacio de trabajo que elijas, con los permisos de abajo. Continúa solo si iniciaste esta conexión.",
+			"workspace": "Espacio de trabajo",
+			"chooseWorkspace": "Elige un espacio de trabajo",
+			"noWorkspace": "Todavía no eres miembro de ningún espacio de trabajo.",
+			"permissions": "Permisos",
+			"expiredDescription": "Vuelve a la aplicación y conéctate de nuevo.",
+			"scopes": {
+				"tasksRead": "Leer proyectos, tareas y comentarios",
+				"tasksWrite": "Crear y modificar tareas",
+				"commentsWrite": "Escribir comentarios",
+				"webhooksWrite": "Recibir eventos de tareas por webhook"
+			}
 		}
 	},
 	"settings": {
@@ -719,6 +740,24 @@
 				"expires": "Caduca el {{date}}",
 				"neverExpires": "No caduca nunca"
 			}
+		},
+		"appConnections": {
+			"title": "Aplicaciones conectadas",
+			"mineDescription": "Aplicaciones a las que permitiste actuar como tú en un espacio de trabajo. Al desconectar una, deja de funcionar de inmediato; necesitará tu aprobación para volver a conectarse.",
+			"workspaceDescription": "Aplicaciones que los miembros conectaron a este espacio de trabajo. Cada una actúa como el miembro que la aprobó.",
+			"emptyTitle": "No hay aplicaciones conectadas",
+			"emptyDescription": "Las aplicaciones que conectes a un espacio de trabajo aparecerán aquí.",
+			"workspaceEmptyTitle": "No hay aplicaciones conectadas a este espacio de trabajo",
+			"connected": "Conectada el {{date}}",
+			"actsAs": "Actúa como {{name}}",
+			"disconnect": "Desconectar",
+			"disconnecting": "Desconectando…",
+			"disconnectApp": "Desconectar {{name}}",
+			"confirmTitle": "¿Desconectar {{name}}?",
+			"confirmDescription": "{{name}} deja de funcionar de inmediato y se eliminan los webhooks que creó. Para volver a usarla, habrá que conectarla de nuevo.",
+			"toastDisconnected": "{{name}} desconectada",
+			"toastDisconnectError": "No se pudo desconectar la aplicación. Inténtalo de nuevo.",
+			"loadError": "No se pudieron cargar las aplicaciones conectadas. Inténtalo de nuevo."
 		},
 		"workspaceGeneral": {
 			"pageTitle": "Ajustes Generales",
@@ -3381,9 +3420,19 @@
 			},
 			"importedFrom": "Importado desde {{source}}",
 			"importedBy": "Importado por {{name}}",
-			"commentedOnForge": "comentado en {{forge}}"
+			"commentedOnForge": "comentado en {{forge}}",
+			"deleted": "Comentario eliminado",
+			"deleteDescription": "Este comentario se eliminará de forma permanente.",
+			"deleteTitle": "¿Eliminar el comentario?",
+			"failedToDelete": "Error al eliminar el comentario"
 		},
-		"movedFromOtherProject": "movió la tarea desde otro proyecto a \"{{to}}\""
+		"movedFromOtherProject": "movió la tarea desde otro proyecto a \"{{to}}\"",
+		"setCustomField": "estableció {{field}} en {{value}}",
+		"changedCustomField": "cambió {{field}} de {{from}} a {{to}}",
+		"clearedCustomField": "borró {{field}}",
+		"changedHiddenCustomField": "cambió un campo personalizado",
+		"customFieldYes": "Sí",
+		"customFieldNo": "No"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3591,7 +3640,20 @@
 			"deleteAction": "Eliminar tarea",
 			"completeAria": "Marcar subtarea como completada",
 			"progress": "{{completed}} de {{total}} subtareas completadas",
-			"noCompletionColumn": "Este proyecto no tiene una columna compatible para completar o reabrir esta subtarea."
+			"noCompletionColumn": "Este proyecto no tiene una columna compatible para completar o reabrir esta subtarea.",
+			"removeChild": "Desvincular subtarea {{title}}",
+			"removeParent": "Desvincular tarea principal {{title}}",
+			"unlink": "Desvincular",
+			"unlinkError": "No se pudo desvincular la tarea",
+			"addExisting": "Vincular subtarea existente",
+			"chooseParent": "Vincular tarea principal",
+			"create": "Crear subtarea",
+			"linkError": "No se pudo vincular la tarea",
+			"loading": "Cargando tareas...",
+			"searchError": "No se pudieron cargar las tareas",
+			"searchPlaceholder": "Buscar tareas...",
+			"searchPrompt": "Escribe para buscar tareas",
+			"parentIndicator": "Subtarea de {{title}}"
 		},
 		"properties": {
 			"title": "Propiedades",
@@ -5073,7 +5135,13 @@
 				"renamed": "la ha renombrado a «{{title}}»",
 				"titleChanged": "ha cambiado el título",
 				"descriptionChanged": "ha actualizado la descripción",
-				"taskUpdated": "ha actualizado la tarea"
+				"taskUpdated": "ha actualizado la tarea",
+				"customFieldSet": "estableció {{field}} en {{value}}",
+				"customFieldChanged": "cambió {{field}} de {{from}} a {{to}}",
+				"customFieldCleared": "borró {{field}}",
+				"customFieldHidden": "cambió un campo personalizado",
+				"customFieldYes": "Sí",
+				"customFieldNo": "No"
 			},
 			"taskCreated": "Nueva tarea asignada a ti",
 			"assignedByActor": "{{actor}} te ha asignado una tarea",

@@ -13,6 +13,7 @@ import {
 } from "../ui/preview-card";
 import { TimelineContent, TimelineItem } from "../ui/timeline";
 import CommentCard from "./comment-card";
+import { describeCustomFieldChange } from "./describe-custom-field-change";
 import { isCommentActivity } from "./utils";
 
 type ActivityItem = {
@@ -378,6 +379,14 @@ function renderActivityContent({
         </span>
       );
     }
+  }
+
+  if (activity.type === "custom_field_changed" && eventData) {
+    return (
+      <span className="text-muted-foreground">
+        {describeCustomFieldChange(eventData, t)}
+      </span>
+    );
   }
 
   if (activity.type === "moved") {

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import getCustomFieldValuesByProject from "@/fetchers/custom-field/get-custom-field-values-by-project";
+import { projectFieldValuesKey } from "@/lib/custom-field-query-keys";
 
 export type CustomFieldValue = {
   id: string;
@@ -14,7 +15,7 @@ export type CustomFieldValue = {
 
 function useGetCustomFieldValuesByProject(projectId: string) {
   return useQuery<CustomFieldValue[]>({
-    queryKey: ["custom-field-values", projectId],
+    queryKey: projectFieldValuesKey(projectId),
     queryFn: () => getCustomFieldValuesByProject({ projectId }),
     enabled: Boolean(projectId),
     refetchOnMount: ({ state }) => state.isInvalidated,

@@ -29,6 +29,8 @@ jobs:
       BRANCH: sync/upstream-main
       UPSTREAM: https://github.com/usekaneo/kaneo.git
       ISSUE_TITLE: 'Upstream sync: merge conflicts'
+      # Assigned only when the sync PR or conflict issue is created, so an unassign sticks.
+      ASSIGNEE: styrit-bot1
 
     steps:
       - name: Checkout dev
@@ -92,7 +94,7 @@ jobs:
           if [ -n "$pr" ]; then
             gh pr edit "$pr" --body-file body.md
           else
-            gh pr create --base "$BASE" --head "$BRANCH" --title 'chore: merge upstream main' --body-file body.md
+            gh pr create --base "$BASE" --head "$BRANCH" --title 'chore: merge upstream main' --body-file body.md --assignee "$ASSIGNEE"
           fi
 
       - name: Report conflicts
@@ -121,5 +123,5 @@ jobs:
           if [ -n "$issue" ]; then
             gh issue edit "$issue" --body-file body.md
           else
-            gh issue create --title "$ISSUE_TITLE" --body-file body.md
+            gh issue create --title "$ISSUE_TITLE" --body-file body.md --assignee "$ASSIGNEE"
           fi

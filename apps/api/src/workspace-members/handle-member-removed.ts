@@ -1,3 +1,4 @@
+import { revokeMemberAppGrants } from "../app-integration/oauth/revoke-member-grants";
 import { syncWorkspaceSeats } from "../billing/controllers/sync-seats";
 import { publishEvent } from "../events";
 import { clearMemberProjectAccess } from "../project-access/clear-member-project-access";
@@ -12,6 +13,9 @@ export async function handleMemberRemoved(removal: {
   const { workspaceId, userId, userRole } = removal;
   await clearMemberProjectAccess(workspaceId, userId).catch((error) => {
     console.error("Project access cleanup failed:", error);
+  });
+  await revokeMemberAppGrants(workspaceId, userId).catch((error) => {
+    console.error("App connection cleanup failed:", error);
   });
   await publishEvent("project_members.updated", { workspaceId });
   if (!hasInstanceAdminRole(userRole)) {

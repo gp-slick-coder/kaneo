@@ -4,6 +4,7 @@ import { encodeCustomFieldValue } from "../kaneo/custom-field-value.js";
 import { buildFullTaskUpdateBody } from "../kaneo/task-helpers.js";
 import { errorResult, textResult } from "../utils/mcp-result.js";
 import { getCurrentUser } from "./get-current-user.js";
+import { withTaskPagination } from "./pagination.js";
 import { TASK_SORT_FIELDS } from "./task-sort-fields.js";
 
 export type ToolClient = {
@@ -158,7 +159,7 @@ export function registerTools(
     "update_project",
     {
       description:
-        "Update project metadata (PATCH-style: only provided fields are changed).",
+        "Update project metadata (PATCH-style: only provided fields are changed). Set timeTrackingEnabled to show or hide the project's time tracking in the task view.",
       inputSchema: z.object({
         id: nonEmptyString,
         name: optionalNonEmptyString,
@@ -166,53 +167,19 @@ export function registerTools(
         slug: optionalNonEmptyString,
         description: z.string().optional(),
         isPublic: z.boolean().optional(),
+        timeTrackingEnabled: z.boolean().optional(),
       }),
     },
     async (args) => {
       const { id, ...patch } = args;
-      return run(async () => {
-        const existing = (await client.json(
-          `/api/project/${encodeURIComponent(id)}`,
-          { method: "GET" },
-        )) as Record<string, unknown>;
-        const name =
-          patch.name ??
-          (typeof existing.name === "string" ? existing.name : "");
-        if (!name) {
-          throw new Error("Cannot update project: missing name.");
-        }
-        const icon =
-          patch.icon !== undefined
-            ? patch.icon
-            : typeof existing.icon === "string"
-              ? existing.icon
-              : "Layout";
-        const slug =
-          patch.slug ??
-          (typeof existing.slug === "string" ? existing.slug : "");
-        if (!slug) {
-          throw new Error("Cannot update project: missing slug.");
-        }
-        const description =
-          patch.description !== undefined
-            ? patch.description
-            : typeof existing.description === "string"
-              ? existing.description
-              : "";
-        const isPublic =
-          patch.isPublic !== undefined
-            ? patch.isPublic
-            : typeof existing.isPublic === "boolean"
-              ? existing.isPublic
-              : false;
-
-        const body = { name, icon, slug, description, isPublic };
-
-        return client.json(`/api/project/${encodeURIComponent(id)}`, {
-          method: "PUT",
-          body: JSON.stringify(body),
-        });
-      });
+      // PATCH changes only the provided fields, so a parallel edit of another
+      // field is not overwritten.
+      return run(() =>
+        client.json(`/api/project/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: JSON.stringify(patch),
+        }),
+      );
     },
   );
 
@@ -235,7 +202,7 @@ export function registerTools(
     {
       ...readOnly,
       description:
-        "List a bounded page of tasks for a project (50 by default, maximum 100). Use pagination.totalPages and page to retrieve the rest; filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Custom field values are not included; use get_task_custom_field_values.",
+        "List a bounded page of tasks for a project (50 by default, maximum 100). Read totalPages and nextPage at the top level, alongside data and pagination. While hasMorePages is true, call list_tasks with page set to nextPage, even if the current page contains only archived or planned tasks. Filters and sorting apply before pagination. For every task page, also follow relatedPage through pagination.relatedTotalPages for complete labels, links and column metadata. Custom field values are not included; use get_task_custom_field_values.",
       inputSchema: listTasksSchema,
     },
     async (args) => {
@@ -249,7 +216,9 @@ export function registerTools(
       }
       const q = qs.toString();
       const path = `/api/task/tasks/${encodeURIComponent(projectId)}${q ? `?${q}` : ""}`;
-      return run(() => client.json(path, { method: "GET" }));
+      return run(() =>
+        client.json(path, { method: "GET" }).then(withTaskPagination),
+      );
     },
   );
 
@@ -899,7 +868,8 @@ export function registerTools(
     "list_task_time_entries",
     {
       ...readOnly,
-      description: "List the time entries logged against a task.",
+      description:
+        "List the time entries logged against a task. Entries show in the task view only when the project's timeTrackingEnabled is true.",
       inputSchema: z.object({ taskId: nonEmptyString }),
     },
     async (args) =>
@@ -923,7 +893,7 @@ export function registerTools(
     "create_time_entry",
     {
       description:
-        "Log time against a task. Omit endTime to leave the entry running.",
+        "Log time against a task. Omit endTime to leave the entry running. Entries show in the task view only when the project's timeTrackingEnabled is true; use update_project to turn it on.",
       inputSchema: z.object({
         taskId: nonEmptyString,
         startTime: isoDateTimeSchema,
@@ -949,7 +919,7 @@ export function registerTools(
     "update_time_entry",
     {
       description:
-        "Update a time entry. startTime is required; omitting endTime keeps the stored one. startTime cannot be later than the end time.",
+        "Update a time entry. startTime is required; omitting endTime keeps the stored one. startTime cannot be later than the end time. Entries show in the task view only when the project's timeTrackingEnabled is true; use update_project to turn it on.",
       inputSchema: z.object({
         id: nonEmptyString,
         startTime: isoDateTimeSchema,

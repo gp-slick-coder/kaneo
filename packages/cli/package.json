@@ -45,6 +45,7 @@
 	"devDependencies": {
 		"@effect/platform-node": "4.0.7",
 		"@gabrielbryk/jq-ts": "1.7.0",
+		"@kaneo/libs": "workspace:*",
 		"@kaneo/mcp": "workspace:*",
 		"@kaneo/plugin-loader": "workspace:*",
 		"@kaneo/plugin-sdk": "workspace:*",

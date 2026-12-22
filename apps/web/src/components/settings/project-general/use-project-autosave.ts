@@ -118,7 +118,6 @@ export function useProjectAutosave({
             icon: changes.icon
               ? normalizedData.icon
               : (baseline?.icon ?? project.icon ?? "Layout"),
-            isPublic: !!project.isPublic,
             ...(changes.includeSubtasks
               ? { includeSubtasks: normalizedData.includeSubtasks }
               : {}),
@@ -194,7 +193,6 @@ export function useProjectAutosave({
     },
     [
       project?.id,
-      project?.isPublic,
       project?.name,
       project?.slug,
       project?.description,
