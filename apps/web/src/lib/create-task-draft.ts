@@ -53,20 +53,80 @@ export function createTaskDraftKey({
   return `${PREFIX}${userId}:${workspaceId}:${scope}`;
 }
 
+// Typed per field, so a new draft field cannot be added without a parser.
+const FIELD_PARSERS: {
+  [Field in keyof CreateTaskDraft]-?: (
+    value: unknown,
+  ) => CreateTaskDraft[Field];
+} = {
+  title: asString,
+  description: asString,
+  priority: (value) =>
+    PRIORITIES.find((priority) => priority === value) ?? "no-priority",
+  assigneeId: asString,
+  startDate: asDate,
+  dueDate: asDate,
+  recurrence: asRecurrence,
+  chosenStatus: asStatus,
+  selectedProjectId: asString,
+  labels: (value) =>
+    Array.isArray(value)
+      ? value.flatMap((label) =>
+          isRecord(label) &&
+          typeof label.name === "string" &&
+          label.name &&
+          typeof label.color === "string"
+            ? [{ id: asString(label.id), name: label.name, color: label.color }]
+            : [],
+        )
+      : [],
+  customFieldValues: (value) =>
+    isRecord(value)
+      ? Object.fromEntries(
+          Object.entries(value).filter(
+            (entry): entry is [string, string] => typeof entry[1] === "string",
+          ),
+        )
+      : {},
+  stagedAssetIds: (value) =>
+    Array.isArray(value)
+      ? value.filter(
+          (id): id is string => typeof id === "string" && id.length > 0,
+        )
+      : [],
+};
+
+export const CREATE_TASK_DRAFT_FIELDS = Object.keys(
+  FIELD_PARSERS,
+) as (keyof CreateTaskDraft)[];
+
+/** The draft of a dialog nobody has typed into yet. */
+export function emptyCreateTaskDraft(): CreateTaskDraft {
+  return {
+    title: "",
+    description: "",
+    priority: "no-priority",
+    assigneeId: "",
+    startDate: undefined,
+    dueDate: undefined,
+    recurrence: null,
+    chosenStatus: undefined,
+    selectedProjectId: "",
+    labels: [],
+    customFieldValues: {},
+    stagedAssetIds: [],
+  };
+}
+
 export function isCreateTaskDraftEmpty(draft: CreateTaskDraft) {
-  return (
-    !draft.title.trim() &&
-    !draft.description.trim() &&
-    draft.priority === "no-priority" &&
-    !draft.assigneeId &&
-    !draft.startDate &&
-    !draft.dueDate &&
-    !draft.recurrence &&
-    !draft.chosenStatus &&
-    !draft.selectedProjectId &&
-    draft.labels.length === 0 &&
-    Object.keys(draft.customFieldValues).length === 0 &&
-    draft.stagedAssetIds.length === 0
+  const empty = emptyCreateTaskDraft();
+  const trimmed = {
+    ...draft,
+    title: draft.title.trim(),
+    description: draft.description.trim(),
+  };
+  return CREATE_TASK_DRAFT_FIELDS.every(
+    (field) => JSON.stringify(trimmed[field]) === JSON.stringify(empty[field]),
   );
 }
 
@@ -161,40 +221,12 @@ function parseRecord(stored: string, now: number): CreateTaskDraft | null {
     return null;
   }
 
-  return {
-    title: asString(draft.title),
-    description: asString(draft.description),
-    priority:
-      PRIORITIES.find((value) => value === draft.priority) ?? "no-priority",
-    assigneeId: asString(draft.assigneeId),
-    startDate: asDate(draft.startDate),
-    dueDate: asDate(draft.dueDate),
-    recurrence: asRecurrence(draft.recurrence),
-    chosenStatus: asStatus(draft.chosenStatus),
-    selectedProjectId: asString(draft.selectedProjectId),
-    labels: Array.isArray(draft.labels)
-      ? draft.labels.flatMap((label) =>
-          isRecord(label) &&
-          typeof label.name === "string" &&
-          label.name &&
-          typeof label.color === "string"
-            ? [{ id: asString(label.id), name: label.name, color: label.color }]
-            : [],
-        )
-      : [],
-    customFieldValues: isRecord(draft.customFieldValues)
-      ? Object.fromEntries(
-          Object.entries(draft.customFieldValues).filter(
-            (entry): entry is [string, string] => typeof entry[1] === "string",
-          ),
-        )
-      : {},
-    stagedAssetIds: Array.isArray(draft.stagedAssetIds)
-      ? draft.stagedAssetIds.filter(
-          (id): id is string => typeof id === "string" && id.length > 0,
-        )
-      : [],
-  };
+  return Object.fromEntries(
+    CREATE_TASK_DRAFT_FIELDS.map((field) => [
+      field,
+      FIELD_PARSERS[field](draft[field]),
+    ]),
+  ) as CreateTaskDraft;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
