@@ -23,6 +23,7 @@ function task(
     statusIcon: null,
     priority: "medium",
     dueDate: dueDate ? dueDate.toISOString() : null,
+    updatedAt: "2026-10-01T00:00:00.000Z",
     projectName: projectId,
     projectSlug: "WEB",
     projectIcon: null,
