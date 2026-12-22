@@ -1,11 +1,12 @@
 // Payloads of events whose shape the compiler checks. publishEvent() rejects
 // a misspelled or missing field for every event listed here, and a literal
 // event name that isn't listed. Only an event name the compiler can't narrow
-// (a plain string) still accepts any payload.
+// (a plain string) still accepts any payload. subscribeToEvent() hands its
+// handler the same shape, so a subscriber can't read a field no publisher
+// sends.
 //
 // Optional fields are ones some publishers leave out; subscribers must not
-// rely on them. Shapes follow what publishers send today, which is sometimes
-// looser than a subscriber's own type annotation.
+// rely on them.
 
 type TaskRef = { projectId: string; taskId: string };
 
@@ -30,7 +31,8 @@ type LabelChange = {
 };
 
 type CommentChange = TaskRef & {
-  userId: string | null | undefined;
+  // Imports announce changed comments without an author.
+  userId?: string | null;
   // The activity row is spread in; it may carry more fields.
   id?: string;
   content?: string | null;
@@ -158,7 +160,7 @@ export interface EventMap {
   "task.custom_field_changed": TaskRef & {
     workspaceId: string | null;
     userId: string | null;
-    title: string | null;
+    title: string;
     fieldId: string;
     fieldName: string;
     fieldType: string;
@@ -196,6 +198,9 @@ export interface EventMap {
   "comment.created": CommentChange & {
     workspaceId: string;
     comment: string;
+    // The created comment's activity row.
+    id: string;
+    content: string | null;
   };
   "comment.updated": CommentChange;
   "comment.deleted": CommentChange;
@@ -261,4 +266,11 @@ export type EventData<K extends EventName> = EventMap[K] & {
   initiatorId?: string;
 };
 
-export type ProjectUpdated = EventData<"project.updated">;
+// What subscribeToEvent() hands its handler for an event name. Like
+// PublishedEventData, a name the compiler can't narrow gets an unchecked
+// payload, and an unlisted literal name gets none.
+export type SubscribedEventData<K extends string> = string extends K
+  ? unknown
+  : K extends EventName
+    ? EventData<K>
+    : never;

@@ -244,7 +244,7 @@ async function importSingleIssue(
             "task.updated",
             "task.labels_updated",
             "comment.updated",
-          ])
+          ] as const)
             await publishEvent(type, {
               projectId,
               taskId: existingLink.taskId,

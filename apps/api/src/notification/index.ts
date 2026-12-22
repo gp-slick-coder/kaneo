@@ -247,13 +247,7 @@ const notification = apiRouter()
     ),
   );
 
-subscribeToEvent<{
-  taskId: string;
-  userId: string;
-  currentUserId?: string;
-  title: string;
-  projectId: string;
-}>("task.created", async (data) => {
+subscribeToEvent("task.created", async (data) => {
   if (data.userId && data.userId !== data.currentUserId) {
     const [project] = await db
       .select({ workspaceId: projectTable.workspaceId })
@@ -275,12 +269,7 @@ subscribeToEvent<{
   }
 });
 
-subscribeToEvent<{
-  workspaceId: string;
-  workspaceName: string;
-  ownerEmail: string;
-  ownerId?: string;
-}>("workspace.created", async (data) => {
+subscribeToEvent("workspace.created", async (data) => {
   if (data.ownerId) {
     await createNotification({
       userId: data.ownerId,
@@ -294,14 +283,7 @@ subscribeToEvent<{
   }
 });
 
-subscribeToEvent<{
-  taskId: string;
-  userId: string;
-  oldStatus: string;
-  newStatus: string;
-  title: string;
-  assigneeId?: string;
-}>("task.status_changed", async (data) => {
+subscribeToEvent("task.status_changed", async (data) => {
   if (data.assigneeId && data.assigneeId !== data.userId) {
     const [task] = await db
       .select({ projectId: taskTable.projectId })
@@ -333,14 +315,7 @@ subscribeToEvent<{
   }
 });
 
-subscribeToEvent<{
-  taskId: string;
-  userId?: string;
-  oldAssignee: string | null;
-  newAssignee: string;
-  newAssigneeId: string;
-  title: string;
-}>("task.assignee_changed", async (data) => {
+subscribeToEvent("task.assignee_changed", async (data) => {
   if (data.newAssigneeId && data.newAssigneeId !== data.userId) {
     const [task] = await db
       .select({ projectId: taskTable.projectId })
@@ -370,13 +345,7 @@ subscribeToEvent<{
   }
 });
 
-subscribeToEvent<{
-  timeEntryId: string;
-  taskId: string;
-  userId: string;
-  taskOwnerId?: string;
-  taskTitle?: string;
-}>("time-entry.created", async (data) => {
+subscribeToEvent("time-entry.created", async (data) => {
   if (data.taskOwnerId && data.taskOwnerId !== data.userId) {
     const [task] = await db
       .select({ projectId: taskTable.projectId })

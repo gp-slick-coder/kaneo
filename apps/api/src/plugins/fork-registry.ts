@@ -9,22 +9,19 @@ import type { TaskCustomFieldChangedEvent } from "./types";
 export function initializeForkEventSubscriptions(): void {
   subscribeAppWebhookEvents();
 
-  subscribeToEvent<TaskCustomFieldChangedEvent>(
-    "task.custom_field_changed",
-    async (data) => {
-      await broadcastTaskCustomFieldChanged({
-        taskId: data.taskId,
-        projectId: data.projectId,
-        userId: data.userId,
-        title: data.title,
-        fieldId: data.fieldId,
-        fieldName: data.fieldName,
-        fieldType: data.fieldType,
-        oldValue: data.oldValue,
-        newValue: data.newValue,
-      });
-    },
-  );
+  subscribeToEvent("task.custom_field_changed", async (data) => {
+    await broadcastTaskCustomFieldChanged({
+      taskId: data.taskId,
+      projectId: data.projectId,
+      userId: data.userId,
+      title: data.title,
+      fieldId: data.fieldId,
+      fieldName: data.fieldName,
+      fieldType: data.fieldType,
+      oldValue: data.oldValue,
+      newValue: data.newValue,
+    });
+  });
 }
 
 export async function broadcastTaskCustomFieldChanged(

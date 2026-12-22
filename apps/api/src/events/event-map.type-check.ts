@@ -1,6 +1,6 @@
 // Compile-time checks for EventMap, verified by `pnpm typecheck`. Never
 // imported at runtime; an unused @ts-expect-error fails the type check.
-import { publishEvent } from ".";
+import { publishEvent, subscribeToEvent } from ".";
 
 export function eventMapTypeChecks(name: string) {
   // @ts-expect-error a misspelled hint is rejected
@@ -61,4 +61,25 @@ export function eventMapTypeChecks(name: string) {
 
   // A name the compiler can't narrow still accepts any payload.
   void publishEvent(name, 42);
+
+  // Subscribers receive the listed payload plus the initiator.
+  void subscribeToEvent("project.updated", async (data) => {
+    const projectId: string = data.projectId;
+    const initiatorId: string | undefined = data.initiatorId;
+    // @ts-expect-error a field the event doesn't send is rejected
+    void data.taskId;
+    void [projectId, initiatorId];
+  });
+  // @ts-expect-error a handler can't require a field publishers leave out
+  void subscribeToEvent("task.updated", async (data: { title: string }) => {
+    void data;
+  });
+  void subscribeToEvent("task.updatd", async (data) => {
+    // @ts-expect-error a misspelled event name has no payload to read
+    void data.taskId;
+  });
+  // A name the compiler can't narrow hands over an unchecked payload.
+  void subscribeToEvent(name, async (data: unknown) => {
+    void data;
+  });
 }
