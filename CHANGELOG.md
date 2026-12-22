@@ -2,6 +2,35 @@
 
 Notable changes in this fork, including important ones merged from upstream. Versions are `<upstream version>-gp.<build>`. For the full upstream history, see the [Kaneo releases](https://github.com/usekaneo/kaneo/releases).
 
+## 2.53.0-gp.7 (2026-12-22)
+
+Now based on upstream 2.53.0. Most of upstream's 2.51 to 2.53 fixes were already in gp.6, so only what is new is listed here.
+
+### Features
+
+- Third-party apps can connect to a workspace through OAuth, with limited permissions, refresh tokens and workspace-wide webhooks. No pasted API keys needed. See the [OAuth apps guide](https://github.com/gp-slick-coder/kaneo/blob/main/apps/docs/api-reference/oauth-apps.mdx). ([#63](https://github.com/gp-slick-coder/kaneo/pull/63))
+- Connected apps are listed in the settings and can be disconnected there, by each user for their own and by workspace admins for all. ([#70](https://github.com/gp-slick-coder/kaneo/pull/70))
+- Custom field changes appear in the task history and the home feed, on web, mobile and in the CLI. ([#51](https://github.com/gp-slick-coder/kaneo/pull/51))
+- The new-task dialog keeps unsaved input for 24 hours, even after a reload or crash, and restores it when you open it again. ([#57](https://github.com/gp-slick-coder/kaneo/pull/57))
+- Subtasks are easier to manage: create or link them from the task, unlink them again, and see a task's parent on its board card. ([upstream #2429](https://github.com/usekaneo/kaneo/pull/2429))
+- Right-click menus on the board: set labels on a task, or create a task from a column. ([upstream #2430](https://github.com/usekaneo/kaneo/pull/2430))
+- The API returns a task with its comments and activity in one request: `GET /task/{id}?include=comments,activity`. ([#63](https://github.com/gp-slick-coder/kaneo/pull/63))
+- MCP can turn a project's time tracking on or off. ([#35](https://github.com/gp-slick-coder/kaneo/pull/35))
+
+### Bug Fixes
+
+- Search no longer finds history details from projects you can't see, such as the old project name of a moved task. ([#60](https://github.com/gp-slick-coder/kaneo/pull/60), [#65](https://github.com/gp-slick-coder/kaneo/pull/65))
+- Changing one project setting no longer undoes someone else's edit to another, on web, mobile and through MCP. ([#47](https://github.com/gp-slick-coder/kaneo/pull/47), [#48](https://github.com/gp-slick-coder/kaneo/pull/48), [#68](https://github.com/gp-slick-coder/kaneo/pull/68))
+- Deleting a comment asks for confirmation first. ([upstream #2431](https://github.com/usekaneo/kaneo/pull/2431))
+- MCP clients see right away when a task list has more pages. ([upstream #2425](https://github.com/usekaneo/kaneo/pull/2425))
+
+### Maintenance
+
+- Merged upstream `main`, including security updates for `minimatch` and `semver`. ([#40](https://github.com/gp-slick-coder/kaneo/pull/40))
+- Custom field edits refresh less data for other viewers. ([#35](https://github.com/gp-slick-coder/kaneo/pull/35))
+- Event payloads are type-checked where they are sent and where they are handled. ([#43](https://github.com/gp-slick-coder/kaneo/pull/43), [#68](https://github.com/gp-slick-coder/kaneo/pull/68), [#72](https://github.com/gp-slick-coder/kaneo/pull/72))
+- Fork code moved out of upstream files, so upstream merges cause fewer conflicts. ([#42](https://github.com/gp-slick-coder/kaneo/pull/42), [#44](https://github.com/gp-slick-coder/kaneo/pull/44), [#53](https://github.com/gp-slick-coder/kaneo/pull/53))
+
 ## 2.50.0-gp.6 (2026-12-20)
 
 ### Features
