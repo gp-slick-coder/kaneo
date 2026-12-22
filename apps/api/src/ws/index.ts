@@ -16,7 +16,6 @@ import {
   workspaceUserTable,
 } from "../database/schema";
 import { subscribeToEvent } from "../events";
-import type { ProjectUpdated } from "../events/event-map";
 import { trackEventWork } from "../events/pending";
 import { findInaccessibleProjectIds } from "../project-access/find-inaccessible-project-ids";
 import { filterUsersWithProjectAccess } from "../project-access/filter-users-with-project-access";
@@ -1010,16 +1009,16 @@ async function publishRequiredProjectBroadcast(
   }
 }
 
+// The fields the task update broadcast reads; every event in
+// taskUpdateEvents must send a compatible payload.
 type TaskEvent = {
   titleChanged?: boolean;
   skipSubtaskParentRefresh?: boolean;
-  id: string | undefined;
   projectId: string;
-  userId: string;
   initiatorId?: string;
-  taskId: string;
-  sourceTaskId: string | undefined;
-  targetTaskId: string | undefined;
+  taskId: string | null;
+  sourceTaskId?: string;
+  targetTaskId?: string;
 };
 
 // Include the initiating window: its local mutation refreshes the child project,
@@ -1049,19 +1048,13 @@ function refreshChildIndicators(children: { id: string; projectId: string }[]) {
   }
 }
 
-subscribeToEvent<{ children: { id: string; projectId: string }[] }>(
-  "subtask-children.refresh",
-  async ({ children }) => {
-    refreshChildIndicators(children);
-  },
-);
+subscribeToEvent("subtask-children.refresh", async ({ children }) => {
+  refreshChildIndicators(children);
+});
 
-subscribeToEvent<{ projects: { projectId: string }[] }>(
-  "subtask-parents.refresh",
-  async ({ projects }) => {
-    refreshParentBoards(projects);
-  },
-);
+subscribeToEvent("subtask-parents.refresh", async ({ projects }) => {
+  refreshParentBoards(projects);
+});
 
 const taskUpdateEvents = [
   "task.created",
@@ -1085,21 +1078,9 @@ const taskUpdateEvents = [
   "comment.created",
   "comment.deleted",
   "comment.updated",
-];
+] as const;
 
-subscribeToEvent<{
-  taskId: string;
-  userId: string;
-  initiatorId?: string;
-  type: string;
-  content: string;
-  fromProjectId: string;
-  fromProjectName: string;
-  toProjectId: string;
-  toProjectName: string;
-  oldStatus: string;
-  newStatus: string;
-}>("task.moved", async (data) => {
+subscribeToEvent("task.moved", async (data) => {
   const { fromProjectId, initiatorId, toProjectId, taskId } = data;
 
   broadcastToProject(
@@ -1116,11 +1097,7 @@ subscribeToEvent<{
   refreshParentBoards(await getSubtaskChildProjects(taskId));
 });
 
-subscribeToEvent<{
-  projectId: string;
-  userId: string;
-  initiatorId?: string;
-}>("task-relation.refresh", async (data) => {
+subscribeToEvent("task-relation.refresh", async (data) => {
   const { projectId, initiatorId } = data;
   if (!projectId) return;
 
@@ -1140,11 +1117,7 @@ subscribeToEvent<{
 // Project-scoped rather than per task: a project move can unassign every task
 // in the project at once, so clients refetch the board once instead of
 // receiving one message per task.
-subscribeToEvent<{
-  projectId: string;
-  userId: string;
-  initiatorId?: string;
-}>("task.bulk_unassigned", async (data) => {
+subscribeToEvent("task.bulk_unassigned", async (data) => {
   const { projectId, initiatorId } = data;
   if (!projectId) return;
 
@@ -1155,28 +1128,22 @@ subscribeToEvent<{
   );
 });
 
-subscribeToEvent<{ notificationId: string; userId: string }>(
-  "notification.created",
-  async (data) => {
-    if (data.userId) {
-      broadcastToUser(data.userId, { type: "NOTIFICATION_CREATED" });
-    }
-  },
-);
+subscribeToEvent("notification.created", async (data) => {
+  if (data.userId) {
+    broadcastToUser(data.userId, { type: "NOTIFICATION_CREATED" });
+  }
+});
 
 // The workspace catalog is shared, but its assignments can be private.
-subscribeToEvent<{ workspaceId: string }>(
-  "workspace.labels_updated",
-  async ({ workspaceId }) => {
-    for (const userId of await listWorkspaceRecipientIds(workspaceId))
-      broadcastToUser(userId, {
-        type: "WORKSPACE_LABELS_UPDATED",
-        workspaceId,
-      });
-  },
-);
+subscribeToEvent("workspace.labels_updated", async ({ workspaceId }) => {
+  for (const userId of await listWorkspaceRecipientIds(workspaceId))
+    broadcastToUser(userId, {
+      type: "WORKSPACE_LABELS_UPDATED",
+      workspaceId,
+    });
+});
 
-subscribeToEvent<{ workspaceId: string; pluginId: string; enabled: boolean }>(
+subscribeToEvent(
   "workspace_plugin.updated",
   async ({ workspaceId, pluginId, enabled }) => {
     if (!workspaceId || !pluginId) return;
@@ -1203,19 +1170,18 @@ async function broadcastProjectMembersUpdated(
     });
 }
 
-subscribeToEvent<{
-  workspaceId: string;
-  userId: string;
-  projectIds?: string[];
-}>("project_access.updated", async ({ workspaceId, userId, projectIds }) => {
-  if (!workspaceId || !userId) return;
-  const message = { type: "PROJECT_ACCESS_CHANGED", workspaceId };
-  deliverToLocalUserConnections(userId, message);
-  await revocationDelivery?.send({ userId, message, origin: INSTANCE_ID });
-  await broadcastProjectMembersUpdated(workspaceId, projectIds);
-});
+subscribeToEvent(
+  "project_access.updated",
+  async ({ workspaceId, userId, projectIds }) => {
+    if (!workspaceId || !userId) return;
+    const message = { type: "PROJECT_ACCESS_CHANGED", workspaceId };
+    deliverToLocalUserConnections(userId, message);
+    await revocationDelivery?.send({ userId, message, origin: INSTANCE_ID });
+    await broadcastProjectMembersUpdated(workspaceId, projectIds);
+  },
+);
 
-subscribeToEvent<{ workspaceId: string; projectIds?: string[] }>(
+subscribeToEvent(
   "project_members.updated",
   async ({ workspaceId, projectIds }) => {
     if (!workspaceId) return;
@@ -1223,7 +1189,7 @@ subscribeToEvent<{ workspaceId: string; projectIds?: string[] }>(
   },
 );
 
-subscribeToEvent<ProjectUpdated>("project.updated", async (data, options) => {
+subscribeToEvent("project.updated", async (data, options) => {
   const { projectId, initiatorId } = data;
   if (!projectId) return;
 
@@ -1239,7 +1205,7 @@ subscribeToEvent<ProjectUpdated>("project.updated", async (data, options) => {
 });
 
 for (const eventName of taskUpdateEvents) {
-  subscribeToEvent<TaskEvent>(eventName, async (data, options) => {
+  subscribeToEvent(eventName, async (data: TaskEvent, options) => {
     const { projectId, initiatorId } = data;
     const taskId = data.taskId;
 
@@ -1331,11 +1297,7 @@ for (const eventName of taskUpdateEvents) {
   });
 }
 
-subscribeToEvent<{
-  projectId: string;
-  userId: string;
-  tasks: Array<{ id: string; position: number; status?: string }>;
-}>("tasks.reordered", async (data) => {
+subscribeToEvent("tasks.reordered", async (data) => {
   broadcastToProject(data.projectId, {
     type: "TASKS_REORDERED",
     projectId: data.projectId,

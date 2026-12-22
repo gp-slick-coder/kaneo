@@ -25,11 +25,15 @@ async function continueSeries(data: {
 
 // Imports announce status changes as task.updated; project moves use task.moved.
 // Every path uses the same idempotent rule handoff.
-for (const eventType of ["task.status_changed", "task.moved", "task.updated"]) {
+for (const eventType of [
+  "task.status_changed",
+  "task.moved",
+  "task.updated",
+] as const) {
   subscribeToEvent(eventType, continueSeries);
 }
 
-subscribeToEvent<{ projectId: string; status: string; isFinal: boolean }>(
+subscribeToEvent(
   "column.finality_changed",
   async ({ projectId, status, isFinal }) => {
     if (!isFinal) return;

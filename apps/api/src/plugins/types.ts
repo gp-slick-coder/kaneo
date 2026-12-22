@@ -19,7 +19,7 @@ export type TaskCreatedEvent = {
   description: string | null;
   priority: string | null;
   status: string;
-  number: number;
+  number: number | null;
 };
 
 export type TaskStatusChangedEvent = {
@@ -36,8 +36,8 @@ export type TaskPriorityChangedEvent = {
   taskId: string;
   projectId: string;
   userId: string | null;
-  oldPriority: string;
-  newPriority: string;
+  oldPriority: string | null;
+  newPriority: string | null;
   title: string;
 };
 
@@ -62,7 +62,7 @@ export type TaskDescriptionChangedEvent = {
 export type TaskCommentCreatedEvent = {
   taskId: string;
   projectId: string;
-  userId: string;
+  userId: string | null;
   comment: string;
 };
 
