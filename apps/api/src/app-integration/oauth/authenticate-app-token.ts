@@ -1,10 +1,11 @@
 import * as Sentry from "@sentry/node";
 import type { Context } from "hono";
+import { matchedRoutes } from "hono/route";
 import { HTTPException } from "hono/http-exception";
 import { ApiError } from "../../errors/api-error";
 import { rateLimitHeaders } from "../../utils/rate-limit-headers";
 import { appRateLimitRejection, consumeAppRateLimit } from "./rate-limit";
-import { decideAppRoute } from "./route-policy";
+import { decideAppRoute, openApiTemplate } from "./route-policy";
 import { verifyAppAccessToken } from "./verify-access-token";
 
 /**
@@ -21,6 +22,7 @@ export async function authenticateAppToken(
   const decision = decideAppRoute(
     grant,
     c.req.method,
+    handlerTemplate(c),
     c.req.path.replace(/^\/api(?=\/)/, ""),
     (key) => c.req.query(key),
   );
@@ -46,4 +48,15 @@ export async function authenticateAppToken(
   c.set("session", null);
   c.set("appGrant", grant);
   Sentry.setUser({ id: grant.userId });
+}
+
+/**
+ * The OpenAPI path of the route that will answer the request: the first
+ * matched route bound to a method, since middleware is registered for ALL.
+ */
+function handlerTemplate(c: Context): string | null {
+  const route = matchedRoutes(c).find(
+    (candidate) => candidate.method === c.req.method,
+  );
+  return route ? openApiTemplate(route.path, "/api") : null;
 }

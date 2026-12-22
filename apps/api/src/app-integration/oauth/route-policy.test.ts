@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
-import { decideAppRoute } from "./route-policy";
+import { APP_ROUTES, decideAppRoute, openApiTemplate } from "./route-policy";
 import type { AppScope } from "./scopes";
 
 const grant = (scopes: AppScope[]) => ({ scopes, workspaceId: "ws-1" });
@@ -10,87 +11,134 @@ const all = grant([
   "webhooks:write",
 ]);
 const noQuery = () => undefined;
+const decide = (
+  scopes: ReturnType<typeof grant>,
+  method: string,
+  template: string | null,
+  path: string,
+  query: (key: string) => string | undefined = noQuery,
+) => decideAppRoute(scopes, method, template, path, query);
 
 describe("decideAppRoute", () => {
   it("allows task reads and writes by scope", () => {
-    expect(decideAppRoute(all, "GET", "/task/abc", noQuery)).toEqual({
+    expect(decide(all, "GET", "/task/{id}", "/task/abc")).toEqual({
       allowed: true,
     });
-    expect(decideAppRoute(all, "PUT", "/task/status/abc", noQuery)).toEqual({
-      allowed: true,
-    });
+    expect(decide(all, "PUT", "/task/status/{id}", "/task/status/abc")).toEqual(
+      { allowed: true },
+    );
     expect(
-      decideAppRoute(grant(["tasks:read"]), "PUT", "/task/status/abc", noQuery),
+      decide(
+        grant(["tasks:read"]),
+        "PUT",
+        "/task/status/{id}",
+        "/task/status/abc",
+      ),
     ).toEqual({ allowed: false, reason: "scope", scope: "tasks:write" });
-  });
-
-  it("lets apps put labels on tasks", () => {
-    expect(decideAppRoute(all, "PUT", "/label/l-1/task", noQuery)).toEqual({
-      allowed: true,
-    });
-    expect(decideAppRoute(all, "POST", "/label", noQuery)).toEqual({
-      allowed: true,
-    });
   });
 
   it("needs comments:write for comments", () => {
     expect(
-      decideAppRoute(
+      decide(
         grant(["tasks:write"]),
         "POST",
+        "/comment/{taskId}",
         "/comment/task-1",
-        noQuery,
       ),
     ).toMatchObject({ allowed: false, scope: "comments:write" });
     expect(
-      decideAppRoute(
+      decide(
         grant(["comments:write"]),
         "POST",
         "/activity/comment",
-        noQuery,
+        "/activity/comment",
       ),
     ).toEqual({ allowed: true });
   });
 
-  it("refuses account, admin, key and project-changing routes", () => {
-    for (const [method, path] of [
+  it("matches the handling route, not a path that looks like an allowed one", () => {
+    // POST /task/reorder would match the POST /task/{projectId} pattern.
+    for (const [method, template] of [
+      ["POST", "/task/reorder"],
+      ["PATCH", "/task/bulk"],
+      ["POST", "/task/import/{projectId}"],
+      ["DELETE", "/task/{id}"],
+      ["PUT", "/task/move/{id}"],
+      ["DELETE", "/project/{id}"],
+      ["PUT", "/label/{id}"],
+      ["DELETE", "/label/{id}"],
       ["GET", "/user/sessions"],
       ["GET", "/workspace"],
-      ["DELETE", "/project/p-1"],
-      ["POST", "/column/p-1"],
-      ["GET", "/admin/users"],
-      ["POST", "/generic-webhook-integration/p-1"],
       ["GET", "/notification"],
-      ["DELETE", "/label/l-1"],
-      ["PUT", "/label/l-1"],
+      ["GET", "/task/{id}/unlisted"],
     ] as const) {
-      expect(decideAppRoute(all, method, path, noQuery)).toEqual({
+      expect(decide(all, method, template, template)).toEqual({
         allowed: false,
         reason: "route",
       });
     }
+    expect(decide(all, "GET", null, "/task/abc")).toEqual({
+      allowed: false,
+      reason: "route",
+    });
   });
 
   it("only reaches the granted workspace by path or query", () => {
     expect(
-      decideAppRoute(all, "GET", "/workspace/ws-1/members", noQuery),
-    ).toEqual({
-      allowed: true,
-    });
-    expect(decideAppRoute(all, "GET", "/workspace/ws-2", noQuery)).toEqual({
-      allowed: false,
-      reason: "workspace",
-    });
-    expect(
-      decideAppRoute(all, "GET", "/task/by-ticket-id/KAN-1", (key) =>
-        key === "workspaceId" ? "ws-1" : undefined,
+      decide(
+        all,
+        "GET",
+        "/workspace/{workspaceId}/members",
+        "/workspace/ws-1/members",
       ),
     ).toEqual({ allowed: true });
     expect(
-      decideAppRoute(all, "GET", "/task/by-ticket-id/KAN-1", noQuery),
-    ).toEqual({
+      decide(all, "GET", "/workspace/{workspaceId}", "/workspace/ws-2"),
+    ).toEqual({ allowed: false, reason: "workspace" });
+    const byTicket = "/task/by-ticket-id/{ticketId}";
+    expect(
+      decide(all, "GET", byTicket, "/task/by-ticket-id/KAN-1", (key) =>
+        key === "workspaceId" ? "ws-1" : undefined,
+      ),
+    ).toEqual({ allowed: true });
+    expect(decide(all, "GET", byTicket, "/task/by-ticket-id/KAN-1")).toEqual({
       allowed: false,
       reason: "workspace",
     });
+  });
+});
+
+describe("openApiTemplate", () => {
+  it("turns Hono route paths into OpenAPI templates", () => {
+    expect(openApiTemplate("/api/task/status/:id", "/api")).toBe(
+      "/task/status/{id}",
+    );
+    expect(
+      openApiTemplate("/api/external-link/task/:taskId/:id{[a-z]+}", "/api"),
+    ).toBe("/external-link/task/{taskId}/{id}");
+  });
+});
+
+describe("APP_ROUTES", () => {
+  // Upstream renames or removals would otherwise leave dead entries here.
+  it("lists only routes that exist in the API", () => {
+    const document = JSON.parse(
+      readFileSync(
+        new URL("../../../../docs/openapi.json", import.meta.url),
+        "utf8",
+      ),
+    ) as { paths: Record<string, Record<string, unknown>> };
+    const missing = Object.values(APP_ROUTES)
+      .flat()
+      .filter((route) => {
+        const [method = "", path = ""] = route.split(" ");
+        return !document.paths[path]?.[method.toLowerCase()];
+      });
+    expect(missing).toEqual([]);
+  });
+
+  it("lists each route once", () => {
+    const routes = Object.values(APP_ROUTES).flat();
+    expect(new Set(routes).size).toBe(routes.length);
   });
 });
