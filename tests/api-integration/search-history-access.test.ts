@@ -81,3 +81,49 @@ describe("search across moved task history", () => {
     expect(await historyHits(ctx.workspace.id, "Northwind")).toHaveLength(1);
   });
 });
+
+describe("search across history details", () => {
+  it("matches only what the history shows", async () => {
+    const ctx = await createRestrictedWorkspace();
+    await db.insert(schema.activityTable).values([
+      {
+        taskId: ctx.alphaTask.id,
+        type: "title_changed",
+        userId: ctx.owner.id,
+        eventData: { oldTitle: "Draft plan", newTitle: "Launch plan" },
+      },
+      {
+        taskId: ctx.alphaTask.id,
+        type: "status_changed",
+        userId: ctx.owner.id,
+        eventData: { oldStatus: "to-do", newStatus: "in-progress" },
+      },
+      {
+        taskId: ctx.alphaTask.id,
+        type: "assignee_changed",
+        userId: ctx.owner.id,
+        eventData: {
+          newAssigneeId: "assignee-id-zephyr",
+          newAssignee: "Quinn",
+          isSelfAssigned: false,
+          oldAssigneeId: null,
+        },
+      },
+      {
+        taskId: ctx.alphaTask.id,
+        type: "integration_synced",
+        userId: ctx.owner.id,
+        eventData: { secretNote: "Marigold" },
+      },
+    ]);
+
+    mockAuthenticatedSession(ctx.owner);
+    expect(await historyHits(ctx.workspace.id, "launch plan")).toHaveLength(1);
+    expect(await historyHits(ctx.workspace.id, "in progress")).toHaveLength(1);
+    expect(await historyHits(ctx.workspace.id, "Quinn")).toHaveLength(1);
+    // Ids, technical keys and kinds of entries search doesn't list stay out.
+    expect(await historyHits(ctx.workspace.id, "zephyr")).toEqual([]);
+    expect(await historyHits(ctx.workspace.id, "newassignee")).toEqual([]);
+    expect(await historyHits(ctx.workspace.id, "Marigold")).toEqual([]);
+  });
+});
