@@ -1,3 +1,4 @@
+import { subscribeAppWebhookEvents } from "../app-integration/webhooks/subscribe-events";
 import { subscribeToEvent } from "../events";
 import { createContext, getActiveIntegrations, getPlugin } from "./registry";
 import type { TaskCustomFieldChangedEvent } from "./types";
@@ -6,6 +7,8 @@ import type { TaskCustomFieldChangedEvent } from "./types";
 // adds. Called once from upstream's `initializeEventSubscriptions`, so
 // registry.ts only needs a single call.
 export function initializeForkEventSubscriptions(): void {
+  subscribeAppWebhookEvents();
+
   subscribeToEvent<TaskCustomFieldChangedEvent>(
     "task.custom_field_changed",
     async (data) => {

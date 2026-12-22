@@ -1864,3 +1864,6 @@ export const pluginStorageTable = pgTable(
     ),
   ],
 );
+
+// Third-party app connections (OAuth grants, tokens, webhook subscriptions).
+export * from "../app-integration/schema";

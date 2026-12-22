@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/node";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 import type { ApiEnvironment } from "../api-environment";
+import { runWithAppGrant } from "../app-integration/oauth/grant-context";
 import { eventContext } from "../events";
 import { authenticateApiRequest } from "./authenticate-api-request";
 
@@ -22,7 +23,9 @@ export const authenticatedApiMiddleware = createMiddleware<ApiEnvironment>(
         const windowId = c.req.header("X-Kaneo-Window-Id");
         const userId = c.get("userId");
         const initiatorId = windowId ? `${userId}:${windowId}` : userId;
-        return await eventContext.run({ initiatorId }, next);
+        return await runWithAppGrant(c.get("appGrant"), () =>
+          eventContext.run({ initiatorId }, next),
+        );
       } catch (error) {
         if (!(error instanceof HTTPException)) {
           console.error("API authentication failed:", error);

@@ -589,6 +589,13 @@
       "when": 1797715619653,
       "tag": "0083_project_time_tracking_enabled",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1797897236424,
+      "tag": "0084_app_integration",
+      "breakpoints": true
     }
   ]
 }
