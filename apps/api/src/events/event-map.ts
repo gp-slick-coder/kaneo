@@ -1,6 +1,7 @@
 // Payloads of events whose shape the compiler checks. publishEvent() rejects
-// a misspelled or missing field for every event listed here. Only an event
-// name the compiler can't narrow (a plain string) still accepts any payload.
+// a misspelled or missing field for every event listed here, and a literal
+// event name that isn't listed. Only an event name the compiler can't narrow
+// (a plain string) still accepts any payload.
 //
 // Optional fields are ones some publishers leave out; subscribers must not
 // rely on them. Shapes follow what publishers send today, which is sometimes
@@ -240,10 +241,14 @@ export interface EventMap {
 
 export type EventName = keyof EventMap;
 
-// What publishers pass for an event name.
-export type PublishedEventData<K extends string> = K extends EventName
-  ? EventMap[K]
-  : unknown;
+// What publishers pass for an event name. A name the compiler can't narrow
+// (e.g. a loop over string[]) accepts any payload; an unlisted literal name
+// accepts none, so a misspelled or new event must be added to EventMap.
+export type PublishedEventData<K extends string> = string extends K
+  ? unknown
+  : K extends EventName
+    ? EventMap[K]
+    : never;
 
 // What subscribers receive: publishEvent() adds the initiator from the
 // request context to every object payload.

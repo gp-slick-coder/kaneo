@@ -56,6 +56,9 @@ export function eventMapTypeChecks(name: string) {
   // @ts-expect-error a misspelled field is rejected
   void publishEvent("workspace.labels_updated", { workspaceID: "w" });
 
+  // @ts-expect-error a misspelled event name is rejected
+  void publishEvent("task.updatd", { projectId: "p", taskId: "t" });
+
   // A name the compiler can't narrow still accepts any payload.
   void publishEvent(name, 42);
 }
