@@ -63,7 +63,7 @@ describe("schedulePluginJob", () => {
     });
     const run = vi.fn(async () => {
       await running;
-      await publishEvent("test.job-finished", {});
+      await publishEvent("test.job-finished" as string, {});
     });
     schedulePluginJob("progress", "sync", "* * * * *", run, createLog());
     await vi.advanceTimersByTimeAsync(1000);

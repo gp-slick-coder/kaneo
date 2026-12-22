@@ -86,12 +86,10 @@ export default function ProjectSettingsScreen() {
     run(
       () =>
         api.updateProject(projectId, {
-          name: patch.name ?? p.name,
-          icon: p.icon ?? "Layout",
-          slug: (patch.slug ?? p.slug).toUpperCase(),
-          // Required by the API; the app doesn't edit it, so send back what's there.
-          description: p.description ?? "",
-          isPublic: patch.isPublic ?? !!p.isPublic,
+          ...patch,
+          ...(patch.slug === undefined
+            ? {}
+            : { slug: patch.slug.toUpperCase() }),
         }),
       {
         success:

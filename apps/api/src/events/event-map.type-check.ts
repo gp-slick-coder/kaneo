@@ -14,7 +14,51 @@ export function eventMapTypeChecks(name: string) {
     linksChanged: true,
     customFieldsChanged: true,
   });
-  // Events not in EventMap yet still accept any payload.
-  void publishEvent("task.updated", { anything: 1 });
+
+  void publishEvent("task.updated", { projectId: "p", taskId: "t" });
+  void publishEvent("task.updated", {
+    projectId: "p",
+    taskId: "t",
+    // @ts-expect-error a misspelled hint is rejected
+    titleChange: true,
+  });
+  // @ts-expect-error taskId is required
+  void publishEvent("task.labels_updated", { projectId: "p" });
+  void publishEvent("task.status_changed", {
+    projectId: "p",
+    taskId: "t",
+    userId: null,
+    title: "Task",
+    oldStatus: "to-do",
+    newStatus: "done",
+    type: "status_changed",
+  });
+  void publishEvent("task.status_changed", {
+    projectId: "p",
+    taskId: "t",
+    userId: null,
+    title: "Task",
+    // @ts-expect-error a misspelled field is rejected
+    oldstatus: "to-do",
+    newStatus: "done",
+    type: "status_changed",
+  });
+  void publishEvent("comment.deleted", {
+    projectId: "p",
+    taskId: "t",
+    userId: "u",
+  });
+  // @ts-expect-error notificationId is required
+  void publishEvent("notification.created", { userId: "u" });
+  // @ts-expect-error projects must be a list of project refs
+  void publishEvent("subtask-parents.refresh", { projects: ["p"] });
+  void publishEvent("workspace.labels_updated", { workspaceId: "w" });
+  // @ts-expect-error a misspelled field is rejected
+  void publishEvent("workspace.labels_updated", { workspaceID: "w" });
+
+  // @ts-expect-error a misspelled event name is rejected
+  void publishEvent("task.updatd", { projectId: "p", taskId: "t" });
+
+  // A name the compiler can't narrow still accepts any payload.
   void publishEvent(name, 42);
 }
