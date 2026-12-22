@@ -850,6 +850,24 @@
 				"neverExpires": "Tidak pernah kedaluwarsa"
 			}
 		},
+		"appConnections": {
+			"title": "Aplikasi terhubung",
+			"mineDescription": "Aplikasi yang Anda izinkan bertindak sebagai Anda di sebuah workspace. Memutuskan aplikasi akan langsung menghentikannya; untuk terhubung lagi diperlukan persetujuan Anda.",
+			"workspaceDescription": "Aplikasi yang dihubungkan anggota ke workspace ini. Setiap aplikasi bertindak sebagai anggota yang menyetujuinya.",
+			"emptyTitle": "Tidak ada aplikasi terhubung",
+			"emptyDescription": "Aplikasi yang Anda hubungkan ke workspace akan muncul di sini.",
+			"workspaceEmptyTitle": "Tidak ada aplikasi yang terhubung ke workspace ini",
+			"connected": "Terhubung {{date}}",
+			"actsAs": "Bertindak sebagai {{name}}",
+			"disconnect": "Putuskan",
+			"disconnecting": "Memutuskan…",
+			"disconnectApp": "Putuskan {{name}}",
+			"confirmTitle": "Putuskan {{name}}?",
+			"confirmDescription": "{{name}} langsung berhenti bekerja dan webhook yang dibuatnya dihapus. Untuk menggunakannya lagi, aplikasi harus dihubungkan ulang.",
+			"toastDisconnected": "{{name}} diputuskan",
+			"toastDisconnectError": "Tidak dapat memutuskan aplikasi. Silakan coba lagi.",
+			"loadError": "Tidak dapat memuat aplikasi terhubung. Silakan coba lagi."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "Pengaturan Umum",
 			"title": "Umum",

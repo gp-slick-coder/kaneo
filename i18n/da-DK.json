@@ -1288,6 +1288,24 @@
 				"actions": "Handlinger for {{name}}"
 			}
 		},
+		"appConnections": {
+			"title": "Forbundne apps",
+			"mineDescription": "Apps, du har tilladt at handle som dig i et workspace. Når du afbryder en, stopper den med det samme; den skal have din godkendelse igen for at forbinde.",
+			"workspaceDescription": "Apps, som medlemmer har forbundet til dette workspace. Hver app handler som det medlem, der godkendte den.",
+			"emptyTitle": "Ingen forbundne apps",
+			"emptyDescription": "Apps, du forbinder til et workspace, vises her.",
+			"workspaceEmptyTitle": "Ingen apps er forbundet til dette workspace",
+			"connected": "Forbundet {{date}}",
+			"actsAs": "Handler som {{name}}",
+			"disconnect": "Afbryd",
+			"disconnecting": "Afbryder…",
+			"disconnectApp": "Afbryd {{name}}",
+			"confirmTitle": "Afbryd {{name}}?",
+			"confirmDescription": "{{name}} holder op med at virke med det samme, og de webhooks, den har oprettet, slettes. For at bruge den igen skal den forbindes på ny.",
+			"toastDisconnected": "{{name}} afbrudt",
+			"toastDisconnectError": "Appen kunne ikke afbrydes. Prøv igen.",
+			"loadError": "Forbundne apps kunne ikke indlæses. Prøv igen."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "Generelle indstillinger",
 			"title": "Generelt",

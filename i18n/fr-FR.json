@@ -866,6 +866,24 @@
 				"neverExpires": "N'expire jamais"
 			}
 		},
+		"appConnections": {
+			"title": "Applications connectées",
+			"mineDescription": "Applications que vous avez autorisées à agir en votre nom dans un espace de travail. En déconnecter une l'arrête immédiatement ; elle aura besoin de votre accord pour se reconnecter.",
+			"workspaceDescription": "Applications que des membres ont connectées à cet espace de travail. Chacune agit au nom du membre qui l'a autorisée.",
+			"emptyTitle": "Aucune application connectée",
+			"emptyDescription": "Les applications que vous connectez à un espace de travail apparaissent ici.",
+			"workspaceEmptyTitle": "Aucune application n'est connectée à cet espace de travail",
+			"connected": "Connectée le {{date}}",
+			"actsAs": "Agit en tant que {{name}}",
+			"disconnect": "Déconnecter",
+			"disconnecting": "Déconnexion…",
+			"disconnectApp": "Déconnecter {{name}}",
+			"confirmTitle": "Déconnecter {{name}} ?",
+			"confirmDescription": "{{name}} cesse de fonctionner immédiatement et les webhooks qu'elle a créés sont supprimés. Pour l'utiliser à nouveau, il faudra la reconnecter.",
+			"toastDisconnected": "{{name}} déconnectée",
+			"toastDisconnectError": "Impossible de déconnecter l'application. Veuillez réessayer.",
+			"loadError": "Impossible de charger les applications connectées. Veuillez réessayer."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "Paramètres Généraux",
 			"title": "Général",

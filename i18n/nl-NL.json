@@ -736,6 +736,24 @@
 				"neverExpires": "Verloopt nooit"
 			}
 		},
+		"appConnections": {
+			"title": "Verbonden apps",
+			"mineDescription": "Apps die je in een workspace namens jou laat handelen. Als je er een loskoppelt, stopt die meteen; om opnieuw te verbinden is weer jouw toestemming nodig.",
+			"workspaceDescription": "Apps die leden met deze workspace hebben verbonden. Elke app handelt namens het lid dat haar heeft goedgekeurd.",
+			"emptyTitle": "Geen verbonden apps",
+			"emptyDescription": "Apps die je met een workspace verbindt, verschijnen hier.",
+			"workspaceEmptyTitle": "Er zijn geen apps met deze workspace verbonden",
+			"connected": "Verbonden op {{date}}",
+			"actsAs": "Handelt als {{name}}",
+			"disconnect": "Loskoppelen",
+			"disconnecting": "Bezig met loskoppelen…",
+			"disconnectApp": "{{name}} loskoppelen",
+			"confirmTitle": "{{name}} loskoppelen?",
+			"confirmDescription": "{{name}} werkt meteen niet meer en de webhooks die de app heeft gemaakt worden verwijderd. Om haar weer te gebruiken, moet ze opnieuw worden verbonden.",
+			"toastDisconnected": "{{name}} losgekoppeld",
+			"toastDisconnectError": "De app kon niet worden losgekoppeld. Probeer het opnieuw.",
+			"loadError": "Verbonden apps konden niet worden geladen. Probeer het opnieuw."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "Algemene instellingen",
 			"title": "Algemeen",

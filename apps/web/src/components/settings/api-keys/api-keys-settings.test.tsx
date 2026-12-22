@@ -38,6 +38,10 @@ vi.mock("@/lib/i18n", () => ({ i18n: { t: (key: string) => key } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+vi.mock(
+  "@/components/settings/app-connections/my-app-connections-section",
+  () => ({ MyAppConnectionsSection: () => null }),
+);
 vi.mock("@/lib/format", () => ({
   formatDateMedium: () => "Sep 2, 2026",
 }));

@@ -1021,6 +1021,24 @@
 				"neverExpires": "Läuft nie ab"
 			}
 		},
+		"appConnections": {
+			"title": "Verbundene Apps",
+			"mineDescription": "Apps, die du in einem Workspace als dich handeln lässt. Trennst du eine, hört sie sofort auf; um sich wieder zu verbinden, braucht sie erneut deine Zustimmung.",
+			"workspaceDescription": "Apps, die Mitglieder mit diesem Workspace verbunden haben. Jede handelt als das Mitglied, das sie zugelassen hat.",
+			"emptyTitle": "Keine verbundenen Apps",
+			"emptyDescription": "Apps, die du mit einem Workspace verbindest, erscheinen hier.",
+			"workspaceEmptyTitle": "Mit diesem Workspace ist keine App verbunden",
+			"connected": "Verbunden am {{date}}",
+			"actsAs": "Handelt als {{name}}",
+			"disconnect": "Trennen",
+			"disconnecting": "Wird getrennt…",
+			"disconnectApp": "{{name}} trennen",
+			"confirmTitle": "{{name}} trennen?",
+			"confirmDescription": "{{name}} funktioniert sofort nicht mehr, und die angelegten Webhooks werden gelöscht. Um sie wieder zu nutzen, muss sie neu verbunden werden.",
+			"toastDisconnected": "{{name}} getrennt",
+			"toastDisconnectError": "Die App konnte nicht getrennt werden. Bitte versuche es erneut.",
+			"loadError": "Verbundene Apps konnten nicht geladen werden. Bitte versuche es erneut."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "Allgemeine Einstellungen",
 			"title": "Allgemein",

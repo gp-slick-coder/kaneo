@@ -858,6 +858,24 @@
 				"neverExpires": "永不过期"
 			}
 		},
+		"appConnections": {
+			"title": "已连接的应用",
+			"mineDescription": "你允许在工作区中以你的身份操作的应用。断开连接后应用会立即停止；再次连接需要你重新授权。",
+			"workspaceDescription": "成员连接到此工作区的应用。每个应用都以批准它的成员身份操作。",
+			"emptyTitle": "没有已连接的应用",
+			"emptyDescription": "你连接到工作区的应用会显示在这里。",
+			"workspaceEmptyTitle": "此工作区没有已连接的应用",
+			"connected": "连接于 {{date}}",
+			"actsAs": "以 {{name}} 的身份操作",
+			"disconnect": "断开连接",
+			"disconnecting": "正在断开…",
+			"disconnectApp": "断开 {{name}}",
+			"confirmTitle": "断开 {{name}}？",
+			"confirmDescription": "{{name}} 将立即停止工作，其创建的 Webhook 也会被删除。若要再次使用，需要重新连接。",
+			"toastDisconnected": "已断开 {{name}}",
+			"toastDisconnectError": "无法断开应用连接，请重试。",
+			"loadError": "无法加载已连接的应用，请重试。"
+		},
 		"workspaceGeneral": {
 			"pageTitle": "常规设置",
 			"title": "常规",

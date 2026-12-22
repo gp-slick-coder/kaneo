@@ -741,6 +741,24 @@
 				"neverExpires": "No caduca nunca"
 			}
 		},
+		"appConnections": {
+			"title": "Aplicaciones conectadas",
+			"mineDescription": "Aplicaciones a las que permitiste actuar como tú en un espacio de trabajo. Al desconectar una, deja de funcionar de inmediato; necesitará tu aprobación para volver a conectarse.",
+			"workspaceDescription": "Aplicaciones que los miembros conectaron a este espacio de trabajo. Cada una actúa como el miembro que la aprobó.",
+			"emptyTitle": "No hay aplicaciones conectadas",
+			"emptyDescription": "Las aplicaciones que conectes a un espacio de trabajo aparecerán aquí.",
+			"workspaceEmptyTitle": "No hay aplicaciones conectadas a este espacio de trabajo",
+			"connected": "Conectada el {{date}}",
+			"actsAs": "Actúa como {{name}}",
+			"disconnect": "Desconectar",
+			"disconnecting": "Desconectando…",
+			"disconnectApp": "Desconectar {{name}}",
+			"confirmTitle": "¿Desconectar {{name}}?",
+			"confirmDescription": "{{name}} deja de funcionar de inmediato y se eliminan los webhooks que creó. Para volver a usarla, habrá que conectarla de nuevo.",
+			"toastDisconnected": "{{name}} desconectada",
+			"toastDisconnectError": "No se pudo desconectar la aplicación. Inténtalo de nuevo.",
+			"loadError": "No se pudieron cargar las aplicaciones conectadas. Inténtalo de nuevo."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "Ajustes Generales",
 			"title": "General",

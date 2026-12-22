@@ -849,6 +849,24 @@
 				"neverExpires": "永不到期"
 			}
 		},
+		"appConnections": {
+			"title": "已連接的應用程式",
+			"mineDescription": "你允許在工作區中以你的身分操作的應用程式。中斷連接後會立即停止；再次連接需要你重新授權。",
+			"workspaceDescription": "成員連接到此工作區的應用程式。每個應用程式都以核准它的成員身分操作。",
+			"emptyTitle": "沒有已連接的應用程式",
+			"emptyDescription": "你連接到工作區的應用程式會顯示在這裡。",
+			"workspaceEmptyTitle": "此工作區沒有已連接的應用程式",
+			"connected": "連接於 {{date}}",
+			"actsAs": "以 {{name}} 的身分操作",
+			"disconnect": "中斷連接",
+			"disconnecting": "正在中斷…",
+			"disconnectApp": "中斷 {{name}}",
+			"confirmTitle": "要中斷 {{name}} 嗎？",
+			"confirmDescription": "{{name}} 將立即停止運作，其建立的 Webhook 也會被刪除。若要再次使用，需要重新連接。",
+			"toastDisconnected": "已中斷 {{name}}",
+			"toastDisconnectError": "無法中斷應用程式連接，請再試一次。",
+			"loadError": "無法載入已連接的應用程式，請再試一次。"
+		},
 		"workspaceGeneral": {
 			"pageTitle": "一般設定",
 			"title": "一般",

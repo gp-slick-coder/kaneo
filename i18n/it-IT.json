@@ -866,6 +866,24 @@
 				"neverExpires": "Non scade mai"
 			}
 		},
+		"appConnections": {
+			"title": "App collegate",
+			"mineDescription": "App a cui hai permesso di agire come te in un workspace. Scollegarne una la ferma subito; per ricollegarsi avrà bisogno della tua approvazione.",
+			"workspaceDescription": "App che i membri hanno collegato a questo workspace. Ognuna agisce come il membro che l'ha approvata.",
+			"emptyTitle": "Nessuna app collegata",
+			"emptyDescription": "Le app che colleghi a un workspace appaiono qui.",
+			"workspaceEmptyTitle": "Nessuna app è collegata a questo workspace",
+			"connected": "Collegata il {{date}}",
+			"actsAs": "Agisce come {{name}}",
+			"disconnect": "Scollega",
+			"disconnecting": "Scollegamento…",
+			"disconnectApp": "Scollega {{name}}",
+			"confirmTitle": "Scollegare {{name}}?",
+			"confirmDescription": "{{name}} smette subito di funzionare e i webhook che ha creato vengono eliminati. Per usarla di nuovo bisognerà ricollegarla.",
+			"toastDisconnected": "{{name}} scollegata",
+			"toastDisconnectError": "Impossibile scollegare l'app. Riprova.",
+			"loadError": "Impossibile caricare le app collegate. Riprova."
+		},
 		"workspaceGeneral": {
 			"pageTitle": "Impostazioni Generali",
 			"title": "Generale",
