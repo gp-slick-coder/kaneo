@@ -4,6 +4,7 @@ import {
   type CreateTaskDraft,
   clearAllCreateTaskDrafts,
   createTaskDraftKey,
+  isCreateTaskDraftEmpty,
   readCreateTaskDraft,
   writeCreateTaskDraft,
 } from "./create-task-draft";
@@ -84,6 +85,16 @@ describe("create task drafts", () => {
     expect(localStorage.getItem(key)).not.toBeNull();
     writeCreateTaskDraft(key, emptyDraft);
     expect(localStorage.getItem(key)).toBeNull();
+  });
+
+  it("treats a whitespace-only draft as empty", () => {
+    expect(isCreateTaskDraftEmpty({ ...emptyDraft, title: "  " })).toBe(true);
+    expect(isCreateTaskDraftEmpty({ ...emptyDraft, priority: "low" })).toBe(
+      false,
+    );
+    expect(
+      isCreateTaskDraftEmpty({ ...emptyDraft, customFieldValues: { a: "" } }),
+    ).toBe(false);
   });
 
   it("drops expired drafts, including those of other scopes", () => {
