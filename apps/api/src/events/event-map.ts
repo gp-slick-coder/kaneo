@@ -84,6 +84,11 @@ export interface EventMap {
     userId: string;
     currentUserId?: string | null;
     title: string;
+    // Integrations read these; publishers spread the created task row.
+    description: string | null;
+    priority: string | null;
+    status: string;
+    number: number | null;
     type: string;
     content: string | null;
     // Set by imports and integrations.
