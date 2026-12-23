@@ -1,4 +1,4 @@
-import { and, eq, isNull, min, or, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, min, or, sql } from "drizzle-orm";
 import type db from "../../database";
 import { taskTable } from "../../database/schema";
 import { MAX_TASK_POSITION } from "./next-task-position";
@@ -15,6 +15,7 @@ export async function firstTaskPosition(
   projectId: string,
   status: string,
   columnId: string | null,
+  parentTaskId?: string,
 ) {
   const scope = and(
     eq(taskTable.projectId, projectId),
@@ -31,8 +32,27 @@ export async function firstTaskPosition(
     .from(taskTable)
     .where(scope);
   const minimum = range?.minimum ?? null;
-  if (minimum === null) return { position: 1, renumbered: [] };
+  if (minimum === null) return { position: SPACING, renumbered: [] };
   if (minimum > 0) return { position: minimum - 1, renumbered: [] };
+
+  // Same lock order as reorder and bulk updates; the latter do not always hold
+  // the project lock. The caller locks the parent next, so it joins in here.
+  await tx
+    .select({ id: taskTable.id })
+    .from(taskTable)
+    .where(
+      parentTaskId
+        ? or(
+            scope,
+            and(
+              eq(taskTable.projectId, projectId),
+              eq(taskTable.id, parentTaskId),
+            ),
+          )
+        : scope,
+    )
+    .orderBy(asc(taskTable.id))
+    .for("update");
 
   // Positions cannot go below 0, so make room at the top. The gaps keep this
   // rare. Same order as the board; not an edit, so updatedAt stays as it is.

@@ -173,6 +173,26 @@ async function createTask({
     await db.transaction(async (tx) => {
       const taskNumber = await claimTaskNumber(projectId, tx);
       const workspaceId = await getProjectWorkspaceId(projectId, tx);
+      // Before the parent lock below: this may lock the whole column in ID order.
+      const columnId = column?.id ?? null;
+      const { position, renumbered } =
+        placement === "top"
+          ? await firstTaskPosition(
+              tx,
+              projectId,
+              resolvedStatus,
+              columnId,
+              parentTaskId,
+            )
+          : {
+              position: await nextTaskPosition(
+                tx,
+                projectId,
+                resolvedStatus,
+                columnId,
+              ),
+              renumbered: [],
+            };
       if (parentTaskId) {
         const [parent] = await tx
           .select({ id: taskTable.id })
@@ -190,19 +210,6 @@ async function createTask({
           });
         }
       }
-      const columnId = column?.id ?? null;
-      const { position, renumbered } =
-        placement === "top"
-          ? await firstTaskPosition(tx, projectId, resolvedStatus, columnId)
-          : {
-              position: await nextTaskPosition(
-                tx,
-                projectId,
-                resolvedStatus,
-                columnId,
-              ),
-              renumbered: [],
-            };
 
       const [task] = await tx
         .insert(taskTable)

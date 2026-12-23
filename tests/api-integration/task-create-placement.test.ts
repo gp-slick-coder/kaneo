@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
 import { publishEvent } from "../../apps/api/src/events";
@@ -54,7 +54,12 @@ async function setup() {
       })),
     );
   };
-  const create = (title: string, placement?: string, status = "to-do") =>
+  const create = (
+    title: string,
+    placement?: string,
+    status = "to-do",
+    parentTaskId?: string,
+  ) =>
     app.request(`/api/task/${project.id}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -64,6 +69,7 @@ async function setup() {
         priority: "low",
         status,
         placement,
+        parentTaskId,
       }),
     });
   const order = async (status = "to-do") =>
@@ -185,6 +191,54 @@ describe("task creation placement", () => {
     const rows = await db.query.taskTable.findMany();
     expect(new Set(rows.map((row) => row.position)).size).toBe(5);
   });
+
+  it("leaves room at the top of an empty column", async () => {
+    const { create } = await setup();
+    for (const title of ["one", "two", "three"]) await create(title, "top");
+    expect(eventNames()).not.toContain("tasks.reordered");
+  });
+
+  it.each([
+    { name: "a plain task", parentTaskId: undefined, status: "to-do" },
+    { name: "a subtask", parentTaskId: "b", status: "to-do" },
+    {
+      name: "a subtask from another column",
+      parentTaskId: "b",
+      status: "done",
+    },
+  ])(
+    "does not deadlock with a bulk edit when renumbering for $name",
+    async ({ parentTaskId, status }) => {
+      const { seed, create } = await setup();
+      // Reverse ID order in both the table and the column.
+      await seed([
+        { id: "c", position: 0 },
+        { id: "b", position: 1, status },
+        { id: "a", position: 2 },
+      ]);
+      const lock = (tx: Pick<typeof db, "execute">, id: string) =>
+        tx.execute(sql`select id from task where id = ${id} for update`);
+      let creating: ReturnType<typeof create> | undefined;
+      await db.transaction(async (tx) => {
+        // Bulk updates lock tasks in ID order without the project lock.
+        await lock(tx, "a");
+        creating = create("new", "top", "to-do", parentTaskId);
+        await vi.waitFor(
+          async () => {
+            const { rows } = await db.execute(
+              sql`select 1 from pg_stat_activity
+                where datname = current_database() and wait_event_type = 'Lock'`,
+            );
+            expect(rows.length).toBeGreaterThan(0);
+          },
+          { timeout: 5000 },
+        );
+        await lock(tx, "b");
+        await lock(tx, "c");
+      });
+      expect((await creating)?.status).toBe(200);
+    },
+  );
 
   it("rejects an unknown placement", async () => {
     const { create } = await setup();
