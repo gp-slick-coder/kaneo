@@ -666,7 +666,11 @@ function CreateTaskModalContent({
         pendingSubtaskRef.current = { id: creationId, payload };
       }
       didSubmitRef.current = true;
-      const savedTask = await createTask({ ...taskInput, creationId });
+      const savedTask = await createTask({
+        ...taskInput,
+        creationId,
+        placement: "top",
+      });
       pendingSubtaskRef.current = null;
 
       if (activeRef.current) {

@@ -14846,6 +14846,14 @@
                     "pattern": "^[a-f0-9]{32}$",
                     "description": "Client-generated 128-bit hexadecimal task ID for safely retrying subtask creation. Requires parentTaskId; reusing an existing ID returns 409."
                   },
+                  "placement": {
+                    "type": "string",
+                    "enum": [
+                      "top",
+                      "bottom"
+                    ],
+                    "description": "Where the task goes in its column's manual order. Defaults to bottom."
+                  },
                   "customFields": {
                     "type": "array",
                     "items": {

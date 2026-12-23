@@ -80,6 +80,31 @@ describe("createTask", () => {
     );
   });
 
+  it("sends the requested placement", async () => {
+    await createTask(
+      "Top task",
+      "",
+      "project-1",
+      undefined,
+      "to-do",
+      undefined,
+      undefined,
+      "no-priority",
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      "top",
+    );
+
+    expect(mocks.post).toHaveBeenCalledWith(
+      expect.objectContaining({
+        json: expect.objectContaining({ placement: "top" }),
+      }),
+    );
+  });
+
   it("confirms a conflicting creation ID belongs to the intended parent", async () => {
     mocks.post.mockResolvedValue({
       ok: false,

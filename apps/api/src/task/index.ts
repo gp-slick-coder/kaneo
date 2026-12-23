@@ -1021,6 +1021,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       draftAssetIds,
       parentTaskId,
       creationId,
+      placement,
     } = c.req.valid("json");
 
     if (
@@ -1058,6 +1059,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       draftAssetIds,
       parentTaskId,
       creationId,
+      placement,
     });
 
     return c.json(task, 200);
