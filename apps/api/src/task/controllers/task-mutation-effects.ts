@@ -161,7 +161,13 @@ export async function publishTaskMutation(
       ? { sourceIntegrationId: options.sourceIntegrationId }
       : {}),
   };
-  if (changed("status")) {
+  // Status and title events always carry both values. Callers with narrower
+  // rows must limit `fields` to the ones they loaded.
+  if (
+    changed("status") &&
+    before.status !== undefined &&
+    after.status !== undefined
+  ) {
     await publishEvent("task.status_changed", {
       ...common,
       oldStatus: before.status,
@@ -187,7 +193,7 @@ export async function publishTaskMutation(
       projectId: after.projectId,
       userId,
     });
-  if (changed("title"))
+  if (changed("title") && before.title !== undefined)
     await publishEvent("task.title_changed", {
       ...common,
       oldTitle: before.title,

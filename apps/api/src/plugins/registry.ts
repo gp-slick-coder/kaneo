@@ -51,11 +51,9 @@ export function initializeEventSubscriptions(): void {
     });
   });
 
-  // Task change events come from partial task rows, so their payload types
-  // allow a missing old or new value. Integrations need both to report or
-  // sync a change, and a missing actor means nobody in particular.
+  // Task change events may lack an actor, which means nobody in particular,
+  // and some allow a missing old or new value. Integrations expect null.
   subscribeToEvent("task.status_changed", async (data) => {
-    if (data.oldStatus === undefined || data.newStatus === undefined) return;
     await broadcastTaskStatusChanged({
       sourceIntegrationId: data.sourceIntegrationId,
       taskId: data.taskId,
@@ -79,7 +77,6 @@ export function initializeEventSubscriptions(): void {
   });
 
   subscribeToEvent("task.title_changed", async (data) => {
-    if (data.oldTitle === undefined) return;
     await broadcastTaskTitleChanged({
       sourceIntegrationId: data.sourceIntegrationId,
       taskId: data.taskId,
