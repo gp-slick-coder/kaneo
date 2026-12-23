@@ -74,18 +74,15 @@ describe("integration event subscriptions", () => {
     );
   });
 
-  it("skips a status change without both statuses", async () => {
-    const status = { ...change, type: "status_changed" };
+  it("passes both statuses of a status change on", async () => {
     await publishEvent(
       "task.status_changed",
-      { ...status, oldStatus: undefined, newStatus: "done" },
-      wait,
-    );
-    expect(plugin.onTaskStatusChanged).not.toHaveBeenCalled();
-
-    await publishEvent(
-      "task.status_changed",
-      { ...status, oldStatus: "to-do", newStatus: "done" },
+      {
+        ...change,
+        oldStatus: "to-do",
+        newStatus: "done",
+        type: "status_changed",
+      },
       wait,
     );
     expect(plugin.onTaskStatusChanged).toHaveBeenCalledWith(

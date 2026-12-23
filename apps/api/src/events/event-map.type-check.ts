@@ -43,6 +43,26 @@ export function eventMapTypeChecks(name: string) {
     newStatus: "done",
     type: "status_changed",
   });
+  void publishEvent("task.status_changed", {
+    projectId: "p",
+    taskId: "t",
+    userId: null,
+    title: "Task",
+    // @ts-expect-error a status change always has its old status
+    oldStatus: undefined,
+    newStatus: "done",
+    type: "status_changed",
+  });
+  void publishEvent("task.title_changed", {
+    projectId: "p",
+    taskId: "t",
+    userId: null,
+    title: "Task",
+    // @ts-expect-error a title change always has its old title
+    oldTitle: undefined,
+    newTitle: "Task",
+    type: "title_changed",
+  });
   void publishEvent("comment.deleted", {
     projectId: "p",
     taskId: "t",

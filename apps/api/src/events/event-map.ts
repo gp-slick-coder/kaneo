@@ -126,8 +126,8 @@ export interface EventMap {
     newStatus: string;
   };
   "task.status_changed": TaskChange & {
-    oldStatus: string | undefined;
-    newStatus: string | undefined;
+    oldStatus: string;
+    newStatus: string;
     assigneeId?: string | null;
     skipSubtaskParentRefresh?: boolean;
   };
@@ -136,7 +136,7 @@ export interface EventMap {
     newPriority: string | null | undefined;
   };
   "task.title_changed": TaskChange & {
-    oldTitle: string | undefined;
+    oldTitle: string;
     newTitle: string;
   };
   "task.description_changed": TaskChange & {
