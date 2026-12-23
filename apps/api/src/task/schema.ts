@@ -125,6 +125,10 @@ export const createTaskBody = z
         description:
           "Client-generated 128-bit hexadecimal task ID for safely retrying subtask creation. Requires parentTaskId; reusing an existing ID returns 409.",
       }),
+    placement: z.enum(["top", "bottom"]).optional().openapi({
+      description:
+        "Where the task goes in its column's manual order. Defaults to bottom.",
+    }),
     customFields: z
       .array(z.object({ fieldId: z.string(), value: z.string() }))
       .optional(),

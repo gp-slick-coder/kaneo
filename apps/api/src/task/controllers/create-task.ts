@@ -31,6 +31,7 @@ import {
   isCustomFieldValueEmpty,
 } from "../validate-task-fields";
 import { claimTaskNumber } from "./claim-task-numbers";
+import { firstTaskPosition } from "./first-task-position";
 import { nextTaskPosition } from "./next-task-position";
 
 type CustomFieldInput = {
@@ -69,6 +70,7 @@ async function createTask({
   draftAssetIds,
   parentTaskId,
   creationId,
+  placement = "bottom",
 }: {
   projectId: string;
   currentUserId: string;
@@ -84,6 +86,7 @@ async function createTask({
   draftAssetIds?: string[];
   parentTaskId?: string;
   creationId?: string;
+  placement?: "top" | "bottom";
 }) {
   const resolvedStatus = status || "to-do";
   const resolvedPriority = priority || "no-priority";
@@ -166,10 +169,30 @@ async function createTask({
       message: "Create the task in an open column to make it repeat",
     });
 
-  const { createdTask, workspaceId, relation } = await db.transaction(
-    async (tx) => {
+  const { createdTask, workspaceId, relation, renumbered } =
+    await db.transaction(async (tx) => {
       const taskNumber = await claimTaskNumber(projectId, tx);
       const workspaceId = await getProjectWorkspaceId(projectId, tx);
+      // Before the parent lock below: this may lock the whole column in ID order.
+      const columnId = column?.id ?? null;
+      const { position, renumbered } =
+        placement === "top"
+          ? await firstTaskPosition(
+              tx,
+              projectId,
+              resolvedStatus,
+              columnId,
+              parentTaskId,
+            )
+          : {
+              position: await nextTaskPosition(
+                tx,
+                projectId,
+                resolvedStatus,
+                columnId,
+              ),
+              renumbered: [],
+            };
       if (parentTaskId) {
         const [parent] = await tx
           .select({ id: taskTable.id })
@@ -187,12 +210,6 @@ async function createTask({
           });
         }
       }
-      const nextPosition = await nextTaskPosition(
-        tx,
-        projectId,
-        resolvedStatus,
-        column?.id ?? null,
-      );
 
       const [task] = await tx
         .insert(taskTable)
@@ -202,14 +219,14 @@ async function createTask({
           userId: normalizedUserId ?? null,
           title: title || "",
           status: resolvedStatus,
-          columnId: column?.id ?? null,
+          columnId,
           startDate: startDate || null,
           dueDate: dueDate || null,
           description: description || "",
           priority: resolvedPriority,
           recurrence: recurrence ?? null,
           number: taskNumber,
-          position: nextPosition,
+          position,
         })
         .onConflictDoNothing({ target: taskTable.id })
         .returning();
@@ -286,9 +303,23 @@ async function createTask({
             })
             .returning()
         : [];
-      return { createdTask: task, workspaceId, relation };
-    },
-  );
+      return { createdTask: task, workspaceId, relation, renumbered };
+    });
+
+  // Before task.created, so open boards place the new card among the new
+  // positions.
+  if (renumbered.length > 0) {
+    await publishEvent("tasks.reordered", {
+      projectId,
+      userId: currentUserId,
+      tasks: renumbered.map(({ id, position, status, updatedAt }) => ({
+        id,
+        position,
+        status,
+        updatedAt: updatedAt.toISOString(),
+      })),
+    });
+  }
 
   await publishEvent("task.created", {
     ...createdTask,

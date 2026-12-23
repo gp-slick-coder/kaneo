@@ -34,5 +34,23 @@ export function addCreatedTask(
     labels: task.labels ?? [],
     externalLinks: task.externalLinks ?? [],
   };
-  return patchBoardTask(board, task.id, card) ?? undefined;
+  const updated = patchBoardTask(board, task.id, card);
+  if (!updated) return;
+  // The API may have renumbered the column to make room at the top, so the
+  // cached positions cannot be trusted to place the card first.
+  const cardFirst = (tasks: Task[]) => {
+    const created = tasks.find(isCreated);
+    return created
+      ? [created, ...tasks.filter((item) => !isCreated(item))]
+      : tasks;
+  };
+  return {
+    ...updated,
+    columns: updated.columns.map((column) => ({
+      ...column,
+      tasks: cardFirst(column.tasks),
+    })),
+    plannedTasks: cardFirst(updated.plannedTasks),
+    archivedTasks: cardFirst(updated.archivedTasks),
+  };
 }

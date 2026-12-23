@@ -24,6 +24,7 @@ function useCreateTask() {
       recurrence,
       parentTaskId,
       creationId,
+      placement,
     }: CreateTaskRequest) =>
       createTask(
         title,
@@ -39,6 +40,7 @@ function useCreateTask() {
         recurrence,
         parentTaskId,
         creationId,
+        placement,
       ),
     onSuccess: (_data, variables) => {
       invalidateMyWork(queryClient);

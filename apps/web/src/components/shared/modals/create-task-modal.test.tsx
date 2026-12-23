@@ -263,6 +263,7 @@ describe("CreateTaskModal", () => {
         projectId: "project-1",
         parentTaskId: "parent-1",
         status: "planned",
+        placement: "top",
       }),
     );
   });
