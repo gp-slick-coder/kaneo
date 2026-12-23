@@ -60,6 +60,11 @@ vi.mock(
 );
 
 vi.mock(
+  "../../../../../apps/api/src/task/controllers/next-task-position",
+  () => ({ nextTaskPosition: async () => 5 }),
+);
+
+vi.mock(
   "../../../../../apps/api/src/plugins/github/services/link-manager",
   () => ({
     createExternalLink: (...args: unknown[]) =>
@@ -145,6 +150,7 @@ describe("handleGitlabIssueOpened", () => {
 
     expect(mocks.insertedValues).toHaveLength(1);
     expect(mocks.insertedValues[0].priority).toBe("low");
+    expect(mocks.insertedValues[0].position).toBe(5);
   });
 
   it("reads the priority label out of the webhook's label titles", async () => {
