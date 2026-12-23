@@ -68,6 +68,11 @@ vi.mock(
 );
 
 vi.mock(
+  "../../../../../apps/api/src/task/controllers/next-task-position",
+  () => ({ nextTaskPosition: async () => 5 }),
+);
+
+vi.mock(
   "../../../../../apps/api/src/plugins/github/services/link-manager",
   () => ({
     createExternalLink: (...args: unknown[]) =>
@@ -189,6 +194,7 @@ describe("handleGiteaIssueOpened", () => {
     expect(mocks.insertedValues).toHaveLength(1);
     expect(mocks.insertedValues[0].priority).not.toBeNull();
     expect(mocks.insertedValues[0].priority).toBe("low");
+    expect(mocks.insertedValues[0].position).toBe(5);
   });
 
   it("persists the extracted priority label when present", async () => {

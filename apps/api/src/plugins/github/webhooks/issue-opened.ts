@@ -18,6 +18,7 @@ import {
   taskTable,
 } from "../../../database/schema";
 import { claimTaskNumber } from "../../../task/controllers/claim-task-numbers";
+import { nextTaskPosition } from "../../../task/controllers/next-task-position";
 import type { GitHubConfig } from "../config";
 import { isDetachedGithubIssue } from "../services/detached-issue";
 import { createExternalLink, findExternalLink } from "../services/link-manager";
@@ -145,6 +146,13 @@ export async function handleIssueOpened(
           orderBy: (column, { asc }) => [asc(column.position)],
         });
       const number = await claimTaskNumber(projectId, tx);
+      const taskStatus = closed ? (targetColumn?.slug ?? "done") : targetStatus;
+      const position = await nextTaskPosition(
+        tx,
+        projectId,
+        taskStatus,
+        targetColumn?.id ?? null,
+      );
       const [task] = await tx
         .insert(taskTable)
         .values({
@@ -152,10 +160,11 @@ export async function handleIssueOpened(
           userId: null,
           title: issue.title,
           description: formatTaskDescriptionFromIssue(issue.body),
-          status: closed ? (targetColumn?.slug ?? "done") : targetStatus,
+          status: taskStatus,
           columnId: targetColumn?.id ?? null,
           priority: priority ?? "low",
           number,
+          position,
         })
         .returning();
       if (!task) throw new Error("Failed to create task from GitHub issue");

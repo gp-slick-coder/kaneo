@@ -47,6 +47,7 @@ import {
 import { taskDescriptionFromIssue } from "../../plugins/gitlab/utils/issue-description";
 import { isSystemLabelName } from "../../plugins/gitlab/utils/system-labels";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
+import { nextTaskPosition } from "../../task/controllers/next-task-position";
 
 type GitlabClient = ReturnType<typeof createGitlabClient>;
 
@@ -271,6 +272,12 @@ async function importSingleIssue(
       )
         throw new SyncLeaseBusyError();
       const number = await claimTaskNumber(projectId, tx);
+      const position = await nextTaskPosition(
+        tx,
+        projectId,
+        status || "to-do",
+        null,
+      );
 
       const taskValues: typeof taskTable.$inferInsert = {
         projectId,
@@ -280,6 +287,7 @@ async function importSingleIssue(
         status: status || "to-do",
         priority: priority ?? "low",
         number,
+        position,
       };
 
       const [created] = await tx

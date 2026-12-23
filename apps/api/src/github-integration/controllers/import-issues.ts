@@ -44,6 +44,7 @@ import {
 import { formatTaskDescriptionFromIssue } from "../../plugins/github/utils/format";
 import { getVerifiedInstallationOctokit } from "../../plugins/github/utils/github-app";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
+import { nextTaskPosition } from "../../task/controllers/next-task-position";
 import { isDetachedGithubIssue } from "../../plugins/github/services/detached-issue";
 import { VIRTUAL_STATUSES } from "../../task/validate-task-fields";
 import { githubImportBusy, withGithubImportLock } from "../import-lock";
@@ -640,6 +641,13 @@ async function importIssue(
   )
     throw githubImportBusy();
   const number = await claimTaskNumber(projectId, tx);
+  const target = await resolveImportedStatus(tx, projectId, status);
+  const position = await nextTaskPosition(
+    tx,
+    projectId,
+    target.status,
+    target.columnId,
+  );
   const [created] = await tx
     .insert(taskTable)
     .values({
@@ -647,9 +655,10 @@ async function importIssue(
       userId: null,
       title: issue.title,
       description: formatTaskDescriptionFromIssue(issue.body),
-      ...(await resolveImportedStatus(tx, projectId, status)),
+      ...target,
       priority: priority ?? "low",
       number,
+      position,
     })
     .returning({ id: taskTable.id });
   if (!created) throw new Error("Failed to create imported task");

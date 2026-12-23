@@ -48,6 +48,7 @@ import {
 } from "../../plugins/github/utils/extract-priority";
 import { formatTaskDescriptionFromIssue } from "../../plugins/github/utils/format";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
+import { nextTaskPosition } from "../../task/controllers/next-task-position";
 
 import {
   type IntegrationDatabase,
@@ -287,6 +288,12 @@ async function importSingleIssue(
       )
         throw new SyncLeaseBusyError();
       const nextNumber = await claimTaskNumber(projectId, tx);
+      const position = await nextTaskPosition(
+        tx,
+        projectId,
+        status || "to-do",
+        null,
+      );
 
       const taskValues: typeof taskTable.$inferInsert = {
         projectId,
@@ -296,6 +303,7 @@ async function importSingleIssue(
         status: status || "to-do",
         priority: priority ?? "low",
         number: nextNumber,
+        position,
       };
 
       const [created] = await tx

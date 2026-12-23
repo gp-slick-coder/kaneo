@@ -18,6 +18,7 @@ import {
 } from "../../../database/schema";
 import { publishEvent } from "../../../events";
 import { claimTaskNumber } from "../../../task/controllers/claim-task-numbers";
+import { nextTaskPosition } from "../../../task/controllers/next-task-position";
 import {
   createExternalLink,
   findExternalLink,
@@ -144,6 +145,15 @@ export async function handleGiteaIssueOpened(
           orderBy: (column, { asc }) => [asc(column.position)],
         });
       const nextTaskNumber = await claimTaskNumber(projectId, tx);
+      const taskStatus = closed
+        ? (targetColumn?.slug ?? "done")
+        : resolvedStatus;
+      const position = await nextTaskPosition(
+        tx,
+        projectId,
+        taskStatus,
+        targetColumn?.id ?? null,
+      );
       const [task] = await tx
         .insert(taskTable)
         .values({
@@ -151,10 +161,11 @@ export async function handleGiteaIssueOpened(
           userId: null,
           title: issue.title,
           description: formatTaskDescriptionFromIssue(issue.body),
-          status: closed ? (targetColumn?.slug ?? "done") : resolvedStatus,
+          status: taskStatus,
           columnId: targetColumn?.id ?? null,
           priority: priority ?? "low",
           number: nextTaskNumber,
+          position,
         })
         .returning();
       if (!task) throw new Error("Failed to create task from gitea issue");

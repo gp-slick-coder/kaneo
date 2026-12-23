@@ -114,6 +114,11 @@ vi.mock(
 );
 
 vi.mock(
+  "../../../../../apps/api/src/task/controllers/next-task-position",
+  () => ({ nextTaskPosition: async () => 5 }),
+);
+
+vi.mock(
   "../../../../../apps/api/src/plugins/github/utils/resolve-column",
   () => ({
     resolveTargetStatus: (...args: unknown[]) =>
@@ -194,6 +199,7 @@ describe("handleIssueOpened", () => {
     const priority = mocks.insertedValues[0].priority;
     expect(priority).not.toBeNull();
     expect(priority).toBe("low");
+    expect(mocks.insertedValues[0].position).toBe(5);
   });
 
   it("persists the extracted priority label when present", async () => {

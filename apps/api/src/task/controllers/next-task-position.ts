@@ -1,4 +1,4 @@
-import { and, count, eq, max, sql } from "drizzle-orm";
+import { and, count, eq, isNull, max, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import type db from "../../database";
 import { taskTable } from "../../database/schema";
@@ -28,7 +28,13 @@ export async function nextTaskPosition(
 ) {
   const scope = and(
     eq(taskTable.projectId, projectId),
-    columnId ? eq(taskTable.columnId, columnId) : eq(taskTable.status, status),
+    columnId
+      ? or(
+          eq(taskTable.columnId, columnId),
+          // The board also shows unlinked tasks in this column.
+          and(isNull(taskTable.columnId), eq(taskTable.status, status)),
+        )
+      : eq(taskTable.status, status),
   );
   const [range] = await tx
     .select({ maximum: max(taskTable.position), total: count() })
