@@ -128,6 +128,8 @@ export async function importGiteaIssues(
           "open",
         ),
       identify: (issue) => `Issue #${issue.number}`,
+      // Gitea always lists issues newest first and has no sort parameter.
+      sortBy: (issue) => issue.number,
       async apply(issue) {
         if (issue.pull_request) return;
         return importSingleIssue(
