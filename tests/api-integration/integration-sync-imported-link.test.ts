@@ -16,8 +16,7 @@ import {
 const mocks = vi.hoisted(() => ({ issues: vi.fn(), publish: vi.fn() }));
 vi.mock("../../apps/api/src/plugins/gitea/utils/gitea-api", () => ({
   createGiteaClient: () => ({
-    listIssues: async (_owner: string, _repo: string, page: number) =>
-      page === 1 ? mocks.issues() : [],
+    listIssues: mocks.issues,
     listPulls: async () => [],
     listIssueComments: async () => [],
   }),

@@ -37,6 +37,7 @@ import {
   type GiteaIssue,
   type GiteaComment,
   type GiteaLabel,
+  type GiteaPullRequest,
 } from "../../plugins/gitea/utils/gitea-api";
 import {
   createExternalLink,
@@ -50,6 +51,7 @@ import {
 import { formatTaskDescriptionFromIssue } from "../../plugins/github/utils/format";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
 import { nextTaskPosition } from "../../task/controllers/next-task-position";
+import { onlyNewItems } from "../only-new-items";
 
 import {
   type IntegrationDatabase,
@@ -123,13 +125,16 @@ export async function importGiteaIssues(
     {
       name: "issues",
       pageSize,
-      load: (page) =>
-        client.listIssues(
-          config.repositoryOwner,
-          config.repositoryName,
-          page,
-          "open",
-        ),
+      load: onlyNewItems<GiteaIssue>(
+        (page) =>
+          client.listIssues(
+            config.repositoryOwner,
+            config.repositoryName,
+            page,
+            "open",
+          ),
+        (issue) => issue.number,
+      ),
       identify: (issue) => `Issue #${issue.number}`,
       // Gitea always lists issues newest first and has no sort parameter.
       sortBy: (issue) => issue.number,
@@ -149,8 +154,11 @@ export async function importGiteaIssues(
     {
       name: "pull requests",
       pageSize,
-      load: (page) =>
-        client.listPulls(config.repositoryOwner, config.repositoryName, page),
+      load: onlyNewItems<GiteaPullRequest>(
+        (page) =>
+          client.listPulls(config.repositoryOwner, config.repositoryName, page),
+        (pr) => pr.number,
+      ),
       identify: (pr) => `PR #${pr.number}`,
       async apply(pr) {
         if (!pr.head?.ref) return;
@@ -463,28 +471,34 @@ async function fetchIssueComments(
   config: GiteaConfig,
   client: ReturnType<typeof createGiteaClient>,
 ): Promise<GiteaComment[]> {
-  const allComments = new Map<number, GiteaComment>();
+  const allComments: GiteaComment[] = [];
+  const loadComments = onlyNewItems(
+    (page) =>
+      client.listIssueComments(
+        config.repositoryOwner,
+        config.repositoryName,
+        issueNumber,
+        page,
+        100,
+      ),
+    (comment) => comment.id,
+  );
   let page = 1;
 
   while (true) {
-    const comments = await client.listIssueComments(
-      config.repositoryOwner,
-      config.repositoryName,
-      issueNumber,
-      page,
-      100,
-    );
+    const comments = await loadComments(page);
 
-    // Gitea ignores the page and returns every comment each time, so stop once
-    // a page brings nothing new.
-    const known = allComments.size;
-    for (const comment of comments) allComments.set(comment.id, comment);
+    if (comments.length === 0) break;
 
-    if (allComments.size === known || comments.length < 100) break;
+    allComments.push(...comments);
+
+    // Unlike the lists above, Gitea returns all comments at once and ignores
+    // the page. A short page is complete, which saves a request per issue.
+    if (comments.length < 100) break;
     page++;
   }
 
-  return [...allComments.values()];
+  return allComments;
 }
 
 async function importCommentsForTask(
