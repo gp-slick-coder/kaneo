@@ -1,5 +1,8 @@
 import { findAccessibleProjects } from "../project-access/find-accessible-projects";
+import { PROJECT_SCOPED_HISTORY } from "./project-scoped-history";
 import { readTaskChange } from "./task-change-activity";
+
+const [projectKey] = PROJECT_SCOPED_HISTORY.custom_field_changed;
 
 function customFieldData(row: { type: string; eventData: unknown }) {
   const change = readTaskChange(row);
@@ -17,7 +20,7 @@ export async function redactInaccessibleCustomFields<
   const referenced = [
     ...new Set(
       rows.flatMap((row) => {
-        const projectId = customFieldData(row)?.projectId;
+        const projectId = customFieldData(row)?.[projectKey];
         return typeof projectId === "string" ? [projectId] : [];
       }),
     ),
@@ -28,8 +31,8 @@ export async function redactInaccessibleCustomFields<
 
   return rows.map((row) => {
     const data = customFieldData(row);
-    if (typeof data?.projectId !== "string" || visible.has(data.projectId))
-      return row;
+    const projectId = data?.[projectKey];
+    if (typeof projectId !== "string" || visible.has(projectId)) return row;
     return {
       ...row,
       eventData: { ...data, fieldName: null, oldValue: null, newValue: null },

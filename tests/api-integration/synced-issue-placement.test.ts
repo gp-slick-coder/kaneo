@@ -79,8 +79,9 @@ vi.mock("../../apps/api/src/plugins/gitlab/utils/gitlab-api", () => ({
 }));
 vi.mock("../../apps/api/src/plugins/gitea/utils/gitea-api", () => ({
   createGiteaClient: () => ({
-    listIssues: async (_owner: string, _repo: string, page: number) =>
-      (page === 1 ? imported : []).map((number) => ({
+    // Gitea lists the newest issue first.
+    listIssues: async () =>
+      imported.toReversed().map((number) => ({
         number,
         title: `Issue ${number}`,
         body: "",
