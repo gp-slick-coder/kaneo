@@ -32,6 +32,7 @@ import appOAuthRoutes, {
 } from "./app-integration/oauth/public-routes";
 import appIntegrationRoutes from "./app-integration/routes";
 import { migrateColumns } from "./migrations/column-migration";
+import { repairTaskColumnLinks } from "./migrations/task-column-link-repair";
 import { createRoute, z } from "./openapi";
 import {
   loadConfiguredPlugins,
@@ -443,6 +444,7 @@ export async function runStartupTasks() {
   await migrateNotificationPreferencesSchema();
   await migrateGitHubIntegration();
   await migrateColumns();
+  await repairTaskColumnLinks();
   await seedDefaultWorkspaceRoles();
 
   initializePlugins();
