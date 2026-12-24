@@ -78,7 +78,8 @@ vi.mock("../../apps/api/src/plugins/github/utils/github-app", () => ({
 vi.mock("../../apps/api/src/plugins/gitea/utils/gitea-api", () => ({
   createGiteaClient: () => ({
     listIssues: remote.listIssues,
-    listPulls: remote.listPulls,
+    listPulls: async (_owner: string, _repo: string, page: number) =>
+      page === 1 ? remote.listPulls() : [],
   }),
 }));
 

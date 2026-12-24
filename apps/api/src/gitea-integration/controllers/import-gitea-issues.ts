@@ -114,11 +114,14 @@ export async function importGiteaIssues(
   }
 
   const client = createGiteaClient(config);
+  // Gitea caps the requested limit at a server setting (50 by default), so a
+  // short page doesn't prove it is the last one. Read on until a page is empty.
+  const pageSize = 1;
 
   return importNumberedProviderCollections(
     {
       name: "issues",
-      pageSize: 100,
+      pageSize,
       load: (page) =>
         client.listIssues(
           config.repositoryOwner,
@@ -142,7 +145,7 @@ export async function importGiteaIssues(
     },
     {
       name: "pull requests",
-      pageSize: 100,
+      pageSize,
       load: (page) =>
         client.listPulls(config.repositoryOwner, config.repositoryName, page),
       identify: (pr) => `PR #${pr.number}`,

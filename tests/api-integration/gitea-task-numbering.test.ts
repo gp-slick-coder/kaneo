@@ -15,16 +15,19 @@ vi.mock("../../apps/api/src/events", () => ({
 }));
 vi.mock("../../apps/api/src/plugins/gitea/utils/gitea-api", () => ({
   createGiteaClient: () => ({
-    listIssues: async () => [
-      {
-        number: 1,
-        title: "Imported issue",
-        body: "Body",
-        state: "open",
-        labels: [],
-        html_url: "https://gitea.example/owner/repo/issues/1",
-      },
-    ],
+    listIssues: async (_owner: string, _repo: string, page: number) =>
+      page === 1
+        ? [
+            {
+              number: 1,
+              title: "Imported issue",
+              body: "Body",
+              state: "open",
+              labels: [],
+              html_url: "https://gitea.example/owner/repo/issues/1",
+            },
+          ]
+        : [],
     listPulls: async () => [],
     listIssueComments: async () => [],
   }),

@@ -38,7 +38,11 @@ vi.mock(
     ...(await original<
       typeof import("../../apps/api/src/plugins/gitea/utils/gitea-api")
     >()),
-    createGiteaClient: () => m,
+    createGiteaClient: () => ({
+      ...m,
+      listIssues: async (_owner: string, _repo: string, page: number) =>
+        page === 1 ? m.listIssues() : [],
+    }),
   }),
 );
 vi.mock(

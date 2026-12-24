@@ -62,9 +62,8 @@ vi.mock("../../../../apps/api/src/plugins/gitea/utils/gitea-api", () => ({
   createGiteaClient: () => ({
     createIssueComment: mocks.createIssueComment,
     listIssueComments: mocks.listIssueComments,
-    listIssues: async () => [
-      { number: 42, title: "Issue", body: "", labels: [] },
-    ],
+    listIssues: async (_owner: string, _repo: string, page: number) =>
+      page === 1 ? [{ number: 42, title: "Issue", body: "", labels: [] }] : [],
     listPulls: async () => [],
   }),
 }));
