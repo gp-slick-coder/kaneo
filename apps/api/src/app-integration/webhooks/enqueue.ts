@@ -36,6 +36,26 @@ function withTask<Facts extends AppWebhookFacts>(
   return { ...facts, data: { ...facts.data, task } };
 }
 
+// Lists the fields one by one: this body goes to external apps, and a spread
+// would also send whatever else a caller's object carries. The input already
+// pairs type and data, which TypeScript loses when they are taken apart.
+function toPayload(
+  { type, projectId, taskId, actorId, data }: AppWebhookFacts,
+  delivery: Pick<AppWebhookPayload, "id" | "createdAt" | "workspaceId">,
+) {
+  const { id, createdAt, workspaceId } = delivery;
+  return {
+    id,
+    type,
+    createdAt,
+    workspaceId,
+    projectId,
+    taskId,
+    actorId,
+    data,
+  } as AppWebhookPayload;
+}
+
 /**
  * Queues one delivery per matching subscription. Only subscriptions whose
  * user is still a member, can see the project, and granted tasks:read get
@@ -96,12 +116,11 @@ export async function enqueueAppWebhookEvent(
         id,
         subscriptionId: target.subscriptionId,
         event: event.type,
-        payload: {
-          ...event,
+        payload: toPayload(event, {
           id,
           createdAt,
           workspaceId: target.workspaceId,
-        } satisfies AppWebhookPayload,
+        }),
       };
     }),
   );
