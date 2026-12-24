@@ -1,5 +1,5 @@
 import { publishEvent } from "../../events";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { columnTable, taskTable } from "../../database/schema";
@@ -21,7 +21,17 @@ async function deleteColumn(id: string) {
     const [taskCount] = await tx
       .select({ count: sql<number>`count(*)` })
       .from(taskTable)
-      .where(eq(taskTable.columnId, id));
+      .where(
+        or(
+          eq(taskTable.columnId, id),
+          // The board also shows unlinked tasks in this column.
+          and(
+            eq(taskTable.projectId, column.projectId),
+            isNull(taskTable.columnId),
+            eq(taskTable.status, column.slug),
+          ),
+        ),
+      );
 
     if (taskCount && taskCount.count > 0) {
       throw new HTTPException(409, {

@@ -71,7 +71,7 @@ import { touchWhenChanged } from "../../task/touch-when-changed";
 
 type ImportEvent = "task.updated" | "task.labels_updated" | "comment.updated";
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-async function resolveImportedStatus(
+export async function resolveImportedStatus(
   tx: Transaction,
   projectId: string,
   requested: string | null,
