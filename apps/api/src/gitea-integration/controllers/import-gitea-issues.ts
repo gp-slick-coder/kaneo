@@ -449,7 +449,7 @@ async function fetchIssueComments(
   config: GiteaConfig,
   client: ReturnType<typeof createGiteaClient>,
 ): Promise<GiteaComment[]> {
-  const allComments: GiteaComment[] = [];
+  const allComments = new Map<number, GiteaComment>();
   let page = 1;
 
   while (true) {
@@ -461,15 +461,16 @@ async function fetchIssueComments(
       100,
     );
 
-    if (comments.length === 0) break;
+    // Gitea ignores the page and returns every comment each time, so stop once
+    // a page brings nothing new.
+    const known = allComments.size;
+    for (const comment of comments) allComments.set(comment.id, comment);
 
-    allComments.push(...comments);
-
-    if (comments.length < 100) break;
+    if (allComments.size === known || comments.length < 100) break;
     page++;
   }
 
-  return allComments;
+  return [...allComments.values()];
 }
 
 async function importCommentsForTask(

@@ -15,6 +15,7 @@ const SERVER_PAGE_SIZE = 50;
 const remote = vi.hoisted(() => ({
   issues: [] as unknown[],
   pulls: [] as unknown[],
+  comments: [] as unknown[],
 }));
 
 function serverPage(items: unknown[], page: number) {
@@ -30,7 +31,16 @@ vi.mock("../../apps/api/src/plugins/gitea/utils/gitea-api", () => ({
       serverPage(remote.issues, page),
     listPulls: async (_owner: string, _repo: string, page: number) =>
       serverPage(remote.pulls, page),
-    listIssueComments: async () => [],
+    // Gitea has no paging here: every page holds all comments.
+    listIssueComments: async (
+      _owner: string,
+      _repo: string,
+      _index: number,
+      page: number,
+    ) => {
+      if (page > 5) throw new Error("Import keeps requesting comments");
+      return remote.comments;
+    },
   }),
 }));
 
@@ -49,6 +59,7 @@ beforeEach(async () => {
   await resetTestDatabase();
   remote.issues = [];
   remote.pulls = [];
+  remote.comments = [];
 });
 
 async function setup() {
@@ -90,4 +101,27 @@ it("imports issues and pull requests beyond the server's page size", async () =>
       .from(schema.externalLinkTable)
       .where(eq(schema.externalLinkTable.resourceType, "pull_request")),
   ).toHaveLength(53);
+});
+
+it("imports an issue with 100 comments once when the server ignores the page", async () => {
+  const project = await setup();
+  remote.issues = [issue(1)];
+  remote.comments = Array.from({ length: 100 }, (_, index) => ({
+    id: index + 1,
+    body: `Comment ${index + 1}`,
+    html_url: `${repositoryUrl}/issues/1#issuecomment-${index + 1}`,
+    user: { login: "author" },
+  }));
+
+  expect(await importGiteaIssues(project.id)).toEqual({
+    imported: 1,
+    updated: 0,
+    skipped: 0,
+  });
+  expect(
+    await db
+      .select({ id: schema.activityTable.id })
+      .from(schema.activityTable)
+      .where(eq(schema.activityTable.type, "comment")),
+  ).toHaveLength(100);
 });
