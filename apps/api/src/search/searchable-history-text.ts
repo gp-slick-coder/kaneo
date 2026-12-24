@@ -31,6 +31,8 @@ type SearchableKeys<Type extends TaskChangeType> = {
  * The stored details search may match, per kind of task change. Only what
  * the history shows is listed, never ids. A new task change fails to compile
  * until it is listed here; other kinds of entries only match their content.
+ * Matching and display belong together: describe the same details in
+ * getActivitySearchContent, or people can't see why an entry matched.
  */
 export const SEARCHABLE_HISTORY_KEYS = {
   title_changed: { keys: ["oldTitle", "newTitle"] },
