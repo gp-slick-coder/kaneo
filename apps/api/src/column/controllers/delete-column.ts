@@ -1,5 +1,6 @@
 import { publishEvent } from "../../events";
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import { and, eq, notExists, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { columnTable, taskTable } from "../../database/schema";
@@ -18,17 +19,31 @@ async function deleteColumn(id: string) {
       throw new HTTPException(404, { message: "Column not found" });
     }
 
+    const linkedColumn = alias(columnTable, "linked_column");
     const [taskCount] = await tx
       .select({ count: sql<number>`count(*)` })
       .from(taskTable)
       .where(
         or(
           eq(taskTable.columnId, id),
-          // The board also shows unlinked tasks in this column.
+          // The board shows tasks without a valid link by their status. A plain
+          // status check would also count tasks linked to a column that shares
+          // this slug.
           and(
             eq(taskTable.projectId, column.projectId),
-            isNull(taskTable.columnId),
             eq(taskTable.status, column.slug),
+            notExists(
+              tx
+                .select({ id: linkedColumn.id })
+                .from(linkedColumn)
+                .where(
+                  and(
+                    eq(linkedColumn.id, taskTable.columnId),
+                    eq(linkedColumn.projectId, taskTable.projectId),
+                    eq(linkedColumn.slug, taskTable.status),
+                  ),
+                ),
+            ),
           ),
         ),
       );

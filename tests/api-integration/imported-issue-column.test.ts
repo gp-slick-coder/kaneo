@@ -132,6 +132,45 @@ describe.each(providers)(
 );
 
 describe("deleting a column that shows unlinked tasks", () => {
+  it("is refused while a task linked to another column is shown in it", async () => {
+    const { project, columns } = await createProject();
+    await db.insert(schema.taskTable).values({
+      projectId: project.id,
+      title: "Stale link",
+      number: 1,
+      status: columns.inProgress.slug,
+      columnId: columns.todo.id,
+    });
+
+    await expect(deleteColumn(columns.inProgress.id)).rejects.toMatchObject({
+      status: 409,
+    });
+  });
+
+  it("ignores tasks linked to another column with the same slug", async () => {
+    const { project, columns } = await createProject();
+    const [duplicate] = await db
+      .insert(schema.columnTable)
+      .values({
+        projectId: project.id,
+        name: "To Do again",
+        slug: columns.todo.slug,
+        position: 9,
+      })
+      .returning();
+    await db.insert(schema.taskTable).values({
+      projectId: project.id,
+      title: "Linked",
+      number: 1,
+      status: columns.todo.slug,
+      columnId: columns.todo.id,
+    });
+
+    await expect(deleteColumn(duplicate.id)).resolves.toMatchObject({
+      id: duplicate.id,
+    });
+  });
+
   it("is refused only while the project's own tasks are in it", async () => {
     const { project, columns } = await createProject();
     const other = await createProject();
