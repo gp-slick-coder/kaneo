@@ -28,6 +28,7 @@ import {
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { resolveImportedStatus } from "../../github-integration/controllers/import-issues";
 import {
   createExternalLink,
   findExternalLink,
@@ -184,6 +185,7 @@ async function importSingleIssue(
           .select({
             id: externalLinkTable.id,
             description: taskTable.description,
+            status: taskTable.status,
           })
           .from(externalLinkTable)
           .innerJoin(taskTable, eq(taskTable.id, externalLinkTable.taskId))
@@ -214,7 +216,16 @@ async function importSingleIssue(
         };
 
         if (priority) updateData.priority = priority;
-        if (status) updateData.status = status;
+        if (status)
+          Object.assign(
+            updateData,
+            await resolveImportedStatus(
+              database,
+              projectId,
+              status,
+              linked.status,
+            ),
+          );
 
         await database
           .update(taskTable)
@@ -272,11 +283,12 @@ async function importSingleIssue(
       )
         throw new SyncLeaseBusyError();
       const number = await claimTaskNumber(projectId, tx);
+      const target = await resolveImportedStatus(tx, projectId, status);
       const position = await nextTaskPosition(
         tx,
         projectId,
-        status || "to-do",
-        null,
+        target.status,
+        target.columnId,
       );
 
       const taskValues: typeof taskTable.$inferInsert = {
@@ -284,7 +296,7 @@ async function importSingleIssue(
         userId: null,
         title: issue.title,
         description: taskDescriptionFromIssue(issue.description),
-        status: status || "to-do",
+        ...target,
         priority: priority ?? "low",
         number,
         position,

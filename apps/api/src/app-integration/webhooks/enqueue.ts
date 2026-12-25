@@ -7,18 +7,13 @@ import {
   appWebhookSubscriptionTable,
   oauthAppGrantTable,
 } from "../schema";
-import type { AppWebhookEvent } from "./events";
-import type { AppWebhookPayload } from "./payload";
+import type {
+  AppWebhookFacts,
+  AppWebhookPayload,
+  AppWebhookTask,
+} from "./payload";
 
-type EventFacts = {
-  type: AppWebhookEvent;
-  projectId: string;
-  taskId: string;
-  actorId: string | null;
-  data: AppWebhookPayload["data"];
-};
-
-async function loadTask(taskId: string) {
+async function loadTask(taskId: string): Promise<AppWebhookTask | null> {
   const [task] = await db
     .select({
       id: schema.taskTable.id,
@@ -33,13 +28,41 @@ async function loadTask(taskId: string) {
   return task ?? null;
 }
 
+// Generic so the event type and its data stay paired.
+function withTask<Facts extends AppWebhookFacts>(
+  facts: Facts,
+  task: AppWebhookTask,
+): Facts {
+  return { ...facts, data: { ...facts.data, task } };
+}
+
+// Lists the fields one by one: this body goes to external apps, and a spread
+// would also send whatever else a caller's object carries. The input already
+// pairs type and data, which TypeScript loses when they are taken apart.
+function toPayload(
+  { type, projectId, taskId, actorId, data }: AppWebhookFacts,
+  delivery: Pick<AppWebhookPayload, "id" | "createdAt" | "workspaceId">,
+) {
+  const { id, createdAt, workspaceId } = delivery;
+  return {
+    id,
+    type,
+    createdAt,
+    workspaceId,
+    projectId,
+    taskId,
+    actorId,
+    data,
+  } as AppWebhookPayload;
+}
+
 /**
  * Queues one delivery per matching subscription. Only subscriptions whose
  * user is still a member, can see the project, and granted tasks:read get
  * the event; the workspace always comes from the project, not the event.
  */
 export async function enqueueAppWebhookEvent(
-  facts: EventFacts,
+  facts: AppWebhookFacts,
   options: { includeTask?: boolean } = {},
 ) {
   const targets = await db
@@ -82,11 +105,9 @@ export async function enqueueAppWebhookEvent(
     );
   if (targets.length === 0) return;
 
-  const data = { ...facts.data };
-  if (options.includeTask !== false) {
-    const task = await loadTask(facts.taskId);
-    if (task) data.task = task;
-  }
+  const task =
+    options.includeTask === false ? null : await loadTask(facts.taskId);
+  const event = task ? withTask(facts, task) : facts;
   const createdAt = new Date().toISOString();
   await db.insert(appWebhookDeliveryTable).values(
     targets.map((target) => {
@@ -94,17 +115,12 @@ export async function enqueueAppWebhookEvent(
       return {
         id,
         subscriptionId: target.subscriptionId,
-        event: facts.type,
-        payload: {
+        event: event.type,
+        payload: toPayload(event, {
           id,
-          type: facts.type,
           createdAt,
           workspaceId: target.workspaceId,
-          projectId: facts.projectId,
-          taskId: facts.taskId,
-          actorId: facts.actorId,
-          data,
-        } satisfies AppWebhookPayload,
+        }),
       };
     }),
   );

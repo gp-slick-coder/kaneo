@@ -29,6 +29,7 @@ import {
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { resolveImportedStatus } from "../../github-integration/controllers/import-issues";
 import type { GiteaConfig } from "../../plugins/gitea/config";
 import { isKaneoComment } from "../../plugins/gitea/utils/comment-origin";
 import {
@@ -127,6 +128,8 @@ export async function importGiteaIssues(
           "open",
         ),
       identify: (issue) => `Issue #${issue.number}`,
+      // Gitea always lists issues newest first and has no sort parameter.
+      sortBy: (issue) => issue.number,
       async apply(issue) {
         if (issue.pull_request) return;
         return importSingleIssue(
@@ -193,6 +196,7 @@ async function importSingleIssue(
           .select({
             id: externalLinkTable.id,
             description: taskTable.description,
+            status: taskTable.status,
           })
           .from(externalLinkTable)
           .innerJoin(taskTable, eq(taskTable.id, externalLinkTable.taskId))
@@ -223,7 +227,16 @@ async function importSingleIssue(
         };
 
         if (priority) updateData.priority = priority;
-        if (status) updateData.status = status;
+        if (status)
+          Object.assign(
+            updateData,
+            await resolveImportedStatus(
+              database,
+              projectId,
+              status,
+              linked.status,
+            ),
+          );
 
         await database
           .update(taskTable)
@@ -288,11 +301,12 @@ async function importSingleIssue(
       )
         throw new SyncLeaseBusyError();
       const nextNumber = await claimTaskNumber(projectId, tx);
+      const target = await resolveImportedStatus(tx, projectId, status);
       const position = await nextTaskPosition(
         tx,
         projectId,
-        status || "to-do",
-        null,
+        target.status,
+        target.columnId,
       );
 
       const taskValues: typeof taskTable.$inferInsert = {
@@ -300,7 +314,7 @@ async function importSingleIssue(
         userId: null,
         title: issue.title,
         description: formatTaskDescriptionFromIssue(issue.body),
-        status: status || "to-do",
+        ...target,
         priority: priority ?? "low",
         number: nextNumber,
         position,

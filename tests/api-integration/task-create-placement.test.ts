@@ -179,6 +179,20 @@ describe("task creation placement", () => {
     expect(await order()).toEqual(["new", "unlinked", "linked"]);
   });
 
+  it("appends below unlinked legacy tasks shown in the column", async () => {
+    const { seed, create, order } = await setup();
+    await seed([
+      { id: "linked", position: 3 },
+      { id: "unlinked", position: 9 },
+    ]);
+    await db
+      .update(schema.taskTable)
+      .set({ columnId: null })
+      .where(eq(schema.taskTable.id, "unlinked"));
+    await create("new", "bottom");
+    expect(await order()).toEqual(["linked", "unlinked", "new"]);
+  });
+
   it("gives concurrent creates distinct positions", async () => {
     const { seed, create } = await setup();
     await seed([{ id: "a", position: 1 }]);

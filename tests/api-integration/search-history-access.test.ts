@@ -9,7 +9,7 @@ import { createRestrictedWorkspace } from "./helpers/project-access/create-restr
 import { projectAccessApi } from "./helpers/project-access/project-access-api";
 import { restrictToProjects } from "./helpers/project-access/restrict-to-projects";
 
-type SearchResult = { type: string; id: string };
+type SearchResult = { type: string; id: string; content?: string };
 
 beforeEach(resetTestDatabase);
 
@@ -69,16 +69,30 @@ describe("search across moved task history", () => {
       ctx.owner.id,
     );
 
-    expect(await historyHits(ctx.workspace.id, "Acme Corp")).toHaveLength(1);
-    expect(await historyHits(ctx.workspace.id, "Orchid Rollout")).toHaveLength(
-      1,
+    expect(await historyHits(ctx.workspace.id, "Acme Corp")).toMatchObject([
+      { content: "set Customer to Acme Corp" },
+    ]);
+    expect(await historyHits(ctx.workspace.id, "Orchid Rollout")).toMatchObject(
+      [{ content: `moved task from "Orchid Rollout" to "${ctx.beta.name}"` }],
     );
 
     mockAuthenticatedSession(betaOnly);
     expect(await historyHits(ctx.workspace.id, "Acme Corp")).toEqual([]);
     expect(await historyHits(ctx.workspace.id, "Orchid Rollout")).toEqual([]);
     // Details from projects the viewer can see stay searchable.
-    expect(await historyHits(ctx.workspace.id, "Northwind")).toHaveLength(1);
+    expect(await historyHits(ctx.workspace.id, "Northwind")).toMatchObject([
+      { content: "set Region to Northwind" },
+    ]);
+    // Entries found by their task's title don't show the hidden details.
+    const byTitle = await historyHits(ctx.workspace.id, ctx.alphaTask.title);
+    const contents = byTitle.map((hit) => hit.content);
+    expect(contents).toContain("changed a custom field");
+    expect(contents).toContain(
+      `moved task from another project to "${ctx.beta.name}"`,
+    );
+    expect(JSON.stringify(byTitle)).not.toMatch(
+      /Acme Corp|Customer|Orchid Rollout/,
+    );
   });
 });
 
@@ -125,6 +139,40 @@ describe("search across history details", () => {
     expect(await historyHits(ctx.workspace.id, "zephyr")).toEqual([]);
     expect(await historyHits(ctx.workspace.id, "newassignee")).toEqual([]);
     expect(await historyHits(ctx.workspace.id, "Marigold")).toEqual([]);
+  });
+});
+
+describe("search results for custom field changes", () => {
+  it("describes changed and cleared values", async () => {
+    const ctx = await createRestrictedWorkspace();
+    const estimate = {
+      fieldId: "field-1",
+      projectId: ctx.alpha.id,
+      fieldName: "Estimate",
+      fieldType: "number",
+    };
+    await db.insert(schema.activityTable).values([
+      {
+        taskId: ctx.alphaTask.id,
+        type: "custom_field_changed",
+        userId: ctx.owner.id,
+        eventData: { ...estimate, oldValue: "3", newValue: "5" },
+        createdAt: new Date("2026-01-02"),
+      },
+      {
+        taskId: ctx.alphaTask.id,
+        type: "custom_field_changed",
+        userId: ctx.owner.id,
+        eventData: { ...estimate, oldValue: "5", newValue: null },
+        createdAt: new Date("2026-01-01"),
+      },
+    ]);
+
+    mockAuthenticatedSession(ctx.owner);
+    expect(await historyHits(ctx.workspace.id, "Estimate")).toMatchObject([
+      { content: "changed Estimate from 3 to 5" },
+      { content: "cleared Estimate" },
+    ]);
   });
 });
 
