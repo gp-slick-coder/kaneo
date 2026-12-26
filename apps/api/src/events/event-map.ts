@@ -146,6 +146,8 @@ export interface EventMap {
   "task.due_date_changed": TaskChange & {
     oldDueDate: Date | null | undefined;
     newDueDate: Date | null | undefined;
+    oldDueDateTimeZone?: string | null;
+    newDueDateTimeZone?: string | null;
   };
   "task.assignee_changed": TaskChange & {
     oldAssignee: string | null | undefined;

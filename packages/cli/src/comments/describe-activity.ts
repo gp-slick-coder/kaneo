@@ -3,6 +3,7 @@ import { PRIORITY_LABELS } from "../render/task-format.js";
 import { statusLabel } from "../search/render-search.js";
 import { plainDescription } from "../tasks/plain-description.js";
 import { describeCustomFieldChange } from "./describe-custom-field-change.js";
+import { displayDueDate } from "../tasks/due-date.js";
 
 export type ActivityActor = {
   readonly id: string | null;
@@ -64,8 +65,8 @@ function stringField(
   return typeof value === "string" && value !== "" ? value : null;
 }
 
-function formatDay(value: string, now: Date): string {
-  const date = new Date(value);
+function formatDay(value: string, now: Date, zone: string | null): string {
+  const date = displayDueDate(value, zone);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleDateString("en-US", {
     month: "short",
@@ -117,11 +118,18 @@ function describeEvent(
       const next = stringField(data, "newDueDate");
       const previous = stringField(data, "oldDueDate");
       if (!next) return plain("cleared the due date");
-      return plain(
-        previous
-          ? `changed the due date from ${formatDay(previous, lookups.now)} to ${formatDay(next, lookups.now)}`
-          : `set the due date to ${formatDay(next, lookups.now)}`,
+      const newDay = formatDay(
+        next,
+        lookups.now,
+        stringField(data, "newDueDateTimeZone"),
       );
+      if (!previous) return plain(`set the due date to ${newDay}`);
+      const oldDay = formatDay(
+        previous,
+        lookups.now,
+        stringField(data, "oldDueDateTimeZone"),
+      );
+      return plain(`changed the due date from ${oldDay} to ${newDay}`);
     }
     case "title_changed":
       return plain(

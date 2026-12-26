@@ -88,9 +88,23 @@ export function mergeActivity(
   const [from, to] = fields as [string, string];
   const original = before[from] ?? null;
   const latest = after[to] ?? null;
-  if (original === latest) return null;
+  const rule = mergeable(next.type);
+  const zones: Record<string, unknown> = {};
+  if (rule && "zoneFields" in rule) {
+    const [fromZone, toZone] = rule.zoneFields;
+    // Undefined drops the key, so a zone never outlives its date.
+    zones[fromZone] = before[fromZone] ?? undefined;
+    zones[toZone] = after[toZone] ?? undefined;
+    if (original === latest && zones[fromZone] === zones[toZone]) return null;
+  } else if (original === latest) return null;
   return {
     type: next.type,
-    eventData: { ...before, ...after, [from]: original, [to]: latest },
+    eventData: {
+      ...before,
+      ...after,
+      [from]: original,
+      [to]: latest,
+      ...zones,
+    },
   };
 }

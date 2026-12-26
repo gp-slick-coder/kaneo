@@ -3007,7 +3007,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Погледни проект",
@@ -3165,7 +3166,8 @@
 				"editorNumberedList": "Нумерирана листа",
 				"editorCodeBlock": "Блок со код",
 				"editorUndo": "Врати",
-				"editorRedo": "Повтори"
+				"editorRedo": "Повтори",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Кратенки на тастатура",
 			"searchPlaceholder": "Пребарај по дејство или копче",
@@ -3265,6 +3267,10 @@
 		"clearedDueDate": "го исчисти краениот рок",
 		"setDueDate": "го постави краениот рок на {{date}}",
 		"changedDueDate": "го промени краениот рок од {{from}} во {{to}}",
+		"setCustomField": "го постави полето „{{field}}“ на „{{to}}“",
+		"changedCustomField": "го промени полето „{{field}}“ од „{{from}}“ во „{{to}}“",
+		"clearedCustomField": "го исчисти полето „{{field}}“ (претходно „{{from}}“)",
+		"updatedCustomField": "ажурираше прилагодено поле",
 		"changedTitle": "го промени насловот од \"{{from}}\" во \"{{to}}\"",
 		"created": "ја создаде задачата",
 		"moved": "ја премести задачата од \"{{from}}\" во \"{{to}}\"",
@@ -3372,13 +3378,7 @@
 			"deleteTitle": "Да се избрише коментарот?",
 			"failedToDelete": "Неуспешно бришење на коментарот"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
-		"setCustomField": "го постави {{field}} на {{value}}",
-		"changedCustomField": "го промени {{field}} од {{from}} во {{to}}",
-		"clearedCustomField": "го исчисти {{field}}",
-		"changedHiddenCustomField": "промени прилагодено поле",
-		"customFieldYes": "Да",
-		"customFieldNo": "Не"
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3547,6 +3547,10 @@
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
 				"retrySave": "Retry"
+			},
+			"description": {
+				"collapse": "Собери",
+				"showMore": "Прикажи повеќе"
 			}
 		},
 		"entity": {
@@ -3740,7 +3744,8 @@
 				"priority": "Приоритет",
 				"assignee": "Доделен",
 				"dueDate": "Краен рок",
-				"labels": "Етикети"
+				"labels": "Етикети",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "е било кој од",
@@ -3753,7 +3758,11 @@
 			},
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
-			"noValuesUsedYet": "No values used yet"
+			"noValuesUsedYet": "No values used yet",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"gantt": {
 			"searchPlaceholder": "Пребарај закажани тикети...",
@@ -4187,6 +4196,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -5048,16 +5070,14 @@
 				"unassigned": "го отстрани доделениот",
 				"dueDateSet": "го постави крајниот рок на {{date}}",
 				"dueDateRemoved": "го отстрани крајниот рок",
+				"customFieldSet": "го постави полето „{{field}}“ на „{{to}}“",
+				"customFieldChanged": "го промени полето „{{field}}“ од „{{from}}“ во „{{to}}“",
+				"customFieldCleared": "го исчисти полето „{{field}}“ (претходно „{{from}}“)",
+				"customFieldUpdated": "ажурираше прилагодено поле",
 				"renamed": "ја преименува во „{{title}}“",
 				"titleChanged": "го промени насловот",
 				"descriptionChanged": "го ажурираше описот",
-				"taskUpdated": "ја ажурираше задачата",
-				"customFieldSet": "го постави {{field}} на {{value}}",
-				"customFieldChanged": "го промени {{field}} од {{from}} во {{to}}",
-				"customFieldCleared": "го исчисти {{field}}",
-				"customFieldHidden": "промени прилагодено поле",
-				"customFieldYes": "Да",
-				"customFieldNo": "Не"
+				"taskUpdated": "ја ажурираше задачата"
 			},
 			"taskCreated": "Ти е доделена нова задача",
 			"assignedByActor": "{{actor}} ти додели задача",

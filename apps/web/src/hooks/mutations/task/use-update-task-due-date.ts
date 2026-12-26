@@ -31,6 +31,7 @@ export function useUpdateTaskDueDate() {
         {
           dueDate: updated.dueDate,
           updatedAt: updated.updatedAt,
+          dueDateTimeZone: updated.dueDateTimeZone ?? null,
         },
         context?.version,
       );

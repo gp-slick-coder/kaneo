@@ -13,6 +13,7 @@ import {
 } from "../../utils/assert-assignable-user";
 import { boardDescription, descriptionDeferred } from "../description-pages";
 import { resolveTaskEditColumn } from "./resolve-task-edit-column";
+import { dueDateResolver } from "./resolve-due-date";
 import { assertTaskPosition } from "./next-task-position";
 import { touchWhenChanged } from "../touch-when-changed";
 
@@ -21,7 +22,8 @@ type UpdateTaskInput = {
   title: string;
   status: string;
   startDate?: Date;
-  dueDate?: Date;
+  dueDate?: Date | null;
+  dueDateTimeZone?: string | null;
   projectId: string;
   description?: string;
   priority: string;
@@ -35,7 +37,8 @@ async function updateTask({
   title,
   status,
   startDate,
-  dueDate,
+  dueDate: inputDueDate,
+  dueDateTimeZone: inputZone,
   projectId,
   description,
   priority,
@@ -52,6 +55,7 @@ async function updateTask({
       priority: taskTable.priority,
       userId: taskTable.userId,
       dueDate: taskTable.dueDate,
+      dueDateTimeZone: taskTable.dueDateTimeZone,
       description:
         description === undefined ? sql<null>`null` : taskTable.description,
       status: taskTable.status,
@@ -101,6 +105,7 @@ async function updateTask({
         priority: taskTable.priority,
         userId: taskTable.userId,
         dueDate: taskTable.dueDate,
+        dueDateTimeZone: taskTable.dueDateTimeZone,
         description:
           description === undefined ? sql<null>`null` : taskTable.description,
         status: taskTable.status,
@@ -121,6 +126,17 @@ async function updateTask({
       });
     existingTask = locked;
     const columnId = await resolveTaskEditColumn(tx, locked, status);
+    // Older clients send the saved timestamp even on unrelated edits.
+    const dueDateTimeZone =
+      inputZone === undefined &&
+      inputDueDate &&
+      inputDueDate.getTime() === locked.dueDate?.getTime()
+        ? locked.dueDateTimeZone
+        : (inputZone ?? null);
+    const dueDate = dueDateResolver(
+      inputDueDate ?? null,
+      dueDateTimeZone,
+    )(startDate ?? null);
 
     const [task] = await tx
       .update(taskTable)
@@ -130,7 +146,8 @@ async function updateTask({
           status,
           columnId,
           startDate: startDate || null,
-          dueDate: dueDate || null,
+          dueDate,
+          dueDateTimeZone,
           projectId,
           description,
           priority,
@@ -154,7 +171,8 @@ async function updateTask({
           priority,
           description,
           userId: normalizedUserId ?? null,
-          dueDate: dueDate ?? null,
+          dueDate,
+          dueDateTimeZone,
         },
         currentUserId,
       );

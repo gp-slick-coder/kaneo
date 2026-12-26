@@ -50,6 +50,45 @@ describe("mergeActivity", () => {
     ).toBeNull();
   });
 
+  it("keeps the first and last time zone when due dates merge", () => {
+    const first = {
+      type: "due_date_changed",
+      eventData: {
+        oldDueDate: "2026-12-23T00:00:00Z",
+        newDueDate: "2026-12-24T00:00:00Z",
+        newDueDateTimeZone: "Europe/Vienna",
+      },
+    };
+    const cleared = {
+      type: "due_date_changed",
+      eventData: {
+        oldDueDate: "2026-12-24T00:00:00Z",
+        newDueDate: null,
+        oldDueDateTimeZone: "Europe/Vienna",
+      },
+    };
+    expect(mergeActivity(first, cleared)?.eventData).toEqual({
+      oldDueDate: "2026-12-23T00:00:00Z",
+      newDueDate: null,
+    });
+    // Same timestamp, but the date gained a zone.
+    expect(
+      mergeActivity(first, {
+        type: "due_date_changed",
+        eventData: {
+          oldDueDate: "2026-12-24T00:00:00Z",
+          newDueDate: "2026-12-23T00:00:00Z",
+          oldDueDateTimeZone: "Europe/Vienna",
+          newDueDateTimeZone: "Asia/Tokyo",
+        },
+      })?.eventData,
+    ).toEqual({
+      oldDueDate: "2026-12-23T00:00:00Z",
+      newDueDate: "2026-12-23T00:00:00Z",
+      newDueDateTimeZone: "Asia/Tokyo",
+    });
+  });
+
   it("treats assigning and unassigning as one kind of change", () => {
     expect(activityKind("unassigned")).toBe(activityKind("assignee_changed"));
     const assigned = {

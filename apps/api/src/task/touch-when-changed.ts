@@ -15,6 +15,7 @@ const trackedFields = [
   "userId",
   "startDate",
   "dueDate",
+  "dueDateTimeZone",
   "recurrence",
   "projectId",
 ] as const;

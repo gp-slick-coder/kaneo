@@ -3007,7 +3007,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"myTasks": "My tasks",
-			"invitePeople": "Invite people"
+			"invitePeople": "Invite people",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "View Project",
@@ -3085,6 +3086,7 @@
 				"goToHome": "Go to home",
 				"goToInbox": "Go to inbox",
 				"goToMyTasks": "Go to my tasks",
+				"goToWorkspaceTasks": "Go to workspace tasks",
 				"goToProjects": "Go to projects",
 				"goToSettings": "Go to settings",
 				"goToTasks": "Go to tasks",
@@ -3265,15 +3267,13 @@
 		"clearedDueDate": "cleared the due date",
 		"setDueDate": "set due date to {{date}}",
 		"changedDueDate": "changed due date from {{from}} to {{to}}",
+		"setCustomField": "set “{{field}}” to “{{to}}”",
+		"changedCustomField": "changed “{{field}}” from “{{from}}” to “{{to}}”",
+		"clearedCustomField": "cleared “{{field}}” (was “{{from}}”)",
+		"updatedCustomField": "updated a custom field",
 		"changedTitle": "changed title from \"{{from}}\" to \"{{to}}\"",
 		"moved": "moved task from \"{{from}}\" to \"{{to}}\"",
 		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
-		"setCustomField": "set {{field}} to {{value}}",
-		"changedCustomField": "changed {{field}} from {{from}} to {{to}}",
-		"clearedCustomField": "cleared {{field}}",
-		"changedHiddenCustomField": "changed a custom field",
-		"customFieldYes": "Yes",
-		"customFieldNo": "No",
 		"created": "created this task",
 		"githubUser": "GitHub User",
 		"comment": {
@@ -3427,6 +3427,10 @@
 			"openInFullPage": "Open in full page",
 			"titlePlaceholder": "Click to add a title",
 			"addDescription": "Add a description...",
+			"description": {
+				"showMore": "Show more",
+				"collapse": "Collapse"
+			},
 			"editor": {
 				"ariaLabel": "Task description editor",
 				"placeholder": "Write a description...",
@@ -3730,8 +3734,13 @@
 				"priority": "Priority",
 				"assignee": "Assignee",
 				"dueDate": "Due date",
-				"labels": "Labels"
+				"labels": "Labels",
+				"project": "Project"
 			},
+			"unassigned": "Unassigned",
+			"quickFilterLabel": "Filter by assignee",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
 			"operators": {
 				"isAnyOf": "is any of",
 				"includeAnyOf": "include any of",
@@ -4187,6 +4196,19 @@
 			"description": "Contact an administrator to restore access.",
 			"otherWorkspaces": "Go to workspaces",
 			"manage": "Manage workspaces"
+		},
+		"tasks": {
+			"pageTitle": "Tasks",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"retry": "Retry",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"moveFailed": "The task could not be moved.",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -5048,16 +5070,14 @@
 				"unassigned": "removed the assignee",
 				"dueDateSet": "set the due date to {{date}}",
 				"dueDateRemoved": "removed the due date",
+				"customFieldSet": "set “{{field}}” to “{{to}}”",
+				"customFieldChanged": "changed “{{field}}” from “{{from}}” to “{{to}}”",
+				"customFieldCleared": "cleared “{{field}}” (was “{{from}}”)",
+				"customFieldUpdated": "updated a custom field",
 				"renamed": "renamed this to “{{title}}”",
 				"titleChanged": "changed the title",
 				"descriptionChanged": "updated the description",
-				"taskUpdated": "updated the task",
-				"customFieldSet": "set {{field}} to {{value}}",
-				"customFieldChanged": "changed {{field}} from {{from}} to {{to}}",
-				"customFieldCleared": "cleared {{field}}",
-				"customFieldHidden": "changed a custom field",
-				"customFieldYes": "Yes",
-				"customFieldNo": "No"
+				"taskUpdated": "updated the task"
 			},
 			"taskCreated": "New task assigned to you",
 			"assignedByActor": "{{actor}} assigned you a task",

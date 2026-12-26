@@ -40,12 +40,13 @@ describe("search across moved task history", () => {
         position: 0,
       })
       .returning();
-    await setCustomFieldValue(
-      ctx.alphaTask.id,
-      customer.id,
-      "Acme Corp",
-      ctx.owner.id,
-    );
+    await setCustomFieldValue({
+      taskId: ctx.alphaTask.id,
+      fieldId: customer.id,
+      value: "Acme Corp",
+      userId: ctx.owner.id,
+      workspaceId: ctx.workspace.id,
+    });
 
     mockAuthenticatedSession(ctx.owner);
     const moved = await projectAccessApi()(`/task/move/${ctx.alphaTask.id}`, {
@@ -62,12 +63,13 @@ describe("search across moved task history", () => {
         position: 0,
       })
       .returning();
-    await setCustomFieldValue(
-      ctx.alphaTask.id,
-      region.id,
-      "Northwind",
-      ctx.owner.id,
-    );
+    await setCustomFieldValue({
+      taskId: ctx.alphaTask.id,
+      fieldId: region.id,
+      value: "Northwind",
+      userId: ctx.owner.id,
+      workspaceId: ctx.workspace.id,
+    });
 
     expect(await historyHits(ctx.workspace.id, "Acme Corp")).toMatchObject([
       { content: "set Customer to Acme Corp" },

@@ -1056,6 +1056,19 @@ subscribeToEvent("subtask-parents.refresh", async ({ projects }) => {
   refreshParentBoards(projects);
 });
 
+subscribeToEvent(
+  "task.custom_field_changed",
+  async ({ projectId, taskId, userId, initiatorId }) => {
+    if (!projectId || !taskId) return;
+    // An API client without a window ID can share an account with a viewer.
+    broadcastToProject(
+      projectId,
+      { type: "TASK_CUSTOM_FIELD_UPDATED", projectId, taskId },
+      initiatorId === userId ? undefined : initiatorId,
+    );
+  },
+);
+
 const taskUpdateEvents = [
   "task.created",
   "task.updated",
@@ -1067,6 +1080,8 @@ const taskUpdateEvents = [
   "task.due_date_changed",
   "task.title_changed",
   "task.description_changed",
+  // Moves the task in "Last updated"; TASK_CUSTOM_FIELD_UPDATED above
+  // refreshes the values.
   "task.custom_field_changed",
   "task.label_assigned",
   "task.label_unassigned",
@@ -1257,9 +1272,6 @@ for (const eventName of taskUpdateEvents) {
       targetTaskId: data.targetTaskId,
       ...(eventName === "task.title_changed" || data.titleChanged
         ? { taskTitleChanged: true }
-        : {}),
-      ...(eventName === "task.custom_field_changed"
-        ? { customFieldsChanged: true }
         : {}),
     };
     if (type === "TASK_RELATION_UPDATED") {
