@@ -1,4 +1,5 @@
 import { pagingNumber, z } from "../openapi";
+import { parseValidDate } from "../utils/parse-valid-date";
 import { MAX_TASK_POSITION } from "./controllers/next-task-position";
 import { isTimeZone } from "./is-time-zone";
 import { TASK_SORT_FIELDS } from "./sort-fields";
@@ -46,6 +47,13 @@ export const assignedTasksQuery = z.object({
 
 const priority = z.enum(VALID_PRIORITIES);
 
+const validDateFilter = z
+  .string()
+  .refine(
+    (value) => value.trim() !== "" && parseValidDate(value) !== null,
+    "Expected a valid date string",
+  );
+
 // Required object of optional filters: a RouteParameter cannot itself be optional.
 export const listTasksQuery = z.object({
   status: z.string().optional(),
@@ -57,8 +65,8 @@ export const listTasksQuery = z.object({
   limit: pagingNumber(1, 100).optional(),
   sortBy: z.enum(TASK_SORT_FIELDS).optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),
-  dueBefore: z.string().optional(),
-  dueAfter: z.string().optional(),
+  dueBefore: validDateFilter.optional(),
+  dueAfter: validDateFilter.optional(),
 });
 
 export const expectedColumnSchema = z.object({
