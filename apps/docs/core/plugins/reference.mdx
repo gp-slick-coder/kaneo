@@ -185,7 +185,7 @@ Storage stays with the workspace when a project moves, so plugins that store pro
 | `task.priority_changed` | A task's priority changes | `from`, `to` (`string` or `null`) |
 | `task.title_changed` | A task's title changes | `from`, `to` (`string`) |
 | `task.description_changed` | A task's description changes | None |
-| `task.due_date_changed` | A task's due date changes | `from`, `to` (`string` or `null`) |
+| `task.due_date_changed` | A task's due date or its time zone changes | `from`, `to` (`string` or `null`), `fromTimeZone`, `toTimeZone` (IANA time zone, only set when the date belongs to one). If only the time zone changes, `from` and `to` are equal. |
 | `task.assignee_changed` | A task's assignee changes | `from`, `to` (user ID or `null`) |
 | `task.custom_field_changed` | A task's custom field value changes | `fieldId`, `fieldName`, `fieldType` (`string`), `from`, `to` (stored value or `null` when empty) |
 | `task.moved` | A task moves to another project | `fromProjectId`, `toProjectId` (`string`) |
