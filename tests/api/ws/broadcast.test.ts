@@ -32,11 +32,10 @@ const taskTitleHandler = vi
   .mocked(subscribeToEvent)
   .mock.calls.find(([eventName]) => eventName === "task.title_changed")![1];
 
-const customFieldHandler = vi
+const customFieldHandlers = vi
   .mocked(subscribeToEvent)
-  .mock.calls.find(
-    ([eventName]) => eventName === "task.custom_field_changed",
-  )![1];
+  .mock.calls.filter(([eventName]) => eventName === "task.custom_field_changed")
+  .map(([, handler]) => handler);
 
 function makeFakeWs() {
   return {
@@ -242,33 +241,31 @@ describe("broadcastToProject", () => {
     removeConnection("proj-1", conn);
   });
 
-  it("keeps custom field hints through batching without field values", async () => {
+  it("refreshes the values and the task after a custom field edit without sending values", async () => {
     const ws = makeFakeWs();
     const conn = addConnection("proj-1", ws, "user-1", "init-1", "workspace");
     // Field values are for integrations; WebSocket clients refetch them.
-    await customFieldHandler({
-      projectId: "proj-1",
-      taskId: "t1",
-      fieldId: "f1",
-      fieldName: "Budget",
-      oldValue: "10",
-      newValue: "20",
-    });
-    broadcastToProject("proj-1", {
-      type: "TASK_UPDATED",
-      projectId: "proj-1",
-      taskId: "t1",
-    });
+    for (const handler of customFieldHandlers)
+      await handler({
+        projectId: "proj-1",
+        taskId: "t1",
+        fieldId: "f1",
+        fieldName: "Budget",
+        oldValue: "10",
+        newValue: "20",
+      });
     const send = (ws as { send: ReturnType<typeof vi.fn> }).send;
-    await vi.waitFor(() => expect(send).toHaveBeenCalledOnce(), {
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2), {
       timeout: 300,
     });
-    expect(JSON.parse(send.mock.calls[0][0])).toEqual({
-      type: "TASK_UPDATED",
-      projectId: "proj-1",
-      taskId: "t1",
-      customFieldsChanged: true,
-    });
+    expect(send.mock.calls.map(([data]) => JSON.parse(data))).toEqual([
+      {
+        type: "TASK_CUSTOM_FIELD_UPDATED",
+        projectId: "proj-1",
+        taskId: "t1",
+      },
+      { type: "TASK_UPDATED", projectId: "proj-1", taskId: "t1" },
+    ]);
     removeConnection("proj-1", conn);
   });
 

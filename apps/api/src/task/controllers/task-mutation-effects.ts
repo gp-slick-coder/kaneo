@@ -1,10 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { ExternalActor } from "../../activity/external-actor";
 import { recordTaskActivities } from "../../activity/record-task-activities";
-import {
-  dueDateValue,
-  taskChangeActivity,
-} from "../../activity/task-change-activity";
+import { taskChangeActivity } from "../../activity/task-change-activity";
 import db from "../../database";
 import {
   activityTable,
@@ -13,22 +10,38 @@ import {
   userTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { enqueueDescriptionNotifications } from "../../plugins/description-notifications/enqueue";
 import { scheduleOrphanedAssetCleanup } from "../../storage/cleanup-assets";
 import { getSubtaskParentProjects } from "../get-subtask-parent-projects";
 import { notifyDescriptionMentions } from "../notify-description-mentions";
+import {
+  dueDateActivityData,
+  dueDateChanged,
+  shouldResetDueDateReminders,
+} from "../due-date-change";
 
 type Task = typeof taskTable.$inferSelect;
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Changes = Partial<
   Pick<
     Task,
-    "title" | "status" | "priority" | "description" | "userId" | "dueDate"
+    | "title"
+    | "status"
+    | "priority"
+    | "description"
+    | "userId"
+    | "dueDate"
+    | "dueDateTimeZone"
   >
 >;
 export type TaskBefore = Pick<
   Task,
   "id" | "projectId" | "title" | "status" | "priority" | "userId" | "dueDate"
-> & { description?: string | null; columnId?: string | null };
+> & {
+  description?: string | null;
+  columnId?: string | null;
+  dueDateTimeZone?: string | null;
+};
 
 export async function recordTaskMutation(
   tx: Transaction,
@@ -47,6 +60,13 @@ export async function recordTaskMutation(
       before.description,
       changes.description,
     );
+    await enqueueDescriptionNotifications(tx, {
+      taskId: before.id,
+      projectId: before.projectId,
+      userId: userId ?? null,
+      oldDescription: before.description ?? null,
+      newDescription: changes.description,
+    });
   }
 
   const activities: Array<typeof activityTable.$inferInsert> = [];
@@ -115,19 +135,19 @@ export async function recordTaskMutation(
     }
   }
 
-  if (
-    changes.dueDate !== undefined &&
-    before.dueDate?.getTime() !== changes.dueDate?.getTime()
-  ) {
+  if (changes.dueDate !== undefined && dueDateChanged(before, changes)) {
     activities.push(
-      taskChangeActivity(base, "due_date_changed", {
-        oldDueDate: dueDateValue(before.dueDate),
-        newDueDate: dueDateValue(changes.dueDate),
-      }),
+      taskChangeActivity(
+        base,
+        "due_date_changed",
+        dueDateActivityData(before, changes),
+      ),
     );
-    await tx
-      .delete(taskReminderSentTable)
-      .where(eq(taskReminderSentTable.taskId, before.id));
+    if (shouldResetDueDateReminders(before, changes)) {
+      await tx
+        .delete(taskReminderSentTable)
+        .where(eq(taskReminderSentTable.taskId, before.id));
+    }
   }
 
   if (activities.length > 0) {
@@ -233,12 +253,14 @@ export async function publishTaskMutation(
   }
   if (
     (!options.fields || options.fields.includes("dueDate")) &&
-    before.dueDate?.getTime() !== after.dueDate?.getTime()
+    dueDateChanged(before, after)
   )
     await publishEvent("task.due_date_changed", {
       ...common,
       oldDueDate: before.dueDate,
       newDueDate: after.dueDate,
+      oldDueDateTimeZone: before.dueDateTimeZone,
+      newDueDateTimeZone: after.dueDateTimeZone,
       type: "due_date_changed",
     });
   if (

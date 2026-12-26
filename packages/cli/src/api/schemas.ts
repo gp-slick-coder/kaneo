@@ -67,6 +67,7 @@ export const BoardTask = Schema.Struct({
   priority: Schema.String,
   startDate: NullableString,
   dueDate: NullableString,
+  dueDateTimeZone: Schema.optionalKey(NullableString),
   createdAt: Schema.String,
   // Older servers leave it out.
   updatedAt: Schema.optionalKey(Schema.String),
@@ -114,6 +115,7 @@ export const AssignedTask = Schema.Struct({
   statusName: NullableString,
   priority: Schema.String,
   dueDate: NullableString,
+  dueDateTimeZone: Schema.optionalKey(NullableString),
   projectName: Schema.String,
   projectSlug: Schema.String,
 });
@@ -143,6 +145,7 @@ export const TaskDetail = Schema.Struct({
   priority: Schema.String,
   startDate: NullableString,
   dueDate: NullableString,
+  dueDateTimeZone: Schema.optionalKey(NullableString),
   createdAt: Schema.String,
   assigneeId: NullableString,
   assigneeName: NullableString,

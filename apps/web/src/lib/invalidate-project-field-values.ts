@@ -1,9 +1,19 @@
-import type { QueryClient } from "@tanstack/react-query";
-import { invalidateAfterFetch } from "./invalidate-after-fetch";
+import type { QueryClient, QueryFilters } from "@tanstack/react-query";
+import type { ProjectWithTasks } from "@/types/project";
+import type Task from "@/types/task";
 import {
+  allTaskFieldValuesKey,
   projectFieldFilterValuesKey,
   projectFieldValuesKey,
+  taskFieldValuesKey,
 } from "./custom-field-query-keys";
+
+function invalidateChanged(client: QueryClient, filters: QueryFilters) {
+  // Invalidation alone reuses a pending first load. Cancel it before
+  // refetching so a pre-edit response cannot replace the new values.
+  void client.cancelQueries({ ...filters, fetchStatus: "fetching" });
+  void client.invalidateQueries(filters);
+}
 
 export function invalidateProjectFieldValues(
   client: QueryClient,
@@ -12,16 +22,77 @@ export function invalidateProjectFieldValues(
   for (const queryKey of [
     projectFieldValuesKey(projectId),
     projectFieldFilterValuesKey(projectId),
-  ]) {
-    // Invalidation reuses a pending first load, which may predate the change.
-    for (const query of client.getQueryCache().findAll({
-      queryKey,
-      exact: true,
-      fetchStatus: "fetching",
-    })) {
-      if (query.state.data === undefined)
-        invalidateAfterFetch(client, query, "active");
-    }
-    void client.invalidateQueries({ queryKey });
-  }
+  ])
+    invalidateChanged(client, { queryKey });
+}
+
+function invalidateWorkspaceActivity(
+  client: QueryClient,
+  projectId: string,
+  taskId?: string,
+) {
+  const workspaceId =
+    (taskId && client.getQueryData<Task>(["task", taskId])?.workspaceId) ??
+    client.getQueryData<ProjectWithTasks>(["tasks", projectId])?.workspaceId ??
+    client
+      .getQueryCache()
+      .findAll({ queryKey: ["projects"] })
+      .find((query) => query.queryKey[2] === projectId)?.queryKey[1];
+  if (typeof workspaceId === "string")
+    invalidateChanged(client, {
+      queryKey: ["workspace-activity", workspaceId],
+    });
+}
+
+export function invalidateTaskFieldChange(
+  client: QueryClient,
+  projectId: string,
+  taskId: string,
+) {
+  invalidateProjectFieldValues(client, projectId);
+  invalidateChanged(client, { queryKey: taskFieldValuesKey(taskId) });
+  invalidateChanged(client, { queryKey: ["activities", taskId] });
+  invalidateWorkspaceActivity(client, projectId, taskId);
+}
+
+// Cards on both boards read project values. A task sheet and its activity
+// use task IDs, including when a task has no stored values yet.
+function matchesFieldView(
+  client: QueryClient,
+  projectIds: ReadonlySet<string>,
+  queryKey: readonly unknown[],
+) {
+  const [key, projectId] = queryKey;
+  const [valuesKey, taskSegment] = allTaskFieldValuesKey;
+  const isTaskValues = key === valuesKey && projectId === taskSegment;
+  if (key === valuesKey && !isTaskValues)
+    return typeof projectId === "string" && projectIds.has(projectId);
+  if (!isTaskValues && key !== "activities") return false;
+  const id = queryKey[isTaskValues ? 2 : 1];
+  const task = client.getQueryData<Task>(["task", id]);
+  return !!task && projectIds.has(task.projectId);
+}
+
+export function reconcileProjectFields(client: QueryClient, projectId: string) {
+  const projects = new Set([projectId]);
+  invalidateChanged(client, {
+    predicate: ({ queryKey }) =>
+      (queryKey[0] === "custom-field-filter-values" &&
+        queryKey[1] === projectId) ||
+      matchesFieldView(client, projects, queryKey),
+  });
+  invalidateWorkspaceActivity(client, projectId);
+}
+
+export function refreshWorkspaceFields(
+  client: QueryClient,
+  projectIds: ReadonlySet<string>,
+  staleTime: number,
+) {
+  // Reads that predate a poll can still contain the previous values.
+  invalidateChanged(client, {
+    predicate: (query) =>
+      matchesFieldView(client, projectIds, query.queryKey) &&
+      query.isStaleByTime(staleTime),
+  });
 }

@@ -745,9 +745,9 @@ it("refreshes custom field values only when a task's fields changed", async () =
     queryKey: taskFieldValuesKey("a"),
   });
 
-  Socket.current.message("TASK_UPDATED", {
+  Socket.current.message("TASK_CUSTOM_FIELD_UPDATED", {
+    projectId: "p",
     taskId: "a",
-    customFieldsChanged: true,
   });
   await vi.waitFor(() => {
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
@@ -781,13 +781,10 @@ it("refreshes field definitions and every task's values after a field edit", asy
 it("keeps a custom field refresh when a later edit coalesces with it during a board load", async () => {
   mocks.client.getQueryState.mockReturnValue({ fetchStatus: "fetching" });
   renderHook(() => useProjectWebSocket("p"));
-  Socket.current.message("TASK_UPDATED", {
-    taskId: "a",
-    customFieldsChanged: true,
-  });
-  Socket.current.message("TASK_UPDATED", { taskId: "a" });
+  Socket.current.message("PROJECT_UPDATED", { customFieldsChanged: true });
+  Socket.current.message("PROJECT_UPDATED", {});
   expect(mocks.client.invalidateQueries).not.toHaveBeenCalledWith({
-    queryKey: taskFieldValuesKey("a"),
+    queryKey: customFieldsKey("p"),
   });
 
   mocks.client.getQueryState.mockReturnValue({ fetchStatus: "idle" });
@@ -799,7 +796,7 @@ it("keeps a custom field refresh when a later edit coalesces with it during a bo
   });
   await vi.waitFor(() =>
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: taskFieldValuesKey("a"),
+      queryKey: customFieldsKey("p"),
     }),
   );
 });

@@ -1,111 +1,393 @@
-import { asc, eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vite-plus/test";
-import db, { schema } from "../../apps/api/src/database";
-import setCustomFieldValue from "../../apps/api/src/custom-field/controllers/set-custom-field-value";
-import { resetTestDatabase } from "./helpers/database";
+import { asc, eq, sql } from "drizzle-orm";
 import {
-  createProjectFixture,
-  createWorkspaceMember,
-} from "./helpers/fixtures";
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+import db, { schema } from "../../apps/api/src/database";
+import * as events from "../../apps/api/src/events";
+import {
+  initializeWebSocketAdapter,
+  shutdownWebSocketAdapter,
+} from "../../apps/api/src/ws";
+import { mockAuthenticatedSession } from "./helpers/auth";
+import { resetTestDatabase } from "./helpers/database";
+import { createRestrictedWorkspace } from "./helpers/project-access/create-restricted-workspace";
+import { projectAccessApi } from "./helpers/project-access/project-access-api";
+import { restrictToProjects } from "./helpers/project-access/restrict-to-projects";
 
-async function createFixture() {
-  const member = await createWorkspaceMember();
-  const { project, columns } = await createProjectFixture({
-    workspaceId: member.workspace.id,
-  });
-  const [task] = await db
-    .insert(schema.taskTable)
+beforeEach(async () => {
+  await resetTestDatabase();
+  await initializeWebSocketAdapter();
+});
+afterEach(shutdownWebSocketAdapter);
+
+async function fixture(
+  definition: Partial<
+    typeof schema.customFieldDefinitionTable.$inferInsert
+  > = {},
+) {
+  const context = await createRestrictedWorkspace();
+  const [field] = await db
+    .insert(schema.customFieldDefinitionTable)
     .values({
-      projectId: project.id,
-      title: "DNS Setup",
-      status: "to-do",
-      columnId: columns.todo.id,
-      priority: "medium",
-      number: 1,
-      position: 1,
+      projectId: context.alpha.id,
+      name: "Platform",
+      type: "text",
+      position: 0,
+      ...definition,
     })
     .returning();
-  const [estimate, customer] = await db
-    .insert(schema.customFieldDefinitionTable)
-    .values([
-      { projectId: project.id, name: "Estimate", type: "number", position: 0 },
-      { projectId: project.id, name: "Customer", type: "text", position: 1 },
-    ])
-    .returning();
-
-  return { userId: member.user.id, project, task, estimate, customer };
-}
-
-function historyOf(taskId: string) {
-  return db
-    .select()
-    .from(schema.activityTable)
-    .where(eq(schema.activityTable.taskId, taskId))
-    .orderBy(asc(schema.activityTable.createdAt));
-}
-
-describe("API integration: custom field history", () => {
-  beforeEach(async () => {
-    await resetTestDatabase();
-  });
-
-  it("records a change with the field name and both values", async () => {
-    const { userId, project, task, estimate } = await createFixture();
-
-    await setCustomFieldValue(task.id, estimate.id, "3", userId);
-
-    const history = await historyOf(task.id);
-    expect(history).toHaveLength(1);
-    expect(history[0]).toMatchObject({
-      type: "custom_field_changed",
-      userId,
-      eventData: {
-        fieldId: estimate.id,
-        projectId: project.id,
-        fieldName: "Estimate",
-        fieldType: "number",
-        oldValue: null,
-        newValue: "3",
-      },
-    });
-  });
-
-  it("records nothing when the value stays the same", async () => {
-    const { userId, task, estimate } = await createFixture();
-
-    await setCustomFieldValue(task.id, estimate.id, "3", null);
-    await setCustomFieldValue(task.id, estimate.id, "3", userId);
-
-    expect(await historyOf(task.id)).toHaveLength(1);
-  });
-
-  it("merges quick edits of one field and keeps other fields apart", async () => {
-    const { userId, task, estimate, customer } = await createFixture();
-
-    await setCustomFieldValue(task.id, estimate.id, "3", userId);
-    await setCustomFieldValue(task.id, estimate.id, "5", userId);
-    await setCustomFieldValue(task.id, customer.id, "ACME", userId);
-    await setCustomFieldValue(task.id, customer.id, "", userId);
-
-    const history = await historyOf(task.id);
-    expect(history).toHaveLength(1);
-    expect(history[0]?.eventData).toMatchObject({
-      fieldId: estimate.id,
-      oldValue: null,
-      newValue: "5",
-    });
-
-    await setCustomFieldValue(task.id, customer.id, "ACME", userId);
-    await setCustomFieldValue(task.id, estimate.id, "", userId);
-
-    expect((await historyOf(task.id)).map((row) => row.eventData)).toEqual([
-      expect.objectContaining({ fieldId: estimate.id, newValue: "5" }),
-      expect.objectContaining({ fieldId: customer.id, newValue: "ACME" }),
-      expect.objectContaining({
-        fieldId: estimate.id,
-        oldValue: "5",
-        newValue: null,
+  mockAuthenticatedSession(context.restricted);
+  const request = projectAccessApi();
+  const publish = vi.spyOn(events, "publishEvent");
+  return {
+    ...context,
+    field,
+    request,
+    publish,
+    save: (value: string, taskId = context.alphaTask.id) =>
+      request("/custom-field/value", {
+        method: "PUT",
+        body: { taskId, fieldId: field.id, value },
       }),
+  };
+}
+
+// Quick edits by one person merge into one entry; let that window pass.
+function endMergeWindow() {
+  return db
+    .update(schema.activityTable)
+    .set({ updatedAt: new Date(Date.now() - 60 * 60 * 1000) });
+}
+
+describe("custom field activity", () => {
+  it("publishes the change once both writes are committed", async () => {
+    const { workspace, alpha, alphaTask, field, restricted, save, publish } =
+      await fixture();
+    const observed: unknown[] = [];
+    publish.mockImplementationOnce(async () => {
+      // Read through the pool, outside the writer's transaction.
+      const rows = await db
+        .select({
+          saved: schema.customFieldValueTable.value,
+          change: schema.activityTable.eventData,
+        })
+        .from(schema.customFieldValueTable)
+        .innerJoin(
+          schema.activityTable,
+          eq(schema.customFieldValueTable.taskId, schema.activityTable.taskId),
+        );
+      observed.push(...rows);
+    });
+    expect((await save("Web")).status).toBe(200);
+    expect(publish).toHaveBeenCalledExactlyOnceWith(
+      "task.custom_field_changed",
+      {
+        projectId: alpha.id,
+        taskId: alphaTask.id,
+        userId: restricted.id,
+        workspaceId: workspace.id,
+        title: alphaTask.title,
+        fieldId: field.id,
+        fieldName: "Platform",
+        fieldType: "text",
+        oldValue: null,
+        newValue: "Web",
+      },
+    );
+    expect(observed).toMatchObject([
+      { saved: "Web", change: { oldValue: null, newValue: "Web" } },
+    ]);
+  });
+
+  it("records the actor and values for a set, change and clear in both feeds", async () => {
+    const {
+      owner,
+      restricted,
+      workspace,
+      alphaTask,
+      field,
+      request,
+      save,
+      publish,
+    } = await fixture();
+    expect((await save("  Web ")).status).toBe(200);
+    mockAuthenticatedSession(owner);
+    expect((await save("iOS")).status).toBe(200);
+    expect((await save(" iOS ")).status).toBe(200);
+    expect((await save("  ")).status).toBe(200);
+    expect((await save("")).status).toBe(200);
+    expect(publish).toHaveBeenCalledTimes(3);
+
+    await db
+      .update(schema.customFieldDefinitionTable)
+      .set({ name: "Renamed" })
+      .where(eq(schema.customFieldDefinitionTable.id, field.id));
+    for (const path of [
+      `/activity/${alphaTask.id}`,
+      `/activity/workspace/${workspace.id}`,
+    ]) {
+      const response = await request(path);
+      expect(response.status).toBe(200);
+      const history = await response.json();
+      // The owner's two quick edits merge into one entry.
+      expect(history).toHaveLength(2);
+      for (const [index, [userId, oldValue, newValue]] of [
+        [owner.id, "Web", null],
+        [restricted.id, null, "Web"],
+      ].entries()) {
+        expect(history[index]).toMatchObject({
+          type: "custom_field_changed",
+          taskId: alphaTask.id,
+          userId,
+        });
+        expect(history[index].eventData).toEqual({
+          projectId: field.projectId,
+          fieldId: field.id,
+          fieldName: "Platform",
+          fieldType: "text",
+          oldValue,
+          newValue,
+        });
+      }
+    }
+  });
+
+  it("treats blank and empty multiselect values as unset while preserving valid raw choices", async () => {
+    const { save, publish } = await fixture({
+      type: "multiselect",
+      options: ["Web", "iOS", "Old"],
+      hiddenOptions: ["Old"],
+    });
+    for (const empty of ["", "  ", "[ ]", "[]"])
+      expect((await save(empty)).status).toBe(200);
+    expect((await save('["Old"]')).status).toBe(400);
+    expect((await save("invalid")).status).toBe(400);
+    expect(publish).not.toHaveBeenCalled();
+    const choices = '["Web", "iOS"]';
+    for (const value of [choices, choices, "[]", ""]) {
+      expect((await save(value)).status).toBe(200);
+      await endMergeWindow();
+    }
+    const history = await db
+      .select()
+      .from(schema.activityTable)
+      .orderBy(asc(schema.activityTable.createdAt));
+    expect(history).toMatchObject([
+      {
+        eventData: {
+          fieldType: "multiselect",
+          oldValue: null,
+          newValue: choices,
+        },
+      },
+      {
+        eventData: {
+          fieldType: "multiselect",
+          oldValue: choices,
+          newValue: null,
+        },
+      },
+    ]);
+    expect(publish).toHaveBeenCalledTimes(2);
+  });
+
+  it("rechecks a hidden pick when a concurrent edit removes it", async () => {
+    const { alphaTask, field, save, publish } = await fixture({
+      type: "multiselect",
+      options: ["Web", "Old"],
+      hiddenOptions: ["Old"],
+      required: true,
+    });
+    await db
+      .insert(schema.customFieldValueTable)
+      .values({ taskId: alphaTask.id, fieldId: field.id, value: '["Old"]' });
+    expect((await save('["Old"]')).status).toBe(200);
+    expect((await save("[]")).status).toBe(400);
+    expect((await save('["Old","Web"]')).status).toBe(200);
+    await endMergeWindow();
+    // Queue the removal and then the stale save behind the same task lock.
+    const pending: Promise<Response>[] = [];
+    try {
+      await db.transaction(async (tx) => {
+        await tx
+          .select({ id: schema.taskTable.id })
+          .from(schema.taskTable)
+          .where(eq(schema.taskTable.id, alphaTask.id))
+          .for("update");
+        for (const value of ['["Web"]', '["Old"]']) {
+          pending.push(Promise.resolve(save(value)));
+          await vi.waitFor(
+            async () => {
+              const result = await db.execute(sql`
+                SELECT count(*)::int AS waiting FROM pg_stat_activity
+                WHERE datname = current_database() AND wait_event_type = 'Lock'
+              `);
+              expect(result.rows[0].waiting).toBe(pending.length);
+            },
+            { timeout: 5000, interval: 20 },
+          );
+        }
+      });
+      expect((await Promise.all(pending)).map((res) => res.status)).toEqual([
+        200, 400,
+      ]);
+    } finally {
+      await Promise.allSettled(pending);
+    }
+    expect(publish).toHaveBeenCalledTimes(2);
+    expect(
+      await db
+        .select()
+        .from(schema.activityTable)
+        .orderBy(asc(schema.activityTable.createdAt)),
+    ).toMatchObject([
+      { eventData: { oldValue: '["Old"]', newValue: '["Old","Web"]' } },
+      { eventData: { oldValue: '["Old","Web"]', newValue: '["Web"]' } },
+    ]);
+  });
+
+  it.each([
+    ["boolean", "false"],
+    ["number", "0"],
+    ["text", "[]"],
+  ])("keeps nonempty %s values in history", async (type, value) => {
+    const { save } = await fixture({ type });
+    expect((await save(value)).status).toBe(200);
+    expect(await db.select().from(schema.activityTable)).toMatchObject([
+      { eventData: { oldValue: null, newValue: value } },
+    ]);
+  });
+
+  it("serializes concurrent first saves and records what each round of edits changed", async () => {
+    const { save, publish } = await fixture();
+    const same = await Promise.all([save("first"), save("first")]);
+    expect(same.map((res) => res.status)).toEqual([200, 200]);
+    await endMergeWindow();
+    const different = await Promise.all([save("A"), save("B")]);
+    expect(different.map((res) => res.status)).toEqual([200, 200]);
+    const [saved] = await db.select().from(schema.customFieldValueTable);
+    expect(
+      await db
+        .select()
+        .from(schema.activityTable)
+        .orderBy(asc(schema.activityTable.createdAt)),
+    ).toMatchObject([
+      { eventData: { oldValue: null, newValue: "first" } },
+      { eventData: { oldValue: "first", newValue: saved.value } },
+    ]);
+    expect(publish).toHaveBeenCalledTimes(3);
+  });
+
+  it("rolls back the value and skips the event if activity persistence fails", async () => {
+    const { save, publish } = await fixture();
+    await db.execute(sql`ALTER TABLE activity ADD CONSTRAINT reject_custom_field_activity
+      CHECK (type <> 'custom_field_changed') NOT VALID`);
+    try {
+      expect((await save("Must roll back")).status).toBe(500);
+      expect(await db.select().from(schema.customFieldValueTable)).toHaveLength(
+        0,
+      );
+      expect(await db.select().from(schema.activityTable)).toHaveLength(0);
+      expect(publish).not.toHaveBeenCalled();
+    } finally {
+      await db.execute(
+        sql`ALTER TABLE activity DROP CONSTRAINT reject_custom_field_activity`,
+      );
+    }
+  });
+
+  it("rejects inaccessible and mismatched projects before recording anything", async () => {
+    const { owner, betaTask, save, publish } = await fixture();
+    expect((await save("forbidden", betaTask.id)).status).toBe(403);
+    mockAuthenticatedSession(owner);
+    expect((await save("mismatched", betaTask.id)).status).toBe(404);
+    expect(await db.select().from(schema.customFieldValueTable)).toHaveLength(
+      0,
+    );
+    expect(await db.select().from(schema.activityTable)).toHaveLength(0);
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it("keeps field history and values out of the destination project after a move", async () => {
+    const {
+      owner,
+      restricted,
+      workspace,
+      alpha,
+      alphaTask,
+      beta,
+      field,
+      request,
+      save,
+    } = await fixture();
+    expect((await save("confidential")).status).toBe(200);
+    mockAuthenticatedSession(owner);
+    const moved = await request(`/task/move/${alphaTask.id}`, {
+      method: "PUT",
+      body: { destinationProjectId: beta.id },
+    });
+    expect(moved.status).toBe(200);
+    const filters = await request(
+      `/custom-field/project/${alpha.id}/filter-values`,
+    );
+    expect(await filters.json()).toMatchObject([
+      { fieldId: field.id, values: [] },
+    ]);
+    await restrictToProjects(workspace.id, restricted.id, [beta.id]);
+    mockAuthenticatedSession(restricted);
+    expect((await save("invalid")).status).toBe(404);
+    for (const path of [
+      `/activity/${alphaTask.id}`,
+      `/activity/workspace/${workspace.id}`,
+      `/custom-field/task/${alphaTask.id}`,
+      `/custom-field/project/${beta.id}/values`,
+    ]) {
+      const response = await request(path);
+      expect(response.status, path).toBe(200);
+      const body = await response.text();
+      expect(body, path).not.toContain("confidential");
+      expect(body, path).not.toContain("Platform");
+      // History keeps the entry, without the field's name and values.
+      if (!path.startsWith("/activity"))
+        expect(body, path).not.toContain(field.id);
+    }
+    const search = await request(
+      `/search?workspaceId=${workspace.id}&type=activities&q=confidential`,
+    );
+    expect(await search.json()).toMatchObject({ results: [] });
+    await db
+      .delete(schema.customFieldDefinitionTable)
+      .where(eq(schema.customFieldDefinitionTable.id, field.id));
+    const afterDeletion = await request(`/activity/${alphaTask.id}`);
+    expect(await afterDeletion.text()).not.toContain("confidential");
+    // History stays scoped even if the move event is no longer available.
+    await db
+      .delete(schema.activityTable)
+      .where(eq(schema.activityTable.type, "moved"));
+    const afterPruning = await request(`/activity/${alphaTask.id}`);
+    expect(await afterPruning.text()).not.toContain("confidential");
+  });
+
+  it("retains the snapshot after deletion when the task stays in its project", async () => {
+    const { alphaTask, field, request, save } = await fixture();
+    expect((await save("Web")).status).toBe(200);
+    await db
+      .delete(schema.customFieldDefinitionTable)
+      .where(eq(schema.customFieldDefinitionTable.id, field.id));
+    const history = await request(`/activity/${alphaTask.id}`);
+    expect(await history.json()).toMatchObject([
+      {
+        eventData: {
+          fieldId: field.id,
+          fieldName: "Platform",
+          newValue: "Web",
+        },
+      },
     ]);
   });
 });

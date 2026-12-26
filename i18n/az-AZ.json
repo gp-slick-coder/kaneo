@@ -3007,7 +3007,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Layihəyə bax",
@@ -3165,7 +3166,8 @@
 				"editorNumberedList": "Nömrəli siyahı",
 				"editorCodeBlock": "Kod bloku",
 				"editorUndo": "Geri al",
-				"editorRedo": "Təkrarla"
+				"editorRedo": "Təkrarla",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Klaviatura qısayolları",
 			"searchPlaceholder": "Əməliyyat və ya düymə ilə axtar",
@@ -3265,6 +3267,10 @@
 		"clearedDueDate": "Son tarixi təmizlədi",
 		"setDueDate": "Son tarixi {{date}} olaraq təyin etdi",
 		"changedDueDate": "Son tarixi {{from}} tarixindən {{to}} tarixinə dəyişdi",
+		"setCustomField": "“{{field}}” sahəsinin dəyərini “{{to}}” olaraq təyin etdi",
+		"changedCustomField": "“{{field}}” sahəsinin dəyərini “{{from}}” əvəzinə “{{to}}” etdi",
+		"clearedCustomField": "“{{field}}” sahəsini təmizlədi (əvvəlki dəyər “{{from}}” idi)",
+		"updatedCustomField": "fərdi sahəni yenilədi",
 		"changedTitle": "Başlığı \"{{from}}\" əvəzinə \"{{to}}\" etdi",
 		"moved": "Tapşırığı \"{{from}}\" bölməsindən \"{{to}}\" bölməsinə köçürdü",
 		"created": "Bu tapşırığı yaratdı",
@@ -3372,13 +3378,7 @@
 			"deleteTitle": "Şərh silinsin?",
 			"failedToDelete": "Şərhi silmək alınmadı"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
-		"setCustomField": "{{field}} sahəsini {{value}} olaraq təyin etdi",
-		"changedCustomField": "{{field}} sahəsini {{from}} dəyərindən {{to}} dəyərinə dəyişdi",
-		"clearedCustomField": "{{field}} sahəsini təmizlədi",
-		"changedHiddenCustomField": "xüsusi sahəni dəyişdi",
-		"customFieldYes": "Bəli",
-		"customFieldNo": "Xeyr"
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3547,6 +3547,10 @@
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
 				"retrySave": "Retry"
+			},
+			"description": {
+				"collapse": "Yığ",
+				"showMore": "Daha çox göstər"
 			}
 		},
 		"entity": {
@@ -3740,7 +3744,8 @@
 				"priority": "Prioritet",
 				"assignee": "İcraçı",
 				"dueDate": "Son tarix",
-				"labels": "Etiketlər"
+				"labels": "Etiketlər",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "Bunlardan biridir",
@@ -3753,7 +3758,11 @@
 			},
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
-			"noValuesUsedYet": "No values used yet"
+			"noValuesUsedYet": "No values used yet",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"calendar": {
 			"wrapTaskTitles": "Wrap task titles",
@@ -4187,6 +4196,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -4963,18 +4985,16 @@
 				"created": "tapşırığı yaratdı",
 				"descriptionChanged": "təsviri yenilədi",
 				"dueDateRemoved": "son tarixi sildi",
+				"customFieldSet": "“{{field}}” sahəsinin dəyərini “{{to}}” olaraq təyin etdi",
+				"customFieldChanged": "“{{field}}” sahəsinin dəyərini “{{from}}” əvəzinə “{{to}}” etdi",
+				"customFieldCleared": "“{{field}}” sahəsini təmizlədi (əvvəlki dəyər “{{from}}” idi)",
+				"customFieldUpdated": "fərdi sahəni yenilədi",
 				"dueDateSet": "son tarixi {{date}} olaraq təyin etdi",
 				"priorityChanged": "prioriteti {{from}} dəyərindən {{to}} dəyərinə dəyişdi",
 				"renamed": "adını “{{title}}” olaraq dəyişdi",
 				"selfAssigned": "bunu özünə təyin etdi",
 				"statusChanged": "bunu {{from}} statusundan {{to}} statusuna köçürdü",
 				"taskUpdated": "tapşırığı yenilədi",
-				"customFieldSet": "{{field}} sahəsini {{value}} olaraq təyin etdi",
-				"customFieldChanged": "{{field}} sahəsini {{from}} dəyərindən {{to}} dəyərinə dəyişdi",
-				"customFieldCleared": "{{field}} sahəsini təmizlədi",
-				"customFieldHidden": "xüsusi sahəni dəyişdi",
-				"customFieldYes": "Bəli",
-				"customFieldNo": "Xeyr",
 				"titleChanged": "başlığı dəyişdi",
 				"unassigned": "icraçını sildi"
 			},

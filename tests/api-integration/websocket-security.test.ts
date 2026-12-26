@@ -276,6 +276,71 @@ async function createScopedKey(permissions: Record<string, string[]>) {
 }
 
 describe("project WebSocket read authorization", () => {
+  it("delivers only task and project IDs when an API key edits a custom field", async () => {
+    await initializeWebSocketAdapter();
+    const { key } = await createScopedKey({ task: ["update"] });
+    const [task] = await db
+      .insert(schema.taskTable)
+      .values({ projectId, title: "Test", status: "to-do" })
+      .returning();
+    const [field] = await db
+      .insert(schema.customFieldDefinitionTable)
+      .values({ projectId, name: "Private field", type: "text", position: 0 })
+      .returning();
+    const headers = {
+      cookie: "test-session=valid",
+      origin: "http://localhost:5173",
+    };
+    const browser = await connect(projectId, headers);
+    const editor = await connect(`${projectId}?windowId=editor`, headers);
+    expect(browser.status).toBe(101);
+    expect(editor.status).toBe(101);
+    expect((await connect(projectId, { "x-api-key": key })).status).toBe(403);
+    const messages: unknown[] = [];
+    browser.socket.on("message", (data) =>
+      messages.push(JSON.parse(data.toString())),
+    );
+    const editingWindow = vi.fn();
+    editor.socket.on("message", editingWindow);
+    const update = {
+      type: "TASK_CUSTOM_FIELD_UPDATED",
+      taskId: task.id,
+      projectId,
+    };
+    // Moves the task in "Last updated".
+    const touched = { ...update, type: "TASK_UPDATED" };
+    const url = `${baseUrl.replace("ws:", "http:")}/api/custom-field/value`;
+    const save = (value: string, windowId?: string) =>
+      fetch(url, {
+        method: "PUT",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": key,
+          ...(windowId ? { "X-Kaneo-Window-Id": windowId } : {}),
+        },
+        body: JSON.stringify({ taskId: task.id, fieldId: field.id, value }),
+      });
+    expect((await save("private value")).status).toBe(200);
+    await vi.waitFor(
+      () => {
+        // Without a window ID the browser counts as the editing account's
+        // own window, which only the field update reaches.
+        expect(messages).toEqual([update]);
+        expect(editingWindow).toHaveBeenCalledTimes(2);
+      },
+      { timeout: 2000 },
+    );
+    expect(await db.select().from(schema.activityTable)).toMatchObject([
+      { taskId: task.id, userId, type: "custom_field_changed" },
+    ]);
+    expect((await save("", "editor")).status).toBe(200);
+    await vi.waitFor(
+      () => expect(messages).toEqual([update, update, touched]),
+      { timeout: 2000 },
+    );
+    expect(editingWindow).toHaveBeenCalledTimes(2);
+  });
+
   for (const authentication of ["api-key", "custom-role"] as const) {
     it.each([
       [{ label: ["read"] }, 403],

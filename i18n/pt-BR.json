@@ -3056,7 +3056,8 @@
 			"home": "Home",
 			"inbox": "Caixa de entrada",
 			"invitePeople": "Convidar pessoas",
-			"myTasks": "Minhas Tarefas"
+			"myTasks": "Minhas Tarefas",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Ver projeto",
@@ -3214,7 +3215,8 @@
 				"editorNumberedList": "Lista numerada",
 				"editorCodeBlock": "Bloco de código",
 				"editorUndo": "Desfazer",
-				"editorRedo": "Refazer"
+				"editorRedo": "Refazer",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Atalhos de teclado",
 			"searchPlaceholder": "Buscar por ação ou tecla",
@@ -3319,6 +3321,10 @@
 		"clearedDueDate": "limpou a data de vencimento",
 		"setDueDate": "definiu a data de vencimento para {{date}}",
 		"changedDueDate": "mudou a data de vencimento de {{from}} para {{to}}",
+		"setCustomField": "definiu “{{field}}” como “{{to}}”",
+		"changedCustomField": "alterou “{{field}}” de “{{from}}” para “{{to}}”",
+		"clearedCustomField": "limpou “{{field}}” (antes “{{from}}”)",
+		"updatedCustomField": "atualizou um campo personalizado",
 		"changedTitle": "mudou o título de \"{{from}}\" para \"{{to}}\"",
 		"moved": "moveu a tarefa de \"{{from}}\" para \"{{to}}\"",
 		"created": "criou esta tarefa",
@@ -3426,13 +3432,7 @@
 			"deleteTitle": "Excluir comentário?",
 			"failedToDelete": "Falha ao excluir o comentário"
 		},
-		"movedFromOtherProject": "moveu a tarefa de outro projeto para \"{{to}}\"",
-		"setCustomField": "definiu {{field}} como {{value}}",
-		"changedCustomField": "mudou {{field}} de {{from}} para {{to}}",
-		"clearedCustomField": "limpou {{field}}",
-		"changedHiddenCustomField": "alterou um campo personalizado",
-		"customFieldYes": "Sim",
-		"customFieldNo": "Não"
+		"movedFromOtherProject": "moveu a tarefa de outro projeto para \"{{to}}\""
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3602,6 +3602,10 @@
 				"saving": "Salvando…",
 				"saveFailed": "Não foi possível salvar as alterações",
 				"retrySave": "Tentar novamente"
+			},
+			"description": {
+				"collapse": "Recolher",
+				"showMore": "Mostrar mais"
 			}
 		},
 		"entity": {
@@ -3799,7 +3803,8 @@
 				"priority": "Prioridade",
 				"assignee": "Responsável",
 				"dueDate": "Data de vencimento",
-				"labels": "Etiquetas"
+				"labels": "Etiquetas",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "é qualquer um de",
@@ -3812,7 +3817,12 @@
 			},
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
-			"noValuesUsedYet": "No values used yet"
+			"noValuesUsedYet": "No values used yet",
+			"moreMembers_many": "{{count}} more people",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"gantt": {
 			"searchPlaceholder": "Buscar tickets agendados...",
@@ -4264,6 +4274,19 @@
 			"manage": "Gerenciar espaços de trabalho",
 			"otherWorkspaces": "Ir para espaços de trabalho",
 			"title": "Espaço de trabalho arquivado"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -5048,18 +5071,16 @@
 				"created": "criou a tarefa",
 				"descriptionChanged": "atualizou a descrição",
 				"dueDateRemoved": "removeu a data de vencimento",
+				"customFieldSet": "definiu “{{field}}” como “{{to}}”",
+				"customFieldChanged": "alterou “{{field}}” de “{{from}}” para “{{to}}”",
+				"customFieldCleared": "limpou “{{field}}” (antes “{{from}}”)",
+				"customFieldUpdated": "atualizou um campo personalizado",
 				"dueDateSet": "definiu a data de vencimento como {{date}}",
 				"priorityChanged": "alterou a prioridade de {{from}} para {{to}}",
 				"renamed": "renomeou para “{{title}}”",
 				"selfAssigned": "atribuiu a si",
 				"statusChanged": "moveu de {{from}} para {{to}}",
 				"taskUpdated": "atualizou a tarefa",
-				"customFieldSet": "definiu {{field}} como {{value}}",
-				"customFieldChanged": "mudou {{field}} de {{from}} para {{to}}",
-				"customFieldCleared": "limpou {{field}}",
-				"customFieldHidden": "alterou um campo personalizado",
-				"customFieldYes": "Sim",
-				"customFieldNo": "Não",
 				"titleChanged": "alterou o título",
 				"unassigned": "removeu o responsável"
 			},
