@@ -41,7 +41,7 @@ Files that also exist upstream (`git cat-file -e upstream/main:<file>`) are merg
 
 Example: live board updates stay in upstream's layout in `apps/api/src/ws/index.ts`. The fork only adds the `customFieldsChanged` lines for changed field definitions and lists `task.custom_field_changed` among the task updates there, so an edit also refreshes "Last updated". When resolving a conflict in that file, keep those lines; `tests/api/ws/broadcast.test.ts` fails if the custom field event stops reaching boards.
 
-Database migrations: when upstream and the fork both added migrations, keep the fork's numbers and append upstream's after them (rename the SQL file, journal entry and snapshot). Every journal entry's `when` must be later than the one before it, or installations that already ran the fork's migrations skip it. `pnpm --filter @kaneo/api db:generate` must then report no changes.
+Database migrations: when upstream and the fork both added migrations, keep the fork's numbers and append upstream's after them (rename the SQL file, journal entry and snapshot). Every journal entry's `when` must be later than the one before it, or installations that already ran the fork's migrations skip it. `tests/api/database/migration-journal.test.ts` checks the order, the numbering and the snapshot chain. `pnpm --filter @kaneo/api db:generate` must then report no changes.
 
 ## Releases
 

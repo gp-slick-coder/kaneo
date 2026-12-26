@@ -86,6 +86,8 @@ jobs:
           {
             echo "Merges usekaneo/kaneo \`main\` ($SHA) into \`$BASE\`."
             echo
+            echo 'Merge this PR with a merge commit, not a squash, so the next sync finds the right merge base.'
+            echo
             echo 'Upstream commits:'
             echo
             git log --no-merges --format='- %s' 'HEAD^1..upstream/main' | head -n 100
@@ -113,9 +115,13 @@ jobs:
 
           ```bash
           git fetch upstream main
+          # Lets .gitattributes keep the fork's own docs (merge=ours).
+          git config merge.ours.driver true
           git switch -c sync/upstream-main-manual origin/dev
           git merge upstream/main
           ```
+
+          Merge the PR with a merge commit, not a squash, so the next sync finds the right merge base.
           EOF
           } > body.md
           issue=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number,title \
