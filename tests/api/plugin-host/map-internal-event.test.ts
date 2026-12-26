@@ -142,6 +142,47 @@ describe("mapInternalEvent", () => {
     ).toMatchObject({ from: "2026-10-01T00:00:00.000Z", to: null });
   });
 
+  it("passes on due date time zones only when they exist", () => {
+    const dueDate = "2026-10-07T00:00:00.000Z";
+    const mapped = {
+      type: "task.due_date_changed",
+      taskId: "task-1",
+      projectId: "project-1",
+      actorId: "user-1",
+      from: dueDate,
+      to: dueDate,
+    };
+    expect(
+      mapInternalEvent("task.due_date_changed", {
+        ...common,
+        oldDueDate: dueDate,
+        newDueDate: dueDate,
+        oldDueDateTimeZone: "Europe/Berlin",
+        newDueDateTimeZone: "America/New_York",
+      }),
+    ).toStrictEqual({
+      ...mapped,
+      fromTimeZone: "Europe/Berlin",
+      toTimeZone: "America/New_York",
+    });
+    expect(
+      mapInternalEvent("task.due_date_changed", {
+        ...common,
+        oldDueDate: dueDate,
+        newDueDate: dueDate,
+        oldDueDateTimeZone: null,
+        newDueDateTimeZone: "Europe/Berlin",
+      }),
+    ).toStrictEqual({ ...mapped, toTimeZone: "Europe/Berlin" });
+    expect(
+      mapInternalEvent("task.due_date_changed", {
+        ...common,
+        oldDueDate: dueDate,
+        newDueDate: dueDate,
+      }),
+    ).toStrictEqual(mapped);
+  });
+
   it("maps assignment and unassignment to task.assignee_changed", () => {
     expect(
       mapInternalEvent("task.assignee_changed", {
