@@ -12,7 +12,7 @@ function customFieldData(row: { type: string; eventData: unknown }) {
 /**
  * Hides the field name and values of custom field changes made while the task
  * was in a project the viewer can't see, e.g. before it moved into one they
- * can. Clients show these entries as "changed a custom field".
+ * can. Clients show these entries as "updated a custom field".
  */
 export async function redactInaccessibleCustomFields<
   T extends { type: string; eventData: unknown },
