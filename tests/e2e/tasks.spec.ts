@@ -509,7 +509,13 @@ test("task timer persists across reloads and stops from task details", async ({
   page,
 }) => {
   await createWorkspace(page);
-  await createProject(page);
+  const projectId = (await createProject(page)).split("/").at(-2);
+  // Time tracking is off by default for each project.
+  const enabled = await page.request.patch(`/api/project/${projectId}`, {
+    data: { timeTrackingEnabled: true },
+    headers: apiHeaders(),
+  });
+  await expect(enabled).toBeOK();
   await createTask(page, "Track release work");
   await page.getByText("Track release work", { exact: true }).click();
   const start = page.getByRole("button", { name: "Start timer", exact: true });
