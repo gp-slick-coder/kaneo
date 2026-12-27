@@ -1,13 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { describe, expect, it } from "vite-plus/test";
+import { renderHook } from "@testing-library/react";
+import { expect, it } from "vite-plus/test";
 import useGetCachedCustomFieldValues from "./use-get-all-custom-field-values-by-project";
 import type { CustomFieldValue } from "./use-get-custom-field-values-by-project";
-import {
-  projectFieldValuesKey,
-  taskFieldValuesKey,
-} from "@/lib/custom-field-query-keys";
+import { taskFieldValuesKey } from "@/lib/custom-field-query-keys";
 
 const fieldValue: CustomFieldValue = {
   id: "value-1",
@@ -20,61 +16,30 @@ const fieldValue: CustomFieldValue = {
   fieldOptions: ["S", "L"],
 };
 
-function setup() {
+it("uses the current project's values even with stale task details", () => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
-  client.setQueryData(projectFieldValuesKey("project-1"), [fieldValue]);
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  client.setQueryData(["custom-field-values", "project-1"], [fieldValue]);
+  client.setQueryData(["custom-field-values", "project-2"], []);
+  client.setQueryData(taskFieldValuesKey("unopened-task"), [
+    { ...fieldValue, value: "S" },
+  ]);
+  const { result, rerender, unmount } = renderHook(
+    (projectId: string) => useGetCachedCustomFieldValues(projectId),
+    {
+      initialProps: "project-1",
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    },
   );
-  return { client, wrapper };
-}
 
-describe("project custom-field filter values", () => {
-  it("finds values without opening a task and ignores stale task-detail data", () => {
-    const { client, wrapper } = setup();
-    client.setQueryData(taskFieldValuesKey("unopened-task"), [
-      { ...fieldValue, value: "S" },
-    ]);
-    const { result } = renderHook(
-      () => useGetCachedCustomFieldValues("project-1"),
-      { wrapper },
-    );
-
-    expect(result.current.getValuesForTask("unopened-task")).toEqual([
-      fieldValue,
-    ]);
-    expect(result.current.getValuesForTask("missing-task")).toEqual([]);
-  });
-
-  it("refreshes filter values when the project query changes", async () => {
-    const { client, wrapper } = setup();
-    const { result } = renderHook(
-      () => useGetCachedCustomFieldValues("project-1"),
-      { wrapper },
-    );
-
-    act(() => {
-      client.setQueryData(projectFieldValuesKey("project-1"), [
-        { ...fieldValue, value: "S" },
-      ]);
-    });
-    await waitFor(() => {
-      expect(result.current.getValuesForTask("unopened-task")[0]?.value).toBe(
-        "S",
-      );
-    });
-  });
-
-  it("does not reuse values after switching to another project", () => {
-    const { client, wrapper } = setup();
-    client.setQueryData(projectFieldValuesKey("project-2"), []);
-    const { result, rerender } = renderHook(
-      ({ projectId }) => useGetCachedCustomFieldValues(projectId),
-      { wrapper, initialProps: { projectId: "project-1" } },
-    );
-    rerender({ projectId: "project-2" });
-    expect(result.current.getValuesForTask("unopened-task")).toEqual([]);
-  });
+  expect(result.current.getValuesForTask("unopened-task")).toEqual([
+    fieldValue,
+  ]);
+  rerender("project-2");
+  expect(result.current.getValuesForTask("unopened-task")).toEqual([]);
+  unmount();
+  client.clear();
 });

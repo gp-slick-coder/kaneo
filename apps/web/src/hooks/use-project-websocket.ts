@@ -11,7 +11,7 @@ import { reconcileCachedTasks } from "@/lib/reconcile-cached-tasks";
 import { createProjectMessageHandler } from "./project-message-handler";
 import { startSocketHeartbeat } from "./socket-heartbeat";
 
-export function getWsUrl(projectId: string) {
+function getWsUrl(projectId: string) {
   const base = getApiUrl("ws");
   const wsBase = base.replace(/^http/, "ws");
   return `${wsBase}/${encodeURIComponent(projectId)}?windowId=${encodeURIComponent(windowId)}`;

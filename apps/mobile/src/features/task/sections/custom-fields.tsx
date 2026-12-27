@@ -1,18 +1,17 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { DatePickerSheet, TextInputSheet } from "@/components/pickers";
-import { MultiSelectSheet, OptionSheet } from "@/components/sheet";
 import { Txt } from "@/components/text";
 import { Switch, Touch } from "@/components/ui";
 import { api } from "@/lib/api/endpoints";
 import type { CustomFieldDefinition } from "@/lib/api/types";
-import { formatDate, toIsoDay, type Day } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { useAction } from "@/lib/query";
 
+import { CustomFieldPicker } from "../custom-field-picker";
+import { fieldOptions } from "../field-options";
 import type { TaskExtras } from "../use-task";
 import { SectionTitle } from "./section-title";
-import { stringList } from "./string-list";
 
 // Like the web card row: values as plain text; multi-select shows the first few, then a muted "+N".
 export const VISIBLE_OPTIONS = 2;
@@ -47,7 +46,7 @@ export function CustomFields({
             />
           );
         } else if (f.type === "multiselect") {
-          const items = stringList(value);
+          const items = fieldOptions(value);
           const more = items.length - VISIBLE_OPTIONS;
           display = items.length ? (
             <Txt variant="bodySm" numberOfLines={2}>
@@ -100,43 +99,12 @@ export function CustomFields({
         );
       })}
 
-      <DatePickerSheet
-        visible={editing?.type === "date"}
-        onClose={() => setEditing(null)}
-        title={editing?.name ?? ""}
+      <CustomFieldPicker
+        field={editing}
         value={editing ? valueOf(editing.id) : null}
-        onPick={(day: Day | null) =>
-          editing && set(editing.id, day ? toIsoDay(day) : "")
-        }
-      />
-      <OptionSheet
-        visible={editing?.type === "dropdown"}
+        noneLabel={t("mobile:taskDetail.fields.none")}
         onClose={() => setEditing(null)}
-        title={editing?.name ?? ""}
-        selected={editing ? (valueOf(editing.id) ?? "") : ""}
-        options={[
-          { value: "", label: t("mobile:taskDetail.fields.none") },
-          ...stringList(editing?.options).map((o) => ({ value: o, label: o })),
-        ]}
-        onSelect={(v) => editing && set(editing.id, v)}
-      />
-      <MultiSelectSheet
-        visible={editing?.type === "multiselect"}
-        onClose={() => setEditing(null)}
-        title={editing?.name ?? ""}
-        options={stringList(editing?.options)}
-        selected={editing ? stringList(valueOf(editing.id)) : []}
-        onSave={(values) => editing && set(editing.id, JSON.stringify(values))}
-      />
-      <TextInputSheet
-        visible={!!editing && ["text", "number"].includes(editing.type)}
-        onClose={() => setEditing(null)}
-        title={editing?.name ?? ""}
-        initial={editing ? (valueOf(editing.id) ?? "") : ""}
-        multiline={editing?.type === "text"}
-        keyboardType={editing?.type === "number" ? "decimal-pad" : "default"}
-        validate={(v) => !editing?.required || v.trim().length > 0}
-        onSubmit={(v) => editing && set(editing.id, v)}
+        onChange={set}
       />
     </View>
   );

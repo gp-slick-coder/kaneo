@@ -1,7 +1,5 @@
 export const COLLAPSED_ACTIVITY_COUNT = 5;
 
-export type FoldedActivity<T> = { item: T; index: number };
-
 // Comments stay visible when folded; only the older non-comment entries are
 // hidden, so a discussion is never cut apart.
 export function foldActivities<T>(
@@ -20,10 +18,9 @@ export function foldActivities<T>(
     if (entries > keep) hidden.add(index);
   }
 
-  const visible: FoldedActivity<T>[] = [];
-  activities.forEach((item, index) => {
-    if (expanded || !hidden.has(index)) visible.push({ item, index });
-  });
+  const visible = expanded
+    ? activities
+    : activities.filter((_, index) => !hidden.has(index));
 
   return { visible, hiddenCount: hidden.size };
 }

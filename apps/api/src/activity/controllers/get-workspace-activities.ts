@@ -13,7 +13,7 @@ import { projectAccessCondition } from "../../project-access/project-access-cond
 import { commentExcerpt } from "../comment-excerpt";
 import { externalActivityName } from "../external-actor";
 
-export const WORKSPACE_ACTIVITY_LIMIT = 20;
+const WORKSPACE_ACTIVITY_LIMIT = 20;
 
 // The feed is "what happened lately". The window also keeps the scan bounded
 // in workspaces with years of history.

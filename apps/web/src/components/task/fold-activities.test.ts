@@ -5,7 +5,7 @@ type Entry = { id: string; comment?: boolean };
 
 const isComment = (entry: Entry) => Boolean(entry.comment);
 const ids = (result: ReturnType<typeof foldActivities<Entry>>) =>
-  result.visible.map(({ item }) => item.id);
+  result.visible.map((item) => item.id);
 
 function entries(count: number): Entry[] {
   return Array.from({ length: count }, (_, i) => ({ id: `e${i + 1}` }));
@@ -23,7 +23,6 @@ describe("foldActivities", () => {
     const result = foldActivities(entries(8), { expanded: false, isComment });
 
     expect(ids(result)).toEqual(["e4", "e5", "e6", "e7", "e8"]);
-    expect(result.visible[0].index).toBe(3);
     expect(result.hiddenCount).toBe(3);
   });
 

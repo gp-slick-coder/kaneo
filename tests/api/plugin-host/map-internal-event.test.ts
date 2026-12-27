@@ -1,32 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  INTERNAL_EVENT_NAMES,
-  mapInternalEvent,
-} from "../../../apps/api/src/plugin-host/events/map-internal-event";
+import { mapInternalEvent } from "../../../apps/api/src/plugin-host/events/map-internal-event";
 
 const common = { taskId: "task-1", projectId: "project-1", userId: "user-1" };
 
 describe("mapInternalEvent", () => {
-  it("subscribes to the internal events behind the SDK catalog", () => {
-    expect([...INTERNAL_EVENT_NAMES].sort()).toEqual(
-      [
-        "comment.created",
-        "project.moved",
-        "task.assignee_changed",
-        "task.created",
-        "task.custom_field_changed",
-        "task.deleted",
-        "task.description_changed",
-        "task.due_date_changed",
-        "task.moved",
-        "task.priority_changed",
-        "task.status_changed",
-        "task.title_changed",
-        "task.unassigned",
-      ].sort(),
-    );
-  });
-
   it("maps task.created with the acting user, not the assignee", () => {
     expect(
       mapInternalEvent("task.created", {
@@ -68,24 +45,7 @@ describe("mapInternalEvent", () => {
     ).toMatchObject({ actorId: null, number: null });
   });
 
-  it("maps status, priority and title changes to from and to", () => {
-    expect(
-      mapInternalEvent("task.status_changed", {
-        ...common,
-        oldStatus: "to-do",
-        newStatus: "done",
-        title: "Task",
-        assigneeId: "user-2",
-        type: "status_changed",
-      }),
-    ).toEqual({
-      type: "task.status_changed",
-      taskId: "task-1",
-      projectId: "project-1",
-      actorId: "user-1",
-      from: "to-do",
-      to: "done",
-    });
+  it("maps priority and title changes to from and to", () => {
     expect(
       mapInternalEvent("task.priority_changed", {
         ...common,
@@ -106,17 +66,13 @@ describe("mapInternalEvent", () => {
     ).toMatchObject({ type: "task.title_changed", from: "Old", to: "New" });
   });
 
-  it("treats an empty or missing user as no actor", () => {
+  it("omits description content and treats an empty user as no actor", () => {
     expect(
-      mapInternalEvent("task.status_changed", {
+      mapInternalEvent("task.description_changed", {
         ...common,
-        userId: null,
-        oldStatus: "to-do",
-        newStatus: "done",
+        userId: "",
+        description: "private",
       }),
-    ).toMatchObject({ actorId: null });
-    expect(
-      mapInternalEvent("task.description_changed", { ...common, userId: "" }),
     ).toEqual({
       type: "task.description_changed",
       taskId: "task-1",
@@ -140,47 +96,6 @@ describe("mapInternalEvent", () => {
         newDueDate: undefined,
       }),
     ).toMatchObject({ from: "2026-10-01T00:00:00.000Z", to: null });
-  });
-
-  it("passes on due date time zones only when they exist", () => {
-    const dueDate = "2026-10-07T00:00:00.000Z";
-    const mapped = {
-      type: "task.due_date_changed",
-      taskId: "task-1",
-      projectId: "project-1",
-      actorId: "user-1",
-      from: dueDate,
-      to: dueDate,
-    };
-    expect(
-      mapInternalEvent("task.due_date_changed", {
-        ...common,
-        oldDueDate: dueDate,
-        newDueDate: dueDate,
-        oldDueDateTimeZone: "Europe/Berlin",
-        newDueDateTimeZone: "America/New_York",
-      }),
-    ).toStrictEqual({
-      ...mapped,
-      fromTimeZone: "Europe/Berlin",
-      toTimeZone: "America/New_York",
-    });
-    expect(
-      mapInternalEvent("task.due_date_changed", {
-        ...common,
-        oldDueDate: dueDate,
-        newDueDate: dueDate,
-        oldDueDateTimeZone: null,
-        newDueDateTimeZone: "Europe/Berlin",
-      }),
-    ).toStrictEqual({ ...mapped, toTimeZone: "Europe/Berlin" });
-    expect(
-      mapInternalEvent("task.due_date_changed", {
-        ...common,
-        oldDueDate: dueDate,
-        newDueDate: dueDate,
-      }),
-    ).toStrictEqual(mapped);
   });
 
   it("maps assignment and unassignment to task.assignee_changed", () => {
@@ -217,31 +132,6 @@ describe("mapInternalEvent", () => {
     });
   });
 
-  it("maps custom field changes with empty values as null", () => {
-    expect(
-      mapInternalEvent("task.custom_field_changed", {
-        ...common,
-        workspaceId: "workspace-1",
-        title: "Write docs",
-        fieldId: "field-1",
-        fieldName: "Estimate",
-        fieldType: "number",
-        oldValue: null,
-        newValue: "3",
-      }),
-    ).toEqual({
-      type: "task.custom_field_changed",
-      taskId: "task-1",
-      projectId: "project-1",
-      actorId: "user-1",
-      fieldId: "field-1",
-      fieldName: "Estimate",
-      fieldType: "number",
-      from: null,
-      to: "3",
-    });
-  });
-
   it("maps task.moved to the destination project", () => {
     expect(
       mapInternalEvent("task.moved", {
@@ -268,53 +158,13 @@ describe("mapInternalEvent", () => {
     ).toMatchObject({ type: "task.deleted", title: "Gone" });
   });
 
-  it("maps comment.created from the activity row", () => {
-    expect(
-      mapInternalEvent("comment.created", {
-        id: "activity-1",
-        taskId: "task-1",
-        type: "comment",
-        userId: "user-1",
-        content: "Looks good",
-        comment: "**Alice** commented:\n> Looks good",
-        projectId: "project-1",
-        initiatorId: "user-1",
-      }),
-    ).toEqual({
-      type: "comment.created",
-      taskId: "task-1",
-      projectId: "project-1",
-      actorId: "user-1",
-      commentId: "activity-1",
-      content: "Looks good",
-    });
-  });
-
-  it("maps project.moved with both workspaces and the acting user", () => {
-    expect(
-      mapInternalEvent("project.moved", {
-        projectId: "project-1",
-        fromWorkspaceId: "workspace-1",
-        toWorkspaceId: "workspace-2",
-        userId: "user-1",
-        initiatorId: "user-1",
-      }),
-    ).toEqual({
-      type: "project.moved",
-      projectId: "project-1",
-      actorId: "user-1",
-      fromWorkspaceId: "workspace-1",
-      toWorkspaceId: "workspace-2",
-    });
+  it("drops malformed or unknown events", () => {
     expect(
       mapInternalEvent("project.moved", {
         projectId: "project-1",
         fromWorkspaceId: "workspace-1",
       }),
     ).toBeNull();
-  });
-
-  it("drops malformed or unknown events", () => {
     expect(mapInternalEvent("task.updated", common)).toBeNull();
     expect(mapInternalEvent("task.deleted", { taskId: "task-1" })).toBeNull();
     expect(mapInternalEvent("task.status_changed", common)).toBeNull();

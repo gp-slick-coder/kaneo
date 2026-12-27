@@ -23,7 +23,7 @@ export function ProjectTaskFeaturesSection({
     id: projectId,
     workspaceId: workspaceId ?? "",
   });
-  const toggleTimeTracking = useToggleTimeTracking(project, workspaceId);
+  const toggleTimeTracking = useToggleTimeTracking(project);
 
   return (
     <SettingsSection

@@ -1,24 +1,12 @@
 import type { IntegrationPlugin } from "../types";
+import { notificationHandlers } from "../notifications/handlers";
+import { normalizeChatWebhook } from "../notifications/chat-webhook";
 import { validateSlackConfig } from "./config";
-import {
-  handleTaskCommentCreated,
-  handleTaskCreated,
-  handleTaskDescriptionChanged,
-  handleTaskPriorityChanged,
-  handleTaskStatusChanged,
-  handleTaskTitleChanged,
-} from "./events";
-import { forkSlackHandlers } from "./fork-events";
+import { sendSlackMessage } from "./message";
 
-export const slackPlugin: IntegrationPlugin = {
+export const slackPlugin = {
   type: "slack",
   name: "Slack",
-  onTaskCreated: handleTaskCreated,
-  onTaskStatusChanged: handleTaskStatusChanged,
-  onTaskPriorityChanged: handleTaskPriorityChanged,
-  onTaskTitleChanged: handleTaskTitleChanged,
-  onTaskDescriptionChanged: handleTaskDescriptionChanged,
-  onTaskCommentCreated: handleTaskCommentCreated,
-  ...forkSlackHandlers,
+  ...notificationHandlers(normalizeChatWebhook, sendSlackMessage, "*"),
   validateConfig: validateSlackConfig,
-};
+} satisfies IntegrationPlugin;

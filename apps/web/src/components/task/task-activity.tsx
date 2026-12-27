@@ -5,7 +5,6 @@ import CommentInput from "@/components/activity/comment-input";
 import { isCommentActivity } from "@/components/activity/utils";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Timeline } from "@/components/ui/timeline";
 import useGetActivitiesByTaskId from "@/hooks/queries/activity/use-get-activities-by-task-id";
 import { cn } from "@/lib/cn";
 import { foldActivities } from "./fold-activities";
@@ -62,11 +61,11 @@ export function TaskActivity({
       )}
 
       {activities.length > 0 ? (
-        <Timeline id={timelineId}>
-          {visible.map(({ item: activity, index }) => (
-            <Activity key={activity.id} activity={activity} step={index + 1} />
+        <div className="flex flex-col" data-slot="timeline" id={timelineId}>
+          {visible.map((activity) => (
+            <Activity key={activity.id} activity={activity} />
           ))}
-        </Timeline>
+        </div>
       ) : (
         <p className="px-2 py-1 text-muted-foreground text-xs">
           {t("tasks:detail.noActivity")}

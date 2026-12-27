@@ -99,7 +99,7 @@ describe("ProjectTaskFeaturesSection", () => {
       }),
     );
     expect(m.invalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["projects", "w1", "p1"],
+      queryKey: ["projects"],
     });
   });
 
