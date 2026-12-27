@@ -27,6 +27,7 @@ import WorkspaceTasksError from "@/components/workspace-tasks/workspace-tasks-er
 import { BoardProjectContext } from "@/hooks/queries/task/board-project-context";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { useBoardSort } from "@/hooks/use-board-sort";
+import { useProjectWebSocket } from "@/hooks/use-project-websocket";
 import { sortTasks } from "@/lib/sort-tasks";
 import { countColumnTasks } from "@/lib/task-filters/count-tasks";
 import { useUserPreferencesStore } from "@/store/user-preferences";
@@ -75,6 +76,11 @@ function RouteComponent() {
   const selectedTask = useMemo(
     () => (taskId ? findBoardTask(board, taskId) : undefined),
     [board, taskId],
+  );
+
+  // The board polls, but an open task needs its project's live updates.
+  useProjectWebSocket(
+    taskId ? (openTask?.projectId ?? selectedTask?.projectId ?? "") : "",
   );
 
   const handleTaskStatusChange = useWorkspaceTaskMove(

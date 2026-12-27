@@ -18,9 +18,10 @@ function useGetActivitiesByTaskId(
       return getActivitesByTaskId({ taskId, limit });
     },
     enabled: !!taskId,
-    refetchOnMount: refreshWhileVisible
-      ? "always"
-      : ({ state }) => state.isInvalidated,
+    // Opening a task checks for entries that no live update announced. The task
+    // page mounts this query twice, so data a few seconds old counts as fresh.
+    refetchOnMount: refreshWhileVisible ? "always" : true,
+    staleTime: 5_000,
     refetchInterval: refreshWhileVisible ? 30_000 : false,
     refetchOnWindowFocus: refreshWhileVisible ? "always" : false,
   });

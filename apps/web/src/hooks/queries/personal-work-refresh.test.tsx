@@ -118,6 +118,35 @@ describe("personal work refresh", () => {
     client.clear();
   });
 
+  it("checks for missed history when a task opens again, once per page", async () => {
+    vi.useFakeTimers();
+    mocks.comments.mockResolvedValue([{ id: "old" }]);
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, refetchOnMount: false } },
+    });
+    const wrapper = ({ children }: PropsWithChildren) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const open = () =>
+      renderHook(() => useGetActivitiesByTaskId("task").data, { wrapper });
+    const page = open();
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    const section = open();
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    expect(mocks.comments).toHaveBeenCalledOnce();
+    page.unmount();
+    section.unmount();
+
+    mocks.comments.mockResolvedValue([{ id: "new" }, { id: "old" }]);
+    await act(async () => vi.advanceTimersByTimeAsync(60_000));
+    const reopened = open();
+    expect(reopened.result.current).toEqual([{ id: "old" }]);
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    expect(reopened.result.current).toHaveLength(2);
+    expect(mocks.comments).toHaveBeenCalledTimes(2);
+    client.clear();
+  });
+
   it("keeps project pickers cached and polls only for an opted-in observer", async () => {
     vi.useFakeTimers();
     focusManager.setFocused(true);

@@ -56,6 +56,7 @@ class Socket {
   onopen: (() => void) | null = null;
   onclose: (() => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
+  send = vi.fn();
   close = vi.fn();
   constructor() {
     Socket.current = this;
@@ -647,6 +648,32 @@ it.each(["TASK_UPDATED", "TASK_CREATED", "TASK_MOVED", "TASK_LABEL_UPDATED"])(
     expect(mocks.getTask).not.toHaveBeenCalled();
     expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
       queryKey: ["task", "a"],
+    });
+  },
+);
+
+it.each(["TASK_UPDATED", "TASK_MOVED", "COMMENT_UPDATED"])(
+  "refreshes an open task's history for %s",
+  (type) => {
+    mocks.board = undefined;
+    renderHook(() => useProjectWebSocket("p"));
+    Socket.current.message(type, { taskId: "a" });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["activities", "a"],
+    });
+  },
+);
+
+it.each(["idle", "fetching"])(
+  "refreshes the history of reordered tasks while the board is %s",
+  (fetchStatus) => {
+    mocks.client.getQueryState.mockReturnValue({ fetchStatus });
+    renderHook(() => useProjectWebSocket("p"));
+    Socket.current.message("TASKS_REORDERED", {
+      tasks: [{ id: "a", position: 0, status: "doing" }],
+    });
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["activities", "a"],
     });
   },
 );

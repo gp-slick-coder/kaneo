@@ -44,6 +44,10 @@ function invalidateWorkspaceActivity(
     });
 }
 
+export function invalidateTaskActivity(client: QueryClient, taskId: string) {
+  invalidateChanged(client, { queryKey: ["activities", taskId] });
+}
+
 export function invalidateTaskFieldChange(
   client: QueryClient,
   projectId: string,
@@ -51,7 +55,7 @@ export function invalidateTaskFieldChange(
 ) {
   invalidateProjectFieldValues(client, projectId);
   invalidateChanged(client, { queryKey: taskFieldValuesKey(taskId) });
-  invalidateChanged(client, { queryKey: ["activities", taskId] });
+  invalidateTaskActivity(client, taskId);
   invalidateWorkspaceActivity(client, projectId, taskId);
 }
 
