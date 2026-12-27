@@ -14,6 +14,7 @@ import { isPerTaskRelationQuery } from "@/lib/relation-query-keys";
 import { invalidateTaskRelations } from "@/lib/invalidate-task-relations";
 import {
   invalidateProjectFieldValues,
+  invalidateTaskActivity,
   invalidateTaskFieldChange,
 } from "@/lib/invalidate-project-field-values";
 import { invalidateCustomFieldDefinitions } from "@/lib/invalidate-custom-field-definitions";
@@ -115,12 +116,13 @@ export function createProjectMessageHandler({
       queryClient.invalidateQueries({
         queryKey: ["external-links", message.taskId],
       });
+      // The task's history records these changes too.
+      if (!message.parentIndicatorOnly)
+        invalidateTaskActivity(queryClient, message.taskId);
     }
 
-    if (message.type === "COMMENT_UPDATED") {
-      queryClient.invalidateQueries({
-        queryKey: ["activities", message.taskId],
-      });
+    if (message.type === "COMMENT_UPDATED" && message.taskId) {
+      invalidateTaskActivity(queryClient, message.taskId);
       queryClient.invalidateQueries({
         queryKey: ["comments", message.taskId],
       });
@@ -355,6 +357,8 @@ export function createProjectMessageHandler({
               : [];
         for (const id of ids) {
           queryClient.invalidateQueries({ queryKey: ["task", id] });
+          if (["TASK_MOVED", "TASKS_REORDERED"].includes(message.type))
+            invalidateTaskActivity(queryClient, id);
           if (message.type === "TASK_MOVED")
             queryClient.invalidateQueries({
               queryKey: ["external-links", id],
@@ -372,6 +376,7 @@ export function createProjectMessageHandler({
     if (message.type === "TASKS_REORDERED") {
       for (const change of Array.isArray(message.tasks) ? message.tasks : []) {
         queryClient.invalidateQueries({ queryKey: ["task", change.id] });
+        invalidateTaskActivity(queryClient, change.id);
         taskVersions.set(change.id, (taskVersions.get(change.id) ?? 0) + 1);
         markBoardCacheChanged(queryClient, projectId, change.id);
       }

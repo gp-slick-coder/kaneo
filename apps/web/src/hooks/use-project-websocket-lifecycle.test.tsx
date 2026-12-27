@@ -37,7 +37,7 @@ class TestSocket {
   static instances: TestSocket[] = [];
   readyState = 0;
   onopen: (() => void) | null = null;
-  onclose: (() => void) | null = null;
+  onclose: ((event?: unknown) => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
   send = vi.fn();
   // Deliberately delay close events to reproduce the project-switch race.
@@ -78,6 +78,7 @@ describe("project WebSocket lifecycle", () => {
     );
     const old = TestSocket.instances[0];
     act(() => old.open());
+    old.send.mockClear();
     rerender({ id: "project-b" });
     const current = TestSocket.instances[1];
     act(() => {
@@ -103,6 +104,84 @@ describe("project WebSocket lifecycle", () => {
     unmount();
     act(() => current.onclose?.());
     expect(current.close).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  const pong = { data: '{"type":"pong"}' };
+
+  it("replaces a connection that stops answering", () => {
+    const { unmount } = renderHook(() => useProjectWebSocket("project-a"));
+    const dead = TestSocket.instances[0];
+    act(() => {
+      dead.open();
+      dead.onmessage?.(pong);
+      vi.advanceTimersByTime(30_000);
+      dead.onmessage?.(pong);
+      vi.advanceTimersByTime(39_000);
+    });
+    expect(dead.close).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1000));
+    expect(dead.close).toHaveBeenCalledOnce();
+    act(() => vi.advanceTimersByTime(1000));
+    expect(TestSocket.instances).toHaveLength(2);
+    // The browser may report the old close much later.
+    act(() => {
+      dead.onclose?.();
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(TestSocket.instances).toHaveLength(2);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("keeps a connection to an API that never answers pings", () => {
+    renderHook(() => useProjectWebSocket("project-a"));
+    act(() => {
+      TestSocket.instances[0].open();
+      vi.advanceTimersByTime(120_000);
+    });
+    expect(TestSocket.instances).toHaveLength(1);
+    expect(TestSocket.instances[0].close).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["visibilitychange", document],
+    ["online", window],
+  ] as const)("checks an open connection at once on %s", (type, target) => {
+    renderHook(() => useProjectWebSocket("project-a"));
+    const socket = TestSocket.instances[0];
+    act(() => {
+      socket.open();
+      socket.onmessage?.(pong);
+    });
+    socket.send.mockClear();
+    act(() => {
+      target.dispatchEvent(new Event(type));
+    });
+    expect(socket.send).toHaveBeenCalledOnce();
+    act(() => vi.advanceTimersByTime(11_000));
+    expect(TestSocket.instances).toHaveLength(2);
+  });
+
+  it("reconnects when the network returns after retries ran out", () => {
+    const { unmount } = renderHook(() => useProjectWebSocket("project-a"));
+    act(() => {
+      for (let retry = 0; retry < 6; retry++) {
+        TestSocket.instances.at(-1)?.onclose?.();
+        vi.advanceTimersByTime(16_000);
+      }
+    });
+    expect(TestSocket.instances).toHaveLength(6);
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(TestSocket.instances).toHaveLength(7);
+    unmount();
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(TestSocket.instances).toHaveLength(7);
     expect(vi.getTimerCount()).toBe(0);
   });
 

@@ -55,6 +55,7 @@ class Socket {
     Socket.current = this;
   }
   close() {}
+  send() {}
   change(taskId = "task", projectId = "project") {
     this.onmessage?.({
       data: JSON.stringify({
@@ -233,9 +234,17 @@ it.each(["reconnect", "fallback poll"])(
       taskFieldValuesKey("task"),
       ["activities", "task"],
       ["workspace-activity", "workspace"],
+      ["labels", "task"],
+      ["external-links", "task"],
+      ["task-relations", "task"],
     ];
     client.setQueryData(["task", "other"], { projectId: "other-project" });
-    const other = [taskFieldValuesKey("other"), ["activities", "other"]];
+    const other = [
+      taskFieldValuesKey("other"),
+      ["activities", "other"],
+      ["labels", "other"],
+      ["task-relations", "other"],
+    ];
     for (const key of [...affected, ...other]) client.setQueryData(key, []);
     act(() => Socket.current.onclose?.());
     await act(async () => vi.advanceTimersByTimeAsync(1000));
@@ -246,7 +255,7 @@ it.each(["reconnect", "fallback poll"])(
         await act(async () => vi.advanceTimersByTimeAsync(delay));
       }
     }
-    for (const key of affected)
+    for (const key of [...affected, ["task", "task"]])
       expect(client.getQueryState(key)?.isInvalidated).toBe(true);
     for (const key of other)
       expect(client.getQueryState(key)?.isInvalidated).toBe(false);
