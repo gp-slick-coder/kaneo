@@ -1010,6 +1010,7 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
         type="file"
         multiple
         className="sr-only"
+        tabIndex={-1}
         onChange={onFileChange}
       />
       {editor && hoveredCodeBlock && (
