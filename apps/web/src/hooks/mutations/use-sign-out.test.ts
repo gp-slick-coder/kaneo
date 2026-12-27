@@ -201,6 +201,16 @@ describe("sign-out", () => {
     expect(signOutState.isRedirecting).toBe(false);
   });
 
+  it("asks the sign-in page to return to the given path", async () => {
+    await createSignOut(null, "/oauth/authorize?request_id=1").mutateAsync();
+
+    expect(m.navigate).toHaveBeenCalledExactlyOnceWith({
+      to: "/auth/sign-in",
+      search: { redirect: "/oauth/authorize?request_id=1" },
+      replace: true,
+    });
+  });
+
   it("does not end the session when pending edits cannot be saved", async () => {
     m.drain.mockResolvedValue(false);
 

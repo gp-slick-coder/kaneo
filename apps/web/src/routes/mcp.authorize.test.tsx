@@ -5,6 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 const m = vi.hoisted(() => ({
   request: {} as Record<string, unknown>,
   mutate: vi.fn(),
+  decisionPending: false,
+  signOut: vi.fn(),
+  signingOut: false,
+  useSignOut: vi.fn(),
   session: { data: null as unknown, isPending: false },
   search: { request_id: "request-1" } as { request_id?: string },
 }));
@@ -14,7 +18,7 @@ vi.mock("@/hooks/queries/mcp/use-authorization-request", () => ({
 vi.mock("@/hooks/mutations/mcp/use-authorization-decision", () => ({
   useMcpAuthorizationDecision: () => ({
     mutate: m.mutate,
-    isPending: false,
+    isPending: m.decisionPending,
     variables: undefined,
   }),
 }));
@@ -27,8 +31,12 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
 }));
 vi.mock("@/hooks/queries/config/use-get-config", () => ({
-  default: () => ({ data: undefined }),
+  default: () => ({
+    data: { customOAuthLogoutUrl: "https://idp.example.test/logout" },
+  }),
 }));
+vi.mock("@/hooks/mutations/use-sign-out", () => ({ default: m.useSignOut }));
+vi.mock("@/lib/toast", () => ({ toast: { error: vi.fn() } }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -39,6 +47,13 @@ const Page = Route.options.component as ComponentType;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  m.decisionPending = false;
+  m.signingOut = false;
+  m.signOut.mockResolvedValue({});
+  m.useSignOut.mockImplementation(() => ({
+    mutateAsync: m.signOut,
+    isPending: m.signingOut,
+  }));
   m.search = { request_id: "request-1" };
   m.session = {
     data: { user: { email: "person@example.com" } },
@@ -95,3 +110,28 @@ it.each([
   expect(screen.getByText("auth:mcp.expired.title")).toBeInTheDocument();
   expect(screen.queryByRole("button")).toBeNull();
 });
+
+it("switches the account without deciding on the request", () => {
+  render(<Page />);
+  fireEvent.click(
+    screen.getByRole("button", { name: "auth:invitation.switchAccount" }),
+  );
+  expect(m.useSignOut).toHaveBeenCalledWith(
+    "https://idp.example.test/logout",
+    "/mcp/authorize?request_id=request-1",
+  );
+  expect(m.signOut).toHaveBeenCalledOnce();
+  expect(m.mutate).not.toHaveBeenCalled();
+});
+
+it.each(["signingOut", "decisionPending"] as const)(
+  "blocks all actions while %s",
+  (state) => {
+    m[state] = true;
+    render(<Page />);
+    for (const button of screen.getAllByRole("button", {
+      name: /switchAccount|allow|deny/,
+    }))
+      expect(button).toBeDisabled();
+  },
+);
