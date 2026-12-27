@@ -8,7 +8,7 @@ import { i18n } from "@/lib/i18n";
 import { authClient } from "@/lib/auth-client";
 import { signOutState } from "@/lib/sign-out-state";
 
-function useSignOut(idpLogoutUrl?: string | null) {
+function useSignOut(idpLogoutUrl?: string | null, signInRedirect?: string) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
@@ -41,7 +41,11 @@ function useSignOut(idpLogoutUrl?: string | null) {
             window.location.pathname +
             window.location.search +
             window.location.hash;
-          await navigate({ to: "/auth/sign-in", replace: true });
+          await navigate({
+            to: "/auth/sign-in",
+            search: signInRedirect ? { redirect: signInRedirect } : undefined,
+            replace: true,
+          });
         }
 
         const result = await authClient.signOut();
