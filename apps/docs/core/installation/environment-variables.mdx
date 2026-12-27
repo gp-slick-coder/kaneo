@@ -106,7 +106,8 @@ Browser WebSocket connections require an exact origin matching `KANEO_CLIENT_URL
 missing browser origins are rejected. Production deployments must configure their
 public URLs. Native clients without an Origin header must provide a valid bearer
 token or API key; cookies alone are not sufficient. Both real-time endpoints accept
-only the small `{"type":"ping"}` text keepalive, with a 64-byte message limit.
+only the small `{"type":"ping"}` text keepalive, with a 64-byte message limit,
+and answer it with `{"type":"pong"}`.
 
 Name | Description | Default |
 --- | --- | --- |

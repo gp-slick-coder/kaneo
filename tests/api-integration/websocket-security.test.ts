@@ -208,17 +208,16 @@ describe.each(["project", "user"])("%s WebSocket", (endpoint) => {
     ["malformed JSON", "{", 1008],
     ["binary ping", Buffer.from('{"type":"ping"}'), 1003],
   ] as const)(
-    "closes %s and keeps valid pings working",
+    "closes %s and answers valid pings",
     async (_name, payload, code) => {
       const { socket, status } = await connect(path(), {
         cookie: "test-session=valid",
         origin: "http://localhost:5173",
       });
       expect(status).toBe(101);
+      const pong = once(socket, "message");
       socket.send('{"type":"ping"}');
-      const pong = once(socket, "pong");
-      socket.ping("test");
-      await pong;
+      expect((await pong)[0].toString()).toBe('{"type":"pong"}');
       expect(socket.readyState).toBe(1);
       const closed = once(socket, "close");
       socket.send(payload);
@@ -233,7 +232,9 @@ it("preserves user event delivery after keepalive", async () => {
     origin: "http://localhost:5173",
   });
   expect(status).toBe(101);
+  const pong = once(socket, "message");
   socket.send('{"type":"ping"}');
+  await pong;
   const message = once(socket, "message");
   broadcastToUser(userId, {
     type: "NOTIFICATION_CREATED",
