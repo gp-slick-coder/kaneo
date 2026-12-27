@@ -8,6 +8,7 @@ export function addCreatedTask(
   task: Partial<Task> &
     Pick<Task, "id" | "title" | "status" | "projectId" | "createdAt">,
   assignee?: { id: string; name: string; image: string | null },
+  placement: "top" | "bottom" = "bottom",
 ) {
   if (!board || board.id !== task.projectId) return;
   // A refresh or a live update can arrive before the create response.
@@ -31,6 +32,7 @@ export function addCreatedTask(
   };
   const updated = patchBoardTask(board, task.id, card);
   if (!updated) return;
+  if (placement === "bottom") return updated;
   // The API may have renumbered the column to make room at the top, so the
   // cached positions cannot be trusted to place the card first.
   const isCreated = (item: Task) => item.id === task.id;

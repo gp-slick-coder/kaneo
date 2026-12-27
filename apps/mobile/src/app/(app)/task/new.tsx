@@ -125,7 +125,6 @@ export default function NewTaskScreen() {
         status: effectiveStatus,
         userId: assignee,
         customFields: customFieldsPayload(sortedFields, fieldValues),
-        placement: "top",
       });
       const [labelResults, linked] = await Promise.all([
         Promise.allSettled(

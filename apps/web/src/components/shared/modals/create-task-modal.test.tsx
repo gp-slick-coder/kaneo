@@ -225,6 +225,30 @@ vi.mock("react-i18next", () => ({
 }));
 
 describe("CreateTaskModal", () => {
+  it("places the task at the top only for a Shift+click on the create button", async () => {
+    projectColumns = [
+      { id: "ready", slug: "ready", name: "Ready", isFinal: false },
+    ];
+    showModal(subtask);
+    fireEvent.click(screen.getByText("common:modals.createTask.createMore"));
+    const button = screen.getByText("common:modals.createTask.createButton");
+    const submissions = [
+      () => fireEvent.click(button, { shiftKey: true }),
+      submit,
+      () => fireEvent.click(button),
+    ];
+    for (const [index, send] of submissions.entries()) {
+      const title = enterTitle(`Task ${index}`);
+      send();
+      await vi.waitFor(() => expect(title).toHaveValue(""));
+    }
+    expect(createTask.mock.calls.map(([input]) => input.placement)).toEqual([
+      "top",
+      "bottom",
+      "bottom",
+    ]);
+  });
+
   it("keeps the parent and planned status but resets the draft for the next subtask", async () => {
     projectColumns = [
       { id: "ready", slug: "ready", name: "Ready", isFinal: false },
@@ -246,7 +270,7 @@ describe("CreateTaskModal", () => {
     );
     expect(createTask.mock.calls[0][0]).toMatchObject({
       ...subtask,
-      placement: "top",
+      placement: "bottom",
       description: "First description",
     });
     const title = enterTitle("Second");
