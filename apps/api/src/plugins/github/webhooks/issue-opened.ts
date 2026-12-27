@@ -31,7 +31,7 @@ import {
 import { formatTaskDescriptionFromIssue } from "../utils/format";
 import { getGithubApp } from "../utils/github-app";
 import { addLabelsToIssue } from "../utils/labels";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowColumnSlug } from "../../sync/resolve-workflow-column";
 
 type IssueOpenedPayload = {
   action: string;
@@ -125,8 +125,9 @@ export async function handleIssueOpened(
       if (await deferBusyIssueOpen(tx, integration, issue.number, issue.body))
         return null;
       if (ownApp) return null;
-      const targetStatus = await resolveTargetStatus(
+      const targetStatus = await resolveWorkflowColumnSlug(
         projectId,
+        "github",
         closed ? "issue_closed" : "issue_opened",
         closed ? "done" : status || "to-do",
         tx,
@@ -266,7 +267,6 @@ export async function handleIssueOpened(
           repository.name,
           issue.number,
           labelsToAdd,
-          true,
           write,
         );
       }

@@ -10,10 +10,7 @@ export type ProjectSettingPatch = Partial<
 
 // Saves one project switch. Only the changed setting is sent, so pending or
 // concurrent edits of other project fields are left alone.
-export function useUpdateProjectSetting(
-  project: Project | undefined,
-  workspaceId: string | undefined,
-) {
+export function useUpdateProjectSetting(project: Project | undefined) {
   const queryClient = useQueryClient();
   const { mutateAsync: updateProject } = useUpdateProject();
   const savingRef = useRef(false);
@@ -25,20 +22,12 @@ export function useUpdateProjectSetting(
 
       try {
         await updateProject({ id: project.id, ...patch });
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ["projects"] }),
-          queryClient.invalidateQueries({
-            queryKey: ["projects", workspaceId],
-          }),
-          queryClient.invalidateQueries({
-            queryKey: ["projects", workspaceId, project.id],
-          }),
-        ]);
+        await queryClient.invalidateQueries({ queryKey: ["projects"] });
         return true;
       } finally {
         savingRef.current = false;
       }
     },
-    [project, workspaceId, updateProject, queryClient],
+    [project, updateProject, queryClient],
   );
 }

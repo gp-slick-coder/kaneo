@@ -1,3 +1,4 @@
+import { toDisplayCase } from "../../utils/to-display-case";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { redactInaccessibleCustomFields } from "../../activity/redact-inaccessible-custom-fields";
 import { redactInaccessibleMoves } from "../../activity/redact-inaccessible-moves";
@@ -53,15 +54,6 @@ type SearchResult = {
   priority?: string;
   status?: string;
 };
-
-function toDisplayCase(value: string) {
-  return value
-    .replace(/[-_]/g, " ")
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-    .join(" ");
-}
 
 function getActivitySearchContent(
   type: string,

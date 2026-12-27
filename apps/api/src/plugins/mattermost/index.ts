@@ -1,24 +1,12 @@
 import type { IntegrationPlugin } from "../types";
+import { notificationHandlers } from "../notifications/handlers";
+import { normalizeChatWebhook } from "../notifications/chat-webhook";
 import { validateMattermostConfig } from "./config";
-import {
-  handleTaskCommentCreated,
-  handleTaskCreated,
-  handleTaskDescriptionChanged,
-  handleTaskPriorityChanged,
-  handleTaskStatusChanged,
-  handleTaskTitleChanged,
-} from "./events";
-import { forkMattermostHandlers } from "./fork-events";
+import { sendMattermostMessage } from "./message";
 
-export const mattermostPlugin: IntegrationPlugin = {
+export const mattermostPlugin = {
   type: "mattermost",
   name: "Mattermost",
-  onTaskCreated: handleTaskCreated,
-  onTaskStatusChanged: handleTaskStatusChanged,
-  onTaskPriorityChanged: handleTaskPriorityChanged,
-  onTaskTitleChanged: handleTaskTitleChanged,
-  onTaskDescriptionChanged: handleTaskDescriptionChanged,
-  onTaskCommentCreated: handleTaskCommentCreated,
-  ...forkMattermostHandlers,
+  ...notificationHandlers(normalizeChatWebhook, sendMattermostMessage),
   validateConfig: validateMattermostConfig,
-};
+} satisfies IntegrationPlugin;

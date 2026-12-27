@@ -103,6 +103,14 @@ async function resolvePullRequests(commits, { repo, token, logger }) {
   return found;
 }
 
+function outranks(candidate, current) {
+  if (candidate.breaking !== current.breaking) return candidate.breaking;
+  return (
+    (RANK.get(candidate.type) ?? Infinity) <
+    (RANK.get(current.type) ?? Infinity)
+  );
+}
+
 function collapse(commits, pulls) {
   const entries = new Map();
 
@@ -111,17 +119,8 @@ function collapse(commits, pulls) {
     const key = pull ? `pr:${pull.number}` : `commit:${commit.hash}`;
     const existing = entries.get(key);
 
-    if (!existing) {
-      entries.set(key, { commit, pull });
-      continue;
-    }
     // One line per pull request: the most significant change in it speaks for the whole.
-    const rank = (candidate) =>
-      RANK.get(candidate.type) ?? Number.MAX_SAFE_INTEGER;
-    if (
-      (existing.commit.breaking ? 0 : 1) > (commit.breaking ? 0 : 1) ||
-      rank(commit) < rank(existing.commit)
-    ) {
+    if (!existing || outranks(commit, existing.commit)) {
       entries.set(key, { commit, pull });
     }
   }
@@ -135,15 +134,15 @@ function isBot(login) {
 
 function render(entries, { repo }) {
   const commitUrl = (hash) => `https://github.com/${repo}/commit/${hash}`;
-  const grouped = new Map(SECTIONS.map(([, heading]) => [heading, []]));
+  const grouped = new Map(SECTIONS.map(([type]) => [type, []]));
   const breaking = [];
   const credits = new Set();
 
   for (const { commit, pull } of entries) {
     if (pull && !isBot(pull.user?.login)) credits.add(pull.user.login);
 
-    const heading = grouped.has(sectionFor(commit)) ? sectionFor(commit) : null;
-    if (!heading && !commit.breaking) continue;
+    const section = grouped.get(commit.type);
+    if (!section && !commit.breaking) continue;
 
     // The pull request title is the better summary when it agrees with the commit
     // about what kind of change this is; when it disagrees it is usually describing
@@ -160,25 +159,20 @@ function render(entries, { repo }) {
     const line = `- ${scope}${headline.description}: ${reference}`;
 
     if (commit.breaking) breaking.push(line);
-    else grouped.get(heading).push(line);
+    else section.push(line);
   }
 
   let notes = "";
   if (breaking.length)
     notes += `### BREAKING CHANGES\n\n${breaking.join("\n")}\n\n`;
-  for (const [, heading] of SECTIONS) {
-    const lines = grouped.get(heading);
+  for (const [type, heading] of SECTIONS) {
+    const lines = grouped.get(type);
     if (lines.length) notes += `### ${heading}\n\n${lines.join("\n")}\n\n`;
   }
   if (credits.size) {
     notes += `### Credits\n\nHuge thanks to ${formatList([...credits].map((login) => `@${login}`))} for helping!\n`;
   }
   return notes.trimEnd();
-}
-
-function sectionFor(commit) {
-  const index = RANK.get(commit.type);
-  return index === undefined ? null : SECTIONS[index][1];
 }
 
 function formatList(names) {
@@ -204,9 +198,7 @@ export async function generateNotes(_pluginConfig, context) {
   });
 }
 
-const invokedDirectly =
-  process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop());
-if (invokedDirectly) {
+if (import.meta.main) {
   const [from, to = "HEAD"] = process.argv.slice(2);
   const token =
     process.env.GITHUB_TOKEN ||
