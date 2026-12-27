@@ -452,5 +452,4 @@ export type CreateTaskBody = {
   status: string;
   userId?: string | null;
   customFields?: { fieldId: string; value: string }[];
-  placement?: "top" | "bottom";
 };
