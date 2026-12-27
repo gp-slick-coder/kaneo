@@ -206,6 +206,8 @@ describe("TaskDescription pending saves", () => {
     const input =
       view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
     expect(input.multiple).toBe(true);
+    // Visually hidden, so Tab must skip it on the way from title to editor.
+    expect(input.tabIndex).toBe(-1);
     fireEvent.change(input, { target: { files } });
 
     await act(async () => {});

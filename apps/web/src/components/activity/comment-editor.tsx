@@ -1054,6 +1054,7 @@ export default function CommentEditor({
           type="file"
           multiple
           className="sr-only"
+          tabIndex={-1}
           onChange={onFileChange}
         />
       )}
