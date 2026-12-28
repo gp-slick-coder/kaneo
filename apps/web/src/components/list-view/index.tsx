@@ -1,5 +1,4 @@
 import {
-  closestCorners,
   DndContext,
   type DragEndEvent,
   type DragOverEvent,
@@ -36,6 +35,7 @@ import useGetProjectTaskRelations from "@/hooks/queries/task-relation/use-get-pr
 import { useTaskViewShortcuts } from "@/components/project/task-view-keys/use-task-view-shortcuts";
 import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
 import { cn } from "@/lib/cn";
+import { collapsedSectionCollision } from "@/lib/collapsed-section-collision";
 import { boardTaskProject, findBoardTask } from "@/lib/board-task";
 import { useBulkSelectionEnabled } from "@/hooks/use-bulk-selection-enabled";
 import {
@@ -369,7 +369,7 @@ function ListView({
           draggable: t("tasks:board.keyboardInstructions"),
         },
       }}
-      collisionDetection={closestCorners}
+      collisionDetection={collapsedSectionCollision}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
