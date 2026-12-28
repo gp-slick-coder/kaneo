@@ -13,6 +13,7 @@ import { hasProjectBoardTask } from "@/lib/board-task";
 import { patchBoardTask } from "@/lib/patch-board-task";
 import { isPerTaskRelationQuery } from "@/lib/relation-query-keys";
 import { invalidateTaskRelations } from "@/lib/invalidate-task-relations";
+import { invalidateTaskRelationList } from "@/lib/invalidate-task-relation-list";
 import {
   invalidateProjectFieldValues,
   invalidateTaskActivity,
@@ -75,19 +76,13 @@ export function createProjectMessageHandler({
         queryClient.invalidateQueries({
           queryKey: ["task", message.sourceTaskId],
         });
-        queryClient.invalidateQueries({
-          queryKey: ["task-relations", message.sourceTaskId],
-          refetchType: "all",
-        });
+        void invalidateTaskRelationList(queryClient, message.sourceTaskId);
       }
       if (message.targetTaskId) {
         queryClient.invalidateQueries({
           queryKey: ["task", message.targetTaskId],
         });
-        queryClient.invalidateQueries({
-          queryKey: ["task-relations", message.targetTaskId],
-          refetchType: "all",
-        });
+        void invalidateTaskRelationList(queryClient, message.targetTaskId);
       }
       if (!message.sourceTaskId && !message.targetTaskId) {
         // Every per-task relation query, but not the project one: those

@@ -55,7 +55,7 @@ it("refreshes both subtask boards and the closed child while sparing search and 
   expect(client.getQueryState(childBoardKey)?.isInvalidated).toBe(true);
   expect(client.getQueryState(searchKey)?.isInvalidated).toBe(false);
   expect(client.getQueryState(other)?.isInvalidated).toBe(false);
-  await vi.waitFor(() => expect(client.getQueryData(closed)).toEqual([saved]));
-  expect(reload).toHaveBeenCalledOnce();
+  expect(client.getQueryState(closed)?.isInvalidated).toBe(true);
+  expect(reload).not.toHaveBeenCalled();
   client.clear();
 });

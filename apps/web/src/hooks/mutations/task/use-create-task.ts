@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
 import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
+import { invalidateTaskRelationList } from "@/lib/invalidate-task-relation-list";
 import createTask, {
   type CreateTaskRequest,
 } from "@/fetchers/task/create-task";
@@ -53,10 +54,7 @@ function useCreateTask() {
       });
       invalidateProjectFieldValues(queryClient, variables.projectId);
       if (variables.parentTaskId) {
-        void queryClient.invalidateQueries({
-          queryKey: ["task-relations", variables.parentTaskId],
-          refetchType: "all",
-        });
+        void invalidateTaskRelationList(queryClient, variables.parentTaskId);
         void queryClient.invalidateQueries({
           queryKey: ["task-relations", "project", variables.projectId],
         });
