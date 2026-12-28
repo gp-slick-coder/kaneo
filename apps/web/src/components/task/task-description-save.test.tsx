@@ -381,3 +381,27 @@ it("disables description editing while sign-out owns the save pause", async () =
   expect(latestEditor().isEditable).toBe(true);
   view.unmount();
 });
+
+it("shows the save status on screen only when a save fails", async () => {
+  const { descriptionSaveQueue } = await import("@/lib/description-save-queue");
+  mocks.mutateAsync.mockRejectedValue(new Error("offline"));
+  const view = render(<TaskDescription taskId="task-a" />);
+  await waitFor(() => expect(view.container.textContent).toContain("alpha"));
+  await settle();
+  const status = view.getByRole("status");
+
+  act(() => {
+    latestEditor().commands.insertContent("edited ");
+  });
+  expect(status.textContent).toBe("tasks:detail.editor.saving");
+  expect(status.classList.contains("sr-only")).toBe(true);
+
+  await waitFor(
+    () =>
+      expect(status.textContent).toContain("tasks:detail.editor.saveFailed"),
+    { timeout: DEBOUNCE_MS * 4 },
+  );
+  expect(status.classList.contains("sr-only")).toBe(false);
+  view.unmount();
+  descriptionSaveQueue.clear();
+});
