@@ -2,6 +2,16 @@
 
 Notable changes in this fork, including important ones merged from upstream. Versions are `<upstream version>-gp.<build>`. For the full upstream history, see the [Kaneo releases](https://github.com/usekaneo/kaneo/releases).
 
+## 2.53.0-gp.9 (2026-12-28)
+
+### Bug Fixes
+
+- Connected apps that can read tasks can also download their images and attachments. This includes apps that are already connected. ([85ec4c0](https://github.com/gp-slick-coder/kaneo/commit/85ec4c085))
+- Views you reopen load the latest data if something changed while they were closed. ([#121](https://github.com/gp-slick-coder/kaneo/pull/121))
+- Notifications and labels catch up after a server outage. ([#121](https://github.com/gp-slick-coder/kaneo/pull/121))
+- Signing out stops when a task title can't be saved, so the change isn't lost. ([#121](https://github.com/gp-slick-coder/kaneo/pull/121))
+- Comment previews keep the names of mentioned people and drop formatting characters. ([#121](https://github.com/gp-slick-coder/kaneo/pull/121))
+
 ## 2.53.0-gp.8 (2026-12-28)
 
 ### Features
