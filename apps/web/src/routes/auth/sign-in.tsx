@@ -21,6 +21,7 @@ import {
 } from "@/components/auth/auth-methods";
 import { AuthPage } from "@/components/auth/auth-page";
 import { AutoLoginRedirect } from "@/components/auth/auto-login-redirect";
+import { buildErrorCallbackUrl } from "@/components/auth/build-error-callback-url";
 import { EmailCodeForm } from "@/components/auth/email-code-form";
 import { InvitationNotice } from "@/components/auth/invitation-notice";
 import { PasswordSignInForm } from "@/components/auth/password-sign-in-form";
@@ -79,7 +80,11 @@ function SignIn() {
   const { pending: providerPending, signIn: signInWithProvider } =
     useProviderSignIn({
       callbackURL: `${baseUrl}${destination}`,
-      errorCallbackURL: `${baseUrl}/auth/sign-in${redirectPath ? `?redirect=${encodeURIComponent(redirectPath)}` : ""}`,
+      errorCallbackURL: buildErrorCallbackUrl(`${baseUrl}/auth/sign-in`, {
+        invitationId,
+        email: search.email,
+        redirect: redirectPath,
+      }),
       captcha,
       getName,
     });
