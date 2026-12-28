@@ -6,7 +6,9 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { AuthContext } from "@/components/providers/auth-provider";
 import { detachedSaveQueues } from "@/lib/detached-save-queues";
+import type { User } from "@/types/user";
 import TaskTitle from "./task-title";
 
 const mocks = vi.hoisted(() => ({
@@ -347,5 +349,45 @@ describe("TaskTitle", () => {
     edit(textarea, "Old title");
     expect(detachedSaveQueues.hasUnsaved()).toBe(false);
     expect(mocks.mutateAsync).toHaveBeenCalledOnce();
+  });
+
+  it("is saved by sign-out under the user who typed it", async () => {
+    detachedSaveQueues.clear();
+    mocks.mutateAsync.mockRejectedValue(new Error("offline"));
+    const { container } = render(
+      <AuthContext.Provider
+        value={{
+          user: { id: "user-1" } as User,
+          isLoading: false,
+          refetchUser: async () => {},
+        }}
+      >
+        <TaskTitle taskId="task-1" />
+      </AuthContext.Provider>,
+    );
+    const textarea = getTextarea(container);
+    edit(textarea, "New title");
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
+
+    let resume = () => {};
+    act(() => {
+      resume = detachedSaveQueues.pause("user-1");
+    });
+    expect(textarea).toHaveAttribute("readonly");
+    await act(async () => {
+      expect(await detachedSaveQueues.drain("user-1")).toBe(false);
+    });
+    act(() => resume());
+    expect(textarea).not.toHaveAttribute("readonly");
+    expect(textarea).toHaveValue("New title");
+
+    mocks.mutateAsync.mockResolvedValue({});
+    await act(async () => {
+      expect(await detachedSaveQueues.drain("user-1")).toBe(true);
+    });
+    expect(mocks.mutateAsync).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: "New title" }),
+    );
+    expect(detachedSaveQueues.hasUnsaved()).toBe(false);
   });
 });

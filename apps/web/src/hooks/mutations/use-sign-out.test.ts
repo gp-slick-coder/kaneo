@@ -8,6 +8,7 @@ import {
   it,
   vi,
 } from "vite-plus/test";
+import { detachedSaveQueues } from "@/lib/detached-save-queues";
 import { handleUnauthorized } from "@/lib/http-error";
 import { signOutState } from "@/lib/sign-out-state";
 import { QueryClient } from "@tanstack/react-query";
@@ -223,5 +224,25 @@ describe("sign-out", () => {
     expect(client.getQueryData(privateKey)).toEqual(["private task"]);
     expect(signOutState.isRedirecting).toBe(false);
     expect(m.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not end the session when a title cannot be saved", async () => {
+    const resume = vi.fn();
+    const queue = {
+      hasUnsaved: () => true,
+      clear: vi.fn(),
+      pause: vi.fn(() => resume),
+      drain: vi.fn().mockResolvedValue(false),
+    };
+    detachedSaveQueues.add(queue);
+
+    await expect(createSignOut().mutateAsync()).rejects.toThrow(
+      "tasks:detail.editor.saveFailed",
+    );
+
+    expect(queue.drain).toHaveBeenCalledExactlyOnceWith("user");
+    expect(m.signOut).not.toHaveBeenCalled();
+    expect(queue.clear).not.toHaveBeenCalled();
+    expect(resume).toHaveBeenCalledOnce();
   });
 });

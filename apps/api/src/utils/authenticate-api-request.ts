@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/node";
 import { APIError } from "better-auth/api";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { appAssetCaller } from "../app-integration/oauth/app-asset-caller";
 import { authenticateAppToken } from "../app-integration/oauth/authenticate-app-token";
 import { isAppAccessToken } from "../app-integration/oauth/tokens";
 import { apiKeyRejection } from "./api-key-rejection";
@@ -149,6 +150,9 @@ export async function resolveAssetBearerOrCookie(c: Context): Promise<{
   apiKeyId?: string;
   apiKeyPermissions?: Record<string, string[]> | null;
 }> {
+  const appCaller = appAssetCaller(c);
+  if (appCaller) return appCaller;
+
   const { token, malformed } = parseBearerToken(c.req.header("Authorization"));
   if (malformed) {
     throw new HTTPException(401, { message: "Unauthorized" });

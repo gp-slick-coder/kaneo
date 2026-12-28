@@ -19,10 +19,12 @@ export async function authenticateAppToken(
   const grant = await verifyAppAccessToken(token);
   if (!grant) throw new HTTPException(401, { message: "Unauthorized" });
 
+  // Hono answers HEAD with the GET route.
+  const method = c.req.method === "HEAD" ? "GET" : c.req.method;
   const decision = decideAppRoute(
     grant,
-    c.req.method,
-    handlerTemplate(c),
+    method,
+    handlerTemplate(c, method),
     c.req.path.replace(/^\/api(?=\/)/, ""),
     (key) => c.req.query(key),
   );
@@ -54,9 +56,9 @@ export async function authenticateAppToken(
  * The OpenAPI path of the route that will answer the request: the first
  * matched route bound to a method, since middleware is registered for ALL.
  */
-function handlerTemplate(c: Context): string | null {
+function handlerTemplate(c: Context, method: string): string | null {
   const route = matchedRoutes(c).find(
-    (candidate) => candidate.method === c.req.method,
+    (candidate) => candidate.method === method,
   );
   return route ? openApiTemplate(route.path, "/api") : null;
 }

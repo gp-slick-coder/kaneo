@@ -584,7 +584,7 @@
 			"permissions": "İcazələr",
 			"expiredDescription": "Tətbiqə qayıt və yenidən qoşul.",
 			"scopes": {
-				"tasksRead": "Layihələri, tapşırıqları və şərhləri oxumaq",
+				"tasksRead": "Layihələri, tapşırıqları və şərhləri oxumaq, şəkil və qoşmaları endirmək",
 				"tasksWrite": "Tapşırıqlar yaratmaq və dəyişmək",
 				"commentsWrite": "Şərh yazmaq",
 				"webhooksWrite": "Tapşırıq hadisələrini webhook ilə almaq"

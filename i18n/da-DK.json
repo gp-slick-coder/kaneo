@@ -584,7 +584,7 @@
 			"permissions": "Tilladelser",
 			"expiredDescription": "Gå tilbage til appen, og forbind igen.",
 			"scopes": {
-				"tasksRead": "Læse projekter, opgaver og kommentarer",
+				"tasksRead": "Læse projekter, opgaver og kommentarer samt downloade billeder og vedhæftede filer",
 				"tasksWrite": "Oprette og ændre opgaver",
 				"commentsWrite": "Skrive kommentarer",
 				"webhooksWrite": "Modtage opgavehændelser via webhook"

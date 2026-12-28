@@ -589,7 +589,7 @@
 			"permissions": "Permisos",
 			"expiredDescription": "Vuelve a la aplicación y conéctate de nuevo.",
 			"scopes": {
-				"tasksRead": "Leer proyectos, tareas y comentarios",
+				"tasksRead": "Leer proyectos, tareas y comentarios, y descargar imágenes y archivos adjuntos",
 				"tasksWrite": "Crear y modificar tareas",
 				"commentsWrite": "Escribir comentarios",
 				"webhooksWrite": "Recibir eventos de tareas por webhook"

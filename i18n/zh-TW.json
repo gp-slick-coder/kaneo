@@ -579,7 +579,7 @@
 			"permissions": "權限",
 			"expiredDescription": "返回應用程式並重新連接。",
 			"scopes": {
-				"tasksRead": "讀取專案、任務和留言",
+				"tasksRead": "讀取專案、任務和留言，下載圖片和附件",
 				"tasksWrite": "建立和修改任務",
 				"commentsWrite": "撰寫留言",
 				"webhooksWrite": "透過 Webhook 接收任務事件"

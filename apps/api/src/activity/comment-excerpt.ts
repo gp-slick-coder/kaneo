@@ -1,4 +1,4 @@
-import { withoutSectionContent } from "@kaneo/collapsible-markdown";
+import { toPlainText } from "@kaneo/collapsible-markdown/to-plain-text";
 
 const EXCERPT_LENGTH = 240;
 
@@ -7,13 +7,7 @@ const EXCERPT_LENGTH = 240;
 export function commentExcerpt(content: string | null): string | null {
   if (!content) return null;
 
-  // Sections are found by their lines, so before those are flattened.
-  const text = withoutSectionContent(content)
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  const text = toPlainText(content);
 
   if (!text) return null;
   const characters: string[] = [];

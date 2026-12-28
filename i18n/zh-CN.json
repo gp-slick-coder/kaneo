@@ -584,7 +584,7 @@
 			"permissions": "权限",
 			"expiredDescription": "返回应用并重新连接。",
 			"scopes": {
-				"tasksRead": "读取项目、任务和评论",
+				"tasksRead": "读取项目、任务和评论，下载图片和附件",
 				"tasksWrite": "创建和修改任务",
 				"commentsWrite": "发表评论",
 				"webhooksWrite": "通过 Webhook 接收任务事件"

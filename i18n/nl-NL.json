@@ -584,7 +584,7 @@
 			"permissions": "Rechten",
 			"expiredDescription": "Ga terug naar de app en koppel opnieuw.",
 			"scopes": {
-				"tasksRead": "Projecten, taken en opmerkingen lezen",
+				"tasksRead": "Projecten, taken en opmerkingen lezen en afbeeldingen en bijlagen downloaden",
 				"tasksWrite": "Taken aanmaken en wijzigen",
 				"commentsWrite": "Opmerkingen schrijven",
 				"webhooksWrite": "Taakgebeurtenissen via webhook ontvangen"

@@ -584,7 +584,7 @@
 			"permissions": "İzinler",
 			"expiredDescription": "Uygulamaya geri dön ve yeniden bağlan.",
 			"scopes": {
-				"tasksRead": "Projeleri, görevleri ve yorumları okuma",
+				"tasksRead": "Projeleri, görevleri ve yorumları okuma, görselleri ve ekleri indirme",
 				"tasksWrite": "Görev oluşturma ve değiştirme",
 				"commentsWrite": "Yorum yazma",
 				"webhooksWrite": "Görev olaylarını webhook ile alma"

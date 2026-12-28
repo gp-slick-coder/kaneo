@@ -584,7 +584,7 @@
 			"permissions": "Quyền",
 			"expiredDescription": "Quay lại ứng dụng và kết nối lại.",
 			"scopes": {
-				"tasksRead": "Đọc dự án, công việc và bình luận",
+				"tasksRead": "Đọc dự án, công việc và bình luận, tải xuống hình ảnh và tệp đính kèm",
 				"tasksWrite": "Tạo và thay đổi công việc",
 				"commentsWrite": "Viết bình luận",
 				"webhooksWrite": "Nhận sự kiện công việc qua webhook"
