@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
     isPending: false,
   },
   clearQueue: vi.fn(),
+  hasUnsaved: vi.fn(),
   clearDrafts: vi.fn(),
 }));
 
@@ -21,7 +22,7 @@ vi.mock("@/lib/auth-client", () => ({
   },
 }));
 vi.mock("@/lib/description-save-queue", () => ({
-  descriptionSaveQueue: { clear: m.clearQueue },
+  descriptionSaveQueue: { clear: m.clearQueue, hasUnsaved: m.hasUnsaved },
 }));
 vi.mock("@/lib/create-task-draft", () => ({
   clearAllCreateTaskDrafts: m.clearDrafts,
@@ -50,5 +51,23 @@ describe("AuthProvider task drafts", () => {
 
     view.rerender(renderAs("user-2"));
     expect(m.clearDrafts).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("AuthProvider unsaved descriptions", () => {
+  function leave() {
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+
+  it("warns before closing the page only while something is unsaved", () => {
+    const view = render(renderAs("user-1"));
+    m.hasUnsaved.mockReturnValue(false);
+    expect(leave()).toBe(false);
+    m.hasUnsaved.mockReturnValue(true);
+    expect(leave()).toBe(true);
+    view.unmount();
+    expect(leave()).toBe(false);
   });
 });

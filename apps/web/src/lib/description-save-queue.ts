@@ -115,6 +115,10 @@ export function createDescriptionSaveQueue(delay = 700) {
     retry(id: string, ownerId = "") {
       if (entries.get(id)?.ownerId === ownerId) void flush(id);
     },
+    /** Saved entries are removed, so any left is waiting, saving or failed. */
+    hasUnsaved() {
+      return entries.size > 0;
+    },
     get(id: string, ownerId = "") {
       const entry = entries.get(id);
       return entry?.ownerId === ownerId ? entry : undefined;

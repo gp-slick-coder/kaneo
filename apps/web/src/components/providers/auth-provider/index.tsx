@@ -42,6 +42,14 @@ function AuthProvider({ children }: PropsWithChildren) {
     }
     previousOwner.current = owner;
   }, [data?.user.id, isPending, error]);
+  // Saving goes on after an editor closes, so the queue is guarded from here.
+  useEffect(() => {
+    const warnIfUnsaved = (event: BeforeUnloadEvent) => {
+      if (descriptionSaveQueue.hasUnsaved()) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warnIfUnsaved);
+    return () => window.removeEventListener("beforeunload", warnIfUnsaved);
+  }, []);
   const hasLoadedOnce = useRef(false);
   if (!isPending) {
     hasLoadedOnce.current = true;
