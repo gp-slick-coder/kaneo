@@ -661,4 +661,34 @@ describe("user WebSocket lifecycle", () => {
     socket.message("WORKSPACE_ACCESS_SYNC", sync);
     expect(cache.getQueryState(key)?.isInvalidated).toBe(true);
   });
+
+  it("reloads notifications, labels and plugins once per lost connection", () => {
+    const keys = [notifications, ["labels", "workspace"], ["plugins", "w"]];
+    getProjects.mockResolvedValue([]);
+    const sync = { workspaceIds: ["workspace"] };
+    const invalidate = vi.spyOn(cache, "invalidateQueries");
+    const reloads = () =>
+      keys.map(
+        ([root]) =>
+          invalidate.mock.calls.filter(
+            ([filters]) => filters?.queryKey?.[0] === root,
+          ).length,
+      );
+    connect();
+    const first = TestSocket.instances[0];
+    first.open();
+    first.message("WORKSPACE_ACCESS_SYNC", sync);
+    expect(reloads()).toEqual([0, 0, 0]);
+    // The server lost its own messages while this socket stayed connected.
+    first.message("WORKSPACE_ACCESS_SYNC", sync);
+    expect(reloads()).toEqual([1, 1, 1]);
+
+    first.onclose?.();
+    vi.advanceTimersByTime(1000);
+    const second = TestSocket.instances[1];
+    second.open();
+    second.message("WORKSPACE_ACCESS_SYNC", sync);
+    expect(reloads()).toEqual([2, 2, 2]);
+    invalidate.mockRestore();
+  });
 });

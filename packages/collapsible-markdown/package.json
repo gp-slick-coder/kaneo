@@ -9,6 +9,10 @@
 		".": {
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.js"
+		},
+		"./to-plain-text": {
+			"types": "./dist/to-plain-text.d.ts",
+			"default": "./dist/to-plain-text.js"
 		}
 	},
 	"license": "MIT",
