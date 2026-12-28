@@ -6,9 +6,13 @@ import { useEffect } from "react";
 import { getApiUrl } from "@/fetchers/get-api-url";
 import { authClient } from "@/lib/auth-client";
 import { evictProjectCache } from "@/lib/evict-project-cache";
+import { reconcileProjectFields } from "@/lib/invalidate-project-field-values";
+import { reconcileCachedTasks } from "@/lib/reconcile-cached-tasks";
+import { onUserReturn } from "./on-user-return";
 import { createProjectMessageHandler } from "./project-message-handler";
+import { startSocketHeartbeat } from "./socket-heartbeat";
 
-export function getWsUrl(projectId: string) {
+function getWsUrl(projectId: string) {
   const base = getApiUrl("ws");
   const wsBase = base.replace(/^http/, "ws");
   return `${wsBase}/${encodeURIComponent(projectId)}?windowId=${encodeURIComponent(windowId)}`;
@@ -34,6 +38,7 @@ export function useProjectWebSocket(projectId: string) {
     // or session must not alter the next effect's connection or reconnect it.
     let disposed = false;
     let needsReconcile = false;
+    let needsFieldReconcile = false;
     let flushQueued = false;
     let burstReconcileTimer: ReturnType<typeof setTimeout> | null = null;
     function reconcileBurst() {
@@ -50,7 +55,7 @@ export function useProjectWebSocket(projectId: string) {
     let retries = 0;
     let retryTimeout: ReturnType<typeof setTimeout> | null = null;
     let healthyTimeout: ReturnType<typeof setTimeout> | null = null;
-    let pingInterval: ReturnType<typeof setInterval> | null = null;
+    let heartbeat: ReturnType<typeof startSocketHeartbeat> | null = null;
     let fallbackInterval: ReturnType<typeof setInterval> | null = null;
 
     const messages = createProjectMessageHandler({
@@ -64,14 +69,12 @@ export function useProjectWebSocket(projectId: string) {
     });
 
     function clearPing() {
-      if (pingInterval !== null) {
-        clearInterval(pingInterval);
-        pingInterval = null;
-      }
+      heartbeat?.stop();
+      heartbeat = null;
     }
 
     function connect() {
-      if (disposed) return;
+      if (disposed || activeSocket) return;
       retryTimeout = null;
       const url = getWsUrl(projectId);
       const ws = new WebSocket(url);
@@ -80,6 +83,7 @@ export function useProjectWebSocket(projectId: string) {
       ws.onopen = () => {
         if (disposed || activeSocket !== ws) return;
         needsReconcile = true;
+        needsFieldReconcile = true;
         flushPending();
         if (healthyTimeout !== null) clearTimeout(healthyTimeout);
         healthyTimeout = setTimeout(() => {
@@ -93,15 +97,12 @@ export function useProjectWebSocket(projectId: string) {
         }, WS_PING_INTERVAL_MS);
         // Start keepalive pings to prevent Cloudflare idle timeout (100s)
         clearPing();
-        pingInterval = setInterval(() => {
-          if (ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ type: "ping" }));
-          }
-        }, WS_PING_INTERVAL_MS);
+        heartbeat = startSocketHeartbeat(ws, WS_PING_INTERVAL_MS);
       };
 
       ws.onmessage = (event) => {
         if (disposed || activeSocket !== ws) return;
+        if (heartbeat?.receive(event.data)) return;
         try {
           const message: ProjectBroadcastMessage = JSON.parse(event.data);
           messages.dispatch(message, () => !disposed && activeSocket === ws);
@@ -189,6 +190,8 @@ export function useProjectWebSocket(projectId: string) {
           void queryClient.invalidateQueries({
             queryKey: ["tasks", projectId],
           });
+          reconcileProjectFields(queryClient, projectId);
+          reconcileCachedTasks(queryClient, projectId);
           void queryClient.invalidateQueries({
             queryKey: ["task-relations", "project", projectId],
           });
@@ -196,6 +199,19 @@ export function useProjectWebSocket(projectId: string) {
         flushPending();
       }
     }
+    // Retries may have run out while the device slept.
+    function checkConnection() {
+      if (disposed) return;
+      if (activeSocket) {
+        heartbeat?.ping();
+        return;
+      }
+      if (retryTimeout === null && fallbackInterval === null) return;
+      if (retryTimeout !== null) clearTimeout(retryTimeout);
+      retries = 0;
+      connect();
+    }
+    const stopWatching = onUserReturn(checkConnection);
     connect();
     function flushPending() {
       if (
@@ -215,6 +231,11 @@ export function useProjectWebSocket(projectId: string) {
             "fetching"
         )
           return;
+        if (needsFieldReconcile) {
+          needsFieldReconcile = false;
+          reconcileProjectFields(queryClient, projectId);
+          reconcileCachedTasks(queryClient, projectId);
+        }
         if (needsReconcile) {
           needsReconcile = false;
           markBoardCacheChanged(queryClient, projectId);
@@ -251,6 +272,7 @@ export function useProjectWebSocket(projectId: string) {
 
     return () => {
       unsubscribe();
+      stopWatching();
       if (healthyTimeout !== null) clearTimeout(healthyTimeout);
       messages.pendingMessages.clear();
       if (burstReconcileTimer !== null) clearTimeout(burstReconcileTimer);

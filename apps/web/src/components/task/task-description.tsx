@@ -10,7 +10,11 @@ import { BubbleLinkEditor } from "@/components/editor/bubble-link-editor";
 import { selectionStartAnchor } from "@/components/editor/selection-start-anchor";
 import { TableToolbar } from "@/components/editor/table-toolbar";
 import { createEditorExtensions } from "@/components/editor/extensions";
-import { insertUploadedAsset as insertEditorAsset } from "@/components/editor/insert-uploaded-asset";
+import { useEditorAttachments } from "@/components/editor/use-editor-attachments";
+import { EditorImagePreview } from "@/components/editor/editor-image-preview";
+import { useEditorFileDrag } from "@/components/editor/use-editor-file-drag";
+import { useCodeBlockCopy } from "@/components/editor/use-code-block-copy";
+import { useShikiRefresh } from "@/components/editor/use-shiki-refresh";
 import { useEditorHighlighter } from "@/components/editor/use-editor-highlighter";
 import { useMentionExtensions } from "@/components/editor/use-mention-extensions";
 import type { Editor } from "@tiptap/core";
@@ -22,6 +26,7 @@ import {
   Braces,
   Check,
   ChevronDown,
+  ChevronUp,
   Code,
   Copy,
   Heading2,
@@ -42,6 +47,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -51,7 +57,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogPopup } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -70,9 +75,8 @@ import { isYouTubeUrl, normalizeUrl } from "@/lib/editor-url-utils";
 import { isInCodeBlockLanguagePicker } from "@/lib/is-in-codeblock-language-picker";
 import { pasteEditorContent } from "@/components/editor/paste-editor-content";
 import { toast } from "@/lib/toast";
-import { uploadTaskImage } from "@/lib/upload-task-image";
 import { ResizableImage } from "./extensions/resizable-image";
-import { SHIKI_CODEBLOCK_REFRESH_META } from "./extensions/shiki-code-block";
+import { useDescriptionOverflow } from "./use-description-overflow";
 import "tippy.js/dist/tippy.css";
 
 type TaskDescriptionProps = {
@@ -196,10 +200,7 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
   canEditRef.current = canEdit;
 
   const editorShellRef = useRef<HTMLDivElement | null>(null);
-  const imageInputRef = useRef<HTMLInputElement | null>(null);
-  const dragDepthRef = useRef(0);
   const taskRef = useRef(task);
-  const taskIdRef = useRef(taskId);
   const updateTaskRef = useRef(updateTaskDescription);
   const activeTaskIdRef = useRef<string | null>(null);
   const lastEditorRef = useRef<Editor | null>(null);
@@ -210,11 +211,6 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
       isMountedRef.current = false;
     };
   }, []);
-  const pendingImageInsertRef = useRef<{
-    editor: Editor;
-    range?: SlashRange;
-    taskId: string;
-  } | null>(null);
   const hasHydratedRef = useRef(false);
   const isSyncingExternalContentRef = useRef(false);
   const latestSyncedMarkdownRef = useRef("");
@@ -222,8 +218,6 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
   const [hoveredCodeBlock, setHoveredCodeBlock] =
     useState<HoveredCodeBlock | null>(null);
   const [isCodeLanguageMenuOpen, setIsCodeLanguageMenuOpen] = useState(false);
-  const codeCopyResetTimeoutRef = useRef<number | null>(null);
-  const [isCodeCopied, setIsCodeCopied] = useState(false);
   const {
     highlighter: shikiHighlighter,
     highlighterRef: shikiHighlighterRef,
@@ -234,18 +228,12 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
     null,
   );
   const [embedComposerError, setEmbedComposerError] = useState("");
-  const [isDragActive, setIsDragActive] = useState(false);
-  const [previewImage, setPreviewImage] = useState<{
-    src: string;
-    alt: string;
-  } | null>(null);
   const slashMenuRef = useRef<SlashMenuState | null>(null);
 
   useLayoutEffect(() => {
     taskRef.current = task;
-    taskIdRef.current = taskId;
     updateTaskRef.current = updateTaskDescription;
-  }, [task, taskId, updateTaskDescription]);
+  }, [task, updateTaskDescription]);
 
   const toShikiLanguage = useCallback(
     (language: string) => SHIKI_LANGUAGE_ALIASES[language] || language,
@@ -280,138 +268,26 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
     [],
   );
 
-  const insertUploadedAsset = useCallback(
-    (
-      editor: Editor,
-      asset: Awaited<ReturnType<typeof uploadTaskImage>>,
-      range?: SlashRange,
-    ) => {
-      insertEditorAsset(
-        editor,
-        asset,
-        t("tasks:detail.editor.upload.failed"),
-        range,
-      );
-    },
-    [t],
-  );
-
-  const handleAssetFileUpload = useCallback(
-    async (file: File, targetEditor?: Editor | null, range?: SlashRange) => {
-      if (!canEditRef.current) return;
-      const activeEditor = targetEditor || lastEditorRef.current;
-
-      if (!activeEditor) {
-        toast.error(t("tasks:detail.editor.upload.failed"));
-        return;
-      }
-
-      const uploadTaskId = taskIdRef.current;
-      const loadingToast = toast.loading(
-        t("tasks:detail.editor.upload.loading"),
-      );
-
-      try {
-        const uploadedAsset = await uploadTaskImage({
-          taskId: uploadTaskId,
-          surface: "description",
-          file,
-        });
-
-        // The captured editor can be destroyed and replaced while the upload
-        // is in flight; fall back to the current instance for the same task.
-        const currentEditor = !activeEditor.isDestroyed
-          ? activeEditor
-          : lastEditorRef.current;
-        if (!isMountedRef.current || taskIdRef.current !== uploadTaskId) {
-          toast.dismiss(loadingToast);
-          return;
-        }
-        if (!currentEditor || currentEditor.isDestroyed) {
-          throw new Error(t("tasks:detail.editor.upload.failed"));
-        }
-
-        // insertUploadedAsset throws on failure and the catch below reports
-        // it, so reaching the toast means the image is in the document.
-        insertUploadedAsset(currentEditor, uploadedAsset, range);
-
-        toast.dismiss(loadingToast);
+  const { inputRef, onFileChange, openFilePicker, uploadFiles } =
+    useEditorAttachments({
+      editorRef: lastEditorRef,
+      taskId,
+      surface: "description",
+      enabled: canEdit,
+      loadingMessage: t("tasks:detail.editor.upload.loading"),
+      errorMessage: t("tasks:detail.editor.upload.failed"),
+      onInserted(asset) {
         toast.success(
-          uploadedAsset.kind === "image"
+          asset.kind === "image"
             ? t("tasks:detail.editor.upload.imageSuccess")
             : t("tasks:detail.editor.upload.fileSuccess"),
           { icon: ImageUpIcon },
         );
-      } catch (error) {
-        toast.dismiss(loadingToast);
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : t("tasks:detail.editor.upload.failed"),
-        );
-      }
-    },
-    [insertUploadedAsset, t],
-  );
+      },
+    });
 
-  const openImagePicker = useCallback(
-    (activeEditor?: Editor | null, range?: SlashRange) => {
-      if (!canEditRef.current) return;
-      pendingImageInsertRef.current = activeEditor
-        ? { editor: activeEditor, range, taskId: taskIdRef.current }
-        : null;
-      imageInputRef.current?.click();
-    },
-    [],
-  );
-
-  const hasFileDrag = useCallback((event: React.DragEvent<HTMLElement>) => {
-    return Array.from(event.dataTransfer?.items || []).some(
-      (item) => item.kind === "file",
-    );
-  }, []);
-
-  const handleShellDragEnter = useCallback(
-    (event: React.DragEvent<HTMLElement>) => {
-      if (!canEditRef.current || !taskId || !hasFileDrag(event)) return;
-      event.preventDefault();
-      dragDepthRef.current += 1;
-      setIsDragActive(true);
-    },
-    [hasFileDrag, taskId],
-  );
-
-  const handleShellDragOver = useCallback(
-    (event: React.DragEvent<HTMLElement>) => {
-      if (!canEditRef.current || !taskId || !hasFileDrag(event)) return;
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "copy";
-      if (!isDragActive) {
-        setIsDragActive(true);
-      }
-    },
-    [hasFileDrag, isDragActive, taskId],
-  );
-
-  const handleShellDragLeave = useCallback(
-    (event: React.DragEvent<HTMLElement>) => {
-      if (!canEditRef.current || !taskId || !hasFileDrag(event)) return;
-      event.preventDefault();
-      dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
-      if (dragDepthRef.current === 0) {
-        setIsDragActive(false);
-      }
-    },
-    [hasFileDrag, taskId],
-  );
-
-  const handleShellDrop = useCallback(
-    (event: React.DragEvent<HTMLElement>) => {
-      if (!canEditRef.current || !taskId || !hasFileDrag(event)) return;
-      dragDepthRef.current = 0;
-      setIsDragActive(false);
-    },
-    [hasFileDrag, taskId],
+  const { isDragActive, dragHandlers } = useEditorFileDrag(
+    canEdit && Boolean(taskId),
   );
 
   const slashCommands = useMemo(
@@ -429,11 +305,11 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
         search: "file attachment image photo picture upload",
         run: (activeEditor: Editor, range: SlashRange) => {
           activeEditor.chain().focus().deleteRange(range).run();
-          openImagePicker(activeEditor);
+          openFilePicker();
         },
       },
     ],
-    [openImagePicker, t],
+    [openFilePicker, t],
   );
 
   const ownerIdRef = useRef(ownerId);
@@ -462,7 +338,6 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
   }, []);
 
   const linkShortcutRef = useRef(() => {});
-  const attachShortcutRef = useRef(() => {});
   const editor = useEditor(
     {
       immediatelyRender: false,
@@ -478,37 +353,27 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
           class: "kaneo-tiptap-prose",
         },
         handlePaste: (view, event) => {
-          return pasteEditorContent(
-            view,
-            event,
-            (file) => void handleAssetFileUpload(file, editor),
-            (url, from) => {
-              const coords = getOverlayPosition(
-                view,
-                view.state.selection.from,
-              );
-              setEmbedComposer({
-                mode: "choice",
-                url,
-                top: coords.top,
-                left: coords.left,
-                linkRange: { from, to: from + url.length },
-              });
-              setEmbedComposerError("");
-            },
-          );
+          if (!canEditRef.current) return false;
+          return pasteEditorContent(view, event, uploadFiles, (url, from) => {
+            const coords = getOverlayPosition(view, view.state.selection.from);
+            setEmbedComposer({
+              mode: "choice",
+              url,
+              top: coords.top,
+              left: coords.left,
+              linkRange: { from, to: from + url.length },
+            });
+            setEmbedComposerError("");
+          });
         },
         handleDrop: (_view, event) => {
+          if (!canEditRef.current) return false;
           const droppedFiles = Array.from(event.dataTransfer?.files || []);
 
           if (droppedFiles.length === 0) return false;
 
           event.preventDefault();
-          // Each upload inserts after the previous one, the same way pasted
-          // files do, so a multi-file drop keeps every file.
-          for (const droppedFile of droppedFiles) {
-            void handleAssetFileUpload(droppedFile, editor);
-          }
+          void uploadFiles(droppedFiles);
           return true;
         },
         handleTextInput: (view, _from, _to, text) => {
@@ -555,7 +420,7 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
           }
           if (mod && event.shiftKey && !event.altKey && key === "u") {
             event.preventDefault();
-            attachShortcutRef.current();
+            openFilePicker();
             return true;
           }
           if (!(mod && key === "a")) {
@@ -590,15 +455,26 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
         scheduleDescriptionSave(markdown);
       },
     },
-    [getOverlayPosition, handleAssetFileUpload, t, toShikiLanguage],
+    [getOverlayPosition, uploadFiles, t, toShikiLanguage],
   );
 
+  const descriptionContentId = useId();
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const isDescriptionOverflowing = useDescriptionOverflow(
+    editor && !editor.isDestroyed ? editor.view.dom : null,
+  );
+  const isDescriptionCollapsed =
+    isDescriptionOverflowing && !isDescriptionExpanded && !isDragActive;
+
   useEffect(() => {
-    if (!editor || !shikiHighlighter) return;
-    editor.view.dispatch(
-      editor.state.tr.setMeta(SHIKI_CODEBLOCK_REFRESH_META, true),
-    );
-  }, [editor, shikiHighlighter]);
+    if (!editor?.isFocused) setIsDescriptionExpanded(false);
+  }, [taskId, editor]);
+
+  useShikiRefresh(editor, shikiHighlighter);
+  const { isCodeCopied, copyHoveredCodeBlock } = useCodeBlockCopy(
+    editor,
+    hoveredCodeBlock?.nodePos,
+  );
 
   // Toggle Tiptap's editable flag based on workspace permission. When the
   // user can't update tasks, the description renders as read-only: slash
@@ -608,57 +484,6 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
     if (!editor) return;
     editor.setEditable(canEdit, false);
   }, [editor, canEdit]);
-
-  useEffect(() => {
-    if (!editor || typeof document === "undefined") return;
-
-    const root = document.documentElement;
-    const refreshShikiTheme = () => {
-      editor.view.dispatch(
-        editor.state.tr.setMeta(SHIKI_CODEBLOCK_REFRESH_META, true),
-      );
-    };
-
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (mutation.attributeName === "class") {
-          refreshShikiTheme();
-          break;
-        }
-      }
-    });
-
-    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
-    return () => {
-      observer.disconnect();
-    };
-  }, [editor]);
-
-  useEffect(() => {
-    // The editor instance can be destroyed and replaced while effects are
-    // flushing (e.g. a language change recreates it via useEditor deps). The
-    // next run attaches to the replacement instance.
-    if (!editor || editor.isDestroyed) return;
-
-    const handleImagePreviewClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (!(target instanceof HTMLImageElement)) return;
-      if (!target.classList.contains("kaneo-editor-image")) return;
-
-      event.preventDefault();
-      setPreviewImage({
-        src: target.currentSrc || target.src,
-        alt: target.alt || t("tasks:detail.editor.previewImage"),
-      });
-    };
-
-    const dom = editor.view.dom;
-    dom.addEventListener("click", handleImagePreviewClick);
-
-    return () => {
-      dom.removeEventListener("click", handleImagePreviewClick);
-    };
-  }, [editor, t]);
 
   useEffect(() => {
     slashMenuRef.current = slashMenu;
@@ -671,7 +496,6 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
     setIsEditingLink(true);
   }, [editor]);
   linkShortcutRef.current = setLink;
-  attachShortcutRef.current = () => openImagePicker(editor);
 
   const bubbleAnchor = useCallback(
     () => (editor ? selectionStartAnchor(editor) : null),
@@ -1066,17 +890,11 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
       const rect = codeBlockElement.getBoundingClientRect();
       const shellRect = editorShellRef.current?.getBoundingClientRect();
       hoveredCodeBlockElementRef.current = codeBlockElement;
-      setHoveredCodeBlock((current) => {
-        if (current?.nodePos !== nodeData.nodePos) {
-          setIsCodeCopied(false);
-        }
-
-        return {
-          language: nodeData.language,
-          nodePos: nodeData.nodePos,
-          top: shellRect ? rect.top - shellRect.top + 8 : rect.top + 8,
-          left: shellRect ? rect.right - shellRect.left - 10 : rect.right - 10,
-        };
+      setHoveredCodeBlock({
+        language: nodeData.language,
+        nodePos: nodeData.nodePos,
+        top: shellRect ? rect.top - shellRect.top + 8 : rect.top + 8,
+        left: shellRect ? rect.right - shellRect.left - 10 : rect.right - 10,
       });
     },
     [editor, isCodeLanguageMenuOpen, resolveCodeBlockNodeData],
@@ -1086,37 +904,6 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
     codeLanguages.find(
       (language) => language.value === hoveredCodeBlock?.language,
     )?.label || t("tasks:detail.editor.autoDetect");
-
-  useEffect(() => {
-    return () => {
-      if (codeCopyResetTimeoutRef.current !== null) {
-        window.clearTimeout(codeCopyResetTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const copyHoveredCodeBlock = useCallback(async () => {
-    if (!editor || !hoveredCodeBlock) return;
-    const node = editor.state.doc.nodeAt(hoveredCodeBlock.nodePos);
-    if (node?.type.name !== "codeBlock") return;
-
-    const content = node.textContent || "";
-    if (!content) return;
-
-    try {
-      await navigator.clipboard.writeText(content);
-      setIsCodeCopied(true);
-      if (codeCopyResetTimeoutRef.current !== null) {
-        window.clearTimeout(codeCopyResetTimeoutRef.current);
-      }
-      codeCopyResetTimeoutRef.current = window.setTimeout(() => {
-        setIsCodeCopied(false);
-        codeCopyResetTimeoutRef.current = null;
-      }, 1400);
-    } catch (_error) {
-      // ignore clipboard write failures
-    }
-  }, [editor, hoveredCodeBlock]);
 
   useEffect(() => {
     if (!hoveredCodeBlockElementRef.current || !hoveredCodeBlock) return;
@@ -1191,18 +978,16 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
         "kaneo-tiptap-shell group relative",
         isDragActive && "is-drag-active",
       )}
-      onDragEnter={handleShellDragEnter}
-      onDragOver={handleShellDragOver}
-      onDragLeave={handleShellDragLeave}
-      onDrop={handleShellDrop}
+      {...dragHandlers}
     >
       {canEdit && (
+        // Autosave is silent on screen; only a failure needs attention.
         <div
           role="status"
           aria-live="polite"
           className={cn(
             "absolute right-0 -top-6 flex h-6 items-center gap-2 text-muted-foreground text-xs",
-            saveState === "saved" && "sr-only",
+            saveState !== "failed" && "sr-only",
           )}
         >
           {saveState === "failed"
@@ -1222,26 +1007,12 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
         </div>
       )}
       <input
-        ref={imageInputRef}
+        ref={inputRef}
         type="file"
+        multiple
         className="sr-only"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          if (!file) return;
-
-          const pendingInsert = pendingImageInsertRef.current;
-          pendingImageInsertRef.current = null;
-          if (!pendingInsert || pendingInsert.taskId !== taskIdRef.current) {
-            return;
-          }
-
-          void handleAssetFileUpload(
-            file,
-            pendingInsert.editor,
-            pendingInsert.range,
-          );
-        }}
+        tabIndex={-1}
+        onChange={onFileChange}
       />
       {editor && hoveredCodeBlock && (
         <div
@@ -1706,19 +1477,59 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
       )}
 
       <EditorContent
+        id={descriptionContentId}
         editor={editor}
-        className="kaneo-tiptap-content"
+        className={cn(
+          "kaneo-tiptap-content",
+          isDescriptionCollapsed && "kaneo-description-collapsed",
+        )}
         onMouseMove={handleEditorMouseMove}
         onMouseLeave={handleEditorMouseLeave}
+        onFocusCapture={() => setIsDescriptionExpanded(true)}
+        onClickCapture={(event) => {
+          // An opened section must not disappear behind "Show more".
+          if (
+            (event.target as HTMLElement).closest(".kaneo-collapsible-toggle")
+          )
+            setIsDescriptionExpanded(true);
+        }}
       />
-      {canEdit && (
+      {isDescriptionOverflowing && (
+        <div className="mt-1 flex">
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            className="text-muted-foreground"
+            aria-expanded={!isDescriptionCollapsed}
+            aria-controls={descriptionContentId}
+            onClick={() => {
+              if (isDescriptionExpanded) editor?.commands.blur();
+              setIsDescriptionExpanded((expanded) => !expanded);
+            }}
+          >
+            {isDescriptionCollapsed ? (
+              <>
+                <ChevronDown />
+                {t("tasks:detail.description.showMore")}
+              </>
+            ) : (
+              <>
+                <ChevronUp />
+                {t("tasks:detail.description.collapse")}
+              </>
+            )}
+          </Button>
+        </div>
+      )}
+      {canEdit && !isDescriptionCollapsed && (
         <button
           type="button"
           className="kaneo-editor-quick-attach"
           onMouseDown={(event) => {
             event.preventDefault();
           }}
-          onClick={() => openImagePicker(editor)}
+          onClick={openFilePicker}
           aria-label={t("tasks:detail.editor.attachFile")}
         >
           <Paperclip className="size-3.5" />
@@ -1729,28 +1540,10 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
           <span>{t("tasks:detail.editor.dropToUpload")}</span>
         </div>
       )}
-      <Dialog
-        open={Boolean(previewImage)}
-        onOpenChange={(open) => {
-          if (!open) setPreviewImage(null);
-        }}
-      >
-        <DialogPopup
-          className="w-auto max-w-6xl border-0 bg-transparent p-0 shadow-none before:hidden"
-          showCloseButton={false}
-          bottomStickOnMobile={false}
-        >
-          {previewImage && (
-            <div className="flex max-h-[90vh] items-center justify-center">
-              <img
-                src={previewImage.src}
-                alt={previewImage.alt}
-                className="max-h-[85vh] max-w-[92vw] rounded-xl border border-white/12 bg-black/30 object-contain shadow-2xl"
-              />
-            </div>
-          )}
-        </DialogPopup>
-      </Dialog>
+      <EditorImagePreview
+        editor={editor}
+        fallbackAlt={t("tasks:detail.editor.previewImage")}
+      />
     </section>
   );
 }

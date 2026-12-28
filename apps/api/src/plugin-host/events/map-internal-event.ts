@@ -94,12 +94,16 @@ const mappers: Record<string, (data: Data) => MappedPluginEvent | null> = {
   },
   "task.due_date_changed": (data) => {
     const common = base(data);
+    const fromTimeZone = nonEmpty(data.oldDueDateTimeZone);
+    const toTimeZone = nonEmpty(data.newDueDateTimeZone);
     return common
       ? {
           type: "task.due_date_changed",
           ...common,
           from: isoDate(data.oldDueDate),
           to: isoDate(data.newDueDate),
+          ...(fromTimeZone && { fromTimeZone }),
+          ...(toTimeZone && { toTimeZone }),
         }
       : null;
   },

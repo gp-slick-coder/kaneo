@@ -11,7 +11,7 @@ import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
-import { statusMenuOptions } from "./menus/status-menu-options";
+import { taskStatusMenuOptions } from "./menus/status-menu-options";
 
 type SubtaskStatusPopoverProps = {
   tasks: Task[];
@@ -26,7 +26,7 @@ export default function SubtaskStatusPopover({
 }: SubtaskStatusPopoverProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { data: columns = [] } = useGetColumns(projectId);
+  const { data: columns } = useGetColumns(projectId);
   const { mutateAsync: updateTaskStatus } = useUpdateTaskStatus();
   const { canUpdateTasks } = useWorkspacePermission();
 
@@ -58,7 +58,11 @@ export default function SubtaskStatusPopover({
         <OptionMenu
           label={t("tasks:status.label")}
           placeholder={t("tasks:bulk.statusPlaceholder")}
-          options={statusMenuOptions(columns, current)}
+          options={taskStatusMenuOptions(
+            columns,
+            current,
+            t("tasks:status.planned"),
+          )}
           onSelect={changeStatus}
         />
       </PopoverContent>

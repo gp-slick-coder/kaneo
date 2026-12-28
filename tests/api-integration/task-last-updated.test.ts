@@ -211,7 +211,13 @@ describe("what counts as an update", () => {
       .values({ projectId: project.id, name: "Estimate", type: "text" })
       .returning();
     publish.mockClear();
-    await setCustomFieldValue(first.id, field.id, "3", user.id);
+    await setCustomFieldValue({
+      taskId: first.id,
+      fieldId: field.id,
+      value: "3",
+      userId: user.id,
+      workspaceId: project.workspaceId,
+    });
     expect(await moved(first.id)).toBe(true);
     expect(publish).toHaveBeenCalledWith("task.custom_field_changed", {
       taskId: first.id,
@@ -232,7 +238,13 @@ describe("what counts as an update", () => {
       value: "5",
     });
     publish.mockClear();
-    await setCustomFieldValue(second.id, field.id, "5");
+    await setCustomFieldValue({
+      taskId: second.id,
+      fieldId: field.id,
+      value: "5",
+      userId: user.id,
+      workspaceId: project.workspaceId,
+    });
     expect(await updatedAt(second.id)).toEqual(later);
     expect(publish).not.toHaveBeenCalled();
   });

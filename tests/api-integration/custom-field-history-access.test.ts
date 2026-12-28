@@ -35,12 +35,13 @@ describe("custom field history across projects", () => {
         position: 0,
       })
       .returning();
-    await setCustomFieldValue(
-      ctx.alphaTask.id,
-      customer.id,
-      "Acme Corp",
-      ctx.owner.id,
-    );
+    await setCustomFieldValue({
+      taskId: ctx.alphaTask.id,
+      fieldId: customer.id,
+      value: "Acme Corp",
+      userId: ctx.owner.id,
+      workspaceId: ctx.workspace.id,
+    });
 
     mockAuthenticatedSession(ctx.owner);
     const moved = await projectAccessApi()(`/task/move/${ctx.alphaTask.id}`, {

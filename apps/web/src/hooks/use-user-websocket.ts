@@ -9,10 +9,13 @@ import {
   evictWorkspaceCache,
 } from "@/lib/evict-workspace-cache";
 import { authClient } from "@/lib/auth-client";
+import { invalidateLabels } from "@/lib/invalidate-labels";
 import { reconcileProjectAccess } from "@/lib/reconcile-project-access";
 import { refreshParentIndicators } from "@/lib/refresh-parent-indicators";
+import { onUserReturn } from "./on-user-return";
+import { startSocketHeartbeat } from "./socket-heartbeat";
 
-export function getUserWsUrl() {
+function getUserWsUrl() {
   const base = getApiUrl("ws");
   const wsBase = base.replace(/^http/, "ws");
   return `${wsBase}/user?windowId=${encodeURIComponent(windowId)}`;
@@ -46,14 +49,16 @@ export function useUserWebSocket() {
     let activeSocket: WebSocket | null = null;
     let retryDelay = BASE_DELAY;
     let retryTimeout: ReturnType<typeof setTimeout> | null = null;
-    let pingInterval: ReturnType<typeof setInterval> | null = null;
+    let heartbeat: ReturnType<typeof startSocketHeartbeat> | null = null;
     let hasConnected = false;
+    let isReconnect = false;
+    let hasSynced = false;
+    // checkEndedSession retries share retryTimeout but must keep their delay.
+    let reconnectPending = false;
 
     function clearPing() {
-      if (pingInterval !== null) {
-        clearInterval(pingInterval);
-        pingInterval = null;
-      }
+      heartbeat?.stop();
+      heartbeat = null;
     }
 
     function refreshOrganizationState() {
@@ -94,29 +99,31 @@ export function useUserWebSocket() {
     }
 
     function connect() {
-      if (disposed) return;
+      if (disposed || activeSocket) return;
       retryTimeout = null;
+      reconnectPending = false;
       const url = getUserWsUrl();
       const ws = new WebSocket(url);
       activeSocket = ws;
 
       ws.onopen = () => {
         if (disposed || activeSocket !== ws) return;
+        isReconnect = hasConnected;
         if (hasConnected) {
+          invalidateLabels(queryClient);
           void queryClient.invalidateQueries({ queryKey: ["plugins"] });
+          // Notifications sent while disconnected are not replayed.
+          void queryClient.invalidateQueries({ queryKey: ["notifications"] });
         }
         hasConnected = true;
         retryDelay = BASE_DELAY;
         clearPing();
-        pingInterval = setInterval(() => {
-          if (ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ type: "ping" }));
-          }
-        }, WS_PING_INTERVAL_MS);
+        heartbeat = startSocketHeartbeat(ws, WS_PING_INTERVAL_MS);
       };
 
       ws.onmessage = (event) => {
         if (disposed || activeSocket !== ws) return;
+        if (heartbeat?.receive(event.data)) return;
         try {
           const message = JSON.parse(event.data as string) as {
             type?: string;
@@ -139,6 +146,24 @@ export function useUserWebSocket() {
             });
             for (const workspaceId of message.workspaceIds)
               reconcileProjectAccess(queryClient, workspaceId, () => !disposed);
+            // Projects shared while messages were lost are not replayed either:
+            // after a reconnect, or when the server sends another snapshot.
+            // This follows the loop above, which first notes the cached
+            // projects and whose requests must not be cancelled.
+            const missedMessages = isReconnect || hasSynced;
+            hasSynced = true;
+            if (missedMessages)
+              for (const key of [
+                "projects",
+                "assigned-tasks",
+                "search",
+                "workspace-activity",
+                "workspace-users",
+              ])
+                void queryClient.invalidateQueries(
+                  { queryKey: [key] },
+                  { cancelRefetch: false },
+                );
             refreshOrganizationState();
             const path = pathnameRef.current;
             const current =
@@ -242,13 +267,27 @@ export function useUserWebSocket() {
 
         const delay = retryDelay;
         retryDelay = Math.min(retryDelay * 2, MAX_RETRY_DELAY);
+        reconnectPending = true;
         retryTimeout = setTimeout(connect, delay);
       };
     }
 
+    function checkConnection() {
+      if (disposed) return;
+      if (activeSocket) {
+        heartbeat?.ping();
+        return;
+      }
+      if (!reconnectPending) return;
+      if (retryTimeout !== null) clearTimeout(retryTimeout);
+      retryDelay = BASE_DELAY;
+      connect();
+    }
+    const stopWatching = onUserReturn(checkConnection);
     connect();
 
     return () => {
+      stopWatching();
       disposed = true;
       clearPing();
       if (retryTimeout !== null) {

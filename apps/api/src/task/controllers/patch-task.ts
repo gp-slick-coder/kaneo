@@ -5,14 +5,13 @@ import { projectTable, taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { findInaccessibleProjectIds } from "../../project-access/find-inaccessible-project-ids";
 import { assertAssignableUser } from "../../utils/assert-assignable-user";
-import {
-  validateAndParseDate,
-  validateDateRange,
-} from "../../utils/validate-dates";
+import { validateAndParseDate } from "../../utils/validate-dates";
 import type { z } from "../../openapi";
 import { boardDescription, descriptionDeferred } from "../description-pages";
+import { parseDueDate } from "../parse-due-date";
 import type { patchTaskBody } from "../schema";
 import { lockTaskUpdateAccess } from "./lock-task-update-access";
+import { dueDateResolver } from "./resolve-due-date";
 import { resolveTaskEditColumn } from "./resolve-task-edit-column";
 import {
   publishTaskMutation,
@@ -20,27 +19,34 @@ import {
 } from "./task-mutation-effects";
 import { touchWhenChanged } from "../touch-when-changed";
 
-function parseDate(value: string | null | undefined, field: string) {
-  return typeof value === "string" ? validateAndParseDate(value, field) : value;
-}
-
 export async function patchTask(
   id: string,
   workspaceId: string,
   actorId: string,
   input: z.infer<typeof patchTaskBody>,
 ) {
-  const { startDate, dueDate, userId, ...fields } = input;
+  const { startDate, dueDate, dueDateTimeZone, userId, ...fields } = input;
+  const due =
+    dueDate !== undefined || dueDateTimeZone !== undefined
+      ? parseDueDate(dueDate, dueDateTimeZone)
+      : undefined;
   const changes = {
     ...fields,
-    startDate: parseDate(startDate, "startDate"),
-    dueDate: parseDate(dueDate, "dueDate"),
+    startDate:
+      typeof startDate === "string"
+        ? validateAndParseDate(startDate, "startDate")
+        : startDate,
+    dueDate: due?.dueDate,
+    dueDateTimeZone: due?.dueDateTimeZone,
     userId: userId === undefined ? undefined : userId?.trim() || null,
     columnId: undefined as string | null | undefined,
   };
 
   const datesOnly = Object.keys(input).every(
-    (field) => field === "startDate" || field === "dueDate",
+    (field) =>
+      field === "startDate" ||
+      field === "dueDate" ||
+      field === "dueDateTimeZone",
   );
   // Date-only edits never change the description. Use the same projection on
   // both snapshots so deferring a large value cannot signal a text change.
@@ -81,11 +87,22 @@ export async function patchTask(
       });
     }
 
-    if (startDate !== undefined || dueDate !== undefined) {
-      validateDateRange(
-        changes.startDate === undefined ? before.startDate : changes.startDate,
-        changes.dueDate === undefined ? before.dueDate : changes.dueDate,
-      );
+    if (changes.dueDate !== undefined) {
+      changes.dueDate = dueDateResolver(
+        changes.dueDate,
+        changes.dueDateTimeZone,
+      )(changes.startDate === undefined ? before.startDate : changes.startDate);
+    } else if (
+      changes.startDate &&
+      before.dueDate &&
+      changes.startDate > before.dueDate
+    ) {
+      // Start-only edits can move the due instant within the selected day.
+      changes.dueDate = dueDateResolver(
+        before.dueDate,
+        before.dueDateTimeZone,
+      )(changes.startDate);
+      changes.dueDateTimeZone = before.dueDateTimeZone;
     }
     if (changes.status !== undefined) {
       changes.columnId = await resolveTaskEditColumn(

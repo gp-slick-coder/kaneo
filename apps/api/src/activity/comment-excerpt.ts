@@ -1,3 +1,5 @@
+import { withoutSectionContent } from "@kaneo/collapsible-markdown";
+
 const EXCERPT_LENGTH = 240;
 
 // Comments are stored as editor markup. Feeds outside the task show a short
@@ -5,7 +7,8 @@ const EXCERPT_LENGTH = 240;
 export function commentExcerpt(content: string | null): string | null {
   if (!content) return null;
 
-  const text = content
+  // Sections are found by their lines, so before those are flattened.
+  const text = withoutSectionContent(content)
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/<[^>]*>/g, " ")

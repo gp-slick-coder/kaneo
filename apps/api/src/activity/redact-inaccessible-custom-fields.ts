@@ -1,5 +1,8 @@
 import { findAccessibleProjects } from "../project-access/find-accessible-projects";
+import { PROJECT_SCOPED_HISTORY } from "./project-scoped-history";
 import { readTaskChange } from "./task-change-activity";
+
+const [projectKey] = PROJECT_SCOPED_HISTORY.custom_field_changed;
 
 function customFieldData(row: { type: string; eventData: unknown }) {
   const change = readTaskChange(row);
@@ -9,7 +12,7 @@ function customFieldData(row: { type: string; eventData: unknown }) {
 /**
  * Hides the field name and values of custom field changes made while the task
  * was in a project the viewer can't see, e.g. before it moved into one they
- * can. Clients show these entries as "changed a custom field".
+ * can. Clients show these entries as "updated a custom field".
  */
 export async function redactInaccessibleCustomFields<
   T extends { type: string; eventData: unknown },
@@ -17,7 +20,7 @@ export async function redactInaccessibleCustomFields<
   const referenced = [
     ...new Set(
       rows.flatMap((row) => {
-        const projectId = customFieldData(row)?.projectId;
+        const projectId = customFieldData(row)?.[projectKey];
         return typeof projectId === "string" ? [projectId] : [];
       }),
     ),
@@ -28,8 +31,8 @@ export async function redactInaccessibleCustomFields<
 
   return rows.map((row) => {
     const data = customFieldData(row);
-    if (typeof data?.projectId !== "string" || visible.has(data.projectId))
-      return row;
+    const projectId = data?.[projectKey];
+    if (typeof projectId !== "string" || visible.has(projectId)) return row;
     return {
       ...row,
       eventData: { ...data, fieldName: null, oldValue: null, newValue: null },

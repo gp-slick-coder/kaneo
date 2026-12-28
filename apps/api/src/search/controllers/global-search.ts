@@ -1,4 +1,7 @@
+import { toDisplayCase } from "../../utils/to-display-case";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { redactInaccessibleCustomFields } from "../../activity/redact-inaccessible-custom-fields";
+import { redactInaccessibleMoves } from "../../activity/redact-inaccessible-moves";
 import { readTaskChange } from "../../activity/task-change-activity";
 import db from "../../database";
 import {
@@ -9,6 +12,7 @@ import {
   workspaceTable,
   workspaceUserTable,
 } from "../../database/schema";
+import { describeCustomFieldChange } from "../../plugins/chat/custom-field-change-text";
 import { canAccessProject } from "../../project-access/can-access-project";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
 import { escapeLikePattern } from "../like-pattern";
@@ -50,15 +54,6 @@ type SearchResult = {
   priority?: string;
   status?: string;
 };
-
-function toDisplayCase(value: string) {
-  return value
-    .replace(/[-_]/g, " ")
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-    .join(" ");
-}
 
 function getActivitySearchContent(
   type: string,
@@ -104,6 +99,27 @@ function getActivitySearchContent(
     case "title_changed": {
       const data = change.eventData;
       return `changed title from "${String(data.oldTitle ?? "")}" to "${String(data.newTitle ?? "")}"`;
+    }
+    // Redacted details are null, see redactInaccessibleMoves.
+    case "moved": {
+      const { fromProjectName, toProjectName } = change.eventData;
+      const from = fromProjectName ? `"${fromProjectName}"` : "another project";
+      const to = toProjectName ? `"${toProjectName}"` : "another project";
+      return `moved task from ${from} to ${to}`;
+    }
+    case "custom_field_changed": {
+      const { fieldName, fieldType, oldValue, newValue } = change.eventData;
+      // Also hidden this way by redactInaccessibleCustomFields.
+      if (!fieldName) return "changed a custom field";
+      const { field, from, to } = describeCustomFieldChange({
+        fieldName,
+        fieldType: fieldType ?? "",
+        oldValue: oldValue ?? null,
+        newValue: newValue ?? null,
+      });
+      if (!newValue) return `cleared ${field}`;
+      if (!oldValue) return `set ${field} to ${to}`;
+      return `changed ${field} from ${from} to ${to}`;
     }
     default:
       return undefined;
@@ -465,7 +481,12 @@ async function globalSearch(params: SearchParams): Promise<{
       .orderBy(desc(activityRelevanceScore), desc(activityTable.createdAt))
       .limit(limit);
 
-    const activities = await activityQuery;
+    // A row can also match by its task's title, so hide the same details the
+    // history does before describing it.
+    const activities = await redactInaccessibleCustomFields(
+      resolvedUserId,
+      await redactInaccessibleMoves(resolvedUserId, await activityQuery),
+    );
 
     for (const activity of activities) {
       const isComment = activity.type === "comment";

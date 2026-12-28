@@ -4,6 +4,7 @@ import {
   type TaskChangeEventData,
 } from "./task-change-activity";
 
+// The project keys are also listed in PROJECT_SCOPED_HISTORY, which search uses.
 type MoveData = Partial<TaskChangeEventData["moved"]>;
 
 function moveData(row: { type: string; eventData: unknown }) {

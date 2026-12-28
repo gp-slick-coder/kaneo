@@ -62,8 +62,11 @@ export function handleWebSocketMessage(
     return;
   }
   // Both web clients send this exact keepalive. No arbitrary JSON needs to be
-  // parsed, copied or dispatched. Receiving it is enough to keep proxies alive.
+  // parsed, copied or dispatched. The reply lets a browser notice a connection
+  // that died without a close event.
   if (evt.data !== '{"type":"ping"}') {
     ws.close(1008, "Unsupported message");
+    return;
   }
+  ws.send('{"type":"pong"}');
 }

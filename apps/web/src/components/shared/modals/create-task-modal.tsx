@@ -306,6 +306,8 @@ function CreateTaskModalContent({
   const [assigneeOpen, setAssigneeOpen] = useState(false);
   const [createMore, setCreateMore] = useState(false);
   const createMoreId = useId();
+  // Set by a Shift+click on the create button, used up by the next submit.
+  const placeAtTopRef = useRef(false);
   const [discardConfirmationOpen, setDiscardConfirmationOpen] = useState(false);
   const [retryConfirmationOpen, setRetryConfirmationOpen] = useState(false);
 
@@ -508,14 +510,15 @@ function CreateTaskModalContent({
   };
 
   const stageAsset = useCallback(
-    async (file: File) => {
+    async (file: File, signal: AbortSignal) => {
       if (!activeRef.current || submittingRef.current || !resolvedProjectId) {
         throw new Error(t("common:modals.createTask.chooseProjectForImages"));
       }
       pendingUploadsRef.current += 1;
       setIsPreparingDraft(true);
       try {
-        const asset = await uploadDraftAsset(resolvedProjectId, file);
+        const asset = await uploadDraftAsset(resolvedProjectId, file, signal);
+        signal.throwIfAborted();
         if (!activeRef.current)
           throw new Error(t("common:modals.createTask.prepareTaskError"));
         stagedAssetsRef.current.push(asset.id);
@@ -562,6 +565,8 @@ function CreateTaskModalContent({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const placement = placeAtTopRef.current ? "top" : "bottom";
+    placeAtTopRef.current = false;
     if (
       !activeRef.current ||
       submittingRef.current ||
@@ -666,13 +671,17 @@ function CreateTaskModalContent({
         pendingSubtaskRef.current = { id: creationId, payload };
       }
       didSubmitRef.current = true;
-      const savedTask = await createTask({ ...taskInput, creationId });
+      const savedTask = await createTask({
+        ...taskInput,
+        creationId,
+        placement,
+      });
       pendingSubtaskRef.current = null;
 
       if (activeRef.current) {
         queryClient.setQueryData<ProjectWithTasks>(
           ["tasks", savedTask.projectId],
-          (board) => addCreatedTask(board, savedTask, selectedUser),
+          (board) => addCreatedTask(board, savedTask, selectedUser, placement),
         );
       }
 
@@ -1446,6 +1455,9 @@ function CreateTaskModalContent({
             </Button>
             <Button
               type="submit"
+              onClick={(e) => {
+                placeAtTopRef.current = e.shiftKey;
+              }}
               disabled={
                 !title.trim() ||
                 !resolvedProjectId ||

@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/command";
 import useGlobalSearch from "@/hooks/queries/search/use-global-search";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { toPlainText } from "./to-plain-text";
 
 type SearchResultItem = {
   id: string;
@@ -226,7 +227,7 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
                               </div>
                               {item.description && (
                                 <div className="text-xs text-muted-foreground truncate mt-1">
-                                  {item.description}
+                                  {toPlainText(item.description)}
                                 </div>
                               )}
                             </div>

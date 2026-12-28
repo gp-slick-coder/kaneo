@@ -1,3 +1,5 @@
+import { withoutSectionContent } from "@kaneo/editor/collapsible-markdown";
+
 import { i18n } from "@/lib/i18n";
 
 import { resolveUrl } from "./api/client";
@@ -69,7 +71,7 @@ export function toDisplayMarkdown(markdown: string, serverUrl: string): string {
 export function toPlainText(markdown?: string | null): string {
   if (!markdown) return "";
   // Park escaped characters so the stripping below leaves literal text alone.
-  return toDisplayMarkdown(markdown, "")
+  return withoutSectionContent(toDisplayMarkdown(markdown, ""))
     .replace(/\\([!-/:-@[-`{-~])/g, (_, c: string) =>
       String.fromCharCode(0xe000 + c.charCodeAt(0)),
     )

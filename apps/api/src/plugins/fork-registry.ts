@@ -1,6 +1,6 @@
 import { subscribeAppWebhookEvents } from "../app-integration/webhooks/subscribe-events";
 import { subscribeToEvent } from "../events";
-import { createContext, getActiveIntegrations, getPlugin } from "./registry";
+import { taskBroadcaster } from "./registry";
 import type { TaskCustomFieldChangedEvent } from "./types";
 
 // Event subscriptions and broadcasts for the integration events this fork
@@ -9,8 +9,15 @@ import type { TaskCustomFieldChangedEvent } from "./types";
 export function initializeForkEventSubscriptions(): void {
   subscribeAppWebhookEvents();
 
-  subscribeToEvent("task.custom_field_changed", async (data) => {
-    await broadcastTaskCustomFieldChanged({
+  // Created here rather than at module level: registry.ts imports this file.
+  const broadcastTaskCustomFieldChanged =
+    taskBroadcaster<TaskCustomFieldChangedEvent>(
+      "task.custom_field_changed",
+      (plugin) => plugin.onTaskCustomFieldChanged,
+    );
+
+  subscribeToEvent("task.custom_field_changed", (data) =>
+    broadcastTaskCustomFieldChanged({
       taskId: data.taskId,
       projectId: data.projectId,
       userId: data.userId,
@@ -20,28 +27,6 @@ export function initializeForkEventSubscriptions(): void {
       fieldType: data.fieldType,
       oldValue: data.oldValue,
       newValue: data.newValue,
-    });
-  });
-}
-
-export async function broadcastTaskCustomFieldChanged(
-  event: TaskCustomFieldChangedEvent,
-): Promise<void> {
-  const integrations = await getActiveIntegrations(event.projectId);
-
-  for (const integration of integrations) {
-    const plugin = getPlugin(integration.type);
-    if (!plugin?.onTaskCustomFieldChanged) continue;
-
-    const context = createContext(integration);
-
-    try {
-      await plugin.onTaskCustomFieldChanged(event, context);
-    } catch (error) {
-      console.error(
-        `Plugin ${plugin.type} error on task.custom_field_changed:`,
-        error,
-      );
-    }
-  }
+    }),
+  );
 }

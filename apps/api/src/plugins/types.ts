@@ -92,6 +92,8 @@ export type TaskDueDateChangedEvent = {
   title: string;
   oldDueDate: Date | null;
   newDueDate: Date | null;
+  oldDueDateTimeZone?: string | null;
+  newDueDateTimeZone?: string | null;
 };
 
 export type TaskAssigneeChangedEvent = {
@@ -137,32 +139,12 @@ export type TaskEvent =
   | TaskUnassignedEvent
   | TaskCustomFieldChangedEvent;
 
-export type ExternalMetadata = {
-  type: "issue" | "pull_request" | "branch";
-  id: string;
-  externalId: string;
-  title: string | null;
-  url: string;
-  status: string;
-  metadata: Record<string, unknown>;
-};
-
-export type TaskEventHandler<T extends TaskEvent = TaskEvent> = (
+export type TaskEventHandler<T extends TaskEvent> = (
   event: T,
   context: PluginContext,
 ) => Promise<void>;
 
-export type WebhookHandler = (
-  payload: unknown,
-  headers: Record<string, string>,
-) => Promise<void>;
-
-export type MetadataProvider = (
-  taskId: string,
-  context: PluginContext,
-) => Promise<ExternalMetadata[]>;
-
-export type ConfigValidator = (
+type ConfigValidator = (
   config: unknown,
 ) => Promise<{ valid: boolean; errors?: string[] }>;
 
@@ -183,7 +165,5 @@ export type IntegrationPlugin = {
   onTaskUnassigned?: TaskEventHandler<TaskUnassignedEvent>;
   onTaskCustomFieldChanged?: TaskEventHandler<TaskCustomFieldChangedEvent>;
 
-  handleWebhook?: WebhookHandler;
-  getTaskMetadata?: MetadataProvider;
   validateConfig: ConfigValidator;
 };

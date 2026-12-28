@@ -34,9 +34,10 @@ type ColumnProps = {
   disableSorting?: boolean;
   disableCollectionActions?: boolean;
   animateEntries?: boolean;
+  disableTaskCreation?: boolean;
 };
 
-export const columnVariants = cva(
+const columnVariants = cva(
   "group relative flex h-full min-h-0 w-full flex-col rounded-xl transition-colors duration-150",
   {
     defaultVariants: {
@@ -80,10 +81,11 @@ function Column({
   disableSorting = false,
   disableCollectionActions = false,
   animateEntries = true,
+  disableTaskCreation = false,
 }: ColumnProps) {
   const { t } = useTranslation();
   const { canCreateTasks } = useWorkspacePermission();
-  const canCreate = canCreateTasks();
+  const canCreate = canCreateTasks() && !disableTaskCreation;
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const { setNodeRef, isOver } = useDroppable({
     id: columnKey(column),
@@ -128,6 +130,7 @@ function Column({
                 archiveTasks={archiveTasks}
                 onCreateTask={() => setIsTaskModalOpen(true)}
                 disableCollectionActions={disableCollectionActions}
+                disableTaskCreation={disableTaskCreation}
               />
             </div>
             <div

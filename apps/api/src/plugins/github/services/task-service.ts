@@ -15,7 +15,7 @@ import { activeIntegrationCondition } from "../../active-integration-condition";
 import { recordTaskMutation } from "../../../task/controllers/task-mutation-effects";
 import { touchWhenChanged } from "../../../task/touch-when-changed";
 
-export type TaskRow = InferSelectModel<typeof taskTable>;
+type TaskRow = InferSelectModel<typeof taskTable>;
 
 export type UpdateTaskStatusResult =
   | { applied: false }
@@ -156,15 +156,6 @@ export async function isTaskInFinalState(
   }
 
   return task.status === "done";
-}
-
-export async function getIntegrationWithProject(integrationId: string) {
-  return db.query.integrationTable.findFirst({
-    where: eq(integrationTable.id, integrationId),
-    with: {
-      project: true,
-    },
-  });
 }
 
 export type GitHubWebhookSource = {

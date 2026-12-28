@@ -11,7 +11,7 @@ import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
-import { statusMenuOptions } from "./menus/status-menu-options";
+import { taskStatusMenuOptions } from "./menus/status-menu-options";
 
 type TaskStatusPopoverProps = {
   task: Task;
@@ -24,11 +24,7 @@ export default function TaskStatusPopover({
 }: TaskStatusPopoverProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const {
-    data: columns = [],
-    isLoading,
-    isError,
-  } = useGetColumns(task.projectId);
+  const { data: columns, isLoading, isError } = useGetColumns(task.projectId);
   const { mutateAsync: updateTaskStatus } = useUpdateTaskStatus();
   const { canUpdateTasks } = useWorkspacePermission();
 
@@ -54,7 +50,11 @@ export default function TaskStatusPopover({
         <OptionMenu
           label={t("tasks:status.label")}
           placeholder={t("tasks:bulk.statusPlaceholder")}
-          options={statusMenuOptions(columns, task.status)}
+          options={taskStatusMenuOptions(
+            columns,
+            task.status,
+            t("tasks:status.planned"),
+          )}
           onSelect={changeStatus}
           status={
             isLoading ? (

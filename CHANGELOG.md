@@ -2,6 +2,41 @@
 
 Notable changes in this fork, including important ones merged from upstream. Versions are `<upstream version>-gp.<build>`. For the full upstream history, see the [Kaneo releases](https://github.com/usekaneo/kaneo/releases).
 
+## 2.53.0-gp.8 (2026-12-28)
+
+### Features
+
+- New "Tasks" page: a board and list with the tasks of all projects in a workspace, or of all your workspaces. ([upstream #2482](https://github.com/usekaneo/kaneo/pull/2482))
+- Collapsible sections in descriptions and comments: type `+++` or pick "Collapsible section" from the `/` menu. ([#111](https://github.com/gp-slick-coder/kaneo/pull/111))
+- Long task descriptions can be collapsed and expanded. ([upstream #2479](https://github.com/usekaneo/kaneo/pull/2479))
+- Hold Shift while clicking "Create Task" to add the task at the top of its column. Without Shift it goes to the bottom, as before. ([#79](https://github.com/gp-slick-coder/kaneo/pull/79), [#104](https://github.com/gp-slick-coder/kaneo/pull/104))
+- Existing tasks can be set back to "Planned" in the status menu. ([#109](https://github.com/gp-slick-coder/kaneo/pull/109))
+- Switch to another account while connecting an app. ([#105](https://github.com/gp-slick-coder/kaneo/pull/105))
+- Uploads can go through a proxy on your own domain with the new `S3_PRESIGNED_URL_ORIGIN` setting. ([upstream #2268](https://github.com/usekaneo/kaneo/pull/2268))
+
+### Bug Fixes
+
+- Changes by other people or agents show up in open and reopened tasks without a page reload, also after a lost connection. ([#99](https://github.com/gp-slick-coder/kaneo/pull/99), [#117](https://github.com/gp-slick-coder/kaneo/pull/117), [#118](https://github.com/gp-slick-coder/kaneo/pull/118))
+- Newly set due dates stay on the chosen day in every time zone, and the task is overdue only once that day is over. Existing due dates keep their current behavior. ([upstream #2489](https://github.com/usekaneo/kaneo/pull/2489))
+- Issues synced from GitHub, GitLab and Gitea are added at the bottom of their column. ([#81](https://github.com/gp-slick-coder/kaneo/pull/81))
+- Gitea imports load all issues and no longer hang on issues with many comments. ([#84](https://github.com/gp-slick-coder/kaneo/pull/84))
+- Imported tasks are linked to their board column. Existing tasks without a valid link are repaired once at startup. ([#83](https://github.com/gp-slick-coder/kaneo/pull/83), [#84](https://github.com/gp-slick-coder/kaneo/pull/84))
+- Several files can be pasted or dropped into a description or comment at once. ([upstream #2487](https://github.com/usekaneo/kaneo/pull/2487))
+- Slack, Discord, Mattermost, Telegram and webhooks report a description change once after editing, not after every autosave. ([upstream #2488](https://github.com/usekaneo/kaneo/pull/2488))
+- Leaving the page warns about unsaved titles and descriptions, even after the task is closed. ([#117](https://github.com/gp-slick-coder/kaneo/pull/117), [#118](https://github.com/gp-slick-coder/kaneo/pull/118))
+- Signing up or a failed company sign-in no longer loses a pending invitation or app connection. ([#117](https://github.com/gp-slick-coder/kaneo/pull/117), [#118](https://github.com/gp-slick-coder/kaneo/pull/118))
+- Search results describe moves and custom field changes, and show descriptions as plain text. ([#83](https://github.com/gp-slick-coder/kaneo/pull/83), [#118](https://github.com/gp-slick-coder/kaneo/pull/118))
+- One Tab takes you from the title to the description. ([#107](https://github.com/gp-slick-coder/kaneo/pull/107))
+- Everything clickable shows the hand cursor. ([#113](https://github.com/gp-slick-coder/kaneo/pull/113))
+- The "Saving..." note above the description is gone. Failed saves are still shown. ([#115](https://github.com/gp-slick-coder/kaneo/pull/115))
+- Sign-in tokens and email addresses no longer end up in the web server's request logs. ([upstream #2476](https://github.com/usekaneo/kaneo/pull/2476))
+
+### Maintenance
+
+- Merged upstream `main` several times, including a security update for `hono` and better Turkish, Ukrainian and Korean translations. ([#76](https://github.com/gp-slick-coder/kaneo/pull/76), [#85](https://github.com/gp-slick-coder/kaneo/pull/85), [#88](https://github.com/gp-slick-coder/kaneo/pull/88), [#91](https://github.com/gp-slick-coder/kaneo/pull/91), [#102](https://github.com/gp-slick-coder/kaneo/pull/102))
+- A test checks that database migrations are in the right order. ([#93](https://github.com/gp-slick-coder/kaneo/pull/93))
+- The mobile task screen is back in upstream's file layout, so upstream merges cause fewer conflicts. ([#114](https://github.com/gp-slick-coder/kaneo/pull/114))
+
 ## 2.53.0-gp.7 (2026-12-22)
 
 Now based on upstream 2.53.0. Most of upstream's 2.51 to 2.53 fixes were already in gp.6, so only what is new is listed here.

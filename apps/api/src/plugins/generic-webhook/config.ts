@@ -1,10 +1,10 @@
+import {
+  defaultNotificationEvents,
+  notificationEvents,
+} from "../notifications/settings";
+import { configValidator } from "../config-validator";
 import * as v from "valibot";
 import { assertPublicDestination } from "../../utils/assert-public-destination";
-import {
-  defaultForkChatEvents,
-  forkChatEventConfigEntries,
-  forkChatEventKeys,
-} from "../chat/fork-chat-events";
 
 export async function assertPublicWebhookDestination(
   webhookUrl: string,
@@ -12,25 +12,7 @@ export async function assertPublicWebhookDestination(
   await assertPublicDestination(webhookUrl, "Generic webhook");
 }
 
-export const genericWebhookEventKeys = [
-  "taskCreated",
-  "taskStatusChanged",
-  "taskPriorityChanged",
-  "taskTitleChanged",
-  "taskDescriptionChanged",
-  "taskCommentCreated",
-  ...forkChatEventKeys,
-  "taskDeleted",
-  "taskMoved",
-  "taskDueDateChanged",
-  "taskAssigneeChanged",
-  "taskUnassigned",
-  "dueDateReminder",
-] as const;
-
-export type GenericWebhookEventKey = (typeof genericWebhookEventKeys)[number];
-
-export const genericWebhookConfigSchema = v.object({
+const genericWebhookConfigSchema = v.object({
   webhookUrl: v.pipe(
     v.string(),
     v.url(),
@@ -58,13 +40,7 @@ export const genericWebhookConfigSchema = v.object({
   ),
   events: v.optional(
     v.object({
-      taskCreated: v.optional(v.boolean()),
-      taskStatusChanged: v.optional(v.boolean()),
-      taskPriorityChanged: v.optional(v.boolean()),
-      taskTitleChanged: v.optional(v.boolean()),
-      taskDescriptionChanged: v.optional(v.boolean()),
-      taskCommentCreated: v.optional(v.boolean()),
-      ...forkChatEventConfigEntries,
+      ...notificationEvents.entries,
       taskDeleted: v.optional(v.boolean()),
       taskMoved: v.optional(v.boolean()),
       taskDueDateChanged: v.optional(v.boolean()),
@@ -82,17 +58,12 @@ export type GenericWebhookConfig = v.InferOutput<
   typeof genericWebhookConfigSchema
 >;
 
-export const defaultGenericWebhookEvents: Record<
-  GenericWebhookEventKey,
-  boolean
-> = {
-  taskCreated: true,
-  taskStatusChanged: true,
-  taskPriorityChanged: false,
-  taskTitleChanged: false,
-  taskDescriptionChanged: false,
-  taskCommentCreated: true,
-  ...defaultForkChatEvents,
+export type GenericWebhookEventKey = keyof NonNullable<
+  GenericWebhookConfig["events"]
+>;
+
+const defaultGenericWebhookEvents: Record<GenericWebhookEventKey, boolean> = {
+  ...defaultNotificationEvents,
   taskDeleted: false,
   taskMoved: false,
   taskDueDateChanged: false,
@@ -101,9 +72,7 @@ export const defaultGenericWebhookEvents: Record<
   dueDateReminder: false,
 };
 
-export function normalizeGenericWebhookConfig(
-  config: GenericWebhookConfig,
-): GenericWebhookConfig {
+export function normalizeGenericWebhookConfig(config: GenericWebhookConfig) {
   const secret =
     typeof config.secret === "string"
       ? config.secret.trim() || undefined
@@ -127,24 +96,7 @@ export function normalizeGenericWebhookConfig(
   };
 }
 
-export async function validateGenericWebhookConfig(
-  config: unknown,
-): Promise<{ valid: boolean; errors?: string[] }> {
-  try {
-    const parsed = v.parse(genericWebhookConfigSchema, config);
-    await assertPublicWebhookDestination(parsed.webhookUrl);
-    return { valid: true };
-  } catch (error) {
-    if (error instanceof v.ValiError) {
-      return {
-        valid: false,
-        errors: error.issues.map((issue) => issue.message),
-      };
-    }
-
-    return {
-      valid: false,
-      errors: [error instanceof Error ? error.message : "Invalid config"],
-    };
-  }
-}
+export const validateGenericWebhookConfig = configValidator(
+  genericWebhookConfigSchema,
+  ({ webhookUrl }) => assertPublicWebhookDestination(webhookUrl),
+);

@@ -224,11 +224,7 @@ function VerifyOtp() {
           </span>
           <Link
             to={signUpName ? "/auth/sign-up" : "/auth/sign-in"}
-            search={
-              signUpName
-                ? { invitationId }
-                : { invitationId, redirect: safeRedirect }
-            }
+            search={{ invitationId, redirect: safeRedirect }}
             className={authLinkClassName}
           >
             {t("auth:verifyOtp.useDifferentEmail")}

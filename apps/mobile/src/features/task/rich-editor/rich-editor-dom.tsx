@@ -16,7 +16,6 @@ import { editorCss, type EditorTheme } from "./editor-theme";
 
 export interface RichEditorHandle extends DOMImperativeFactory {
   run: (command: unknown) => void;
-  focus: () => void;
   blur: () => void;
   setImageViewport: (top: unknown, bottom: unknown) => void;
 }
@@ -25,14 +24,12 @@ function formatState(editor: Editor): EditorFormatState {
   return {
     bold: editor.isActive("bold"),
     italic: editor.isActive("italic"),
-    strike: editor.isActive("strike"),
     code: editor.isActive("code"),
     heading: editor.isActive("heading"),
     bulletList: editor.isActive("bulletList"),
     orderedList: editor.isActive("orderedList"),
     taskList: editor.isActive("taskList"),
     blockquote: editor.isActive("blockquote"),
-    codeBlock: editor.isActive("codeBlock"),
     link: (editor.getAttributes("link").href as string | undefined) ?? null,
     caretBottom: caretBottom(editor),
   };
@@ -61,8 +58,6 @@ function runCommand(editor: Editor, command: EditorCommand) {
       return chain.toggleBold().run();
     case "italic":
       return chain.toggleItalic().run();
-    case "strike":
-      return chain.toggleStrike().run();
     case "code":
       return chain.toggleCode().run();
     case "heading":
@@ -75,12 +70,6 @@ function runCommand(editor: Editor, command: EditorCommand) {
       return chain.toggleTaskList().run();
     case "blockquote":
       return chain.toggleBlockquote().run();
-    case "codeBlock":
-      return chain.toggleCodeBlock().run();
-    case "undo":
-      return chain.undo().run();
-    case "redo":
-      return chain.redo().run();
     case "link": {
       if (!command.href) return chain.extendMarkRange("link").unsetLink().run();
       if (editor.state.selection.empty && !editor.isActive("link"))
@@ -108,6 +97,7 @@ export default function RichEditorDom({
   theme,
   placeholder,
   attachmentLabel,
+  sectionLabels,
   loadImage,
   cancelImages,
   onImagesReady,
@@ -122,6 +112,7 @@ export default function RichEditorDom({
   theme: EditorTheme;
   placeholder: string;
   attachmentLabel: string;
+  sectionLabels: { toggle: string; title: string };
   loadImage: (uri: string, id: string) => Promise<string | null>;
   cancelImages: (ids: string[]) => Promise<void>;
   onImagesReady: () => Promise<void>;
@@ -137,7 +128,13 @@ export default function RichEditorDom({
     extensions: createBaseExtensions({
       placeholder,
       tableResizable: false,
-      nodes: domNodeViews(serverUrl, attachmentLabel, loadImage, images),
+      nodes: domNodeViews(
+        serverUrl,
+        attachmentLabel,
+        loadImage,
+        images,
+        sectionLabels,
+      ),
     }),
     content: markdown,
     contentType: isLegacyHtml(markdown) ? "html" : "markdown",
@@ -177,6 +174,8 @@ export default function RichEditorDom({
       void onChange(emitted.current);
     },
     onTransaction: ({ editor: e }) => {
+      // Opening a section reveals images without changing the document.
+      images.refresh();
       if (e.isFocused) void onFormatChange(formatState(e));
     },
     onFocus: ({ editor: e }) => {
@@ -202,9 +201,6 @@ export default function RichEditorDom({
     () => ({
       run: (command: unknown) => {
         if (editor) runCommand(editor, command as EditorCommand);
-      },
-      focus: () => {
-        editor?.commands.focus();
       },
       blur: () => {
         editor?.commands.blur();

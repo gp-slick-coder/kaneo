@@ -1,6 +1,5 @@
 import type { AnyExtension } from "@tiptap/core";
 import Placeholder from "@tiptap/extension-placeholder";
-import { Table } from "@tiptap/extension-table";
 import TableCell from "@tiptap/extension-table-cell";
 import TableHeader from "@tiptap/extension-table-header";
 import TableRow from "@tiptap/extension-table-row";
@@ -9,11 +8,13 @@ import TaskList from "@tiptap/extension-task-list";
 import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
 import { AttachmentCard } from "./attachment-card";
+import { CollapsibleSection } from "./collapsible-section/collapsible-section";
 import { EmbedBlock } from "./embed-block";
 import { KaneoImage } from "./kaneo-image";
 import { KaneoIssueLink } from "./kaneo-issue-link";
 import { InlineCodeInputRule } from "./inline-code-input-rule";
 import { SafeHardBreak } from "./safe-hard-break";
+import { KaneoTable } from "./table-markdown";
 
 export type BaseExtensionNodes = {
   attachmentCard?: AnyExtension;
@@ -21,6 +22,7 @@ export type BaseExtensionNodes = {
   image?: AnyExtension;
   taskItem?: AnyExtension;
   embedBlock?: AnyExtension;
+  collapsibleSection?: AnyExtension;
 };
 
 export type BaseExtensionsOptions = {
@@ -58,6 +60,7 @@ export function createBaseExtensions({
     nodes.embedBlock ?? EmbedBlock,
     nodes.attachmentCard ?? AttachmentCard,
     nodes.kaneoIssueLink ?? KaneoIssueLink,
+    nodes.collapsibleSection ?? CollapsibleSection,
     ...extra,
     TaskList,
     image.configure({
@@ -65,7 +68,7 @@ export function createBaseExtensions({
     }),
     taskItem.configure({ nested: true }),
     Placeholder.configure({ placeholder }),
-    Table.configure({ resizable: tableResizable }),
+    KaneoTable.configure({ resizable: tableResizable }),
     TableRow,
     TableHeader,
     TableCell,

@@ -18,6 +18,7 @@ import {
   taskTable,
 } from "../../../database/schema";
 import { claimTaskNumber } from "../../../task/controllers/claim-task-numbers";
+import { nextTaskPosition } from "../../../task/controllers/next-task-position";
 import type { GitHubConfig } from "../config";
 import { isDetachedGithubIssue } from "../services/detached-issue";
 import { createExternalLink, findExternalLink } from "../services/link-manager";
@@ -30,7 +31,7 @@ import {
 import { formatTaskDescriptionFromIssue } from "../utils/format";
 import { getGithubApp } from "../utils/github-app";
 import { addLabelsToIssue } from "../utils/labels";
-import { resolveTargetStatus } from "../utils/resolve-column";
+import { resolveWorkflowColumnSlug } from "../../sync/resolve-workflow-column";
 
 type IssueOpenedPayload = {
   action: string;
@@ -124,8 +125,9 @@ export async function handleIssueOpened(
       if (await deferBusyIssueOpen(tx, integration, issue.number, issue.body))
         return null;
       if (ownApp) return null;
-      const targetStatus = await resolveTargetStatus(
+      const targetStatus = await resolveWorkflowColumnSlug(
         projectId,
+        "github",
         closed ? "issue_closed" : "issue_opened",
         closed ? "done" : status || "to-do",
         tx,
@@ -145,6 +147,13 @@ export async function handleIssueOpened(
           orderBy: (column, { asc }) => [asc(column.position)],
         });
       const number = await claimTaskNumber(projectId, tx);
+      const taskStatus = closed ? (targetColumn?.slug ?? "done") : targetStatus;
+      const position = await nextTaskPosition(
+        tx,
+        projectId,
+        taskStatus,
+        targetColumn?.id ?? null,
+      );
       const [task] = await tx
         .insert(taskTable)
         .values({
@@ -152,10 +161,11 @@ export async function handleIssueOpened(
           userId: null,
           title: issue.title,
           description: formatTaskDescriptionFromIssue(issue.body),
-          status: closed ? (targetColumn?.slug ?? "done") : targetStatus,
+          status: taskStatus,
           columnId: targetColumn?.id ?? null,
           priority: priority ?? "low",
           number,
+          position,
         })
         .returning();
       if (!task) throw new Error("Failed to create task from GitHub issue");
@@ -257,7 +267,6 @@ export async function handleIssueOpened(
           repository.name,
           issue.number,
           labelsToAdd,
-          true,
           write,
         );
       }

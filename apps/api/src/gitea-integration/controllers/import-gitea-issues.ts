@@ -29,6 +29,7 @@ import {
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { resolveImportedStatus } from "../../github-integration/controllers/import-issues";
 import type { GiteaConfig } from "../../plugins/gitea/config";
 import { isKaneoComment } from "../../plugins/gitea/utils/comment-origin";
 import {
@@ -36,6 +37,7 @@ import {
   type GiteaIssue,
   type GiteaComment,
   type GiteaLabel,
+  type GiteaPullRequest,
 } from "../../plugins/gitea/utils/gitea-api";
 import {
   createExternalLink,
@@ -48,6 +50,8 @@ import {
 } from "../../plugins/github/utils/extract-priority";
 import { formatTaskDescriptionFromIssue } from "../../plugins/github/utils/format";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
+import { nextTaskPosition } from "../../task/controllers/next-task-position";
+import { onlyNewItems } from "../only-new-items";
 
 import {
   type IntegrationDatabase,
@@ -113,19 +117,27 @@ export async function importGiteaIssues(
   }
 
   const client = createGiteaClient(config);
+  // Gitea caps the requested limit at a server setting (50 by default), so a
+  // short page doesn't prove it is the last one. Read on until a page is empty.
+  const pageSize = 1;
 
   return importNumberedProviderCollections(
     {
       name: "issues",
-      pageSize: 100,
-      load: (page) =>
-        client.listIssues(
-          config.repositoryOwner,
-          config.repositoryName,
-          page,
-          "open",
-        ),
+      pageSize,
+      load: onlyNewItems<GiteaIssue>(
+        (page) =>
+          client.listIssues(
+            config.repositoryOwner,
+            config.repositoryName,
+            page,
+            "open",
+          ),
+        (issue) => issue.number,
+      ),
       identify: (issue) => `Issue #${issue.number}`,
+      // Gitea always lists issues newest first and has no sort parameter.
+      sortBy: (issue) => issue.number,
       async apply(issue) {
         if (issue.pull_request) return;
         return importSingleIssue(
@@ -141,9 +153,12 @@ export async function importGiteaIssues(
     },
     {
       name: "pull requests",
-      pageSize: 100,
-      load: (page) =>
-        client.listPulls(config.repositoryOwner, config.repositoryName, page),
+      pageSize,
+      load: onlyNewItems<GiteaPullRequest>(
+        (page) =>
+          client.listPulls(config.repositoryOwner, config.repositoryName, page),
+        (pr) => pr.number,
+      ),
       identify: (pr) => `PR #${pr.number}`,
       async apply(pr) {
         if (!pr.head?.ref) return;
@@ -192,6 +207,7 @@ async function importSingleIssue(
           .select({
             id: externalLinkTable.id,
             description: taskTable.description,
+            status: taskTable.status,
           })
           .from(externalLinkTable)
           .innerJoin(taskTable, eq(taskTable.id, externalLinkTable.taskId))
@@ -222,7 +238,16 @@ async function importSingleIssue(
         };
 
         if (priority) updateData.priority = priority;
-        if (status) updateData.status = status;
+        if (status)
+          Object.assign(
+            updateData,
+            await resolveImportedStatus(
+              database,
+              projectId,
+              status,
+              linked.status,
+            ),
+          );
 
         await database
           .update(taskTable)
@@ -287,15 +312,23 @@ async function importSingleIssue(
       )
         throw new SyncLeaseBusyError();
       const nextNumber = await claimTaskNumber(projectId, tx);
+      const target = await resolveImportedStatus(tx, projectId, status);
+      const position = await nextTaskPosition(
+        tx,
+        projectId,
+        target.status,
+        target.columnId,
+      );
 
       const taskValues: typeof taskTable.$inferInsert = {
         projectId,
         userId: null,
         title: issue.title,
         description: formatTaskDescriptionFromIssue(issue.body),
-        status: status || "to-do",
+        ...target,
         priority: priority ?? "low",
         number: nextNumber,
+        position,
       };
 
       const [created] = await tx
@@ -439,21 +472,28 @@ async function fetchIssueComments(
   client: ReturnType<typeof createGiteaClient>,
 ): Promise<GiteaComment[]> {
   const allComments: GiteaComment[] = [];
+  const loadComments = onlyNewItems(
+    (page) =>
+      client.listIssueComments(
+        config.repositoryOwner,
+        config.repositoryName,
+        issueNumber,
+        page,
+        100,
+      ),
+    (comment) => comment.id,
+  );
   let page = 1;
 
   while (true) {
-    const comments = await client.listIssueComments(
-      config.repositoryOwner,
-      config.repositoryName,
-      issueNumber,
-      page,
-      100,
-    );
+    const comments = await loadComments(page);
 
     if (comments.length === 0) break;
 
     allComments.push(...comments);
 
+    // Unlike the lists above, Gitea returns all comments at once and ignores
+    // the page. A short page is complete, which saves a request per issue.
     if (comments.length < 100) break;
     page++;
   }

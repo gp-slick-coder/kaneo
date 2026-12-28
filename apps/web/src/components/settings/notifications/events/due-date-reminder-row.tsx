@@ -1,5 +1,7 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsRow } from "@/components/settings/settings-row";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
   getLeadTimeMax,
@@ -11,6 +13,7 @@ import { LeadTimeControls } from "./lead-time-controls";
 type DueDateReminderRowProps = {
   enabled: boolean;
   leadTime: LeadTime;
+  leadTimeReset: number;
   onEnabledChange: (enabled: boolean) => void;
   onLeadTimeChange: (leadTime: LeadTime) => void;
 };
@@ -18,17 +21,23 @@ type DueDateReminderRowProps = {
 export function DueDateReminderRow({
   enabled,
   leadTime,
+  leadTimeReset,
   onEnabledChange,
   onLeadTimeChange,
 }: DueDateReminderRowProps) {
   const { t } = useTranslation();
+  const id = useId();
   const title = t("settings:notificationsPage.eventDueDateReminders");
   const invalid = enabled && getValidLeadTimeMinutes(leadTime) === null;
 
   return (
     <SettingsRow
       stack
-      title={title}
+      title={
+        <Label htmlFor={id} className="inline text-sm sm:text-sm">
+          {title}
+        </Label>
+      }
       description={
         <>
           <p>{t("settings:notificationsPage.eventDueDateRemindersHint")}</p>
@@ -42,13 +51,16 @@ export function DueDateReminderRow({
         </>
       }
     >
+      {/* Reset the number field's draft text only when a save rolls back. */}
       <LeadTimeControls
+        key={leadTimeReset}
         disabled={!enabled}
         invalid={invalid}
         leadTime={leadTime}
         onChange={onLeadTimeChange}
       />
       <Switch
+        id={id}
         aria-label={title}
         checked={enabled}
         onCheckedChange={onEnabledChange}

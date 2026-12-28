@@ -633,7 +633,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Zobacz projekt",
@@ -791,7 +792,8 @@
 				"editorNumberedList": "Lista numerowana",
 				"editorCodeBlock": "Blok kodu",
 				"editorUndo": "Cofnij",
-				"editorRedo": "Ponów"
+				"editorRedo": "Ponów",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Skróty klawiszowe",
 			"searchPlaceholder": "Szukaj po akcji lub klawiszu",
@@ -1022,6 +1024,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -1163,6 +1178,8 @@
 		},
 		"pageTitle": "Zaproszenia",
 		"pendingInvitations": "Oczekujące zaproszenia",
+		"accept": "Przyjmij",
+		"decline": "Odrzuć",
 		"acceptSubtitle": "Akceptuj zaproszenia, aby dołączać do obszarów roboczych",
 		"noPendingTitle": "Brak oczekujących zaproszeń",
 		"noPendingDescription": "Nie masz obecnie żadnych oczekujących zaproszeń do obszarów roboczych.",
@@ -1184,6 +1201,10 @@
 		"assignedTo": "przypisał(a) zadanie użytkownikowi {{name}}",
 		"assignedToSelf": "przypisał(a) zadanie sobie",
 		"changedDueDate": "zmienił(a) termin z {{from}} na {{to}}",
+		"setCustomField": "ustawił(a) pole „{{field}}” na „{{to}}”",
+		"changedCustomField": "zmienił(a) wartość pola „{{field}}” z „{{from}}” na „{{to}}”",
+		"clearedCustomField": "wyczyścił(a) pole „{{field}}” (wcześniej „{{from}}”)",
+		"updatedCustomField": "zaktualizował(a) pole niestandardowe",
 		"changedPriority": "zmienił(a) priorytet z {{from}} na {{to}}",
 		"changedStatus": "zmienił(a) status z {{from}} na {{to}}",
 		"changedTitle": "zmienił(a) tytuł z \"{{from}}\" na \"{{to}}\"",
@@ -1248,6 +1269,7 @@
 				"searchOrderedList": "lista numerowana uporządkowana",
 				"searchParagraph": "tekst akapit zwykły",
 				"searchQuote": "cytat blok cytatu",
+				"searchCollapsibleSection": "zwijana sekcja rozwijana szczegóły collapsible",
 				"searchTable": "tabela siatka",
 				"searchTaskList": "todo lista zadań lista kontrolna pole wyboru",
 				"slashBulletList": "Lista punktowana",
@@ -1260,6 +1282,7 @@
 				"slashOrderedList": "Lista numerowana",
 				"slashParagraph": "Tekst",
 				"slashQuote": "Cytat",
+				"slashCollapsibleSection": "Zwijana sekcja",
 				"slashTable": "Tabela",
 				"slashTaskList": "Lista zadań",
 				"table": {
@@ -1296,13 +1319,7 @@
 		"moved": "przeniósł(ęła) zadanie z \"{{from}}\" do \"{{to}}\"",
 		"setDueDate": "ustawił(a) termin na {{date}}",
 		"unassigned": "usunął(ęła) przypisanie zadania",
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
-		"setCustomField": "ustawił(a) {{field}} na {{value}}",
-		"changedCustomField": "zmienił(a) {{field}} z {{from}} na {{to}}",
-		"clearedCustomField": "wyczyścił(a) {{field}}",
-		"changedHiddenCustomField": "zmienił(a) pole niestandardowe",
-		"customFieldYes": "Tak",
-		"customFieldNo": "Nie"
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"settings": {
 		"advancedSettings": "Ustawienia zaawansowane",
@@ -1853,7 +1870,9 @@
 			"configure": "Konfiguruj",
 			"done": "Gotowe",
 			"turnedOffByAdmin": "Turned off by an administrator",
-			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status.",
+			"loadError": "Nie udało się wczytać tej integracji.",
+			"retry": "Spróbuj ponownie"
 		},
 		"projectSwitcher": {
 			"noProjects": "Brak projektów",
@@ -3318,7 +3337,6 @@
 			},
 			"optional": "Opcjonalne",
 			"postWhen": "Publikuj, gdy",
-			"retry": "Spróbuj ponownie",
 			"saveChanges": "Zapisz zmiany",
 			"savedUrlPlaceholder": "Zapisano. Wklej nowy adres URL, aby go zastąpić.",
 			"webhookUrlLabel": "Adres URL webhooka"
@@ -3346,14 +3364,12 @@
 			"importTitle": "Importuj otwarte zgłoszenia",
 			"issuesSection": "Zgłoszenia",
 			"lastImport": "Ostatni import: utworzono {{imported}}, zaktualizowano {{updated}}, pominięto {{skipped}}.",
-			"loadError": "Nie udało się wczytać tej integracji.",
 			"pausedHint": "Synchronizacja jest wstrzymana. Połącz ponownie, aby ją wznowić.",
 			"projectSection": "Projekt",
 			"reconnect": "Połącz ponownie",
 			"repositoryPathInvalid": "Podaj repozytorium w formacie owner/name.",
 			"repositoryPathLabel": "Repozytorium",
 			"repositorySection": "Repozytorium",
-			"retry": "Spróbuj ponownie",
 			"saveToken": "Zapisz token",
 			"showSecret": "Pokaż sekret",
 			"signInDescription": "Użyj tokenu, który może odczytać projekt i jego zgłoszenia.",
@@ -3848,11 +3864,18 @@
 				"dueDate": "Termin",
 				"labels": "Etykiety",
 				"priority": "Priorytet",
-				"status": "Status"
+				"status": "Status",
+				"project": "Project"
 			},
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
-			"noValuesUsedYet": "No values used yet"
+			"noValuesUsedYet": "No values used yet",
+			"moreMembers_few": "{{count}} more people",
+			"moreMembers_many": "{{count}} more people",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"bulk": {
 			"actions": "Akcje",
@@ -3933,6 +3956,10 @@
 				"copy": "Kopiuj",
 				"copyCode": "Kopiuj kod",
 				"dropToUpload": "Upuść obraz, aby go przesłać",
+				"collapsible": {
+					"toggle": "Pokaż lub ukryj sekcję",
+					"titlePlaceholder": "Tytuł sekcji"
+				},
 				"embed": {
 					"asLink": "Jako link",
 					"choice": {
@@ -4001,6 +4028,7 @@
 						"heading-2": "Nagłówek",
 						"ordered-list": "Lista numerowana",
 						"paragraph": "Tekst",
+						"collapsible-section": "Zwijana sekcja",
 						"table": "Tabela",
 						"task-list": "Lista zadań"
 					},
@@ -4037,7 +4065,11 @@
 			"showLessActivity": "Pokaż mniej",
 			"openInFullPage": "Otwórz na pełnej stronie",
 			"subtaskOf": "Podzadanie zadania",
-			"titlePlaceholder": "Kliknij, aby dodać tytuł"
+			"titlePlaceholder": "Kliknij, aby dodać tytuł",
+			"description": {
+				"collapse": "Zwiń",
+				"showMore": "Pokaż więcej"
+			}
 		},
 		"dueDate": {
 			"clear": "Wyczyść datę",
@@ -4951,7 +4983,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Pokaż lub ukryj sekcję",
+			"sectionTitle": "Tytuł sekcji"
 		},
 		"composer": {
 			"reply": "Odpowiedz: {{name}}…",
@@ -5216,16 +5250,14 @@
 				"unassigned": "usunął(-ęła) przypisanie",
 				"dueDateSet": "ustawił(a) termin na {{date}}",
 				"dueDateRemoved": "usunął(-ęła) termin",
+				"customFieldSet": "ustawił(a) pole „{{field}}” na „{{to}}”",
+				"customFieldChanged": "zmienił(a) wartość pola „{{field}}” z „{{from}}” na „{{to}}”",
+				"customFieldCleared": "wyczyścił(a) pole „{{field}}” (wcześniej „{{from}}”)",
+				"customFieldUpdated": "zaktualizował(a) pole niestandardowe",
 				"renamed": "zmienił(a) nazwę na „{{title}}”",
 				"titleChanged": "zmienił(a) tytuł",
 				"descriptionChanged": "zaktualizował(a) opis",
-				"taskUpdated": "zaktualizował(a) zadanie",
-				"customFieldSet": "ustawił(a) {{field}} na {{value}}",
-				"customFieldChanged": "zmienił(a) {{field}} z {{from}} na {{to}}",
-				"customFieldCleared": "wyczyścił(a) {{field}}",
-				"customFieldHidden": "zmienił(a) pole niestandardowe",
-				"customFieldYes": "Tak",
-				"customFieldNo": "Nie"
+				"taskUpdated": "zaktualizował(a) zadanie"
 			},
 			"taskCreated": "Przypisano Ci nowe zadanie",
 			"assignedByActor": "{{actor}} przypisał(a) Ci zadanie",

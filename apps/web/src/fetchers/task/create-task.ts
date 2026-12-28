@@ -23,6 +23,7 @@ async function createTask(
   recurrence?: CreateTaskRequest["recurrence"],
   parentTaskId?: string,
   creationId?: string,
+  placement?: CreateTaskRequest["placement"],
 ) {
   if (!projectId) {
     throw new Error("No project selected for task creation");
@@ -36,12 +37,16 @@ async function createTask(
       status,
       startDate: startDate?.toISOString() || undefined,
       dueDate: dueDate?.toISOString() || undefined,
+      dueDateTimeZone: dueDate
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone || undefined
+        : undefined,
       priority,
       recurrence,
       customFields,
       draftAssetIds,
       parentTaskId,
       creationId,
+      placement,
     },
     param: { projectId },
   });

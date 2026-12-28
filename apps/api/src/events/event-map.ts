@@ -126,8 +126,8 @@ export interface EventMap {
     newStatus: string;
   };
   "task.status_changed": TaskChange & {
-    oldStatus: string | undefined;
-    newStatus: string | undefined;
+    oldStatus: string;
+    newStatus: string;
     assigneeId?: string | null;
     skipSubtaskParentRefresh?: boolean;
   };
@@ -136,7 +136,7 @@ export interface EventMap {
     newPriority: string | null | undefined;
   };
   "task.title_changed": TaskChange & {
-    oldTitle: string | undefined;
+    oldTitle: string;
     newTitle: string;
   };
   "task.description_changed": TaskChange & {
@@ -146,6 +146,8 @@ export interface EventMap {
   "task.due_date_changed": TaskChange & {
     oldDueDate: Date | null | undefined;
     newDueDate: Date | null | undefined;
+    oldDueDateTimeZone?: string | null;
+    newDueDateTimeZone?: string | null;
   };
   "task.assignee_changed": TaskChange & {
     oldAssignee: string | null | undefined;

@@ -14,6 +14,9 @@ type ImportCollection<T> = {
   load: (page: number) => Promise<T[]>;
   identify: (item: T) => string;
   apply: (item: T) => Promise<IssueOutcome | void>;
+  // For providers that can't list oldest first: loads every page before
+  // applying the items in ascending order of this number.
+  sortBy?: (item: T) => number;
 };
 
 export async function importNumberedProviderCollections<Issue, Change>(
@@ -30,7 +33,20 @@ export async function importNumberedProviderCollections<Issue, Change>(
     load,
     identify,
     apply,
+    sortBy,
   }: ImportCollection<T>) {
+    const collected: T[] = [];
+    async function applyItems(items: T[]) {
+      for (const item of items) {
+        try {
+          const outcome = await apply(item);
+          if (outcome) counts[outcome]++;
+        } catch (error) {
+          errors.push(`${identify(item)}: ${errorMessage(error)}`);
+        }
+      }
+    }
+
     const complete = await runProviderPages(maxPages, async (page) => {
       let items: T[];
       try {
@@ -40,17 +56,13 @@ export async function importNumberedProviderCollections<Issue, Change>(
         return false;
       }
 
-      for (const item of items) {
-        try {
-          const outcome = await apply(item);
-          if (outcome) counts[outcome]++;
-        } catch (error) {
-          errors.push(`${identify(item)}: ${errorMessage(error)}`);
-        }
-      }
+      if (sortBy) collected.push(...items);
+      else await applyItems(items);
 
       return items.length >= pageSize;
     });
+    if (sortBy)
+      await applyItems(collected.sort((a, b) => sortBy(a) - sortBy(b)));
     if (!complete) {
       // A full last page doesn't prove there is another page.
       try {

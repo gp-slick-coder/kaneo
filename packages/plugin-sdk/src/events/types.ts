@@ -24,7 +24,11 @@ export type PluginEventMap = {
   "task.priority_changed": TaskEventBase & Change<string | null>;
   "task.title_changed": TaskEventBase & Change<string>;
   "task.description_changed": TaskEventBase;
-  "task.due_date_changed": TaskEventBase & Change<string | null>;
+  "task.due_date_changed": TaskEventBase &
+    Change<string | null> & {
+      fromTimeZone?: string;
+      toTimeZone?: string;
+    };
   "task.assignee_changed": TaskEventBase & Change<string | null>;
   "task.custom_field_changed": TaskEventBase &
     Change<string | null> & {

@@ -30,7 +30,7 @@ This is a fork of [usekaneo/kaneo](https://github.com/usekaneo/kaneo). The upstr
 - `dev`: integration branch, target for all PRs.
 - `main`: what gets deployed. A push builds the fork image (`.github/workflows/fork-image.yml`).
 - Upstream `main` is merged into `dev` daily by `.github/workflows/upstream-sync.yml`.
-- This file, `README.md`, `CHANGELOG.md`, `AI_POLICY.md` and the PR template keep the fork's version on upstream merges (`.gitattributes`). For a manual merge, run `git config merge.ours.driver true` once.
+- This file, `README.md`, `CHANGELOG.md`, `AI_POLICY.md`, `AGENTS.md` and the PR template keep the fork's version on upstream merges (`.gitattributes`). For a manual merge, run `git config merge.ours.driver true` once.
 
 ## Changing upstream files
 
@@ -39,7 +39,9 @@ Files that also exist upstream (`git cat-file -e upstream/main:<file>`) are merg
 - Do not split, move, rename or reformat upstream code, even when the file is large. Git can only merge upstream changes into code that stays where upstream has it.
 - Put fork code in fork-only files and hook it in with as few lines as possible.
 
-Example: live board updates stay in upstream's layout in `apps/api/src/ws/index.ts`. The fork only adds the `customFieldsChanged` lines and the `task.custom_field_changed` event there. When resolving a conflict in that file, keep those lines; `tests/api/ws/broadcast.test.ts` fails if the custom field event stops reaching boards.
+Example: live board updates stay in upstream's layout in `apps/api/src/ws/index.ts`. The fork only adds the `customFieldsChanged` lines for changed field definitions and lists `task.custom_field_changed` among the task updates there, so an edit also refreshes "Last updated". When resolving a conflict in that file, keep those lines; `tests/api/ws/broadcast.test.ts` fails if the custom field event stops reaching boards.
+
+Database migrations: when upstream and the fork both added migrations, keep the fork's numbers and append upstream's after them (rename the SQL file, journal entry and snapshot). Every journal entry's `when` must be later than the one before it, or installations that already ran the fork's migrations skip it. `tests/api/database/migration-journal.test.ts` checks the order, the numbering and the snapshot chain. `pnpm --filter @kaneo/api db:generate` must then report no changes.
 
 ## Releases
 

@@ -3,6 +3,7 @@ import { Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ImportSourceId } from "@/components/import/import-source-definitions";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 
 type ImportOptionsCardProps = {
@@ -26,9 +27,13 @@ export function ImportOptionsCard({
     <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex items-center justify-between gap-4 px-4 py-3.5">
         <div className="min-w-0 space-y-0.5">
-          <p id="import-comments-label" className="font-medium text-sm">
+          <Label
+            id="import-comments-label"
+            htmlFor="import-comments"
+            className="flex w-fit text-sm/5 sm:text-sm/5"
+          >
             {t("settings:workspaceImport.select.commentsLabel")}
-          </p>
+          </Label>
           <p
             id="import-comments-description"
             className="text-muted-foreground text-xs"
@@ -37,6 +42,7 @@ export function ImportOptionsCard({
           </p>
         </div>
         <Switch
+          id="import-comments"
           checked={includeComments}
           onCheckedChange={onIncludeCommentsChange}
           aria-labelledby="import-comments-label"

@@ -1240,7 +1240,9 @@
 			"configure": "設定",
 			"done": "完成",
 			"turnedOffByAdmin": "Turned off by an administrator",
-			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status.",
+			"loadError": "無法載入此整合。",
+			"retry": "重試"
 		},
 		"projectVisibility": {
 			"pageTitle": "專案可見度",
@@ -2489,7 +2491,6 @@
 			},
 			"optional": "選填",
 			"postWhen": "發佈時機",
-			"retry": "重試",
 			"saveChanges": "儲存變更",
 			"savedUrlPlaceholder": "已儲存。貼上新的 URL 即可取代。",
 			"webhookUrlLabel": "Webhook URL"
@@ -2517,14 +2518,12 @@
 			"importTitle": "匯入未關閉的 Issue",
 			"issuesSection": "Issue",
 			"lastImport": "上次匯入：建立 {{imported}} 個、更新 {{updated}} 個、略過 {{skipped}} 個。",
-			"loadError": "無法載入此整合。",
 			"pausedHint": "同步已暫停。重新連線即可繼續。",
 			"projectSection": "專案",
 			"reconnect": "重新連線",
 			"repositoryPathInvalid": "請以 owner/name 格式輸入 Repo。",
 			"repositoryPathLabel": "Repo",
 			"repositorySection": "Repo",
-			"retry": "重試",
 			"saveToken": "儲存 Token",
 			"showSecret": "顯示密鑰",
 			"signInDescription": "請使用可讀取該專案及其 Issue 的 Token。",
@@ -2958,7 +2957,8 @@
 			"home": "首頁",
 			"inbox": "收件匣",
 			"myTasks": "我的任務",
-			"invitePeople": "邀請成員"
+			"invitePeople": "邀請成員",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "檢視專案",
@@ -3116,7 +3116,8 @@
 				"editorNumberedList": "編號清單",
 				"editorCodeBlock": "程式碼區塊",
 				"editorUndo": "復原",
-				"editorRedo": "重做"
+				"editorRedo": "重做",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "鍵盤快速鍵",
 			"searchPlaceholder": "依動作或按鍵搜尋",
@@ -3211,6 +3212,10 @@
 		"clearedDueDate": "清除了截止日期",
 		"setDueDate": "將截止日期設為 {{date}}",
 		"changedDueDate": "將截止日期從 {{from}} 改為 {{to}}",
+		"setCustomField": "將「{{field}}」設為「{{to}}」",
+		"changedCustomField": "將「{{field}}」從「{{from}}」改為「{{to}}」",
+		"clearedCustomField": "清除了「{{field}}」的值（原為「{{from}}」）",
+		"updatedCustomField": "更新了自訂欄位",
 		"changedTitle": "將標題從「{{from}}」改為「{{to}}」",
 		"moved": "將任務從「{{from}}」移動到「{{to}}」",
 		"created": "建立了此任務",
@@ -3247,6 +3252,7 @@
 				"slashOrderedList": "編號清單",
 				"slashQuote": "引用",
 				"slashCodeBlock": "程式碼區塊",
+				"slashCollapsibleSection": "摺疊區塊",
 				"slashTable": "表格",
 				"slashFile": "檔案",
 				"searchParagraph": "文字 段落 一般",
@@ -3256,6 +3262,7 @@
 				"searchOrderedList": "清單 有序 編號",
 				"searchQuote": "引用 區塊引用",
 				"searchCodeBlock": "程式碼 片段",
+				"searchCollapsibleSection": "摺疊 展開 區塊 詳情 collapsible",
 				"searchTable": "表格 格線",
 				"searchFile": "檔案 附件 圖片 照片 上傳",
 				"embedErrorInvalidUrl": "請輸入有效的 URL",
@@ -3318,13 +3325,7 @@
 			"deleteTitle": "要刪除留言嗎？",
 			"failedToDelete": "刪除留言失敗"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
-		"setCustomField": "將 {{field}} 設為 {{value}}",
-		"changedCustomField": "將 {{field}} 從 {{from}} 變更為 {{to}}",
-		"clearedCustomField": "清除了 {{field}}",
-		"changedHiddenCustomField": "變更了一個自訂欄位",
-		"customFieldYes": "是",
-		"customFieldNo": "否"
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3420,6 +3421,7 @@
 						"ordered-list": "編號清單",
 						"blockquote": "引用",
 						"code-block": "程式碼區塊",
+						"collapsible-section": "摺疊區塊",
 						"table": "表格",
 						"file": "檔案"
 					}
@@ -3463,6 +3465,10 @@
 					"xml": "XML",
 					"yaml": "YAML"
 				},
+				"collapsible": {
+					"toggle": "展開或收合區塊",
+					"titlePlaceholder": "區塊標題"
+				},
 				"embed": {
 					"choice": {
 						"embedVideo": "嵌入影片",
@@ -3492,6 +3498,10 @@
 				"saving": "儲存中…",
 				"saveFailed": "無法儲存變更",
 				"retrySave": "重試"
+			},
+			"description": {
+				"collapse": "收合",
+				"showMore": "顯示更多"
 			}
 		},
 		"entity": {
@@ -3681,7 +3691,8 @@
 				"priority": "優先順序",
 				"assignee": "負責人",
 				"dueDate": "截止日期",
-				"labels": "標籤"
+				"labels": "標籤",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "為以下任一",
@@ -3694,7 +3705,10 @@
 			},
 			"allCustomFieldValues": "所有值",
 			"noCustomFieldValues": "沒有自訂欄位值",
-			"noValuesUsedYet": "尚未使用任何值"
+			"noValuesUsedYet": "尚未使用任何值",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"calendar": {
 			"wrapTaskTitles": "Wrap task titles",
@@ -3975,6 +3989,8 @@
 		},
 		"pageTitle": "邀請",
 		"pendingInvitations": "待處理的邀請",
+		"accept": "接受",
+		"decline": "拒絕",
 		"acceptSubtitle": "接受邀請以加入工作區",
 		"noPendingTitle": "沒有待處理的邀請",
 		"noPendingDescription": "你目前沒有待處理的工作區邀請。",
@@ -4110,6 +4126,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -4604,7 +4633,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "展開或收合區塊",
+			"sectionTitle": "區塊標題"
 		},
 		"errors": {
 			"apiKeyRejected": "此 API 金鑰遭到拒絕。",
@@ -4878,18 +4909,16 @@
 				"created": "建立了任務",
 				"descriptionChanged": "更新了說明",
 				"dueDateRemoved": "移除了截止日期",
+				"customFieldSet": "將「{{field}}」設為「{{to}}」",
+				"customFieldChanged": "將「{{field}}」從「{{from}}」改為「{{to}}」",
+				"customFieldCleared": "清除了「{{field}}」的值（原為「{{from}}」）",
+				"customFieldUpdated": "更新了自訂欄位",
 				"dueDateSet": "將截止日期設為 {{date}}",
 				"priorityChanged": "將優先順序從 {{from}} 改為 {{to}}",
 				"renamed": "將名稱改為「{{title}}」",
 				"selfAssigned": "將任務指派給自己",
 				"statusChanged": "將任務從 {{from}} 移至 {{to}}",
 				"taskUpdated": "更新了任務",
-				"customFieldSet": "將 {{field}} 設為 {{value}}",
-				"customFieldChanged": "將 {{field}} 從 {{from}} 變更為 {{to}}",
-				"customFieldCleared": "清除了 {{field}}",
-				"customFieldHidden": "變更了一個自訂欄位",
-				"customFieldYes": "是",
-				"customFieldNo": "否",
 				"titleChanged": "變更了標題",
 				"unassigned": "移除了負責人"
 			},

@@ -13,7 +13,13 @@ export type TaskChangeEventData = {
     oldPriority: string | null;
     newPriority: string | null;
   };
-  due_date_changed: { oldDueDate: string | null; newDueDate: string | null };
+  // A zone is only written when the due date has one.
+  due_date_changed: {
+    oldDueDate: string | null;
+    newDueDate: string | null;
+    oldDueDateTimeZone?: string;
+    newDueDateTimeZone?: string;
+  };
   assignee_changed: {
     newAssigneeId: string;
     newAssignee?: string;
@@ -64,7 +70,11 @@ export const MERGEABLE_TASK_CHANGES = {
     kind: "priority",
     fields: ["oldPriority", "newPriority"],
   },
-  due_date_changed: { kind: "dueDate", fields: ["oldDueDate", "newDueDate"] },
+  due_date_changed: {
+    kind: "dueDate",
+    fields: ["oldDueDate", "newDueDate"],
+    zoneFields: ["oldDueDateTimeZone", "newDueDateTimeZone"],
+  },
   assignee_changed: {
     kind: "assignee",
     fields: ["oldAssigneeId", "newAssigneeId"],
@@ -82,12 +92,13 @@ export const MERGEABLE_TASK_CHANGES = {
     fields: ReadonlyArray<keyof TaskChangeEventData[Type]>;
     // A field both entries must share to merge, e.g. the same custom field.
     sameKey?: keyof TaskChangeEventData[Type];
+    // Time zones belonging to the old and new value, absent when unknown.
+    zoneFields?: readonly [
+      keyof TaskChangeEventData[Type],
+      keyof TaskChangeEventData[Type],
+    ];
   };
 };
-
-export function dueDateValue(value: Date | string | null | undefined) {
-  return value instanceof Date ? value.toISOString() : (value ?? null);
-}
 
 /** A history row for a task change, typed by its kind. */
 export function taskChangeActivity<Type extends TaskChangeType>(

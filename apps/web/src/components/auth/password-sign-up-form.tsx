@@ -13,9 +13,9 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
+import { AuthIdentityField } from "./auth-identity-field";
 import { AuthCaptcha } from "./auth-captcha";
 import {
   authFieldClassName,
@@ -30,6 +30,7 @@ type PasswordSignUpValues = { name: string; email: string; password: string };
 type PasswordSignUpFormProps = {
   defaultEmail?: string;
   invitationId?: string;
+  redirect?: string;
   captcha: AuthCaptchaState;
   disabled?: boolean;
   onSuccess: () => void;
@@ -38,6 +39,7 @@ type PasswordSignUpFormProps = {
 export function PasswordSignUpForm({
   defaultEmail,
   invitationId,
+  redirect,
   captcha,
   disabled = false,
   onSuccess,
@@ -85,7 +87,7 @@ export function PasswordSignUpForm({
       // The instance requires a confirmed email: no session until then.
       if (!result.data?.token) {
         toast.success(t("auth:signUp.verifyEmail"));
-        await navigate({ to: "/auth/sign-in" });
+        await navigate({ to: "/auth/sign-in", search: { redirect } });
         return;
       }
       onSuccess();
@@ -107,47 +109,8 @@ export function PasswordSignUpForm({
         className="flex flex-col gap-4"
         noValidate
       >
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem className={authFieldClassName}>
-              <FormLabel className={authLabelClassName}>
-                {t("auth:forms.name")}
-              </FormLabel>
-              <FormControl>
-                <Input
-                  size="lg"
-                  autoComplete="name"
-                  placeholder={t("auth:forms.namePlaceholder")}
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage className={authMessageClassName} />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem className={authFieldClassName}>
-              <FormLabel className={authLabelClassName}>
-                {t("auth:forms.email")}
-              </FormLabel>
-              <FormControl>
-                <Input
-                  size="lg"
-                  type="email"
-                  autoComplete="email"
-                  placeholder={t("auth:forms.emailPlaceholder")}
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage className={authMessageClassName} />
-            </FormItem>
-          )}
-        />
+        <AuthIdentityField name="name" />
+        <AuthIdentityField name="email" />
         <FormField
           control={form.control}
           name="password"

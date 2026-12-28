@@ -8204,6 +8204,12 @@
 						},
 						"done": {
 							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"retry": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -8234,7 +8240,9 @@
 						"statusPaused",
 						"connect",
 						"configure",
-						"done"
+						"done",
+						"loadError",
+						"retry"
 					]
 				},
 				"projectVisibility": {
@@ -10853,9 +10861,6 @@
 						},
 						"disconnectDescription": {
 							"type": "string"
-						},
-						"retry": {
-							"type": "string"
 						}
 					},
 					"required": [
@@ -10873,8 +10878,7 @@
 						"disconnect",
 						"disconnecting",
 						"disconnectTitle",
-						"disconnectDescription",
-						"retry"
+						"disconnectDescription"
 					]
 				},
 				"codeHosting": {
@@ -10947,9 +10951,6 @@
 						"lastImport": {
 							"type": "string"
 						},
-						"loadError": {
-							"type": "string"
-						},
 						"pausedHint": {
 							"type": "string"
 						},
@@ -10966,9 +10967,6 @@
 							"type": "string"
 						},
 						"repositorySection": {
-							"type": "string"
-						},
-						"retry": {
 							"type": "string"
 						},
 						"saveToken": {
@@ -11022,14 +11020,12 @@
 						"importing",
 						"issuesSection",
 						"lastImport",
-						"loadError",
 						"pausedHint",
 						"projectSection",
 						"reconnect",
 						"repositoryPathInvalid",
 						"repositoryPathLabel",
 						"repositorySection",
-						"retry",
 						"saveToken",
 						"showSecret",
 						"signInDescription",
@@ -12328,6 +12324,9 @@
 						},
 						"invitePeople": {
 							"type": "string"
+						},
+						"tasks": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -12339,7 +12338,8 @@
 						"home",
 						"inbox",
 						"myTasks",
-						"invitePeople"
+						"invitePeople",
+						"tasks"
 					]
 				},
 				"projectList": {
@@ -12625,6 +12625,9 @@
 								"goToMyTasks": {
 									"type": "string"
 								},
+								"goToWorkspaceTasks": {
+									"type": "string"
+								},
 								"goToProjects": {
 									"type": "string"
 								},
@@ -12883,6 +12886,7 @@
 								"goToHome",
 								"goToInbox",
 								"goToMyTasks",
+								"goToWorkspaceTasks",
 								"goToProjects",
 								"goToSettings",
 								"goToTasks",
@@ -13390,15 +13394,6 @@
 				"changedDueDate": {
 					"type": "string"
 				},
-				"changedTitle": {
-					"type": "string"
-				},
-				"moved": {
-					"type": "string"
-				},
-				"movedFromOtherProject": {
-					"type": "string"
-				},
 				"setCustomField": {
 					"type": "string"
 				},
@@ -13408,13 +13403,16 @@
 				"clearedCustomField": {
 					"type": "string"
 				},
-				"changedHiddenCustomField": {
+				"updatedCustomField": {
 					"type": "string"
 				},
-				"customFieldYes": {
+				"changedTitle": {
 					"type": "string"
 				},
-				"customFieldNo": {
+				"moved": {
+					"type": "string"
+				},
+				"movedFromOtherProject": {
 					"type": "string"
 				},
 				"created": {
@@ -13536,6 +13534,9 @@
 								"slashCodeBlock": {
 									"type": "string"
 								},
+								"slashCollapsibleSection": {
+									"type": "string"
+								},
 								"slashTable": {
 									"type": "string"
 								},
@@ -13561,6 +13562,9 @@
 									"type": "string"
 								},
 								"searchCodeBlock": {
+									"type": "string"
+								},
+								"searchCollapsibleSection": {
 									"type": "string"
 								},
 								"searchTable": {
@@ -13772,6 +13776,7 @@
 								"slashOrderedList",
 								"slashQuote",
 								"slashCodeBlock",
+								"slashCollapsibleSection",
 								"slashTable",
 								"slashFile",
 								"searchParagraph",
@@ -13781,6 +13786,7 @@
 								"searchOrderedList",
 								"searchQuote",
 								"searchCodeBlock",
+								"searchCollapsibleSection",
 								"searchTable",
 								"searchFile",
 								"embedErrorInvalidUrl",
@@ -13847,15 +13853,13 @@
 				"clearedDueDate",
 				"setDueDate",
 				"changedDueDate",
-				"changedTitle",
-				"moved",
-				"movedFromOtherProject",
 				"setCustomField",
 				"changedCustomField",
 				"clearedCustomField",
-				"changedHiddenCustomField",
-				"customFieldYes",
-				"customFieldNo",
+				"updatedCustomField",
+				"changedTitle",
+				"moved",
+				"movedFromOtherProject",
 				"created",
 				"githubUser",
 				"comment"
@@ -14044,6 +14048,19 @@
 						"addDescription": {
 							"type": "string"
 						},
+						"description": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"showMore": {
+									"type": "string"
+								},
+								"collapse": {
+									"type": "string"
+								}
+							},
+							"required": ["showMore", "collapse"]
+						},
 						"editor": {
 							"type": "object",
 							"additionalProperties": false,
@@ -14160,6 +14177,9 @@
 												"code-block": {
 													"type": "string"
 												},
+												"collapsible-section": {
+													"type": "string"
+												},
 												"table": {
 													"type": "string"
 												},
@@ -14175,6 +14195,7 @@
 												"ordered-list",
 												"blockquote",
 												"code-block",
+												"collapsible-section",
 												"table",
 												"file"
 											]
@@ -14338,6 +14359,19 @@
 										"yaml"
 									]
 								},
+								"collapsible": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"toggle": {
+											"type": "string"
+										},
+										"titlePlaceholder": {
+											"type": "string"
+										}
+									},
+									"required": ["toggle", "titlePlaceholder"]
+								},
 								"embed": {
 									"type": "object",
 									"additionalProperties": false,
@@ -14459,6 +14493,7 @@
 								"upload",
 								"slash",
 								"languages",
+								"collapsible",
 								"embed",
 								"mermaid",
 								"image",
@@ -14477,6 +14512,7 @@
 						"openInFullPage",
 						"titlePlaceholder",
 						"addDescription",
+						"description",
 						"editor"
 					]
 				},
@@ -15323,6 +15359,9 @@
 								},
 								"labels": {
 									"type": "string"
+								},
+								"project": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -15330,8 +15369,33 @@
 								"priority",
 								"assignee",
 								"dueDate",
-								"labels"
+								"labels",
+								"project"
 							]
+						},
+						"unassigned": {
+							"type": "string"
+						},
+						"quickFilterLabel": {
+							"type": "string"
+						},
+						"moreMembers_one": {
+							"type": "string"
+						},
+						"moreMembers_zero": {
+							"type": "string"
+						},
+						"moreMembers_two": {
+							"type": "string"
+						},
+						"moreMembers_few": {
+							"type": "string"
+						},
+						"moreMembers_many": {
+							"type": "string"
+						},
+						"moreMembers_other": {
+							"type": "string"
 						},
 						"operators": {
 							"type": "object",
@@ -15375,6 +15439,8 @@
 						"noCustomFieldValues",
 						"allCustomFieldValues",
 						"subjects",
+						"unassigned",
+						"quickFilterLabel",
 						"operators"
 					]
 				},
@@ -16894,6 +16960,12 @@
 				"pendingInvitations": {
 					"type": "string"
 				},
+				"accept": {
+					"type": "string"
+				},
+				"decline": {
+					"type": "string"
+				},
 				"acceptSubtitle": {
 					"type": "string"
 				},
@@ -16954,6 +17026,8 @@
 				"email",
 				"pageTitle",
 				"pendingInvitations",
+				"accept",
+				"decline",
 				"acceptSubtitle",
 				"noPendingTitle",
 				"noPendingDescription",
@@ -17468,6 +17542,58 @@
 						}
 					},
 					"required": ["title", "description", "otherWorkspaces", "manage"]
+				},
+				"tasks": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"pageTitle": {
+							"type": "string"
+						},
+						"showCompleted": {
+							"type": "string"
+						},
+						"allWorkspaces": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"emptyDescription": {
+							"type": "string"
+						},
+						"emptyFiltered": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"retry": {
+							"type": "string"
+						},
+						"moveNotAvailable": {
+							"type": "string"
+						},
+						"moveFailed": {
+							"type": "string"
+						},
+						"truncated": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"pageTitle",
+						"showCompleted",
+						"allWorkspaces",
+						"empty",
+						"emptyDescription",
+						"emptyFiltered",
+						"loadError",
+						"retry",
+						"moveNotAvailable",
+						"moveFailed",
+						"truncated"
+					]
 				}
 			},
 			"required": [
@@ -17477,7 +17603,8 @@
 				"home",
 				"myWork",
 				"myTasks",
-				"archived"
+				"archived",
+				"tasks"
 			]
 		},
 		"team": {
@@ -19876,6 +20003,12 @@
 						},
 						"hideKeyboard": {
 							"type": "string"
+						},
+						"sectionToggle": {
+							"type": "string"
+						},
+						"sectionTitle": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -19894,7 +20027,9 @@
 						"linkUrl",
 						"applyLink",
 						"removeLink",
-						"hideKeyboard"
+						"hideKeyboard",
+						"sectionToggle",
+						"sectionTitle"
 					]
 				},
 				"composer": {
@@ -20941,6 +21076,18 @@
 								"dueDateRemoved": {
 									"type": "string"
 								},
+								"customFieldSet": {
+									"type": "string"
+								},
+								"customFieldChanged": {
+									"type": "string"
+								},
+								"customFieldCleared": {
+									"type": "string"
+								},
+								"customFieldUpdated": {
+									"type": "string"
+								},
 								"renamed": {
 									"type": "string"
 								},
@@ -20951,24 +21098,6 @@
 									"type": "string"
 								},
 								"taskUpdated": {
-									"type": "string"
-								},
-								"customFieldSet": {
-									"type": "string"
-								},
-								"customFieldChanged": {
-									"type": "string"
-								},
-								"customFieldCleared": {
-									"type": "string"
-								},
-								"customFieldHidden": {
-									"type": "string"
-								},
-								"customFieldYes": {
-									"type": "string"
-								},
-								"customFieldNo": {
 									"type": "string"
 								}
 							},
@@ -20983,16 +21112,14 @@
 								"unassigned",
 								"dueDateSet",
 								"dueDateRemoved",
-								"renamed",
-								"titleChanged",
-								"descriptionChanged",
-								"taskUpdated",
 								"customFieldSet",
 								"customFieldChanged",
 								"customFieldCleared",
-								"customFieldHidden",
-								"customFieldYes",
-								"customFieldNo"
+								"customFieldUpdated",
+								"renamed",
+								"titleChanged",
+								"descriptionChanged",
+								"taskUpdated"
 							]
 						},
 						"taskCreated": {

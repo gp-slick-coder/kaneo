@@ -2018,7 +2018,9 @@
 			"statusPaused": "Sat på pause",
 			"connect": "Forbind",
 			"configure": "Konfigurér",
-			"done": "Færdig"
+			"done": "Færdig",
+			"loadError": "Kunne ikke indlæse denne integration.",
+			"retry": "Prøv igen"
 		},
 		"projectVisibility": {
 			"pageTitle": "Projektsynlighed",
@@ -2664,8 +2666,7 @@
 			"disconnect": "Afbryd forbindelse",
 			"disconnecting": "Afbryder…",
 			"disconnectTitle": "Afbryd {{provider}}?",
-			"disconnectDescription": "Kaneo stopper med at sende til {{provider}} og fjerner de gemte indstillinger.",
-			"retry": "Prøv igen"
+			"disconnectDescription": "Kaneo stopper med at sende til {{provider}} og fjerner de gemte indstillinger."
 		},
 		"codeHosting": {
 			"browse": "Gennemse",
@@ -2690,14 +2691,12 @@
 			"importing": "Importerer…",
 			"issuesSection": "Issues",
 			"lastImport": "Seneste import: {{imported}} oprettet, {{updated}} opdateret, {{skipped}} sprunget over.",
-			"loadError": "Kunne ikke indlæse denne integration.",
 			"pausedHint": "Synkronisering er sat på pause. Forbind igen for at genoptage.",
 			"projectSection": "Projekt",
 			"reconnect": "Forbind igen",
 			"repositoryPathInvalid": "Angiv repositoryet som ejer/navn.",
 			"repositoryPathLabel": "Repository",
 			"repositorySection": "Repository",
-			"retry": "Prøv igen",
 			"saveToken": "Gem token",
 			"showSecret": "Vis secret",
 			"signInDescription": "Brug et token, der kan læse projektet og dets issues.",
@@ -3007,7 +3006,8 @@
 			"home": "Hjem",
 			"inbox": "Indbakke",
 			"myTasks": "Mine opgaver",
-			"invitePeople": "Invitér folk"
+			"invitePeople": "Invitér folk",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Vis projekt",
@@ -3165,7 +3165,8 @@
 				"editorNumberedList": "Nummereret liste",
 				"editorCodeBlock": "Kodeblok",
 				"editorUndo": "Fortryd",
-				"editorRedo": "Annullér fortryd"
+				"editorRedo": "Annullér fortryd",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Tastaturgenveje",
 			"searchPlaceholder": "Søg efter handling eller tast",
@@ -3265,15 +3266,13 @@
 		"clearedDueDate": "ryddede forfaldsdatoen",
 		"setDueDate": "satte forfaldsdato til {{date}}",
 		"changedDueDate": "ændrede forfaldsdato fra {{from}} til {{to}}",
+		"setCustomField": "satte ”{{field}}” til ”{{to}}”",
+		"changedCustomField": "ændrede ”{{field}}” fra ”{{from}}” til ”{{to}}”",
+		"clearedCustomField": "ryddede ”{{field}}” (var ”{{from}}”)",
+		"updatedCustomField": "opdaterede et brugerdefineret felt",
 		"changedTitle": "ændrede titel fra \"{{from}}\" til \"{{to}}\"",
 		"moved": "flyttede opgaven fra \"{{from}}\" til \"{{to}}\"",
 		"movedFromOtherProject": "flyttede opgaven fra et andet projekt til \"{{to}}\"",
-		"setCustomField": "satte {{field}} til {{value}}",
-		"changedCustomField": "ændrede {{field}} fra {{from}} til {{to}}",
-		"clearedCustomField": "ryddede {{field}}",
-		"changedHiddenCustomField": "ændrede et brugerdefineret felt",
-		"customFieldYes": "Ja",
-		"customFieldNo": "Nej",
 		"created": "oprettede denne opgave",
 		"githubUser": "GitHub-bruger",
 		"comment": {
@@ -3309,6 +3308,7 @@
 				"slashOrderedList": "Nummereret liste",
 				"slashQuote": "Citat",
 				"slashCodeBlock": "Kodeblok",
+				"slashCollapsibleSection": "Sektion, der kan foldes sammen",
 				"slashTable": "Tabel",
 				"slashFile": "Fil",
 				"searchParagraph": "tekst afsnit normal text paragraph",
@@ -3318,6 +3318,7 @@
 				"searchOrderedList": "liste nummereret ordnet list ordered numbered",
 				"searchQuote": "citat blokcitat quote blockquote",
 				"searchCodeBlock": "kode kodestykke code snippet",
+				"searchCollapsibleSection": "sammenfoldelig sektion fold detaljer collapsible",
 				"searchTable": "tabel gitter table grid",
 				"searchFile": "fil vedhæftning billede foto upload file attachment image photo picture",
 				"embedErrorInvalidUrl": "Indtast en gyldig URL",
@@ -3462,6 +3463,7 @@
 						"ordered-list": "Nummereret liste",
 						"blockquote": "Citat",
 						"code-block": "Kodeblok",
+						"collapsible-section": "Sektion, der kan foldes sammen",
 						"table": "Tabel",
 						"file": "Fil"
 					}
@@ -3505,6 +3507,10 @@
 					"xml": "XML",
 					"yaml": "YAML"
 				},
+				"collapsible": {
+					"toggle": "Vis eller skjul sektion",
+					"titlePlaceholder": "Sektionstitel"
+				},
 				"embed": {
 					"choice": {
 						"embedVideo": "Indlejr video",
@@ -3534,6 +3540,10 @@
 				"saving": "Gemmer…",
 				"saveFailed": "Ændringerne kunne ikke gemmes",
 				"retrySave": "Prøv igen"
+			},
+			"description": {
+				"collapse": "Skjul",
+				"showMore": "Vis mere"
 			}
 		},
 		"entity": {
@@ -3730,7 +3740,8 @@
 				"priority": "Prioritet",
 				"assignee": "Ansvarlig",
 				"dueDate": "Forfaldsdato",
-				"labels": "Etiketter"
+				"labels": "Etiketter",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "er en af",
@@ -3740,7 +3751,11 @@
 				"isNoneOf": "er ingen af",
 				"include": "indeholder",
 				"exclude": "udelader"
-			}
+			},
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"calendar": {
 			"wrapTaskTitles": "Ombryd opgavetitler",
@@ -4048,6 +4063,8 @@
 		},
 		"pageTitle": "Invitationer",
 		"pendingInvitations": "Afventende invitationer",
+		"accept": "Acceptér",
+		"decline": "Afvis",
 		"acceptSubtitle": "Acceptér invitationer for at blive medlem af arbejdsområder",
 		"noPendingTitle": "Ingen afventende invitationer",
 		"noPendingDescription": "Du har ingen afventende invitationer til arbejdsområder lige nu.",
@@ -4187,6 +4204,19 @@
 			"description": "Kontakt en administrator for at gendanne adgangen.",
 			"otherWorkspaces": "Gå til arbejdsområder",
 			"manage": "Administrér arbejdsområder"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest.",
+			"allWorkspaces": "All workspaces"
 		}
 	},
 	"team": {
@@ -4791,7 +4821,9 @@
 			"linkUrl": "URL",
 			"applyLink": "Anvend",
 			"removeLink": "Fjern link",
-			"hideKeyboard": "Skjul tastatur"
+			"hideKeyboard": "Skjul tastatur",
+			"sectionToggle": "Vis eller skjul sektion",
+			"sectionTitle": "Sektionstitel"
 		},
 		"composer": {
 			"reply": "Svar {{name}}…",
@@ -5048,16 +5080,14 @@
 				"unassigned": "fjernede den ansvarlige",
 				"dueDateSet": "satte forfaldsdatoen til {{date}}",
 				"dueDateRemoved": "fjernede forfaldsdatoen",
+				"customFieldSet": "satte ”{{field}}” til ”{{to}}”",
+				"customFieldChanged": "ændrede ”{{field}}” fra ”{{from}}” til ”{{to}}”",
+				"customFieldCleared": "ryddede ”{{field}}” (var ”{{from}}”)",
+				"customFieldUpdated": "opdaterede et brugerdefineret felt",
 				"renamed": "omdøbte denne til “{{title}}”",
 				"titleChanged": "ændrede titlen",
 				"descriptionChanged": "opdaterede beskrivelsen",
-				"taskUpdated": "opdaterede opgaven",
-				"customFieldSet": "satte {{field}} til {{value}}",
-				"customFieldChanged": "ændrede {{field}} fra {{from}} til {{to}}",
-				"customFieldCleared": "ryddede {{field}}",
-				"customFieldHidden": "ændrede et brugerdefineret felt",
-				"customFieldYes": "Ja",
-				"customFieldNo": "Nej"
+				"taskUpdated": "opdaterede opgaven"
 			},
 			"taskCreated": "Ny opgave tildelt til dig",
 			"assignedByActor": "{{actor}} tildelte dig en opgave",

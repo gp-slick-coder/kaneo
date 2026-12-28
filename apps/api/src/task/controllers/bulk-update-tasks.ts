@@ -1,3 +1,4 @@
+import { syncRemovedTaskLabel } from "../../label/sync-removed-task-label";
 import { resolveTaskStatusColumn } from "./resolve-task-status-column";
 import { queueStorageCleanup } from "../../storage/cleanup-queue";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
@@ -12,18 +13,18 @@ import {
   workspaceUserTable,
 } from "../../database/schema";
 import createActivities from "../../activity/controllers/create-activities";
+import { taskChangeActivity } from "../../activity/task-change-activity";
+import { parseDueDate } from "../parse-due-date";
 import {
-  dueDateValue,
-  taskChangeActivity,
-} from "../../activity/task-change-activity";
-import { validateAndParseDate } from "../../utils/validate-dates";
+  dueDateActivityData,
+  dueDateChanged,
+  shouldResetDueDateReminders,
+} from "../due-date-change";
 import { dueDateResolver } from "./resolve-due-date";
 import { publishEvent } from "../../events";
 import { bulkTaskLabels } from "../../label/controllers/bulk-task-labels";
-import { removeLabelFromGitea } from "../../plugins/gitea/utils/sync-label-to-gitea";
-import { removeLabelFromGitHub } from "../../plugins/github/utils/sync-label-to-github";
-import { removeLabelFromGitlab } from "../../plugins/gitlab/utils/sync-label-to-gitlab";
 import { assertAssignableUser } from "../../utils/assert-assignable-user";
+import { hasInstanceAdminRole } from "../../utils/instance-admin-role";
 import { publishTaskMutation } from "./task-mutation-effects";
 import {
   selectionChanged,
@@ -63,6 +64,10 @@ async function bulkUpdateTasks({
 }) {
   if (expectedColumn && operation !== "updateStatus")
     throw new HTTPException(400, { message: "Invalid column precondition" });
+  if (dueDateTimeZone && operation !== "updateDueDate")
+    throw new HTTPException(400, {
+      message: "dueDateTimeZone requires updateDueDate",
+    });
 
   const taskIds = expectedColumn
     ? [...new Set(requestedTaskIds)]
@@ -129,9 +134,17 @@ async function bulkUpdateTasks({
       .limit(1);
 
     if (!membership) {
-      throw new HTTPException(403, {
-        message: "You don't have access to this workspace",
-      });
+      const [user] = await db
+        .select({ role: userTable.role })
+        .from(userTable)
+        .where(eq(userTable.id, userId))
+        .limit(1);
+
+      if (!hasInstanceAdminRole(user?.role)) {
+        throw new HTTPException(403, {
+          message: "You don't have access to this workspace",
+        });
+      }
     }
   }
 
@@ -509,21 +522,7 @@ async function bulkUpdateTasks({
           continue;
         }
 
-        removeLabelFromGitHub(assignment.taskId, assignment.name).catch(
-          (error) => {
-            console.error("Failed to remove label from GitHub:", error);
-          },
-        );
-        removeLabelFromGitea(assignment.taskId, assignment.name).catch(
-          (error) => {
-            console.error("Failed to remove label from Gitea:", error);
-          },
-        );
-        removeLabelFromGitlab(assignment.taskId, assignment.name).catch(
-          (error) => {
-            console.error("Failed to remove label from GitLab:", error);
-          },
-        );
+        syncRemovedTaskLabel(assignment.taskId, assignment.name);
 
         await publishEvent("task.label_unassigned", {
           label: assignment,
@@ -538,7 +537,10 @@ async function bulkUpdateTasks({
     }
 
     case "updateDueDate": {
-      const parsedDate = value ? validateAndParseDate(value, "dueDate") : null;
+      const { dueDate: parsedDate, dueDateTimeZone: zone } = parseDueDate(
+        value || null,
+        dueDateTimeZone,
+      );
 
       const { updatedTasks, beforeById } = await db.transaction(async (tx) => {
         const before = await tx
@@ -546,6 +548,7 @@ async function bulkUpdateTasks({
             id: taskTable.id,
             projectId: taskTable.projectId,
             dueDate: taskTable.dueDate,
+            dueDateTimeZone: taskTable.dueDateTimeZone,
             startDate: taskTable.startDate,
           })
           .from(taskTable)
@@ -564,13 +567,14 @@ async function bulkUpdateTasks({
           throw new HTTPException(409, {
             message: "Tasks changed projects; retry the operation",
           });
-        const resolveDate = dueDateResolver(parsedDate, dueDateTimeZone);
+        const resolveDate = dueDateResolver(parsedDate, zone);
         const beforeById = new Map(before.map((task) => [task.id, task]));
         const changedIds = before
-          .filter(
-            (task) =>
-              task.dueDate?.getTime() !==
-              resolveDate(task.startDate)?.getTime(),
+          .filter((task) =>
+            shouldResetDueDateReminders(task, {
+              dueDate: resolveDate(task.startDate),
+              dueDateTimeZone: zone,
+            }),
           )
           .map((task) => task.id);
         if (changedIds.length)
@@ -584,9 +588,10 @@ async function bulkUpdateTasks({
               // All rows passed the calendar check above. Only clamp the rows
               // that start later on the selected day. Clearing stays null.
               dueDate:
-                parsedDate && dueDateTimeZone
+                parsedDate && zone
                   ? sql`greatest(${taskTable.startDate}, ${sql.param(parsedDate, taskTable.dueDate)}::timestamp)`
                   : parsedDate,
+              dueDateTimeZone: zone,
             }),
           )
           .where(inArray(taskTable.id, foundIds))
@@ -595,20 +600,18 @@ async function bulkUpdateTasks({
             projectId: taskTable.projectId,
             title: taskTable.title,
             dueDate: taskTable.dueDate,
+            dueDateTimeZone: taskTable.dueDateTimeZone,
           });
         const dueDateActivities = updatedTasks.flatMap((updatedTask) => {
           const prior = beforeById.get(updatedTask.id)!;
-          if (prior.dueDate?.getTime() === updatedTask.dueDate?.getTime()) {
+          if (!dueDateChanged(prior, updatedTask)) {
             return [];
           }
           return [
             taskChangeActivity(
               { taskId: updatedTask.id, userId },
               "due_date_changed",
-              {
-                oldDueDate: dueDateValue(prior.dueDate),
-                newDueDate: dueDateValue(updatedTask.dueDate),
-              },
+              dueDateActivityData(prior, updatedTask),
             ),
           ];
         });

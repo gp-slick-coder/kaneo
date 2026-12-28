@@ -1241,7 +1241,9 @@
 			"configure": "設定",
 			"done": "完了",
 			"turnedOffByAdmin": "Turned off by an administrator",
-			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status.",
+			"loadError": "この連携を読み込めませんでした。",
+			"retry": "再試行"
 		},
 		"projectVisibility": {
 			"pageTitle": "プロジェクトの公開設定",
@@ -2489,7 +2491,6 @@
 			},
 			"optional": "任意",
 			"postWhen": "投稿するタイミング",
-			"retry": "再試行",
 			"saveChanges": "変更を保存",
 			"savedUrlPlaceholder": "保存済みです。置き換えるには新しい URL を貼り付けてください。",
 			"webhookUrlLabel": "Webhook URL"
@@ -2517,14 +2518,12 @@
 			"importTitle": "オープンな Issue をインポート",
 			"issuesSection": "Issue",
 			"lastImport": "前回のインポート: 作成 {{imported}} 件、更新 {{updated}} 件、スキップ {{skipped}} 件。",
-			"loadError": "この連携を読み込めませんでした。",
 			"pausedHint": "同期は一時停止中です。再開するには再接続してください。",
 			"projectSection": "プロジェクト",
 			"reconnect": "再接続",
 			"repositoryPathInvalid": "リポジトリは owner/name の形式で入力してください。",
 			"repositoryPathLabel": "リポジトリ",
 			"repositorySection": "リポジトリ",
-			"retry": "再試行",
 			"saveToken": "トークンを保存",
 			"showSecret": "シークレットを表示",
 			"signInDescription": "プロジェクトとその Issue を読み取れるトークンを使用してください。",
@@ -2958,7 +2957,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "プロジェクトを表示",
@@ -3116,7 +3116,8 @@
 				"editorNumberedList": "番号付きリスト",
 				"editorCodeBlock": "コードブロック",
 				"editorUndo": "元に戻す",
-				"editorRedo": "やり直す"
+				"editorRedo": "やり直す",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "キーボードショートカット",
 			"searchPlaceholder": "操作またはキーで検索",
@@ -3211,6 +3212,10 @@
 		"clearedDueDate": "が期限をクリアしました",
 		"setDueDate": "が期限を {{date}} に設定しました",
 		"changedDueDate": "が期限を {{from}} から {{to}} に変更しました",
+		"setCustomField": "が「{{field}}」を「{{to}}」に設定しました",
+		"changedCustomField": "が「{{field}}」を「{{from}}」から「{{to}}」に変更しました",
+		"clearedCustomField": "が「{{field}}」をクリアしました（以前の値は「{{from}}」）",
+		"updatedCustomField": "がカスタムフィールドを更新しました",
 		"changedTitle": "がタイトルを「{{from}}」から「{{to}}」に変更しました",
 		"moved": "がタスクを「{{from}}」から「{{to}}」に移動しました",
 		"created": "がこのタスクを作成しました",
@@ -3247,6 +3252,7 @@
 				"slashOrderedList": "番号付きリスト",
 				"slashQuote": "引用",
 				"slashCodeBlock": "コードブロック",
+				"slashCollapsibleSection": "折りたたみセクション",
 				"slashTable": "表",
 				"slashFile": "ファイル",
 				"searchParagraph": "テキスト 段落 通常",
@@ -3256,6 +3262,7 @@
 				"searchOrderedList": "リスト 順序 番号付き",
 				"searchQuote": "引用 引用文 ブロッククォート",
 				"searchCodeBlock": "コード スニペット",
+				"searchCollapsibleSection": "折りたたみ セクション 詳細 開閉 collapsible",
 				"searchTable": "表 グリッド テーブル",
 				"searchFile": "ファイル 添付 画像 写真 アップロード",
 				"embedErrorInvalidUrl": "有効なURLを入力してください",
@@ -3318,13 +3325,7 @@
 			"deleteTitle": "コメントを削除しますか？",
 			"failedToDelete": "コメントの削除に失敗しました"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
-		"setCustomField": "{{field}} を {{value}} に設定しました",
-		"changedCustomField": "{{field}} を {{from}} から {{to}} に変更しました",
-		"clearedCustomField": "{{field}} をクリアしました",
-		"changedHiddenCustomField": "カスタムフィールドを変更しました",
-		"customFieldYes": "はい",
-		"customFieldNo": "いいえ"
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3420,6 +3421,7 @@
 						"ordered-list": "番号付きリスト",
 						"blockquote": "引用",
 						"code-block": "コードブロック",
+						"collapsible-section": "折りたたみセクション",
 						"table": "表",
 						"file": "ファイル"
 					}
@@ -3463,6 +3465,10 @@
 					"xml": "XML",
 					"yaml": "YAML"
 				},
+				"collapsible": {
+					"toggle": "セクションの表示を切り替える",
+					"titlePlaceholder": "セクションのタイトル"
+				},
 				"embed": {
 					"choice": {
 						"embedVideo": "動画を埋め込む",
@@ -3492,6 +3498,10 @@
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
 				"retrySave": "Retry"
+			},
+			"description": {
+				"collapse": "折りたたむ",
+				"showMore": "もっと見る"
 			}
 		},
 		"entity": {
@@ -3681,7 +3691,8 @@
 				"priority": "優先度",
 				"assignee": "担当者",
 				"dueDate": "期限",
-				"labels": "ラベル"
+				"labels": "ラベル",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "次のいずれか",
@@ -3694,7 +3705,10 @@
 			},
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
-			"noValuesUsedYet": "No values used yet"
+			"noValuesUsedYet": "No values used yet",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"calendar": {
 			"wrapTaskTitles": "Wrap task titles",
@@ -3975,6 +3989,8 @@
 		},
 		"pageTitle": "招待",
 		"pendingInvitations": "保留中の招待",
+		"accept": "承諾",
+		"decline": "辞退",
 		"acceptSubtitle": "招待を承諾してワークスペースに参加",
 		"noPendingTitle": "保留中の招待はありません",
 		"noPendingDescription": "現在、保留中のワークスペース招待はありません。",
@@ -4110,6 +4126,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -4604,7 +4633,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "セクションの表示を切り替える",
+			"sectionTitle": "セクションのタイトル"
 		},
 		"errors": {
 			"apiKeyRejected": "この API キーは拒否されました。",
@@ -4878,18 +4909,16 @@
 				"created": "がタスクを作成しました",
 				"descriptionChanged": "が説明を更新しました",
 				"dueDateRemoved": "が期限を削除しました",
+				"customFieldSet": "が「{{field}}」を「{{to}}」に設定しました",
+				"customFieldChanged": "が「{{field}}」を「{{from}}」から「{{to}}」に変更しました",
+				"customFieldCleared": "が「{{field}}」をクリアしました（以前の値は「{{from}}」）",
+				"customFieldUpdated": "がカスタムフィールドを更新しました",
 				"dueDateSet": "が期限を {{date}} に設定しました",
 				"priorityChanged": "が優先度を {{from}} から {{to}} に変更しました",
 				"renamed": "が名前を「{{title}}」に変更しました",
 				"selfAssigned": "が自分に割り当てました",
 				"statusChanged": "が {{from}} から {{to}} に移動しました",
 				"taskUpdated": "がタスクを更新しました",
-				"customFieldSet": "{{field}} を {{value}} に設定しました",
-				"customFieldChanged": "{{field}} を {{from}} から {{to}} に変更しました",
-				"customFieldCleared": "{{field}} をクリアしました",
-				"customFieldHidden": "カスタムフィールドを変更しました",
-				"customFieldYes": "はい",
-				"customFieldNo": "いいえ",
 				"titleChanged": "がタイトルを変更しました",
 				"unassigned": "が担当者の割り当てを解除しました"
 			},

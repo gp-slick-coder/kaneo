@@ -1,4 +1,4 @@
-export type DescriptionSaveState = "saved" | "saving" | "pending" | "failed";
+type DescriptionSaveState = "saved" | "saving" | "pending" | "failed";
 
 type Entry = {
   ownerId: string;
@@ -114,6 +114,16 @@ export function createDescriptionSaveQueue(delay = 700) {
     },
     retry(id: string, ownerId = "") {
       if (entries.get(id)?.ownerId === ownerId) void flush(id);
+    },
+    /** Saved entries are removed, so any left is waiting, saving or failed. */
+    hasUnsaved() {
+      return entries.size > 0;
+    },
+    /** Drops a failed value that no editor shows any more. */
+    discard(id: string) {
+      if (entries.get(id)?.state !== "failed") return;
+      entries.delete(id);
+      notify();
     },
     get(id: string, ownerId = "") {
       const entry = entries.get(id);

@@ -1259,7 +1259,9 @@
 			"configure": "Configura",
 			"done": "Fatto",
 			"turnedOffByAdmin": "Turned off by an administrator",
-			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status.",
+			"loadError": "Impossibile caricare questa integrazione.",
+			"retry": "Riprova"
 		},
 		"projectVisibility": {
 			"pageTitle": "Visibilità Progetto",
@@ -2573,7 +2575,6 @@
 			},
 			"optional": "Opzionale",
 			"postWhen": "Pubblica quando",
-			"retry": "Riprova",
 			"saveChanges": "Salva modifiche",
 			"savedUrlPlaceholder": "Salvato. Incolla un nuovo URL per sostituirlo.",
 			"webhookUrlLabel": "URL webhook"
@@ -2601,14 +2602,12 @@
 			"importTitle": "Importa issue aperte",
 			"issuesSection": "Issue",
 			"lastImport": "Ultima importazione: {{imported}} create, {{updated}} aggiornate, {{skipped}} saltate.",
-			"loadError": "Impossibile caricare questa integrazione.",
 			"pausedHint": "La sincronizzazione è in pausa. Ricollega per riprenderla.",
 			"projectSection": "Progetto",
 			"reconnect": "Ricollega",
 			"repositoryPathInvalid": "Inserisci il repository nel formato owner/name.",
 			"repositoryPathLabel": "Repository",
 			"repositorySection": "Repository",
-			"retry": "Riprova",
 			"saveToken": "Salva token",
 			"showSecret": "Mostra segreto",
 			"signInDescription": "Usa un token in grado di leggere il progetto e le sue issue.",
@@ -3056,7 +3055,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Vedi Progetto",
@@ -3214,7 +3214,8 @@
 				"editorNumberedList": "Elenco numerato",
 				"editorCodeBlock": "Blocco di codice",
 				"editorUndo": "Annulla",
-				"editorRedo": "Ripeti"
+				"editorRedo": "Ripeti",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Scorciatoie da Tastiera",
 			"searchPlaceholder": "Cerca per azione o tasto",
@@ -3319,6 +3320,10 @@
 		"clearedDueDate": "ha rimosso la data di scadenza",
 		"setDueDate": "ha impostato la scadenza al {{date}}",
 		"changedDueDate": "ha cambiato la scadenza da {{from}} a {{to}}",
+		"setCustomField": "ha impostato «{{field}}» su «{{to}}»",
+		"changedCustomField": "ha cambiato «{{field}}» da «{{from}}» a «{{to}}»",
+		"clearedCustomField": "ha svuotato «{{field}}» (prima «{{from}}»)",
+		"updatedCustomField": "ha aggiornato un campo personalizzato",
 		"changedTitle": "ha cambiato il titolo da \"{{from}}\" a \"{{to}}\"",
 		"moved": "ha spostato l'attività da \"{{from}}\" a \"{{to}}\"",
 		"created": "ha creato questa attività",
@@ -3355,6 +3360,7 @@
 				"slashOrderedList": "Elenco numerato",
 				"slashQuote": "Citazione",
 				"slashCodeBlock": "Blocco di codice",
+				"slashCollapsibleSection": "Sezione comprimibile",
 				"slashTable": "Tabella",
 				"slashFile": "File",
 				"searchParagraph": "testo paragrafo normale",
@@ -3364,6 +3370,7 @@
 				"searchOrderedList": "elenco ordinato numerato",
 				"searchQuote": "citazione blockquote",
 				"searchCodeBlock": "codice snippet",
+				"searchCollapsibleSection": "sezione comprimibile espandibile dettagli collapsible",
 				"searchTable": "tabella griglia",
 				"searchFile": "file allegato immagine foto foto caricamento",
 				"embedErrorInvalidUrl": "Inserisci un URL valido",
@@ -3426,13 +3433,7 @@
 			"deleteTitle": "Eliminare il commento?",
 			"failedToDelete": "Impossibile eliminare il commento"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
-		"setCustomField": "ha impostato {{field}} su {{value}}",
-		"changedCustomField": "ha cambiato {{field}} da {{from}} a {{to}}",
-		"clearedCustomField": "ha svuotato {{field}}",
-		"changedHiddenCustomField": "ha modificato un campo personalizzato",
-		"customFieldYes": "Sì",
-		"customFieldNo": "No"
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3530,6 +3531,7 @@
 						"ordered-list": "Elenco numerato",
 						"blockquote": "Citazione",
 						"code-block": "Blocco di codice",
+						"collapsible-section": "Sezione comprimibile",
 						"table": "Tabella",
 						"file": "File"
 					}
@@ -3573,6 +3575,10 @@
 					"yaml": "YAML",
 					"mermaid": "Mermaid"
 				},
+				"collapsible": {
+					"toggle": "Mostra o nascondi la sezione",
+					"titlePlaceholder": "Titolo della sezione"
+				},
 				"embed": {
 					"choice": {
 						"embedVideo": "Incorpora video",
@@ -3602,6 +3608,10 @@
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
 				"retrySave": "Retry"
+			},
+			"description": {
+				"collapse": "Comprimi",
+				"showMore": "Mostra altro"
 			}
 		},
 		"entity": {
@@ -3799,7 +3809,8 @@
 				"priority": "Priorità",
 				"assignee": "Assegnatario",
 				"dueDate": "Data scadenza",
-				"labels": "Etichette"
+				"labels": "Etichette",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "è uno di",
@@ -3812,7 +3823,12 @@
 			},
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
-			"noValuesUsedYet": "No values used yet"
+			"noValuesUsedYet": "No values used yet",
+			"moreMembers_many": "{{count}} more people",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"gantt": {
 			"searchPlaceholder": "Cerca ticket programmati...",
@@ -4121,6 +4137,8 @@
 		},
 		"pageTitle": "Inviti",
 		"pendingInvitations": "Inviti in Sospeso",
+		"accept": "Accetta",
+		"decline": "Rifiuta",
 		"acceptSubtitle": "Accetta inviti per unirti ai workspace",
 		"noPendingTitle": "Nessun invito in sospeso",
 		"noPendingDescription": "Al momento non hai inviti in sospeso per workspace.",
@@ -4264,6 +4282,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -4871,7 +4902,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Mostra o nascondi la sezione",
+			"sectionTitle": "Titolo della sezione"
 		},
 		"composer": {
 			"reply": "Rispondi a {{name}}…",
@@ -5132,16 +5165,14 @@
 				"unassigned": "ha rimosso l'assegnatario",
 				"dueDateSet": "ha impostato la scadenza: {{date}}",
 				"dueDateRemoved": "ha rimosso la scadenza",
+				"customFieldSet": "ha impostato «{{field}}» su «{{to}}»",
+				"customFieldChanged": "ha cambiato «{{field}}» da «{{from}}» a «{{to}}»",
+				"customFieldCleared": "ha svuotato «{{field}}» (prima «{{from}}»)",
+				"customFieldUpdated": "ha aggiornato un campo personalizzato",
 				"renamed": "l'ha rinominata in “{{title}}”",
 				"titleChanged": "ha cambiato il titolo",
 				"descriptionChanged": "ha aggiornato la descrizione",
-				"taskUpdated": "ha aggiornato l'attività",
-				"customFieldSet": "ha impostato {{field}} su {{value}}",
-				"customFieldChanged": "ha cambiato {{field}} da {{from}} a {{to}}",
-				"customFieldCleared": "ha svuotato {{field}}",
-				"customFieldHidden": "ha modificato un campo personalizzato",
-				"customFieldYes": "Sì",
-				"customFieldNo": "No"
+				"taskUpdated": "ha aggiornato l'attività"
 			},
 			"taskCreated": "Nuova attività assegnata a te",
 			"assignedByActor": "{{actor}} ti ha assegnato un'attività",

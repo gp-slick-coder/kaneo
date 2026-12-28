@@ -5,12 +5,9 @@ import { useUpdateProjectSetting } from "@/hooks/mutations/project/use-update-pr
 import { toast } from "@/lib/toast";
 import type { Project } from "@/types/project";
 
-export function useToggleProjectPublic(
-  project: Project | undefined,
-  workspaceId: string | undefined,
-) {
+export function useToggleProjectPublic(project: Project | undefined) {
   const { t } = useTranslation();
-  const updateSetting = useUpdateProjectSetting(project, workspaceId);
+  const updateSetting = useUpdateProjectSetting(project);
 
   return useCallback(async () => {
     try {

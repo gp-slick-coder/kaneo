@@ -20,3 +20,28 @@ export function statusMenuOptions(
     selected: column.slug === current,
   }));
 }
+
+export function plannedMenuOption(
+  current: string | null | undefined,
+  label: string,
+): OptionMenuItem {
+  return {
+    value: "planned",
+    label,
+    icon: getColumnIcon("planned"),
+    selected: current === "planned",
+  };
+}
+
+export function taskStatusMenuOptions(
+  columns: StatusColumn[] | undefined,
+  current: string | null | undefined,
+  plannedLabel: string,
+): OptionMenuItem[] {
+  if (!columns) return [];
+  const options = statusMenuOptions(columns, current);
+  // Older projects can have a real column that uses the reserved slug.
+  return columns.some(({ slug }) => slug === "planned")
+    ? options
+    : [...options, plannedMenuOption(current, plannedLabel)];
+}

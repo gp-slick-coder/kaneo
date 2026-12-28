@@ -1019,7 +1019,9 @@
 			"configure": "Настроить",
 			"done": "Готово",
 			"turnedOffByAdmin": "Отключено администратором",
-			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status.",
+			"loadError": "Не удалось загрузить эту интеграцию.",
+			"retry": "Повторить"
 		},
 		"projectVisibility": {
 			"pageTitle": "Видимость проекта",
@@ -2623,7 +2625,6 @@
 			},
 			"optional": "Необязательно",
 			"postWhen": "Публиковать, когда",
-			"retry": "Повторить",
 			"saveChanges": "Сохранить изменения",
 			"savedUrlPlaceholder": "Сохранено. Вставьте новый URL, чтобы заменить его.",
 			"webhookUrlLabel": "URL вебхука"
@@ -2651,14 +2652,12 @@
 			"importTitle": "Импорт открытых issues",
 			"issuesSection": "Задачи",
 			"lastImport": "Последний импорт: создано {{imported}}, обновлено {{updated}}, пропущено {{skipped}}.",
-			"loadError": "Не удалось загрузить эту интеграцию.",
 			"pausedHint": "Синхронизация приостановлена. Переподключитесь, чтобы возобновить её.",
 			"projectSection": "Проект",
 			"reconnect": "Переподключить",
 			"repositoryPathInvalid": "Укажите репозиторий в формате owner/name.",
 			"repositoryPathLabel": "Репозиторий",
 			"repositorySection": "Репозиторий",
-			"retry": "Повторить",
 			"saveToken": "Сохранить токен",
 			"showSecret": "Показать секрет",
 			"signInDescription": "Используйте токен, который может читать проект и его issues.",
@@ -3113,7 +3112,8 @@
 			"home": "Главная",
 			"inbox": "Входящие",
 			"invitePeople": "Пригласить людей",
-			"myTasks": "Мои задачи"
+			"myTasks": "Мои задачи",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Открыть проект",
@@ -3271,7 +3271,8 @@
 				"editorNumberedList": "Нумерованный список",
 				"editorCodeBlock": "Блок кода",
 				"editorUndo": "Отменить",
-				"editorRedo": "Повторить"
+				"editorRedo": "Повторить",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Сочетания клавиш",
 			"searchPlaceholder": "Поиск по действию или клавише",
@@ -3381,6 +3382,10 @@
 		"clearedDueDate": "очистил срок выполнения",
 		"setDueDate": "установил срок выполнения: {{date}}",
 		"changedDueDate": "изменил срок выполнения с {{from}} на {{to}}",
+		"setCustomField": "задал для поля «{{field}}» значение «{{to}}»",
+		"changedCustomField": "изменил значение поля «{{field}}» с «{{from}}» на «{{to}}»",
+		"clearedCustomField": "очистил поле «{{field}}» (было «{{from}}»)",
+		"updatedCustomField": "обновил пользовательское поле",
 		"changedTitle": "изменил название с «{{from}}» на «{{to}}»",
 		"githubUser": "Пользователь GitHub",
 		"comment": {
@@ -3415,6 +3420,7 @@
 				"slashOrderedList": "Нумерованный список",
 				"slashQuote": "Цитата",
 				"slashCodeBlock": "Блок кода",
+				"slashCollapsibleSection": "Сворачиваемый раздел",
 				"slashTable": "Таблица",
 				"slashFile": "Файл",
 				"searchParagraph": "текст параграф обычный",
@@ -3424,6 +3430,7 @@
 				"searchOrderedList": "список нумерованный",
 				"searchQuote": "цитата блок",
 				"searchCodeBlock": "код фрагмент",
+				"searchCollapsibleSection": "сворачиваемый раздел спойлер подробности collapsible",
 				"searchTable": "таблица сетка",
 				"searchFile": "файл вложение изображение фото загрузка",
 				"embedErrorInvalidUrl": "Введите корректный URL",
@@ -3488,13 +3495,7 @@
 		},
 		"moved": "переместил задачу из «{{from}}» в «{{to}}»",
 		"created": "создал эту задачу",
-		"movedFromOtherProject": "переместил задачу из другого проекта в «{{to}}»",
-		"setCustomField": "установил {{field}}: {{value}}",
-		"changedCustomField": "изменил {{field}} с {{from}} на {{to}}",
-		"clearedCustomField": "очистил {{field}}",
-		"changedHiddenCustomField": "изменил(а) пользовательское поле",
-		"customFieldYes": "Да",
-		"customFieldNo": "Нет"
+		"movedFromOtherProject": "переместил задачу из другого проекта в «{{to}}»"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3593,6 +3594,7 @@
 						"ordered-list": "Нумерованный список",
 						"blockquote": "Цитата",
 						"code-block": "Блок кода",
+						"collapsible-section": "Сворачиваемый раздел",
 						"table": "Таблица",
 						"file": "Файл"
 					}
@@ -3636,6 +3638,10 @@
 					"xml": "XML",
 					"yaml": "YAML"
 				},
+				"collapsible": {
+					"toggle": "Показать или скрыть раздел",
+					"titlePlaceholder": "Заголовок раздела"
+				},
 				"embed": {
 					"choice": {
 						"embedVideo": "Встроить видео",
@@ -3665,6 +3671,10 @@
 				"saving": "Сохранение…",
 				"saveFailed": "Не удалось сохранить изменения",
 				"retrySave": "Повторить"
+			},
+			"description": {
+				"collapse": "Свернуть",
+				"showMore": "Показать больше"
 			}
 		},
 		"entity": {
@@ -3873,7 +3883,8 @@
 				"priority": "Приоритет",
 				"assignee": "Исполнитель",
 				"dueDate": "Срок выполнения",
-				"labels": "Метки"
+				"labels": "Метки",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "любой из",
@@ -3887,7 +3898,13 @@
 			"selectedCount": "{{count}} выбрано",
 			"allCustomFieldValues": "Все значения",
 			"noCustomFieldValues": "Нет значений пользовательских полей",
-			"noValuesUsedYet": "Значения пока не используются"
+			"noValuesUsedYet": "Значения пока не используются",
+			"moreMembers_few": "{{count}} more people",
+			"moreMembers_many": "{{count}} more people",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"gantt": {
 			"searchPlaceholder": "Поиск запланированных задач...",
@@ -4246,6 +4263,8 @@
 		},
 		"pageTitle": "Приглашения",
 		"pendingInvitations": "Ожидающие приглашения",
+		"accept": "Принять",
+		"decline": "Отклонить",
 		"acceptSubtitle": "Примите приглашения для присоединения к рабочим областям",
 		"noPendingTitle": "Нет ожидающих приглашений",
 		"noPendingDescription": "На данный момент у вас нет ожидающих приглашений в рабочие области.",
@@ -4393,6 +4412,19 @@
 			"manage": "Управление рабочими областями",
 			"otherWorkspaces": "Перейти к рабочим областям",
 			"title": "Рабочая область архивирована"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -5003,7 +5035,9 @@
 			"numberedList": "Нумерованный список",
 			"quote": "Цитата",
 			"removeLink": "Удалить ссылку",
-			"hideKeyboard": "Скрыть клавиатуру"
+			"hideKeyboard": "Скрыть клавиатуру",
+			"sectionToggle": "Показать или скрыть раздел",
+			"sectionTitle": "Заголовок раздела"
 		},
 		"composer": {
 			"reply": "Ответить {{name}}…",
@@ -5268,16 +5302,14 @@
 				"unassigned": "снял исполнителя",
 				"dueDateSet": "установил срок {{date}}",
 				"dueDateRemoved": "убрал срок",
+				"customFieldSet": "задал для поля «{{field}}» значение «{{to}}»",
+				"customFieldChanged": "изменил значение поля «{{field}}» с «{{from}}» на «{{to}}»",
+				"customFieldCleared": "очистил поле «{{field}}» (было «{{from}}»)",
+				"customFieldUpdated": "обновил пользовательское поле",
 				"renamed": "переименовал задачу в «{{title}}»",
 				"titleChanged": "изменил название",
 				"descriptionChanged": "обновил описание",
-				"taskUpdated": "обновил задачу",
-				"customFieldSet": "установил {{field}}: {{value}}",
-				"customFieldChanged": "изменил {{field}} с {{from}} на {{to}}",
-				"customFieldCleared": "очистил {{field}}",
-				"customFieldHidden": "изменил(а) пользовательское поле",
-				"customFieldYes": "Да",
-				"customFieldNo": "Нет"
+				"taskUpdated": "обновил задачу"
 			},
 			"taskCreated": "Вам назначена новая задача",
 			"assignedByActor": "{{actor}} назначил вам задачу",

@@ -57,3 +57,32 @@ it("reports truncated collections without applying the probe page", async () => 
     "issues import stopped after 2 pages. More records remain.",
   ]);
 });
+
+it("sorts across pages and still applies loaded items when a later page fails", async () => {
+  const applied: number[] = [];
+  const result = await importNumberedProviderCollections(
+    {
+      name: "issues",
+      pageSize: 2,
+      async load(page) {
+        if (page === 3) throw new Error("upstream unavailable");
+        return page === 1 ? [10, 9] : [8, 2];
+      },
+      identify: String,
+      async apply(item) {
+        applied.push(item);
+        if (item === 8) throw new Error("invalid item");
+        return "imported";
+      },
+      sortBy: (item) => item,
+    },
+    emptyCollection,
+  );
+  expect(applied).toEqual([2, 8, 9, 10]);
+  expect(result).toEqual({
+    imported: 3,
+    updated: 0,
+    skipped: 0,
+    errors: ["issues page 3: upstream unavailable", "8: invalid item"],
+  });
+});

@@ -9,10 +9,16 @@ import getTask from "@/fetchers/task/get-task";
 import getLabelsByTask from "@/fetchers/label/get-labels-by-task";
 import getExternalLinks from "@/fetchers/external-link/get-external-links";
 import type { ResumePreview } from "@/fetchers/integration-sync/types";
+import { hasProjectBoardTask } from "@/lib/board-task";
 import { patchBoardTask } from "@/lib/patch-board-task";
 import { isPerTaskRelationQuery } from "@/lib/relation-query-keys";
 import { invalidateTaskRelations } from "@/lib/invalidate-task-relations";
-import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
+import { invalidateTaskRelationList } from "@/lib/invalidate-task-relation-list";
+import {
+  invalidateProjectFieldValues,
+  invalidateTaskActivity,
+  invalidateTaskFieldChange,
+} from "@/lib/invalidate-project-field-values";
 import { invalidateCustomFieldDefinitions } from "@/lib/invalidate-custom-field-definitions";
 import { keepRefreshHints } from "./keep-refresh-hints";
 import type { ProjectWithTasks } from "@/types/project";
@@ -70,19 +76,13 @@ export function createProjectMessageHandler({
         queryClient.invalidateQueries({
           queryKey: ["task", message.sourceTaskId],
         });
-        queryClient.invalidateQueries({
-          queryKey: ["task-relations", message.sourceTaskId],
-          refetchType: "all",
-        });
+        void invalidateTaskRelationList(queryClient, message.sourceTaskId);
       }
       if (message.targetTaskId) {
         queryClient.invalidateQueries({
           queryKey: ["task", message.targetTaskId],
         });
-        queryClient.invalidateQueries({
-          queryKey: ["task-relations", message.targetTaskId],
-          refetchType: "all",
-        });
+        void invalidateTaskRelationList(queryClient, message.targetTaskId);
       }
       if (!message.sourceTaskId && !message.targetTaskId) {
         // Every per-task relation query, but not the project one: those
@@ -105,17 +105,6 @@ export function createProjectMessageHandler({
       });
     }
 
-    if (message.customFieldsChanged && message.taskId) {
-      invalidateProjectFieldValues(queryClient, projectId);
-      queryClient.invalidateQueries({
-        queryKey: taskFieldValuesKey(message.taskId),
-      });
-      // The edit also wrote a history entry.
-      queryClient.invalidateQueries({
-        queryKey: ["activities", message.taskId],
-      });
-    }
-
     if (
       (message.type === "TASK_UPDATED" || message.type === "TASK_MOVED") &&
       message.taskId
@@ -123,12 +112,13 @@ export function createProjectMessageHandler({
       queryClient.invalidateQueries({
         queryKey: ["external-links", message.taskId],
       });
+      // The task's history records these changes too.
+      if (!message.parentIndicatorOnly)
+        invalidateTaskActivity(queryClient, message.taskId);
     }
 
-    if (message.type === "COMMENT_UPDATED") {
-      queryClient.invalidateQueries({
-        queryKey: ["activities", message.taskId],
-      });
+    if (message.type === "COMMENT_UPDATED" && message.taskId) {
+      invalidateTaskActivity(queryClient, message.taskId);
       queryClient.invalidateQueries({
         queryKey: ["comments", message.taskId],
       });
@@ -139,6 +129,15 @@ export function createProjectMessageHandler({
     message: ProjectBroadcastMessage,
     isCurrent: () => boolean,
   ) {
+    if (message.type === "TASK_CUSTOM_FIELD_UPDATED") {
+      if (
+        message.projectId === projectId &&
+        typeof message.taskId === "string" &&
+        message.taskId
+      )
+        invalidateTaskFieldChange(queryClient, projectId, message.taskId);
+      return;
+    }
     if (
       message.type === "TASK_UPDATED" &&
       message.parentIndicatorOnly &&
@@ -166,16 +165,12 @@ export function createProjectMessageHandler({
         reconcileBurst();
         return;
       }
-      if (
-        ![
-          ...board.columns.flatMap((column) => column.tasks),
-          ...board.plannedTasks,
-          ...board.archivedTasks,
-        ].some((task) => task.id === taskId)
-      )
-        return;
-      markBoardCacheChanged(queryClient, projectId, taskId);
-      const boardVersion = getBoardCacheVersion(queryClient, projectId, taskId);
+      if (!hasProjectBoardTask(board, taskId)) return;
+      const boardVersion = markBoardCacheChanged(
+        queryClient,
+        projectId,
+        taskId,
+      );
       const batch = indicatorBatch;
       const isCurrentIndicator = () =>
         isCurrent() && batch === indicatorBatch && !isReconcilePending();
@@ -190,26 +185,15 @@ export function createProjectMessageHandler({
             void queryClient.invalidateQueries({ queryKey: key });
             return;
           }
-          queryClient.setQueryData<ProjectWithTasks>(key, (board) => {
-            if (!board) return board;
-            const update = (item: ProjectWithTasks["plannedTasks"][number]) =>
-              item.id === taskId
-                ? {
-                    ...item,
-                    isSubtask: task.isSubtask,
-                    subtaskParents: task.subtaskParents,
-                  }
-                : item;
-            return {
-              ...board,
-              columns: board.columns.map((column) => ({
-                ...column,
-                tasks: column.tasks.map(update),
-              })),
-              plannedTasks: board.plannedTasks.map(update),
-              archivedTasks: board.archivedTasks.map(update),
-            };
-          });
+          queryClient.setQueryData<ProjectWithTasks>(key, (board) =>
+            board
+              ? (patchBoardTask(board, taskId, {
+                  projectId,
+                  isSubtask: task.isSubtask,
+                  subtaskParents: task.subtaskParents,
+                }) ?? board)
+              : board,
+          );
         })
         .catch(() => {
           if (isCurrentIndicator())
@@ -354,6 +338,8 @@ export function createProjectMessageHandler({
               : [];
         for (const id of ids) {
           queryClient.invalidateQueries({ queryKey: ["task", id] });
+          if (["TASK_MOVED", "TASKS_REORDERED"].includes(message.type))
+            invalidateTaskActivity(queryClient, id);
           if (message.type === "TASK_MOVED")
             queryClient.invalidateQueries({
               queryKey: ["external-links", id],
@@ -371,6 +357,7 @@ export function createProjectMessageHandler({
     if (message.type === "TASKS_REORDERED") {
       for (const change of Array.isArray(message.tasks) ? message.tasks : []) {
         queryClient.invalidateQueries({ queryKey: ["task", change.id] });
+        invalidateTaskActivity(queryClient, change.id);
         taskVersions.set(change.id, (taskVersions.get(change.id) ?? 0) + 1);
         markBoardCacheChanged(queryClient, projectId, change.id);
       }
@@ -446,8 +433,7 @@ export function createProjectMessageHandler({
         const sequence = ++requestSequence;
         const version = (taskVersions.get(taskId) ?? 0) + 1;
         taskVersions.set(taskId, version);
-        markBoardCacheChanged(queryClient, projectId, taskId);
-        const boardVersion = getBoardCacheVersion(
+        const boardVersion = markBoardCacheChanged(
           queryClient,
           projectId,
           taskId,

@@ -1166,7 +1166,9 @@
 			"configure": "Konfigurieren",
 			"done": "Fertig",
 			"turnedOffByAdmin": "Turned off by an administrator",
-			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status.",
+			"loadError": "Diese Integration konnte nicht geladen werden.",
+			"retry": "Erneut versuchen"
 		},
 		"projectVisibility": {
 			"pageTitle": "Projektsichtbarkeit",
@@ -2531,7 +2533,6 @@
 			},
 			"optional": "Optional",
 			"postWhen": "Posten bei",
-			"retry": "Erneut versuchen",
 			"saveChanges": "Änderungen speichern",
 			"savedUrlPlaceholder": "Gespeichert. Füge eine neue URL ein, um sie zu ersetzen.",
 			"webhookUrlLabel": "Webhook-URL"
@@ -2559,14 +2560,12 @@
 			"importTitle": "Offene Issues importieren",
 			"issuesSection": "Issues",
 			"lastImport": "Letzter Import: {{imported}} erstellt, {{updated}} aktualisiert, {{skipped}} übersprungen.",
-			"loadError": "Diese Integration konnte nicht geladen werden.",
 			"pausedHint": "Die Synchronisierung ist pausiert. Verbinde erneut, um sie fortzusetzen.",
 			"projectSection": "Projekt",
 			"reconnect": "Erneut verbinden",
 			"repositoryPathInvalid": "Gib das Repository als owner/name ein.",
 			"repositoryPathLabel": "Repository",
 			"repositorySection": "Repository",
-			"retry": "Erneut versuchen",
 			"saveToken": "Token speichern",
 			"showSecret": "Secret anzeigen",
 			"signInDescription": "Verwende einen Token, der das Projekt und seine Issues lesen kann.",
@@ -3007,7 +3006,8 @@
 			"home": "Startseite",
 			"inbox": "Posteingang",
 			"invitePeople": "Personen einladen",
-			"myTasks": "Meine Aufgaben"
+			"myTasks": "Meine Aufgaben",
+			"tasks": "Aufgaben"
 		},
 		"projectList": {
 			"viewProject": "Projekt ansehen",
@@ -3085,6 +3085,7 @@
 				"goToHome": "Zur Startseite",
 				"goToInbox": "Zum Posteingang",
 				"goToMyTasks": "Zu meinen Aufgaben",
+				"goToWorkspaceTasks": "Zu den Workspace-Aufgaben",
 				"goToProjects": "Zu den Projekten",
 				"goToSettings": "Zu den Einstellungen",
 				"goToTasks": "Zu den Aufgaben",
@@ -3265,6 +3266,10 @@
 		"clearedDueDate": "hat das Fälligkeitsdatum entfernt",
 		"setDueDate": "hat das Fälligkeitsdatum auf {{date}} gesetzt",
 		"changedDueDate": "hat das Fälligkeitsdatum von {{from}} zu {{to}} geändert",
+		"setCustomField": "hat „{{field}}“ auf „{{to}}“ gesetzt",
+		"changedCustomField": "hat „{{field}}“ von „{{from}}“ auf „{{to}}“ geändert",
+		"clearedCustomField": "hat „{{field}}“ geleert (zuvor „{{from}}“)",
+		"updatedCustomField": "hat ein benutzerdefiniertes Feld aktualisiert",
 		"changedTitle": "hat den Titel von \"{{from}}\" zu \"{{to}}\" geändert",
 		"moved": "hat die Aufgabe von \"{{from}}\" nach \"{{to}}\" verschoben",
 		"created": "hat diese Aufgabe erstellt",
@@ -3301,6 +3306,7 @@
 				"slashOrderedList": "Nummerierte Liste",
 				"slashQuote": "Zitat",
 				"slashCodeBlock": "Codeblock",
+				"slashCollapsibleSection": "Einklappbarer Abschnitt",
 				"slashTable": "Tabelle",
 				"slashFile": "Datei",
 				"searchParagraph": "text absatz normal",
@@ -3310,6 +3316,7 @@
 				"searchOrderedList": "liste geordnet nummeriert",
 				"searchQuote": "zitat blockquote",
 				"searchCodeBlock": "Codeausschnitt",
+				"searchCollapsibleSection": "einklappbar ausklappbar abschnitt aufklappen details collapsible",
 				"searchTable": "tabelle raster",
 				"searchFile": "datei anhang bild foto upload",
 				"embedErrorInvalidUrl": "Gib eine gültige URL ein",
@@ -3372,13 +3379,7 @@
 			"deleteTitle": "Kommentar löschen?",
 			"failedToDelete": "Kommentar konnte nicht gelöscht werden"
 		},
-		"movedFromOtherProject": "hat die Aufgabe aus einem anderen Projekt nach „{{to}}“ verschoben",
-		"setCustomField": "hat {{field}} auf {{value}} gesetzt",
-		"changedCustomField": "hat {{field}} von {{from}} auf {{to}} geändert",
-		"clearedCustomField": "hat {{field}} geleert",
-		"changedHiddenCustomField": "hat ein benutzerdefiniertes Feld geändert",
-		"customFieldYes": "Ja",
-		"customFieldNo": "Nein"
+		"movedFromOtherProject": "hat die Aufgabe aus einem anderen Projekt nach „{{to}}“ verschoben"
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3475,6 +3476,7 @@
 						"ordered-list": "Nummerierte Liste",
 						"blockquote": "Zitat",
 						"code-block": "Codeblock",
+						"collapsible-section": "Einklappbarer Abschnitt",
 						"table": "Tabelle",
 						"file": "Datei"
 					}
@@ -3518,6 +3520,10 @@
 					"xml": "XML",
 					"yaml": "YAML"
 				},
+				"collapsible": {
+					"toggle": "Abschnitt ein- oder ausblenden",
+					"titlePlaceholder": "Titel des Abschnitts"
+				},
 				"embed": {
 					"choice": {
 						"embedVideo": "Video einbetten",
@@ -3547,6 +3553,10 @@
 				"saving": "Wird gespeichert…",
 				"saveFailed": "Speichern fehlgeschlagen",
 				"retrySave": "Erneut speichern"
+			},
+			"description": {
+				"collapse": "Einklappen",
+				"showMore": "Mehr anzeigen"
 			}
 		},
 		"entity": {
@@ -3740,8 +3750,13 @@
 				"priority": "Priorität",
 				"assignee": "Zugewiesen",
 				"dueDate": "Fälligkeitsdatum",
-				"labels": "Labels"
+				"labels": "Labels",
+				"project": "Projekt"
 			},
+			"unassigned": "Nicht zugewiesen",
+			"quickFilterLabel": "Nach Zuständigkeit filtern",
+			"moreMembers_one": "{{count}} weitere Person",
+			"moreMembers_other": "{{count}} weitere Personen",
 			"operators": {
 				"isAnyOf": "ist einer von",
 				"includeAnyOf": "enthält einen von",
@@ -4048,6 +4063,8 @@
 		},
 		"pageTitle": "Einladungen",
 		"pendingInvitations": "Ausstehende Einladungen",
+		"accept": "Annehmen",
+		"decline": "Ablehnen",
 		"acceptSubtitle": "Nimm Einladungen an, um Workspaces beizutreten",
 		"noPendingTitle": "Keine ausstehenden Einladungen",
 		"noPendingDescription": "Du hast derzeit keine ausstehenden Workspace-Einladungen.",
@@ -4169,6 +4186,19 @@
 			},
 			"pageTitle": "Meine Aufgaben",
 			"truncated": "Die ersten {{shown}} von {{total}} Aufgaben werden angezeigt."
+		},
+		"tasks": {
+			"pageTitle": "Aufgaben",
+			"showCompleted": "Erledigte Aufgaben anzeigen",
+			"allWorkspaces": "Alle Workspaces",
+			"empty": "Keine offenen Aufgaben",
+			"emptyDescription": "Hier erscheinen die Aufgaben aller Projekte, die du in diesem Workspace sehen kannst.",
+			"emptyFiltered": "Keine Aufgaben passen zu den aktuellen Filtern.",
+			"loadError": "Die Aufgaben konnten nicht geladen werden.",
+			"retry": "Erneut versuchen",
+			"moveNotAvailable": "{{project}} hat keine Spalte \"{{column}}\". Öffne die Aufgabe, um den Status zu ändern.",
+			"moveFailed": "Die Aufgabe konnte nicht verschoben werden.",
+			"truncated": "{{shown}} von {{total}} Aufgaben werden angezeigt. Grenze die Filter ein, um den Rest zu sehen."
 		},
 		"myWork": {
 			"due": {
@@ -4791,7 +4821,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Abschnitt ein- oder ausblenden",
+			"sectionTitle": "Titel des Abschnitts"
 		},
 		"composer": {
 			"reply": "{{name}} antworten…",
@@ -5048,16 +5080,14 @@
 				"unassigned": "hat die Zuweisung entfernt",
 				"dueDateSet": "hat das Fälligkeitsdatum auf {{date}} gesetzt",
 				"dueDateRemoved": "hat das Fälligkeitsdatum entfernt",
+				"customFieldSet": "hat „{{field}}“ auf „{{to}}“ gesetzt",
+				"customFieldChanged": "hat „{{field}}“ von „{{from}}“ auf „{{to}}“ geändert",
+				"customFieldCleared": "hat „{{field}}“ geleert (zuvor „{{from}}“)",
+				"customFieldUpdated": "hat ein benutzerdefiniertes Feld aktualisiert",
 				"renamed": "hat dies in „{{title}}“ umbenannt",
 				"titleChanged": "hat den Titel geändert",
 				"descriptionChanged": "hat die Beschreibung aktualisiert",
-				"taskUpdated": "hat die Aufgabe aktualisiert",
-				"customFieldSet": "hat {{field}} auf {{value}} gesetzt",
-				"customFieldChanged": "hat {{field}} von {{from}} auf {{to}} geändert",
-				"customFieldCleared": "hat {{field}} geleert",
-				"customFieldHidden": "hat ein benutzerdefiniertes Feld geändert",
-				"customFieldYes": "Ja",
-				"customFieldNo": "Nein"
+				"taskUpdated": "hat die Aufgabe aktualisiert"
 			},
 			"taskCreated": "Neue Aufgabe für dich",
 			"assignedByActor": "{{actor}} hat dir eine Aufgabe zugewiesen",

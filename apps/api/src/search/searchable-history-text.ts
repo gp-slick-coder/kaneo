@@ -1,4 +1,5 @@
 import { type SQL, sql } from "drizzle-orm";
+import type { ProjectScopedHistory } from "../activity/project-scoped-history";
 import type {
   TaskChangeEventData,
   TaskChangeType,
@@ -9,22 +10,31 @@ import { projectAccessCondition } from "../project-access/project-access-conditi
 type SearchableKeys<Type extends TaskChangeType> = {
   // Details the history shows for this kind of change.
   keys: ReadonlyArray<keyof TaskChangeEventData[Type]>;
-  // Shown key → the project id the history redacts it by. A key only matches
-  // when the viewer can see that project, as the history hides it otherwise.
-  scopedBy?: Partial<
-    Record<keyof TaskChangeEventData[Type], keyof TaskChangeEventData[Type]>
-  >;
   // Values are slugs like `in-progress`, which the history shows as
   // "In Progress".
   slugs?: boolean;
-};
+} & (Type extends keyof ProjectScopedHistory
+  ? {
+      // Shown key → the project id the history redacts it by. A key only
+      // matches when the viewer can see that project, as the history hides it
+      // otherwise.
+      scopedBy: Partial<
+        Record<
+          keyof TaskChangeEventData[Type],
+          ProjectScopedHistory[Type][number]
+        >
+      >;
+    }
+  : { scopedBy?: never });
 
 /**
  * The stored details search may match, per kind of task change. Only what
  * the history shows is listed, never ids. A new task change fails to compile
  * until it is listed here; other kinds of entries only match their content.
+ * Matching and display belong together: describe the same details in
+ * getActivitySearchContent, or people can't see why an entry matched.
  */
-const SEARCHABLE_HISTORY_KEYS = {
+export const SEARCHABLE_HISTORY_KEYS = {
   title_changed: { keys: ["oldTitle", "newTitle"] },
   status_changed: { keys: ["oldStatus", "newStatus"], slugs: true },
   priority_changed: { keys: ["oldPriority", "newPriority"], slugs: true },

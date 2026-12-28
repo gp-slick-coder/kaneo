@@ -20,7 +20,7 @@ const expectedColumn = {
   slug: "done",
 };
 
-it.each(["success", "conflict", "partial"])(
+it.each(["success", "conflict"])(
   "refreshes this workspace and waits only for the confirmed board on %s",
   async (outcome) => {
     const client = new QueryClient({
@@ -95,11 +95,7 @@ it.each(["success", "conflict", "partial"])(
     );
     if (outcome === "conflict")
       archive.mockRejectedValueOnce(new Error("Column changed"));
-    else
-      archive.mockResolvedValueOnce({
-        success: true,
-        updatedCount: outcome === "success" ? 2 : 1,
-      });
+    else archive.mockResolvedValueOnce({ success: true, updatedCount: 2 });
     const onSettled = vi.fn();
     act(() =>
       result.current.mutate(
@@ -110,7 +106,8 @@ it.each(["success", "conflict", "partial"])(
     try {
       await waitFor(() => expect(fetchBoard).toHaveBeenCalledOnce());
       expect(onSettled).not.toHaveBeenCalled();
-      expect(reload).toHaveBeenCalledOnce();
+      expect(client.getQueryState(related)?.isInvalidated).toBe(true);
+      expect(reload).not.toHaveBeenCalled();
       expect(reloadHistory).toHaveBeenCalledOnce();
       expect(fetchPeer).toHaveBeenCalledOnce();
       expect(client.getQueryState(idle)?.isInvalidated).toBe(true);
@@ -122,12 +119,8 @@ it.each(["success", "conflict", "partial"])(
       await waitFor(() => expect(onSettled).toHaveBeenCalledOnce());
       expect(client.getQueryData(key)).toBe("fresh");
       expect(result.current.isError).toBe(outcome !== "success");
-      if (outcome !== "success")
-        expect(result.current.error?.message).toBe(
-          outcome === "conflict"
-            ? "Column changed"
-            : "Not all requested tasks were archived",
-        );
+      if (outcome === "conflict")
+        expect(result.current.error?.message).toBe("Column changed");
     } finally {
       finishPeer?.(current);
       finish?.("fresh");

@@ -32,6 +32,7 @@ import appOAuthRoutes, {
 } from "./app-integration/oauth/public-routes";
 import appIntegrationRoutes from "./app-integration/routes";
 import { migrateColumns } from "./migrations/column-migration";
+import { repairTaskColumnLinks } from "./migrations/task-column-link-repair";
 import { createRoute, z } from "./openapi";
 import {
   loadConfiguredPlugins,
@@ -429,9 +430,10 @@ export async function runStartupTasks() {
       await migrateSessionColumn();
 
       console.log("🔄 Migrating database...");
-      await migrate(getDatabase(), {
-        migrationsFolder: `${currentDir}/../drizzle`,
-      });
+      const migrationsFolder = `${currentDir}/../drizzle`;
+      const db = getDatabase();
+      await migrateNotificationPreferencesSchema(db, migrationsFolder);
+      await migrate(db, { migrationsFolder });
       console.log("✅ Database migrated successfully!");
     },
   });
@@ -440,9 +442,9 @@ export async function runStartupTasks() {
   // with Better Auth (reference_id + nullable user_id).
   await migrateApiKeyReferenceId();
 
-  await migrateNotificationPreferencesSchema();
   await migrateGitHubIntegration();
   await migrateColumns();
+  await repairTaskColumnLinks();
   await seedDefaultWorkspaceRoles();
 
   initializePlugins();

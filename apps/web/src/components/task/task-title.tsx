@@ -13,11 +13,13 @@ import { useAutoGrowTextarea } from "@/hooks/use-auto-grow-textarea";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { createDescriptionSaveQueue } from "@/lib/description-save-queue";
+import { detachedSaveQueues } from "@/lib/detached-save-queues";
 import { isComposing } from "@/lib/is-composing";
 import { stripLineBreaks } from "@/lib/strip-line-breaks";
 import { toast } from "@/lib/toast";
 
 const titleSaveQueue = createDescriptionSaveQueue(0);
+detachedSaveQueues.add(titleSaveQueue);
 
 type TaskTitleProps = {
   taskId: string;
@@ -75,6 +77,13 @@ export default function TaskTitle({ taskId, size = "md" }: TaskTitleProps) {
     syncFromServer();
   }, [didSaveFail, fetchedTaskId, fetchedTitle, syncFromServer]);
 
+  // An editor without the draft of a failed save shows the stored title, so
+  // the failed one is dropped rather than warned about on every tab close.
+  useEffect(() => {
+    if (didSaveFail && pendingTitleRef.current === null)
+      titleSaveQueue.discard(taskId);
+  }, [didSaveFail, taskId]);
+
   const commitTitle = useCallback(() => {
     const draft = pendingTitleRef.current;
     const currentTask = taskRef.current;
@@ -86,7 +95,11 @@ export default function TaskTitle({ taskId, size = "md" }: TaskTitleProps) {
       queued && queued.state !== "failed"
         ? queued.value
         : acknowledgedTitleRef.current;
-    if (draft === lastTitle) return;
+    if (draft === lastTitle) {
+      // Typing the stored title back also gives up a failed one.
+      titleSaveQueue.discard(currentTask.id);
+      return;
+    }
 
     titleSaveQueue.schedule(currentTask.id, draft, async (value) => {
       try {

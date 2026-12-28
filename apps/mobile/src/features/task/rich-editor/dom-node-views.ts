@@ -1,5 +1,6 @@
 import {
   AttachmentCard,
+  CollapsibleSection,
   KaneoImage,
   KaneoIssueLink,
   KaneoTaskItem,
@@ -26,8 +27,13 @@ export function domNodeViews(
   attachmentLabel: string,
   loadImage: (uri: string, id: string) => Promise<string | null>,
   images: ReturnType<typeof createEditorImages>,
+  sectionLabels: { toggle: string; title: string },
 ) {
   return {
+    collapsibleSection: CollapsibleSection.configure({
+      toggleLabel: () => sectionLabels.toggle,
+      titlePlaceholder: () => sectionLabels.title,
+    }),
     attachmentCard: AttachmentCard.extend({
       addNodeView() {
         return ({ node }) => ({

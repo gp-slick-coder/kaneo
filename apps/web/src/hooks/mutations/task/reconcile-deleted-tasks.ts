@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { invalidateMyWork } from "@/lib/invalidate-my-work";
 import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
 import { taskFieldValuesKey } from "@/lib/custom-field-query-keys";
+import { removeWorkspaceBoardTask } from "@/lib/workspace-board/sync-workspace-board-task";
 import type { ProjectWithTasks } from "@/types/project";
 import type { DeletedTask } from "./bulk-delete-error";
 import { removeTaskFromProject } from "./remove-task-from-project";
@@ -30,6 +31,7 @@ export function reconcileDeletedTasks(
     invalidateProjectFieldValues(client, projectId);
     void client.invalidateQueries({ queryKey });
   }
+  for (const taskId of taskIds) removeWorkspaceBoardTask(client, taskId);
   removeTasksFromRelations(client, taskIds);
   invalidateMyWork(client);
   void client.invalidateQueries({ queryKey: ["projects"] });

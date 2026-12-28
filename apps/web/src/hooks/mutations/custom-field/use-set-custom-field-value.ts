@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { SetCustomFieldValueRequest } from "@/fetchers/custom-field/set-custom-field-value";
 import setCustomFieldValue from "@/fetchers/custom-field/set-custom-field-value";
-import { invalidateProjectFieldValues } from "@/lib/invalidate-project-field-values";
-import { taskFieldValuesKey } from "@/lib/custom-field-query-keys";
+import { invalidateTaskFieldChange } from "@/lib/invalidate-project-field-values";
 
 type FieldEdit = Pick<SetCustomFieldValueRequest, "fieldId" | "value">;
 
@@ -15,13 +14,10 @@ function useSetCustomFieldValue(taskId: string, projectId: string) {
     mutationFn: ({ fieldId, value }: FieldEdit) =>
       setCustomFieldValue({ taskId, fieldId, value }),
     onSuccess: () => {
-      invalidateProjectFieldValues(queryClient, projectId);
-      void queryClient.invalidateQueries({
-        queryKey: taskFieldValuesKey(taskId),
-      });
+      invalidateTaskFieldChange(queryClient, projectId, taskId);
+      // The edit also moves the task in "Last updated".
       void queryClient.invalidateQueries({ queryKey: ["tasks", projectId] });
       void queryClient.invalidateQueries({ queryKey: ["task", taskId] });
-      void queryClient.invalidateQueries({ queryKey: ["activities", taskId] });
     },
   });
 }

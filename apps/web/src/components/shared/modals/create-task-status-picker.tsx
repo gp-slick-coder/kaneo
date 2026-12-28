@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OptionMenu } from "@/components/common/option-menu/option-menu";
 import {
+  plannedMenuOption,
   type StatusColumn,
   statusMenuOptions,
 } from "@/components/task/menus/status-menu-options";
@@ -51,12 +52,7 @@ export function CreateTaskStatusPicker({
           placeholder={t("tasks:bulk.statusPlaceholder")}
           options={[
             ...statusMenuOptions(columns, status),
-            {
-              value: "planned",
-              label: t("tasks:status.planned"),
-              icon: getColumnIcon("planned"),
-              selected: status === "planned",
-            },
+            plannedMenuOption(status, t("tasks:status.planned")),
           ]}
           onSelect={(value) => {
             if (!disabled) onSelect(value);

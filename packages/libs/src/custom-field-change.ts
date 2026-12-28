@@ -1,7 +1,7 @@
 /**
- * How a custom field change reads in the task history, shared by the web app,
- * the mobile app and the CLI so their wording stays the same. Each app maps
- * these message keys onto its own copy and formats dates its own way.
+ * How a custom field change reads in the CLI's task history. The web and
+ * mobile apps use upstream's `i18n/format-custom-field-change.ts`. Callers map
+ * these message keys onto their own copy and format dates their own way.
  */
 export type CustomFieldChangeMessage =
   | "yes"

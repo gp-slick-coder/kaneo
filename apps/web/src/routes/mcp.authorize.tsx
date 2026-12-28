@@ -8,12 +8,14 @@ import { z } from "zod/v4";
 import { AuthDetails } from "@/components/auth/auth-details";
 import { AuthFormSkeleton } from "@/components/auth/auth-form-skeleton";
 import { AuthPage } from "@/components/auth/auth-page";
+import { SignedInAccount } from "@/components/auth/signed-in-account";
 import { useSettledSession } from "@/components/auth/use-settled-session";
 import PageTitle from "@/components/page-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useMcpAuthorizationDecision } from "@/hooks/mutations/mcp/use-authorization-decision";
 import { useMcpAuthorizationRequest } from "@/hooks/queries/mcp/use-authorization-request";
+import { useSwitchAccount } from "@/hooks/use-switch-account";
 
 const authorizationSearchSchema = z.object({
   request_id: z.string().optional(),
@@ -32,6 +34,8 @@ function McpAuthorizePage() {
   const request = useMcpAuthorizationRequest(requestId);
   const decision = useMcpAuthorizationDecision();
   const { session, isLoading: isSessionPending } = useSettledSession();
+  const returnPath = `/mcp/authorize?request_id=${encodeURIComponent(requestId)}`;
+  const { switchAccount, isSwitching } = useSwitchAccount(returnPath);
   const pageTitle = <PageTitle title={t("auth:mcp.authorize.title")} />;
 
   if (!requestId || request.isError) {
@@ -71,9 +75,7 @@ function McpAuthorizePage() {
             onClick={() =>
               void navigate({
                 to: "/auth/sign-in",
-                search: {
-                  redirect: `/mcp/authorize?request_id=${encodeURIComponent(requestId)}`,
-                },
+                search: { redirect: returnPath },
               })
             }
           >
@@ -122,7 +124,13 @@ function McpAuthorizePage() {
               },
               {
                 label: t("auth:mcp.authorize.signedInAs"),
-                value: session.user.email,
+                value: (
+                  <SignedInAccount
+                    email={session.user.email}
+                    disabled={decision.isPending || isSwitching}
+                    onSwitch={() => void switchAccount()}
+                  />
+                ),
               },
             ]}
           />
@@ -131,7 +139,7 @@ function McpAuthorizePage() {
               variant="outline"
               size="lg"
               loading={decision.isPending && !decision.variables?.approved}
-              disabled={decision.isPending}
+              disabled={decision.isPending || isSwitching}
               onClick={() => submitDecision(false)}
             >
               {t("auth:mcp.authorize.deny")}
@@ -139,7 +147,7 @@ function McpAuthorizePage() {
             <Button
               size="lg"
               loading={decision.isPending && decision.variables?.approved}
-              disabled={decision.isPending}
+              disabled={decision.isPending || isSwitching}
               onClick={() => submitDecision(true)}
             >
               {t("auth:mcp.authorize.allow")}

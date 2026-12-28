@@ -11,6 +11,11 @@ export {
   type BaseExtensionsOptions,
   createBaseExtensions,
 } from "./base-extensions";
+export { insertCollapsibleSection } from "./collapsible-section/collapsible-commands";
+export {
+  CollapsibleSection,
+  type CollapsibleSectionOptions,
+} from "./collapsible-section/collapsible-section";
 export { EmbedBlock, type EmbedBlockOptions } from "./embed-block";
 export { getEmbedSource } from "./embed-source";
 export { KaneoImage } from "./kaneo-image";

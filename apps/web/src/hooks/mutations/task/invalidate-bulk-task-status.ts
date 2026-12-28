@@ -59,7 +59,7 @@ export function invalidateBulkTaskStatus(
     queryKey: ["task"],
     predicate: selected,
   });
-  // Closed history panels and relation lists do not refetch on mount.
+  // Refresh closed history panels right away too.
   void queryClient.invalidateQueries({
     queryKey: ["activities"],
     predicate: selected,

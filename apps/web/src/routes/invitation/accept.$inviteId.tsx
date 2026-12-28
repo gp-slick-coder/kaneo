@@ -15,8 +15,9 @@ import { useSettledSession } from "@/components/auth/use-settled-session";
 import PageTitle from "@/components/page-title";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { acceptWorkspaceInvitation } from "@/hooks/mutations/workspace-user/accept-workspace-invitation";
 import { useGetInvitationDetails } from "@/hooks/queries/invitation/use-get-invitation-details";
-import { authClient } from "@/lib/auth-client";
+import { useSwitchAccount } from "@/hooks/use-switch-account";
 import { formatDateMedium } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import queryClient from "@/query-client";
@@ -33,7 +34,6 @@ function AcceptInvitation() {
   const { inviteId } = useParams({ from: "/invitation/accept/$inviteId" });
   const navigate = useNavigate();
   const [isAccepting, setIsAccepting] = useState(false);
-  const [isSwitching, setIsSwitching] = useState(false);
   const { session, isLoading: isSessionLoading } = useSettledSession();
   const {
     data: invitationData,
@@ -41,6 +41,10 @@ function AcceptInvitation() {
     error: invitationError,
   } = useGetInvitationDetails(inviteId);
   const invitation = invitationData?.invitation;
+  const { switchAccount, isSwitching } = useSwitchAccount({
+    invitationId: inviteId,
+    email: invitation?.email,
+  });
 
   const goToAuth = (to: "/auth/sign-in" | "/auth/sign-up") =>
     navigate({
@@ -167,21 +171,10 @@ function AcceptInvitation() {
   const accept = async () => {
     setIsAccepting(true);
     try {
-      const { data, error } = await authClient.organization.acceptInvitation({
-        invitationId: inviteId,
+      const workspaceId = await acceptWorkspaceInvitation(queryClient, {
+        id: inviteId,
+        email: session.user.email,
       });
-      if (error) {
-        toast.error(error.message || t("auth:invitation.toast.acceptFailed"));
-        setIsAccepting(false);
-        return;
-      }
-      // The sidebar is unmounted on this route and won't refetch on mount.
-      void queryClient.invalidateQueries({
-        queryKey: ["invitations", "pending", session.user.email],
-        refetchType: "all",
-      });
-      const workspaceId = data?.invitation.organizationId ?? "";
-      await authClient.organization.setActive({ organizationId: workspaceId });
       toast.success(t("auth:invitation.toast.acceptSuccess"), {
         icon: UserCheckIcon,
       });
@@ -200,16 +193,6 @@ function AcceptInvitation() {
           : t("auth:invitation.toast.acceptFailed"),
       );
       setIsAccepting(false);
-    }
-  };
-
-  const switchAccount = async () => {
-    setIsSwitching(true);
-    try {
-      await authClient.signOut();
-      goToAuth("/auth/sign-in");
-    } catch {
-      setIsSwitching(false);
     }
   };
 

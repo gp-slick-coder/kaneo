@@ -4,11 +4,22 @@ import { replayAuthEntrance } from "@/components/auth/auth-entrance";
 import { replayShellEntrance } from "@/components/common/shell-entered";
 import { getIdToken } from "@/fetchers/oauth/get-id-token";
 import { descriptionSaveQueue } from "@/lib/description-save-queue";
+import { detachedSaveQueues } from "@/lib/detached-save-queues";
 import { i18n } from "@/lib/i18n";
 import { authClient } from "@/lib/auth-client";
 import { signOutState } from "@/lib/sign-out-state";
 
-function useSignOut(idpLogoutUrl?: string | null) {
+export type SignInSearch = {
+  redirect?: string;
+  invitationId?: string;
+  email?: string;
+};
+
+/** `signInSearch` prefills sign-in; a string is the path to return to. */
+function useSignOut(
+  idpLogoutUrl?: string | null,
+  signInSearch?: string | SignInSearch,
+) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
@@ -41,7 +52,14 @@ function useSignOut(idpLogoutUrl?: string | null) {
             window.location.pathname +
             window.location.search +
             window.location.hash;
-          await navigate({ to: "/auth/sign-in", replace: true });
+          await navigate({
+            to: "/auth/sign-in",
+            search:
+              typeof signInSearch === "string"
+                ? { redirect: signInSearch }
+                : signInSearch,
+            replace: true,
+          });
         }
 
         const result = await authClient.signOut();
@@ -49,6 +67,7 @@ function useSignOut(idpLogoutUrl?: string | null) {
           throw new Error(result.error.message);
         }
         descriptionSaveQueue.clear();
+        detachedSaveQueues.clear();
         // Drop the signed-out user's data before leaving the app, but keep the
         // instance config and status that the auth pages reuse.
         queryClient.removeQueries({

@@ -28,8 +28,9 @@ export function FieldSettingsBox({
           title={t("settings:customFields.allowSeveral")}
           description={t("settings:customFields.allowSeveralDescription")}
         >
-          {({ labelId, descriptionId }) => (
+          {({ controlId, labelId, descriptionId }) => (
             <Switch
+              id={controlId}
               checked={form.multiple}
               onCheckedChange={onMultipleChange}
               aria-labelledby={labelId}
@@ -42,8 +43,9 @@ export function FieldSettingsBox({
         title={t("settings:customFields.required")}
         description={t("settings:customFields.requiredDescription")}
       >
-        {({ labelId, descriptionId }) => (
+        {({ controlId, labelId, descriptionId }) => (
           <Switch
+            id={controlId}
             checked={form.required}
             onCheckedChange={onRequiredChange}
             aria-labelledby={labelId}

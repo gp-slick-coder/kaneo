@@ -881,7 +881,9 @@
 			"configure": "Configureren",
 			"done": "Klaar",
 			"turnedOffByAdmin": "Turned off by an administrator",
-			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status.",
+			"loadError": "Deze integratie kon niet worden geladen.",
+			"retry": "Opnieuw proberen"
 		},
 		"projectVisibility": {
 			"pageTitle": "Projectzichtbaarheid",
@@ -2531,7 +2533,6 @@
 			},
 			"optional": "Optioneel",
 			"postWhen": "Plaatsen wanneer",
-			"retry": "Opnieuw proberen",
 			"saveChanges": "Wijzigingen opslaan",
 			"savedUrlPlaceholder": "Opgeslagen. Plak een nieuwe URL om deze te vervangen.",
 			"webhookUrlLabel": "Webhook-URL"
@@ -2559,14 +2560,12 @@
 			"importTitle": "Open issues importeren",
 			"issuesSection": "Issues",
 			"lastImport": "Laatste import: {{imported}} aangemaakt, {{updated}} bijgewerkt, {{skipped}} overgeslagen.",
-			"loadError": "Deze integratie kon niet worden geladen.",
 			"pausedHint": "Synchronisatie is gepauzeerd. Koppel opnieuw om te hervatten.",
 			"projectSection": "Project",
 			"reconnect": "Opnieuw koppelen",
 			"repositoryPathInvalid": "Voer de repository in als owner/name.",
 			"repositoryPathLabel": "Repository",
 			"repositorySection": "Repository",
-			"retry": "Opnieuw proberen",
 			"saveToken": "Token opslaan",
 			"showSecret": "Geheim tonen",
 			"signInDescription": "Gebruik een token dat het project en de issues ervan kan lezen.",
@@ -3007,7 +3006,8 @@
 			"home": "Home",
 			"inbox": "Inbox",
 			"invitePeople": "Invite people",
-			"myTasks": "My tasks"
+			"myTasks": "My tasks",
+			"tasks": "Tasks"
 		},
 		"projectList": {
 			"viewProject": "Project bekijken",
@@ -3165,7 +3165,8 @@
 				"editorNumberedList": "Genummerde lijst",
 				"editorCodeBlock": "Codeblok",
 				"editorUndo": "Ongedaan maken",
-				"editorRedo": "Opnieuw"
+				"editorRedo": "Opnieuw",
+				"goToWorkspaceTasks": "Go to workspace tasks"
 			},
 			"title": "Sneltoetsen",
 			"searchPlaceholder": "Zoeken op actie of toets",
@@ -3265,6 +3266,10 @@
 		"clearedDueDate": "heeft de einddatum verwijderd",
 		"setDueDate": "heeft de einddatum ingesteld op {{date}}",
 		"changedDueDate": "heeft de einddatum gewijzigd van {{from}} naar {{to}}",
+		"setCustomField": "heeft ‘{{field}}’ ingesteld op ‘{{to}}’",
+		"changedCustomField": "heeft ‘{{field}}’ gewijzigd van ‘{{from}}’ naar ‘{{to}}’",
+		"clearedCustomField": "heeft ‘{{field}}’ leeggemaakt (was ‘{{from}}’)",
+		"updatedCustomField": "heeft een aangepast veld bijgewerkt",
 		"changedTitle": "heeft de titel gewijzigd van \"{{from}}\" naar \"{{to}}\"",
 		"created": "heeft deze taak aangemaakt",
 		"moved": "heeft de taak van \"{{from}}\" naar \"{{to}}\" verplaatst",
@@ -3301,6 +3306,7 @@
 				"slashOrderedList": "Genummerde lijst",
 				"slashQuote": "Citaat",
 				"slashCodeBlock": "Codeblok",
+				"slashCollapsibleSection": "Inklapbare sectie",
 				"slashTable": "Tabel",
 				"slashFile": "Bestand",
 				"searchParagraph": "tekst paragraaf normaal",
@@ -3310,6 +3316,7 @@
 				"searchOrderedList": "lijst geordend genummerd",
 				"searchQuote": "citaat quote blockquote",
 				"searchCodeBlock": "code fragment snippet",
+				"searchCollapsibleSection": "inklapbaar uitklapbaar sectie details collapsible",
 				"searchTable": "tabel grid",
 				"searchFile": "bestand bijlage afbeelding foto plaatje upload",
 				"embedErrorInvalidUrl": "Voer een geldige URL in",
@@ -3372,13 +3379,7 @@
 			"deleteTitle": "Reactie verwijderen?",
 			"failedToDelete": "Verwijderen van reactie mislukt"
 		},
-		"movedFromOtherProject": "moved task from another project to \"{{to}}\"",
-		"setCustomField": "heeft {{field}} ingesteld op {{value}}",
-		"changedCustomField": "heeft {{field}} gewijzigd van {{from}} naar {{to}}",
-		"clearedCustomField": "heeft {{field}} gewist",
-		"changedHiddenCustomField": "heeft een aangepast veld gewijzigd",
-		"customFieldYes": "Ja",
-		"customFieldNo": "Nee"
+		"movedFromOtherProject": "moved task from another project to \"{{to}}\""
 	},
 	"tasks": {
 		"dateFilter": {
@@ -3475,6 +3476,7 @@
 						"ordered-list": "Genummerde lijst",
 						"blockquote": "Citaat",
 						"code-block": "Codeblok",
+						"collapsible-section": "Inklapbare sectie",
 						"table": "Tabel",
 						"file": "Bestand"
 					}
@@ -3518,6 +3520,10 @@
 					"xml": "XML",
 					"yaml": "YAML"
 				},
+				"collapsible": {
+					"toggle": "Sectie tonen of verbergen",
+					"titlePlaceholder": "Titel van de sectie"
+				},
 				"embed": {
 					"choice": {
 						"embedVideo": "Video insluiten",
@@ -3547,6 +3553,10 @@
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
 				"retrySave": "Retry"
+			},
+			"description": {
+				"collapse": "Inklappen",
+				"showMore": "Meer tonen"
 			}
 		},
 		"entity": {
@@ -3729,7 +3739,8 @@
 				"priority": "Prioriteit",
 				"assignee": "Toegewezen persoon",
 				"dueDate": "Einddatum",
-				"labels": "Labels"
+				"labels": "Labels",
+				"project": "Project"
 			},
 			"operators": {
 				"isAnyOf": "is een van",
@@ -3742,7 +3753,11 @@
 			},
 			"allCustomFieldValues": "All values",
 			"noCustomFieldValues": "No custom field values",
-			"noValuesUsedYet": "No values used yet"
+			"noValuesUsedYet": "No values used yet",
+			"moreMembers_one": "{{count}} more person",
+			"moreMembers_other": "{{count}} more people",
+			"quickFilterLabel": "Filter by assignee",
+			"unassigned": "Unassigned"
 		},
 		"gantt": {
 			"searchPlaceholder": "Zoek geplande tickets...",
@@ -4048,6 +4063,8 @@
 		},
 		"pageTitle": "Uitnodigingen",
 		"pendingInvitations": "Openstaande uitnodigingen",
+		"accept": "Accepteren",
+		"decline": "Weigeren",
 		"acceptSubtitle": "Accepteer uitnodigingen voor werkruimtes",
 		"noPendingTitle": "Geen openstaande uitnodigingen",
 		"noPendingDescription": "Je hebt momenteel geen uitnodigingen voor werkruimtes.",
@@ -4187,6 +4204,19 @@
 			"manage": "Manage workspaces",
 			"otherWorkspaces": "Go to workspaces",
 			"title": "Workspace archived"
+		},
+		"tasks": {
+			"empty": "No open tasks",
+			"emptyDescription": "Tasks from every project you can see in this workspace show up here.",
+			"emptyFiltered": "No tasks match the current filters.",
+			"loadError": "Tasks couldn't be loaded.",
+			"moveFailed": "The task could not be moved.",
+			"moveNotAvailable": "{{project}} has no \"{{column}}\" column. Open the task to change its status.",
+			"pageTitle": "Tasks",
+			"retry": "Retry",
+			"showCompleted": "Show completed tasks",
+			"allWorkspaces": "All workspaces",
+			"truncated": "Showing {{shown}} of {{total}} tasks. Narrow the filters to see the rest."
 		}
 	},
 	"team": {
@@ -4685,7 +4715,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Sectie tonen of verbergen",
+			"sectionTitle": "Titel van de sectie"
 		},
 		"errors": {
 			"apiKeyRejected": "Die API-sleutel is geweigerd.",
@@ -4963,18 +4995,16 @@
 				"created": "heeft de taak aangemaakt",
 				"descriptionChanged": "heeft de beschrijving bijgewerkt",
 				"dueDateRemoved": "heeft de einddatum verwijderd",
+				"customFieldSet": "heeft ‘{{field}}’ ingesteld op ‘{{to}}’",
+				"customFieldChanged": "heeft ‘{{field}}’ gewijzigd van ‘{{from}}’ naar ‘{{to}}’",
+				"customFieldCleared": "heeft ‘{{field}}’ leeggemaakt (was ‘{{from}}’)",
+				"customFieldUpdated": "heeft een aangepast veld bijgewerkt",
 				"dueDateSet": "heeft de einddatum ingesteld op {{date}}",
 				"priorityChanged": "heeft de prioriteit gewijzigd van {{from}} naar {{to}}",
 				"renamed": "heeft de naam gewijzigd in “{{title}}”",
 				"selfAssigned": "heeft dit aan zichzelf toegewezen",
 				"statusChanged": "heeft dit verplaatst van {{from}} naar {{to}}",
 				"taskUpdated": "heeft de taak bijgewerkt",
-				"customFieldSet": "heeft {{field}} ingesteld op {{value}}",
-				"customFieldChanged": "heeft {{field}} gewijzigd van {{from}} naar {{to}}",
-				"customFieldCleared": "heeft {{field}} gewist",
-				"customFieldHidden": "heeft een aangepast veld gewijzigd",
-				"customFieldYes": "Ja",
-				"customFieldNo": "Nee",
 				"titleChanged": "heeft de titel gewijzigd",
 				"unassigned": "heeft de toewijzing verwijderd"
 			},
