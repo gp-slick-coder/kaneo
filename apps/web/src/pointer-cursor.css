@@ -1,0 +1,97 @@
+/* Everything the mouse can act on shows the hand. Tailwind's preflight leaves
+   buttons with the arrow. In the base layer, so that a component can still ask
+   for another cursor, such as cursor-grab. */
+@layer base {
+  :where(
+      button,
+      summary,
+      select,
+      input:is(
+          [type="button"],
+          [type="submit"],
+          [type="reset"],
+          [type="checkbox"],
+          [type="radio"],
+          [type="file"],
+          [type="color"],
+          [type="range"]
+        ),
+      [role="button"],
+      [role="checkbox"],
+      [role="radio"],
+      [role="switch"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [role="option"]
+    ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: pointer;
+  }
+
+  /* A label around or next to a toggle toggles it. Base UI puts a hidden input
+     right after the control, hence the second sibling selector. */
+  :where(
+      label:has(
+          [role="checkbox"],
+          [role="radio"],
+          [role="switch"],
+          input[type="checkbox"],
+          input[type="radio"]
+        ):not(:has(:disabled, [data-disabled])),
+      label:has(
+          + :is([role="checkbox"], [role="radio"], [role="switch"]):not(
+              [data-disabled]
+            )
+        ),
+      :is([role="checkbox"], [role="radio"], [role="switch"]):not(
+          [data-disabled]
+        )
+        + label,
+      :is([role="checkbox"], [role="radio"], [role="switch"]):not(
+          [data-disabled]
+        )
+        + input
+        + label
+    ) {
+    cursor: pointer;
+  }
+
+  /* A form field with a switch: its label toggles it from further away. */
+  :where([data-slot="form-item"], [data-slot="field"]):has(
+      [role="switch"]:not([data-disabled])
+    )
+    :where([data-slot="form-label"], [data-slot="field-label"]) {
+    cursor: pointer;
+  }
+
+  /* A title label set apart from the switch that ends its row. */
+  :where(
+      div:has(> [role="switch"]:not([data-disabled])) > [data-slot="label"],
+      div:has(> [role="switch"]:not([data-disabled]))
+        > div
+        > [data-slot="label"],
+      [data-slot="settings-row"]:has([role="switch"]:not([data-disabled]))
+        [data-slot="label"]
+    ) {
+    cursor: pointer;
+  }
+
+  /* Images in the editors open a preview on click. */
+  :where(.kaneo-tiptap-content, .kaneo-comment-editor-prose)
+    img.kaneo-editor-image {
+    cursor: pointer;
+  }
+}
+
+/* Menu and list items set cursor-default themselves, which beats the base
+   layer. Unlayered to win over that class only, so another cursor that replaces
+   it still applies. */
+.cursor-default:is(
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"]
+  ):not([aria-disabled="true"], [data-disabled]) {
+  cursor: pointer;
+}

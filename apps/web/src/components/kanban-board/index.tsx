@@ -450,7 +450,6 @@ function KanbanBoard({
               <TaskCardContent
                 task={activeTask}
                 isFinalColumn={activeIsFinal}
-                disableDragDrop
                 isDragging
               />
             </div>
