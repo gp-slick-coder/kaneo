@@ -13,11 +13,13 @@ import { useAutoGrowTextarea } from "@/hooks/use-auto-grow-textarea";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { createDescriptionSaveQueue } from "@/lib/description-save-queue";
+import { detachedSaveQueues } from "@/lib/detached-save-queues";
 import { isComposing } from "@/lib/is-composing";
 import { stripLineBreaks } from "@/lib/strip-line-breaks";
 import { toast } from "@/lib/toast";
 
 const titleSaveQueue = createDescriptionSaveQueue(0);
+detachedSaveQueues.add(titleSaveQueue);
 
 type TaskTitleProps = {
   taskId: string;

@@ -7,6 +7,7 @@ import {
 } from "react";
 import { authClient } from "@/lib/auth-client";
 import { descriptionSaveQueue } from "@/lib/description-save-queue";
+import { detachedSaveQueues } from "@/lib/detached-save-queues";
 import { clearAllCreateTaskDrafts } from "@/lib/create-task-draft";
 import type { User } from "@/types/user";
 import { BootFrame } from "../../common/boot-frame";
@@ -36,16 +37,18 @@ function AuthProvider({ children }: PropsWithChildren) {
     const owner = data?.user.id ?? null;
     if (previousOwner.current !== owner) {
       descriptionSaveQueue.clear();
+      detachedSaveQueues.clear();
       // Any later change of user (sign-out, account switch, expiry) drops
       // unsaved task drafts; the first load after a reload keeps them.
       if (previousOwner.current !== undefined) clearAllCreateTaskDrafts();
     }
     previousOwner.current = owner;
   }, [data?.user.id, isPending, error]);
-  // Saving goes on after an editor closes, so the queue is guarded from here.
+  // Saving goes on after an editor closes, so the queues are guarded from here.
   useEffect(() => {
     const warnIfUnsaved = (event: BeforeUnloadEvent) => {
-      if (descriptionSaveQueue.hasUnsaved()) event.preventDefault();
+      if (descriptionSaveQueue.hasUnsaved() || detachedSaveQueues.hasUnsaved())
+        event.preventDefault();
     };
     window.addEventListener("beforeunload", warnIfUnsaved);
     return () => window.removeEventListener("beforeunload", warnIfUnsaved);

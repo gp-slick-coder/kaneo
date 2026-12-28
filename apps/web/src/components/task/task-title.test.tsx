@@ -6,6 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { detachedSaveQueues } from "@/lib/detached-save-queues";
 import TaskTitle from "./task-title";
 
 const mocks = vi.hoisted(() => ({
@@ -284,5 +285,18 @@ describe("TaskTitle", () => {
     expect(mocks.mutateAsync).toHaveBeenLastCalledWith(
       expect.objectContaining({ title: "Old title" }),
     );
+  });
+
+  it("counts a failed title as unsaved after the task is closed", async () => {
+    detachedSaveQueues.clear();
+    mocks.mutateAsync.mockRejectedValue(new Error("offline"));
+    const { container, unmount } = render(<TaskTitle taskId="task-1" />);
+    edit(getTextarea(container), "New title");
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
+    unmount();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(detachedSaveQueues.hasUnsaved()).toBe(true);
+    detachedSaveQueues.clear();
+    expect(detachedSaveQueues.hasUnsaved()).toBe(false);
   });
 });
