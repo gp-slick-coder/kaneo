@@ -10,6 +10,14 @@ describe("commentExcerpt", () => {
     ).toBe("@Mira the docs");
   });
 
+  it("names mentioned people and drops formatting characters", () => {
+    expect(
+      commentExcerpt(
+        '## Review\n\n**Done** by <kaneo-mention id="u" label="Mira"></kaneo-mention>',
+      ),
+    ).toBe("Review Done by @Mira");
+  });
+
   it("keeps surrogate pairs intact at the excerpt boundary", () => {
     const prefix = "a".repeat(238);
     expect(commentExcerpt(`${prefix}😀tail`)).toBe(`${prefix}😀…`);
@@ -30,9 +38,7 @@ describe("commentExcerpt", () => {
   });
 
   it("keeps plus signs that do not form a section", () => {
-    expect(commentExcerpt("```\n+++ a\nb\n+++\n```")).toBe(
-      "``` +++ a b +++ ```",
-    );
+    expect(commentExcerpt("```\n+++ a\nb\n+++\n```")).toBe("+++ a b +++");
     expect(commentExcerpt("+++ never closed")).toBe("+++ never closed");
   });
 });

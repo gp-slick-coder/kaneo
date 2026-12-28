@@ -28,6 +28,7 @@ describe("toPlainText", () => {
       'Ask <kaneo-mention id="u1" label="Sam"></kaneo-mention> today',
       "Ask @Sam today",
     ],
+    ['By <kaneo-mention id="u1">@Sam</kaneo-mention>', "By @Sam"],
     ['<kaneo-attachment url="/f" filename="a.pdf" size="1" />', "a.pdf"],
     ['<kaneo-issue-link url="/t" issue-key="KAN-1" task-id="t" />', "KAN-1"],
     [

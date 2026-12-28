@@ -1,4 +1,4 @@
-import { withoutSectionContent } from "@kaneo/editor/collapsible-markdown";
+import { withoutSectionContent } from "./index.js";
 
 const ENTITIES: Record<string, string> = {
   amp: "&",
@@ -12,18 +12,21 @@ const ENTITIES: Record<string, string> = {
 function decodeEntities(text: string) {
   return text.replace(
     /&(amp|lt|gt|quot|#39|nbsp);/g,
-    (_, name: string) => ENTITIES[name],
+    (entity, name: string) => ENTITIES[name] ?? entity,
   );
 }
 
 /** The editor writes mentions, files and links as tags; this is their text. */
-function tagText(tag: string, rawAttributes: string) {
+function tagText(tag: string, rawAttributes: string, content = "") {
   const attributes: Record<string, string> = {};
   for (const [, name, value] of rawAttributes.matchAll(/([\w-]+)="([^"]*)"/g))
-    attributes[name] = value;
+    attributes[name as string] = value as string;
   switch (tag) {
-    case "kaneo-mention":
-      return attributes.label ? `@${attributes.label}` : "";
+    case "kaneo-mention": {
+      // Older imported tags store the label as text inside the tag.
+      const label = attributes.label || content.trim().replace(/^@/, "");
+      return label ? `@${label}` : "";
+    }
     case "kaneo-attachment":
       return ` ${attributes.filename ?? ""} `;
     case "kaneo-issue-link":
@@ -33,7 +36,7 @@ function tagText(tag: string, rawAttributes: string) {
   }
 }
 
-// The preview shows one truncated line, so a long body is not cleaned in full.
+// Previews are short and truncated, so a long body is not cleaned in full.
 const PREVIEW_SOURCE_LENGTH = 2000;
 
 function previewSource(markdown: string) {
@@ -46,7 +49,7 @@ function previewSource(markdown: string) {
     .replace(/(?:!?\[[^\]\n]*\]\([^)\n]*|<\/?[a-z][^<>]*)$/i, "");
 }
 
-/** A description as one line of readable text, for the search preview. */
+/** A description or comment as one line of readable text, for previews. */
 export function toPlainText(markdown: string): string {
   // Code and escaped characters are literal text, so they are set aside before
   // the formatting is removed. The markers are private-use characters.
@@ -65,8 +68,9 @@ export function toPlainText(markdown: string): string {
         keep(escaped ?? code),
     )
     .replace(
-      /<kaneo-mention\b([^>]*)>[\s\S]*?<\/kaneo-mention>/g,
-      (_, attributes: string) => tagText("kaneo-mention", attributes),
+      /<kaneo-mention\b([^>]*)>([\s\S]*?)<\/kaneo-mention>/g,
+      (_, attributes: string, content: string) =>
+        tagText("kaneo-mention", attributes, content),
     )
     .replace(
       /<(kaneo-(?:attachment|issue-link|embed))\b([^>]*)>/g,
