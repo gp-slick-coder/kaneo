@@ -48,6 +48,28 @@ describe("toPlainText", () => {
     expect(toPlainText("a ".repeat(100_000))).toHaveLength(1999);
   });
 
+  it("does not stall on a long run of backticks", () => {
+    const start = performance.now();
+    toPlainText("`".repeat(2000));
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  it.each([
+    ["comment", `<!-- ${"state ".repeat(500)}-->`],
+    ["image address", `![a](data:${"A".repeat(3000)})`],
+    ["image tag", `<img src="data:${"A".repeat(3000)}">`],
+  ])("reads past a long hidden %s", (_, hidden) => {
+    expect(toPlainText(`Before ${hidden}\n\nAfter`)).toBe("Before After");
+  });
+
+  it.each([
+    ["```html\n<!-- a -->\n![b](c)\n```", "<!-- a --> ![b](c)"],
+    ["`<!--` opens and `-->` closes it", "<!-- opens and --> closes it"],
+    ["\\<!-- shown -->", "<!-- shown -->"],
+  ])("keeps markup that %j shows as text", (markdown, expected) => {
+    expect(toPlainText(markdown)).toBe(expected);
+  });
+
   it.each([
     ["a code block", `\`\`\`ts\n${"x\n".repeat(2000)}\`\`\``, "x x"],
     ["an image address", `Intro ![a](data:${"A".repeat(3000)})`, "Intro"],

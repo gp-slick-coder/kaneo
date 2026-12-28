@@ -39,9 +39,18 @@ function tagText(tag: string, rawAttributes: string, content = "") {
 // Previews are short and truncated, so a long body is not cleaned in full.
 const PREVIEW_SOURCE_LENGTH = 2000;
 
+// Comments and images are never shown. The first group is what shows them as
+// text instead: an escaped character, a code block or a code span.
+const HIDDEN_MARKUP =
+  /(\\[^\n]|^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]*\2[`~]*[ \t]*$|(?![\s\S]))|(?<!`)(`+)(?!`)[^\n]*?(?<!`)\3(?!`))|<!--[\s\S]*?-->|!\[[^\]\n]*\]\([^)\n]*\)|<img\b[^<>]*>/gm;
+
 function previewSource(markdown: string) {
-  // Sections are removed first, so that the limit never cuts one open.
-  const source = withoutSectionContent(markdown);
+  // Sections and hidden markup are removed first, so that the limit never cuts
+  // one open and they do not use it up.
+  const source = withoutSectionContent(markdown).replace(
+    HIDDEN_MARKUP,
+    (_, shown: string | undefined) => shown ?? "",
+  );
   if (source.length <= PREVIEW_SOURCE_LENGTH) return source;
   // A link address or tag cut open by the limit would show as raw text.
   return source
@@ -62,8 +71,10 @@ export function toPlainText(markdown: string): string {
       /^[ \t]*(`{3,}|~{3,})[^\n]*\n([\s\S]*?)(?:^[ \t]*\1[`~]*[ \t]*$|(?![\s\S]))/gm,
       (_, _fence, code: string) => keep(code),
     )
+    // A span opens with a whole run of backticks. Trying shorter parts of a long
+    // run would take seconds.
     .replace(
-      /\\([!-/:-@[-`{-~])|(`+)([^\n]*?[^`\n])\2(?!`)/g,
+      /\\([!-/:-@[-`{-~])|(?<!`)(`+)(?!`)([^\n]*?[^`\n])\2(?!`)/g,
       (_, escaped: string | undefined, _ticks, code: string) =>
         keep(escaped ?? code),
     )
