@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { splitCollapsibleSections } from "./collapsible-markdown";
+import { splitCollapsibleSections } from "./index";
 
 describe("splitCollapsibleSections", () => {
   it("splits sections from the text around them", () => {

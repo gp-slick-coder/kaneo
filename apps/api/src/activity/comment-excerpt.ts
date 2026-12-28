@@ -1,5 +1,4 @@
-// Bundled from source: the editor package would add its UI dependencies to the API.
-import { withoutSectionContent } from "../../../../packages/editor/src/collapsible-section/collapsible-markdown";
+import { withoutSectionContent } from "@kaneo/collapsible-markdown";
 
 const EXCERPT_LENGTH = 240;
 

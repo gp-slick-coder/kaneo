@@ -18,6 +18,7 @@ COPY apps/web/package.json ./apps/web/
 COPY packages/typescript-config/package.json ./packages/typescript-config/
 COPY packages/libs/package.json ./packages/libs/
 COPY packages/calendar/package.json ./packages/calendar/
+COPY packages/collapsible-markdown/package.json ./packages/collapsible-markdown/
 COPY packages/permissions/package.json ./packages/permissions/
 COPY packages/editor/package.json ./packages/editor/
 COPY packages/plugin-sdk/package.json ./packages/plugin-sdk/
@@ -27,6 +28,7 @@ RUN pnpm install --frozen-lockfile
 COPY packages/typescript-config ./packages/typescript-config
 COPY packages/libs ./packages/libs
 COPY packages/calendar ./packages/calendar
+COPY packages/collapsible-markdown ./packages/collapsible-markdown
 COPY packages/permissions ./packages/permissions
 COPY packages/editor ./packages/editor
 COPY packages/plugin-sdk ./packages/plugin-sdk

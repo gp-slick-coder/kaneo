@@ -8,6 +8,7 @@ on:
     paths:
       - "apps/mobile/**"
       - "packages/editor/**"
+      - "packages/collapsible-markdown/**"
       - "packages/typescript-config/**"
       - "package.json"
       - "pnpm-lock.yaml"

@@ -11,6 +11,7 @@ COPY packages/typescript-config/package.json ./packages/typescript-config/
 COPY packages/email/package.json ./packages/email/
 COPY packages/libs/package.json ./packages/libs/
 COPY packages/calendar/package.json ./packages/calendar/
+COPY packages/collapsible-markdown/package.json ./packages/collapsible-markdown/
 COPY packages/permissions/package.json ./packages/permissions/
 COPY packages/importers/package.json ./packages/importers/
 COPY packages/mcp/package.json ./packages/mcp/
@@ -27,14 +28,13 @@ COPY packages/typescript-config ./packages/typescript-config
 COPY packages/email ./packages/email
 COPY packages/libs ./packages/libs
 COPY packages/calendar ./packages/calendar
+COPY packages/collapsible-markdown ./packages/collapsible-markdown
 COPY packages/permissions ./packages/permissions
 COPY packages/importers ./packages/importers
 COPY packages/mcp ./packages/mcp
 COPY packages/plugin-sdk ./packages/plugin-sdk
 COPY packages/plugin-loader ./packages/plugin-loader
 COPY packages/cli ./packages/cli
-# The API bundles this one editor source file without depending on the package.
-COPY packages/editor/src/collapsible-section/collapsible-markdown.ts ./packages/editor/src/collapsible-section/
 COPY plugins/gantt ./plugins/gantt
 COPY i18n ./i18n
 COPY apps/api ./apps/api
@@ -54,6 +54,7 @@ COPY packages/typescript-config/package.json ./packages/typescript-config/
 COPY packages/libs/package.json ./packages/libs/
 COPY packages/email/package.json ./packages/email/
 COPY packages/calendar/package.json ./packages/calendar/
+COPY packages/collapsible-markdown/package.json ./packages/collapsible-markdown/
 COPY packages/permissions/package.json ./packages/permissions/
 COPY packages/importers/package.json ./packages/importers/
 COPY packages/mcp/package.json ./packages/mcp/
@@ -80,6 +81,7 @@ COPY --from=builder --chown=appuser:appuser /app/apps/api/dist ./apps/api/dist
 COPY --from=builder --chown=appuser:appuser /app/apps/api/drizzle ./apps/api/drizzle
 COPY --from=builder --chown=appuser:appuser /app/packages/email/dist ./packages/email/dist
 COPY --from=builder --chown=appuser:appuser /app/packages/calendar/dist ./packages/calendar/dist
+COPY --from=builder --chown=appuser:appuser /app/packages/collapsible-markdown/dist ./packages/collapsible-markdown/dist
 COPY --from=builder --chown=appuser:appuser /app/packages/permissions/dist ./packages/permissions/dist
 COPY --from=builder --chown=appuser:appuser /app/packages/importers/dist ./packages/importers/dist
 COPY --from=builder --chown=appuser:appuser /app/packages/mcp/dist ./packages/mcp/dist

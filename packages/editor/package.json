@@ -23,6 +23,7 @@
 		"test:watch": "vp test --config vitest.config.ts"
 	},
 	"dependencies": {
+		"@kaneo/collapsible-markdown": "workspace:*",
 		"@tiptap/core": "^3.32.0",
 		"@tiptap/extension-hard-break": "^3.32.0",
 		"@tiptap/extension-image": "^3.32.0",

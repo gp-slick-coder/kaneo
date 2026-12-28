@@ -16,7 +16,7 @@ import {
 } from "../../storage/cleanup-assets";
 import { lockTaskUpdateAccess } from "../../task/controllers/lock-task-update-access";
 import { parseMentionIds } from "../../utils/parse-mentions";
-import { withoutSectionContent } from "../../../../../packages/editor/src/collapsible-section/collapsible-markdown";
+import { commentExcerpt } from "../comment-excerpt";
 
 async function createComment(
   taskId: string,
@@ -129,7 +129,7 @@ async function createComment(
         eventData: {
           taskTitle: task.title,
           commenterName: user?.name ?? null,
-          commentPreview: withoutSectionContent(content).slice(0, 160),
+          commentPreview: commentExcerpt(content)?.slice(0, 160) ?? "",
           projectId: task.projectId,
           workspaceId: task.workspaceId,
         },
