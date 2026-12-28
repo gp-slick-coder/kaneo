@@ -69,6 +69,7 @@
 	"devDependencies": {
 		"@babel/core": "^8.0.9",
 		"@date-fns/tz": "^1.5.0",
+		"@kaneo/collapsible-markdown": "workspace:*",
 		"@kaneo/editor": "workspace:*",
 		"@kaneo/libs": "workspace:*",
 		"@kaneo/permissions": "workspace:*",

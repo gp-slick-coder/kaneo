@@ -807,6 +807,9 @@ importers:
       '@date-fns/tz':
         specifier: ^1.5.0
         version: 1.5.0
+      '@kaneo/collapsible-markdown':
+        specifier: workspace:*
+        version: link:../../packages/collapsible-markdown
       '@kaneo/editor':
         specifier: workspace:*
         version: link:../../packages/editor

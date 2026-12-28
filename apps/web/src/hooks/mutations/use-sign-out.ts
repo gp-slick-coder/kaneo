@@ -26,10 +26,15 @@ function useSignOut(
 
   return useMutation({
     mutationFn: async () => {
-      const resume = descriptionSaveQueue.pause(session?.user.id ?? "");
+      const ownerId = session?.user.id ?? "";
+      const resume = descriptionSaveQueue.pause(ownerId);
+      const resumeDetached = detachedSaveQueues.pause(ownerId);
       let returnTo: string | null = null;
       try {
-        if (!(await descriptionSaveQueue.drain(session?.user.id ?? "")))
+        if (
+          !(await descriptionSaveQueue.drain(ownerId)) ||
+          !(await detachedSaveQueues.drain(ownerId))
+        )
           throw new Error(i18n.t("tasks:detail.editor.saveFailed"));
         const url = idpLogoutUrl ? new URL(idpLogoutUrl) : null;
         if (url) {
@@ -84,6 +89,7 @@ function useSignOut(
         throw error;
       } finally {
         resume();
+        resumeDetached();
       }
     },
   });

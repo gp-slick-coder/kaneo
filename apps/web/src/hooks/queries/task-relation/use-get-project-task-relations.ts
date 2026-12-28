@@ -6,10 +6,9 @@ function useGetProjectTaskRelations(projectId: string) {
     queryKey: ["task-relations", "project", projectId],
     queryFn: () => getProjectTaskRelations(projectId),
     enabled: !!projectId,
-    // The app disables refetchOnMount globally. Relations change while this
-    // view is closed — a subtask added from a task detail panel, a cascade
-    // from a delete — and an invalidation only marks an inactive query stale,
-    // so without this the list would reopen on the edges it last saw.
+    // Reload on every mount. Others can change relations while the project is
+    // closed, and nothing invalidates them then, so the app's default would
+    // reopen the list on the edges it last saw.
     refetchOnMount: true,
   });
 }

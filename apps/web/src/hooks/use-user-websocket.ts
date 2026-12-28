@@ -52,7 +52,7 @@ export function useUserWebSocket() {
     let heartbeat: ReturnType<typeof startSocketHeartbeat> | null = null;
     let hasConnected = false;
     let isReconnect = false;
-    let hasSynced = false;
+    let syncedSocket: WebSocket | null = null;
     // checkEndedSession retries share retryTimeout but must keep their delay.
     let reconnectPending = false;
 
@@ -150,8 +150,18 @@ export function useUserWebSocket() {
             // after a reconnect, or when the server sends another snapshot.
             // This follows the loop above, which first notes the cached
             // projects and whose requests must not be cancelled.
-            const missedMessages = isReconnect || hasSynced;
-            hasSynced = true;
+            const repeatedSnapshot = syncedSocket === ws;
+            syncedSocket = ws;
+            const missedMessages = isReconnect || repeatedSnapshot;
+            // A reconnect reloads these when the socket opens. A further
+            // snapshot on the same socket means the server lost messages.
+            if (repeatedSnapshot) {
+              invalidateLabels(queryClient);
+              void queryClient.invalidateQueries({ queryKey: ["plugins"] });
+              void queryClient.invalidateQueries({
+                queryKey: ["notifications"],
+              });
+            }
             if (missedMessages)
               for (const key of [
                 "projects",
