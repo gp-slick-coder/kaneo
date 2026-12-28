@@ -79,6 +79,7 @@ const queryClient = new QueryClient({
     queries: {
       refetchOnWindowFocus: false,
       // Invalidation only marks an inactive query, so it reloads when reopened.
+      // A failed background refresh marks it too and is retried the same way.
       refetchOnMount: ({ state }) => state.isInvalidated,
       retry: (failureCount, error) =>
         isNetworkError(error) ||
