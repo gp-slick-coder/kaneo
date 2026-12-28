@@ -1,6 +1,5 @@
 import type { AnyExtension } from "@tiptap/core";
 import Placeholder from "@tiptap/extension-placeholder";
-import { Table } from "@tiptap/extension-table";
 import TableCell from "@tiptap/extension-table-cell";
 import TableHeader from "@tiptap/extension-table-header";
 import TableRow from "@tiptap/extension-table-row";
@@ -15,6 +14,7 @@ import { KaneoImage } from "./kaneo-image";
 import { KaneoIssueLink } from "./kaneo-issue-link";
 import { InlineCodeInputRule } from "./inline-code-input-rule";
 import { SafeHardBreak } from "./safe-hard-break";
+import { KaneoTable } from "./table-markdown";
 
 export type BaseExtensionNodes = {
   attachmentCard?: AnyExtension;
@@ -68,7 +68,7 @@ export function createBaseExtensions({
     }),
     taskItem.configure({ nested: true }),
     Placeholder.configure({ placeholder }),
-    Table.configure({ resizable: tableResizable }),
+    KaneoTable.configure({ resizable: tableResizable }),
     TableRow,
     TableHeader,
     TableCell,
