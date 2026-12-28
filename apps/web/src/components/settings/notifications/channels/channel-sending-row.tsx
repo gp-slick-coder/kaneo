@@ -39,7 +39,7 @@ export function ChannelSendingRow({
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="min-w-0 space-y-0.5">
-        <Label className="cursor-pointer" htmlFor={id}>
+        <Label htmlFor={id}>
           {t("settings:notificationsPage.sendingLabel")}
         </Label>
         <p className="text-xs text-muted-foreground">

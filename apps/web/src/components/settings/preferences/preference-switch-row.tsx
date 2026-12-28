@@ -21,11 +21,7 @@ export function PreferenceSwitchRow({
   return (
     <SettingsRow
       className="flex-row items-center gap-6"
-      title={
-        <Label className="cursor-pointer" htmlFor={id}>
-          {title}
-        </Label>
-      }
+      title={<Label htmlFor={id}>{title}</Label>}
       description={description}
     >
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />

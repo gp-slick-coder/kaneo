@@ -23,11 +23,7 @@ export function SettingSwitchRow({
   return (
     <SettingsRow
       className="flex-row items-center gap-6"
-      title={
-        <Label className={disabled ? undefined : "cursor-pointer"} htmlFor={id}>
-          {title}
-        </Label>
-      }
+      title={<Label htmlFor={id}>{title}</Label>}
       description={description}
     >
       <Switch

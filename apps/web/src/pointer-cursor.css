@@ -20,7 +20,11 @@
       [role="checkbox"],
       [role="radio"],
       [role="switch"],
-      [role="tab"]
+      [role="tab"],
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [role="option"]
     ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
     cursor: pointer;
   }
@@ -61,9 +65,19 @@
     cursor: pointer;
   }
 
-  /* Links and images in the editors open on click, but editable text would
-     give them the text cursor. */
-  :where(.kaneo-tiptap-content .ProseMirror) a[href],
+  /* A title label set apart from the switch that ends its row. */
+  :where(
+      div:has(> [role="switch"]:not([data-disabled])) > [data-slot="label"],
+      div:has(> [role="switch"]:not([data-disabled]))
+        > div
+        > [data-slot="label"],
+      [data-slot="settings-row"]:has([role="switch"]:not([data-disabled]))
+        [data-slot="label"]
+    ) {
+    cursor: pointer;
+  }
+
+  /* Images in the editors open a preview on click. */
   :where(.kaneo-tiptap-content, .kaneo-comment-editor-prose)
     img.kaneo-editor-image {
     cursor: pointer;
@@ -71,8 +85,9 @@
 }
 
 /* Menu and list items set cursor-default themselves, which beats the base
-   layer. Unlayered, so this wins without touching every menu component. */
-:is(
+   layer. Unlayered to win over that class only, so another cursor that replaces
+   it still applies. */
+.cursor-default:is(
     [role="menuitem"],
     [role="menuitemcheckbox"],
     [role="menuitemradio"],

@@ -41,7 +41,6 @@ export function WorkspaceRuleChannelRow({
         className={cn(
           "min-w-0 flex-1 font-normal",
           !available && "text-muted-foreground",
-          !disabled && (available || canOptOut) && "cursor-pointer",
         )}
         htmlFor={id}
       >

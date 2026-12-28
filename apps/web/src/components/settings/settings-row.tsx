@@ -32,6 +32,7 @@ export function SettingsRow({
         stack ? "flex-col gap-3 sm:flex-row sm:items-center" : "items-center",
         className,
       )}
+      data-slot="settings-row"
     >
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
         {icon ? (
