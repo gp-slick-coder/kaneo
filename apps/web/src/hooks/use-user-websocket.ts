@@ -11,6 +11,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { reconcileProjectAccess } from "@/lib/reconcile-project-access";
 import { refreshParentIndicators } from "@/lib/refresh-parent-indicators";
+import { onUserReturn } from "./on-user-return";
 import { startSocketHeartbeat } from "./socket-heartbeat";
 
 function getUserWsUrl() {
@@ -112,11 +113,7 @@ export function useUserWebSocket() {
         hasConnected = true;
         retryDelay = BASE_DELAY;
         clearPing();
-        heartbeat = startSocketHeartbeat(ws, WS_PING_INTERVAL_MS, () => {
-          // The browser may report the close much later, so handle it now.
-          ws.close();
-          ws.onclose?.(new CloseEvent("close"));
-        });
+        heartbeat = startSocketHeartbeat(ws, WS_PING_INTERVAL_MS);
       };
 
       ws.onmessage = (event) => {
@@ -252,10 +249,8 @@ export function useUserWebSocket() {
       };
     }
 
-    // Timers pause while a device sleeps. Check the connection as soon as the
-    // user or the network is back.
     function checkConnection() {
-      if (disposed || document.visibilityState === "hidden") return;
+      if (disposed) return;
       if (activeSocket) {
         heartbeat?.ping();
         return;
@@ -265,13 +260,11 @@ export function useUserWebSocket() {
       retryDelay = BASE_DELAY;
       connect();
     }
-    document.addEventListener("visibilitychange", checkConnection);
-    window.addEventListener("online", checkConnection);
+    const stopWatching = onUserReturn(checkConnection);
     connect();
 
     return () => {
-      document.removeEventListener("visibilitychange", checkConnection);
-      window.removeEventListener("online", checkConnection);
+      stopWatching();
       disposed = true;
       clearPing();
       if (retryTimeout !== null) {

@@ -8,6 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { evictProjectCache } from "@/lib/evict-project-cache";
 import { reconcileProjectFields } from "@/lib/invalidate-project-field-values";
 import { reconcileCachedTasks } from "@/lib/reconcile-cached-tasks";
+import { onUserReturn } from "./on-user-return";
 import { createProjectMessageHandler } from "./project-message-handler";
 import { startSocketHeartbeat } from "./socket-heartbeat";
 
@@ -96,11 +97,7 @@ export function useProjectWebSocket(projectId: string) {
         }, WS_PING_INTERVAL_MS);
         // Start keepalive pings to prevent Cloudflare idle timeout (100s)
         clearPing();
-        heartbeat = startSocketHeartbeat(ws, WS_PING_INTERVAL_MS, () => {
-          // The browser may report the close much later, so handle it now.
-          ws.close();
-          ws.onclose?.(new CloseEvent("close"));
-        });
+        heartbeat = startSocketHeartbeat(ws, WS_PING_INTERVAL_MS);
       };
 
       ws.onmessage = (event) => {
@@ -202,10 +199,9 @@ export function useProjectWebSocket(projectId: string) {
         flushPending();
       }
     }
-    // Timers pause while a device sleeps, and retries may have run out. Check
-    // the connection as soon as the user or the network is back.
+    // Retries may have run out while the device slept.
     function checkConnection() {
-      if (disposed || document.visibilityState === "hidden") return;
+      if (disposed) return;
       if (activeSocket) {
         heartbeat?.ping();
         return;
@@ -215,8 +211,7 @@ export function useProjectWebSocket(projectId: string) {
       retries = 0;
       connect();
     }
-    document.addEventListener("visibilitychange", checkConnection);
-    window.addEventListener("online", checkConnection);
+    const stopWatching = onUserReturn(checkConnection);
     connect();
     function flushPending() {
       if (
@@ -277,8 +272,7 @@ export function useProjectWebSocket(projectId: string) {
 
     return () => {
       unsubscribe();
-      document.removeEventListener("visibilitychange", checkConnection);
-      window.removeEventListener("online", checkConnection);
+      stopWatching();
       if (healthyTimeout !== null) clearTimeout(healthyTimeout);
       messages.pendingMessages.clear();
       if (burstReconcileTimer !== null) clearTimeout(burstReconcileTimer);
