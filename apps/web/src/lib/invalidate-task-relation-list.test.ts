@@ -49,4 +49,33 @@ describe("invalidateTaskRelationList", () => {
     expect(client.getQueryData(key)).toEqual(["outdated"]);
     client.clear();
   });
+
+  it("reloads an open list once its outdated first load lands", async () => {
+    const client = new QueryClient();
+    let finish!: () => void;
+    const load = vi
+      .fn()
+      .mockReturnValueOnce(
+        new Promise<string[]>((resolve) => {
+          finish = () => resolve(["outdated"]);
+        }),
+      )
+      .mockResolvedValue(["new"]);
+    const observer = new QueryObserver(client, {
+      queryKey: key,
+      queryFn: load,
+    });
+    const unsubscribe = observer.subscribe(() => {});
+
+    const invalidated = invalidateTaskRelationList(client, "task");
+    finish();
+    await invalidated;
+
+    await vi.waitFor(() =>
+      expect(observer.getCurrentResult().data).toEqual(["new"]),
+    );
+    expect(load).toHaveBeenCalledTimes(2);
+    unsubscribe();
+    client.clear();
+  });
 });

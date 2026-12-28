@@ -7,11 +7,10 @@ export function invalidateTaskRelationList(
   taskId: string,
 ) {
   const queryKey = ["task-relations", taskId];
-  // A request still running for a closed task would clear the stale mark with
-  // its possibly outdated response, so mark the list again once it lands.
+  // A running request may return outdated links: a first load is reused, and a
+  // closed list's refetch clears the stale mark. Invalidate again once it lands.
   for (const list of queryClient.getQueryCache().findAll({
     queryKey,
-    type: "inactive",
     fetchStatus: "fetching",
   })) {
     invalidateAfterFetch(queryClient, list, "active");
