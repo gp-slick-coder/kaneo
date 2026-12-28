@@ -1,7 +1,9 @@
 import { MailIcon } from "lucide-react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsRow } from "@/components/settings/settings-row";
 import { StatusBadge } from "@/components/settings/status-badge";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { NotificationPreferences } from "@/fetchers/notification-preferences/get-notification-preferences";
 import { useUpdateNotificationPreferences } from "@/hooks/mutations/notification-preferences/use-notification-preferences";
@@ -13,6 +15,7 @@ type EmailChannelRowProps = {
 
 export function EmailChannelRow({ preferences }: EmailChannelRowProps) {
   const { t } = useTranslation();
+  const id = useId();
   const { data: config } = useGetConfig();
   const { mutate, isPending, variables } = useUpdateNotificationPreferences();
   const enabled = isPending
@@ -22,7 +25,11 @@ export function EmailChannelRow({ preferences }: EmailChannelRowProps) {
   return (
     <SettingsRow
       icon={<MailIcon />}
-      title={t("settings:notificationsPage.emailTitle")}
+      title={
+        <Label htmlFor={id} className="inline text-sm sm:text-sm">
+          {t("settings:notificationsPage.emailTitle")}
+        </Label>
+      }
       badge={
         config?.hasSmtp === false ? (
           <StatusBadge tone="warning">
@@ -43,6 +50,7 @@ export function EmailChannelRow({ preferences }: EmailChannelRowProps) {
       }
     >
       <Switch
+        id={id}
         aria-label={t("settings:notificationsPage.emailToggleLabel")}
         checked={enabled}
         disabled={
