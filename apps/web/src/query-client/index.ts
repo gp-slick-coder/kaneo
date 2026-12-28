@@ -78,7 +78,8 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
-      refetchOnMount: false,
+      // Invalidation only marks an inactive query, so it reloads when reopened.
+      refetchOnMount: ({ state }) => state.isInvalidated,
       retry: (failureCount, error) =>
         isNetworkError(error) ||
         isUnauthorizedError(error) ||

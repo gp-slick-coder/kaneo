@@ -10,7 +10,8 @@ export function useGetTasks(
   const progress = useBoardProgress(projectId);
   const query = useQuery({
     ...tasksQueryOptions(queryClient, projectId),
-    refetchOnMount,
+    // Opting out still reloads a list that was invalidated while closed.
+    refetchOnMount: refetchOnMount || (({ state }) => state.isInvalidated),
     refetchOnWindowFocus: true,
     enabled: !!projectId,
   });
