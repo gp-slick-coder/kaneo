@@ -9,6 +9,7 @@ import {
   evictWorkspaceCache,
 } from "@/lib/evict-workspace-cache";
 import { authClient } from "@/lib/auth-client";
+import { invalidateLabels } from "@/lib/invalidate-labels";
 import { reconcileProjectAccess } from "@/lib/reconcile-project-access";
 import { refreshParentIndicators } from "@/lib/refresh-parent-indicators";
 import { onUserReturn } from "./on-user-return";
@@ -50,6 +51,8 @@ export function useUserWebSocket() {
     let retryTimeout: ReturnType<typeof setTimeout> | null = null;
     let heartbeat: ReturnType<typeof startSocketHeartbeat> | null = null;
     let hasConnected = false;
+    let isReconnect = false;
+    let hasSynced = false;
     // checkEndedSession retries share retryTimeout but must keep their delay.
     let reconnectPending = false;
 
@@ -105,7 +108,9 @@ export function useUserWebSocket() {
 
       ws.onopen = () => {
         if (disposed || activeSocket !== ws) return;
+        isReconnect = hasConnected;
         if (hasConnected) {
+          invalidateLabels(queryClient);
           void queryClient.invalidateQueries({ queryKey: ["plugins"] });
           // Notifications sent while disconnected are not replayed.
           void queryClient.invalidateQueries({ queryKey: ["notifications"] });
@@ -141,6 +146,24 @@ export function useUserWebSocket() {
             });
             for (const workspaceId of message.workspaceIds)
               reconcileProjectAccess(queryClient, workspaceId, () => !disposed);
+            // Projects shared while messages were lost are not replayed either:
+            // after a reconnect, or when the server sends another snapshot.
+            // This follows the loop above, which first notes the cached
+            // projects and whose requests must not be cancelled.
+            const missedMessages = isReconnect || hasSynced;
+            hasSynced = true;
+            if (missedMessages)
+              for (const key of [
+                "projects",
+                "assigned-tasks",
+                "search",
+                "workspace-activity",
+                "workspace-users",
+              ])
+                void queryClient.invalidateQueries(
+                  { queryKey: [key] },
+                  { cancelRefetch: false },
+                );
             refreshOrganizationState();
             const path = pathnameRef.current;
             const current =

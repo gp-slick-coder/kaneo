@@ -19,10 +19,12 @@ import {
   getSignUpEmailMethod,
 } from "@/components/auth/auth-methods";
 import { AuthPage } from "@/components/auth/auth-page";
+import { buildErrorCallbackUrl } from "@/components/auth/build-error-callback-url";
 import { EmailCodeForm } from "@/components/auth/email-code-form";
 import { InvitationNotice } from "@/components/auth/invitation-notice";
 import { PasswordSignUpForm } from "@/components/auth/password-sign-up-form";
 import { ProviderButtons } from "@/components/auth/provider-buttons";
+import { ProviderErrorAlert } from "@/components/auth/provider-error-alert";
 import { useAuthCaptcha } from "@/components/auth/use-auth-captcha";
 import { useGuestSignIn } from "@/components/auth/use-guest-sign-in";
 import { useProviderName } from "@/components/auth/use-provider-name";
@@ -42,6 +44,7 @@ const signUpSearchSchema = z.object({
   invitationId: z.string().optional(),
   email: z.string().optional(),
   redirect: z.string().optional(),
+  error: z.string().optional(),
 });
 
 export const Route = createFileRoute("/auth/sign-up")({
@@ -93,7 +96,11 @@ function SignUp() {
   const getName = useProviderName(config?.customOAuthName);
   const providerSignIn = useProviderSignIn({
     callbackURL: `${baseUrl}${destination}`,
-    errorCallbackURL: `${baseUrl}/auth/sign-up${redirectPath ? `?redirect=${encodeURIComponent(redirectPath)}` : ""}`,
+    errorCallbackURL: buildErrorCallbackUrl(`${baseUrl}/auth/sign-up`, {
+      invitationId,
+      email: search.email,
+      redirect: redirectPath,
+    }),
     captcha,
     getName,
   });
@@ -134,7 +141,16 @@ function SignUp() {
             : t("auth:signUp.heading")
         }
         description={isConfigLoading ? undefined : description}
-        notice={notice}
+        notice={
+          search.error ? (
+            <>
+              <ProviderErrorAlert error={search.error} />
+              {notice}
+            </>
+          ) : (
+            notice
+          )
+        }
       >
         {isConfigLoading ? <AuthFormSkeleton /> : null}
         {emailMethod === "code" ? (

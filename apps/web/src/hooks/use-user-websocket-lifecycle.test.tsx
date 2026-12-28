@@ -189,6 +189,24 @@ describe("user WebSocket lifecycle", () => {
     expect(navigate).toHaveBeenCalledWith({ to: "/dashboard" });
   });
 
+  it("refreshes cached label lists after a lost connection", () => {
+    const keys = [
+      ["labels", "workspace"],
+      ["labels", "other", "definitions"],
+    ];
+    for (const key of keys) cache.setQueryData(key, []);
+    connect();
+    const first = TestSocket.instances[0];
+    first.open();
+    for (const key of keys)
+      expect(cache.getQueryState(key)?.isInvalidated).toBe(false);
+    first.onclose?.();
+    vi.advanceTimersByTime(1000);
+    TestSocket.instances[1].open();
+    for (const key of keys)
+      expect(cache.getQueryState(key)?.isInvalidated).toBe(true);
+  });
+
   it("refreshes plugins for one workspace on edits and all workspaces on reconnect", () => {
     const here = ["plugins", "workspace"];
     const other = ["plugins", "other"];
@@ -552,5 +570,95 @@ describe("user WebSocket lifecycle", () => {
     expect(TestSocket.instances).toHaveLength(1);
     await act(() => vi.advanceTimersByTimeAsync(1000));
     expect(auth.getSession).toHaveBeenCalledTimes(2);
+  });
+
+  it("restarts a first label request that was pending while disconnected", async () => {
+    const queryFn = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise(() => {}))
+      .mockResolvedValue(["latest"]);
+    const observer = new QueryObserver(cache, {
+      queryKey: ["labels", "workspace"],
+      queryFn,
+    });
+    const unsubscribe = observer.subscribe(() => {});
+    connect();
+    const first = TestSocket.instances[0];
+    first.open();
+    first.onclose?.();
+    vi.advanceTimersByTime(1000);
+    TestSocket.instances[1].open();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(queryFn).toHaveBeenCalledTimes(2);
+    expect(observer.getCurrentResult().data).toEqual(["latest"]);
+    unsubscribe();
+  });
+
+  it("refreshes newly shared projects only after a lost connection", async () => {
+    const keys = [
+      ["projects", "workspace"],
+      ["assigned-tasks", "workspace"],
+      ["search", { workspaceId: "workspace", query: "test" }],
+      ["workspace-activity", "workspace"],
+      ["workspace-users", "workspace", "project-access"],
+    ];
+    for (const key of keys) cache.setQueryData(key, []);
+    getProjects.mockResolvedValue([]);
+    const sync = { workspaceIds: ["workspace"] };
+    connect();
+    const first = TestSocket.instances[0];
+    first.open();
+    first.message("WORKSPACE_ACCESS_SYNC", sync);
+    for (const key of keys)
+      expect(cache.getQueryState(key)?.isInvalidated).toBe(false);
+    first.onclose?.();
+    vi.advanceTimersByTime(1000);
+    const second = TestSocket.instances[1];
+    second.open();
+    second.message("WORKSPACE_ACCESS_SYNC", sync);
+    for (const key of keys)
+      expect(cache.getQueryState(key)?.isInvalidated).toBe(true);
+  });
+
+  it("evicts a project removed while disconnected although its list is open", async () => {
+    const removed = { id: "removed", workspaceId: "workspace" };
+    const key = ["projects", "workspace", "including-archived"];
+    cache.setQueryData(key, [removed]);
+    cache.setQueryData(["task", "private"], {
+      id: "private",
+      projectId: "removed",
+    });
+    getProjects.mockResolvedValue([]);
+    const observer = new QueryObserver(cache, {
+      queryKey: key,
+      staleTime: Infinity,
+      queryFn: () => getProjects(),
+    });
+    const unsubscribe = observer.subscribe(() => {});
+    connect();
+    TestSocket.instances[0].open();
+    TestSocket.instances[0].onclose?.();
+    vi.advanceTimersByTime(1000);
+    TestSocket.instances[1].open();
+    TestSocket.instances[1].message("WORKSPACE_ACCESS_SYNC", {
+      workspaceIds: ["workspace"],
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(cache.getQueryData(["task", "private"])).toBeUndefined();
+    unsubscribe();
+  });
+
+  it("refreshes newly shared projects when the server sends another snapshot", () => {
+    const key = ["projects", "workspace"];
+    cache.setQueryData(key, []);
+    getProjects.mockResolvedValue([]);
+    const sync = { workspaceIds: ["workspace"] };
+    connect();
+    const socket = TestSocket.instances[0];
+    socket.open();
+    socket.message("WORKSPACE_ACCESS_SYNC", sync);
+    expect(cache.getQueryState(key)?.isInvalidated).toBe(false);
+    socket.message("WORKSPACE_ACCESS_SYNC", sync);
+    expect(cache.getQueryState(key)?.isInvalidated).toBe(true);
   });
 });

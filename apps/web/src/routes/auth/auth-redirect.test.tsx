@@ -46,6 +46,9 @@ vi.mock("@/hooks/queries/instance/use-instance-status", () => ({
   default: () => ({ data: { hasUsers: true }, isLoading: false }),
 }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
+vi.mock("@/hooks/queries/invitation/use-get-invitation-details", () => ({
+  useGetInvitationDetails: () => ({ data: undefined }),
+}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -111,3 +114,36 @@ it("ignores a redirect that leaves the site", async () => {
     expect(m.navigate).toHaveBeenCalledWith({ to: "/dashboard" }),
   );
 });
+
+it.each([
+  ["sign-in", signin, "auth:signIn.invitation.description"],
+  ["sign-up", signup, "auth:signUp.invitation.description"],
+])(
+  "keeps the invitation and shows the error after a failed company sign-in on %s",
+  async (page, route, notice) => {
+    m.search = { invitationId: "invite-1", email: "new+a@example.com" };
+    show(route);
+    fireEvent.click(
+      document.querySelector('[data-provider="github"]') as Element,
+    );
+    await waitFor(() => expect(m.social).toHaveBeenCalledOnce());
+    const returned = new URL(
+      m.social.mock.calls[0][0].errorCallbackURL,
+      "http://localhost",
+    );
+    expect(returned.pathname).toMatch(new RegExp(`/auth/${page}$`));
+    expect(Object.fromEntries(returned.searchParams)).toEqual(m.search);
+
+    cleanup();
+    m.search = {
+      ...Object.fromEntries(returned.searchParams),
+      error: "access_denied",
+    };
+    show(route);
+
+    expect(screen.getByRole("alert").textContent).toContain(
+      "auth:signIn.errors.access_denied",
+    );
+    expect(screen.getByText(notice)).toBeTruthy();
+  },
+);
