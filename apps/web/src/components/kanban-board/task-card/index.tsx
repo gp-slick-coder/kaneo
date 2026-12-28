@@ -77,7 +77,6 @@ function TaskCard({
       <TaskCardContent
         task={task}
         attributes={attributes}
-        disableDragDrop={disableDragDrop}
         isFinalColumn={isFinalColumn}
         isDragging={isDragging}
         onDragTouchStart={handleDragTouchStart}

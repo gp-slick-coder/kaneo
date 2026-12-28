@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "./pointer-cursor.css";
 
 input:-webkit-autofill,
 input:-webkit-autofill:hover,

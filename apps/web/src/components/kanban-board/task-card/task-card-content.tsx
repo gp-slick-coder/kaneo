@@ -49,7 +49,6 @@ import { useTouchDragMenu } from "./use-touch-drag-menu";
 type TaskCardContentProps = {
   task: Task;
   attributes?: DraggableAttributes;
-  disableDragDrop: boolean;
   isFinalColumn?: boolean;
   isDragging: boolean;
   onDragTouchStart?: (event: TouchEvent<HTMLDivElement>) => void;
@@ -58,7 +57,6 @@ type TaskCardContentProps = {
 function TaskCardContent({
   task,
   attributes,
-  disableDragDrop,
   isFinalColumn,
   isDragging,
   onDragTouchStart,
@@ -158,9 +156,8 @@ function TaskCardContent({
             onPointerLeave={() => setIsPressed(false)}
             onPointerCancel={() => setIsPressed(false)}
             className={cn(
-              "group relative flex flex-col rounded-[10px] border p-3 outline-none transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out",
+              "group relative flex cursor-pointer flex-col rounded-[10px] border p-3 outline-none transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out",
               isPressed && "scale-[0.98]",
-              disableDragDrop ? "cursor-default" : "cursor-move",
               taskIsCompleted
                 ? "border-board-card-done-border bg-board-card-done"
                 : "border-board-card-border bg-board-card shadow-board-card",

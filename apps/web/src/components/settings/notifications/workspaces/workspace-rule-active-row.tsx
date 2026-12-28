@@ -20,7 +20,7 @@ export function WorkspaceRuleActiveRow({
   return (
     <div className="flex items-center justify-between gap-4 rounded-lg border border-border px-3.5 py-3">
       <div className="min-w-0 space-y-0.5">
-        <Label htmlFor={id}>
+        <Label className={disabled ? undefined : "cursor-pointer"} htmlFor={id}>
           {t("settings:notificationsPage.ruleActiveLabel")}
         </Label>
         <p className="text-xs text-muted-foreground">
