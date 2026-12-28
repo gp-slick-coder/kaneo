@@ -1,11 +1,11 @@
 import type { Editor } from "@tiptap/core";
-import { Fragment } from "@tiptap/pm/model";
 import { Selection, TextSelection } from "@tiptap/pm/state";
 import {
   COLLAPSIBLE_SECTION,
   isSectionOpen,
   setSectionOpen,
 } from "./collapsible-state";
+import { unwrappedBlocks } from "./unwrapped-blocks";
 
 export const COLLAPSIBLE_TITLE = "collapsibleTitle";
 
@@ -57,19 +57,7 @@ export function unwrapSection(editor: Editor): boolean {
   if (!context || context.$from.parentOffset !== 0) return false;
   const { section, pos } = context;
   const { state, view } = editor;
-  const { paragraph } = state.schema.nodes;
-  const title = section.child(0);
-  const content = section.content.cut(title.nodeSize);
-  const emptyContent =
-    content.childCount === 1 &&
-    content.child(0).type === paragraph &&
-    content.child(0).content.size === 0;
-
-  let blocks = emptyContent ? Fragment.empty : content;
-  if (title.content.size || !blocks.childCount) {
-    blocks = blocks.addToStart(paragraph.create(null, title.content));
-  }
-
+  const blocks = unwrappedBlocks(section, state.schema.nodes.paragraph);
   const tr = state.tr.replaceWith(pos, pos + section.nodeSize, blocks);
   tr.setSelection(Selection.near(tr.doc.resolve(pos), 1));
   view.dispatch(tr.scrollIntoView());
@@ -126,7 +114,8 @@ export function leaveContent(editor: Editor): boolean {
 
 /**
  * Inserts an open, empty section at the cursor. Sections do not nest and a
- * table cell cannot be saved with one, so from there it goes after the block.
+ * table cell cannot be saved with one, so from there it goes after the block
+ * rather than being unwrapped on the spot.
  */
 export function insertCollapsibleSection(editor: Editor): boolean {
   const { state, view } = editor;

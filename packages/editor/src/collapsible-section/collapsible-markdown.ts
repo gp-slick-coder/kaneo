@@ -10,6 +10,7 @@
  */
 const OPENING = /^ {0,3}\+\+\+(?:[ \t]+(.*))?$/;
 const CLOSING = /^ {0,3}\+\+\+[ \t]*$/;
+const QUOTE = /^ {0,3}>[ \t]?/;
 // A fence may open right after a list marker.
 const FENCE = /^[ \t]*(?:(?:[-+*]|\d{1,9}[.)])[ \t]+)?(`{3,}|~{3,})(.*)$/;
 
@@ -22,7 +23,13 @@ export type CollapsibleSectionMatch = {
 /** `line` is where the segment starts, which tells segments apart. */
 export type CollapsibleSegment =
   | { type: "markdown"; line: number; text: string }
-  | { type: "section"; line: number; title: string; content: string };
+  | {
+      type: "section";
+      line: number;
+      title: string;
+      content: string;
+      quoted?: boolean;
+    };
 
 type Fence = string | null;
 
@@ -88,7 +95,20 @@ export function findCollapsibleSection(source: string): number {
   return -1;
 }
 
-/** Splits a text into its top-level sections and the Markdown around them. */
+/** A segment found inside a quote, placed back into the text around it. */
+function quoted(
+  segment: CollapsibleSegment,
+  start: number,
+): CollapsibleSegment {
+  const line = start + segment.line;
+  if (segment.type === "section") return { ...segment, line, quoted: true };
+  return { ...segment, line, text: segment.text.replace(/^/gm, "> ") };
+}
+
+/**
+ * Splits a text into its sections, including quoted ones, and the Markdown
+ * around them.
+ */
 export function splitCollapsibleSections(
   markdown: string,
 ): CollapsibleSegment[] {
@@ -105,6 +125,23 @@ export function splitCollapsibleSections(
   };
 
   for (let index = 0; index < lines.length; index += 1) {
+    if (!fence && QUOTE.test(lines[index])) {
+      let end = index + 1;
+      while (end < lines.length && QUOTE.test(lines[end])) end += 1;
+      const inner = splitCollapsibleSections(
+        lines
+          .slice(index, end)
+          .map((line) => line.replace(QUOTE, ""))
+          .join("\n"),
+      );
+      if (inner.some((segment) => segment.type === "section")) {
+        pushText(index);
+        segments.push(...inner.map((segment) => quoted(segment, index)));
+        textStart = end;
+      }
+      index = end - 1;
+      continue;
+    }
     if (!fence && OPENING.test(lines[index])) {
       const closing = findClosing(lines, index + 1);
       if (closing !== -1) {

@@ -344,3 +344,75 @@ describe("editing sections", () => {
     expect(instance.getMarkdown()).toBe("T\n\nHidden");
   });
 });
+
+describe("sections the +++ syntax cannot save", () => {
+  const pasted = (instance: Editor, markdown: string) =>
+    instance.markdown!.parse(markdown).content!;
+
+  const positionAfter = (instance: Editor, text: string) => {
+    let found = 0;
+    instance.state.doc.descendants((node, pos) => {
+      if (node.text === text) found = pos + node.nodeSize;
+    });
+    return found;
+  };
+
+  function expectStable(instance: Editor) {
+    const saved = instance.getMarkdown();
+    instance.commands.setContent(saved, { contentType: "markdown" });
+    expect(instance.getMarkdown()).toBe(saved);
+    return saved;
+  }
+
+  it.each([
+    ["an open section", "+++ Out\n\nbefore\n\nrest\n\n+++"],
+    ["a list inside a section", "+++ Out\n\n- before\n\n+++"],
+  ])("turns one pasted into %s into plain blocks", (_, markdown) => {
+    const instance = createEditor(markdown);
+    toggles(instance)[0].click();
+    instance.commands.setTextSelection(positionAfter(instance, "before"));
+    instance.commands.insertContent(pasted(instance, "+++ In\n\nnotes\n\n+++"));
+    type(instance, "!");
+
+    expect(() => instance.state.doc.check()).not.toThrow();
+    expect(sections(instance)).toHaveLength(1);
+    const saved = expectStable(instance);
+    expect(saved).toContain("In");
+    expect(saved).toContain("notes!");
+    expect(saved).not.toContain("\\+++");
+  });
+
+  it("keeps title and content of one pasted into a table cell", () => {
+    const instance = createEditor("| a |\n| - |\n| cell |");
+    instance.commands.setTextSelection(positionAfter(instance, "cell"));
+    instance.commands.insertContent(pasted(instance, "+++ In\n\nnotes\n\n+++"));
+
+    expect(sections(instance)).toHaveLength(0);
+    const saved = expectStable(instance);
+    expect(saved).toContain("In");
+    expect(saved).toContain("notes");
+    expect(saved).not.toContain("+++");
+  });
+
+  it("keeps a quoted section inside a section, which saves as it is", () => {
+    const markdown = "+++ A\n\n> +++ B\n>\n> x\n>\n> +++\n\n+++";
+    const instance = createEditor(markdown);
+    instance.commands.insertContentAt(2, "New ");
+    expect(sections(instance)).toHaveLength(2);
+    expectStable(instance);
+  });
+
+  it("does not report an update when loaded text has to be unwrapped", () => {
+    const instance = createEditor();
+    const onUpdate = vi.fn();
+    instance.on("update", onUpdate);
+    // Indented far enough not to close the outer section.
+    instance.commands.setContent(
+      "+++ A\n\n1000. x\n\n      +++ B\n\n      y\n\n      +++\n\n+++",
+      { contentType: "markdown", emitUpdate: false },
+    );
+    expect(sections(instance)).toHaveLength(1);
+    expect(instance.getText()).toContain("y");
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+});

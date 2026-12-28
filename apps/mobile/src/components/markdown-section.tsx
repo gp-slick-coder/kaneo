@@ -10,10 +10,12 @@ import { font, useColors } from "@/theme";
 export function MarkdownSection({
   title,
   size,
+  quoted,
   children,
 }: {
   title: string;
   size: number;
+  quoted?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation(["mobile"]);
@@ -23,7 +25,16 @@ export function MarkdownSection({
   const heading = toPlainText(title) || t("mobile:editor.sectionTitle");
 
   return (
-    <View style={{ marginVertical: 4 }}>
+    <View
+      style={[
+        { marginVertical: 4 },
+        quoted && {
+          borderLeftWidth: 2,
+          borderLeftColor: c.fillStrong,
+          paddingLeft: 12,
+        },
+      ]}
+    >
       <Pressable
         onPress={() => setOpen((current) => !current)}
         accessibilityRole="button"

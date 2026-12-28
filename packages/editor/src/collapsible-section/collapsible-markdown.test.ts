@@ -13,7 +13,29 @@ describe("splitCollapsibleSections", () => {
     ]);
   });
 
+  it("finds quoted sections and keeps the text around them quoted", () => {
+    expect(
+      splitCollapsibleSections("A\n> intro\n> +++ T\n> - x\n> +++\nB"),
+    ).toEqual([
+      { type: "markdown", line: 0, text: "A" },
+      { type: "markdown", line: 1, text: "> intro" },
+      { type: "section", line: 2, title: "T", content: "- x", quoted: true },
+      { type: "markdown", line: 5, text: "B" },
+    ]);
+  });
+
+  it("finds a section inside a list item", () => {
+    expect(
+      splitCollapsibleSections("- item\n\n  +++ T\n\n  x\n\n  +++"),
+    ).toEqual([
+      { type: "markdown", line: 0, text: "- item\n" },
+      { type: "section", line: 2, title: "T", content: "  x" },
+    ]);
+  });
+
   it.each([
+    "> +++ T\n> x",
+    "> ```\n> +++ T\n> x\n> +++\n> ```",
     "```\n+++ T\nx\n+++\n```",
     "~~~~\n~~~\n+++ T\n+++\n~~~~",
     "+++ T\nx",

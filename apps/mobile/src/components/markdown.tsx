@@ -42,6 +42,7 @@ export function MarkdownText({
               key={segment.line}
               title={segment.title}
               size={size}
+              quoted={segment.quoted}
             >
               <MarkdownText size={size} color={color}>
                 {segment.content}

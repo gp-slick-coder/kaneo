@@ -7,6 +7,7 @@ import {
   leaveTitle,
   unwrapSection,
 } from "./collapsible-commands";
+import { collapsiblePlacementPlugin } from "./collapsible-placement";
 import {
   COLLAPSIBLE_SECTION,
   collapsibleStatePlugin,
@@ -62,6 +63,7 @@ export const CollapsibleBehaviour = Extension.create({
   },
 
   addProseMirrorPlugins() {
-    return [collapsibleStatePlugin()];
+    // Placement first, so the cursor guard only sees sections that stay.
+    return [collapsiblePlacementPlugin(), collapsibleStatePlugin()];
   },
 });
