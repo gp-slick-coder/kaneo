@@ -79,7 +79,7 @@ function SignIn() {
   const { pending: providerPending, signIn: signInWithProvider } =
     useProviderSignIn({
       callbackURL: `${baseUrl}${destination}`,
-      errorCallbackURL: `${baseUrl}/auth/sign-in`,
+      errorCallbackURL: `${baseUrl}/auth/sign-in${redirectPath ? `?redirect=${encodeURIComponent(redirectPath)}` : ""}`,
       captcha,
       getName,
     });
@@ -224,6 +224,7 @@ function SignIn() {
             footer={getSignInFooter(config, emailMethod, providers)}
             invitationId={invitationId}
             email={search.email}
+            redirect={redirectPath}
           />
           {config?.hasGuestAccess && !invitationId ? (
             <p>

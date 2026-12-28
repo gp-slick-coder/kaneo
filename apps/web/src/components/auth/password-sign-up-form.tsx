@@ -30,6 +30,7 @@ type PasswordSignUpValues = { name: string; email: string; password: string };
 type PasswordSignUpFormProps = {
   defaultEmail?: string;
   invitationId?: string;
+  redirect?: string;
   captcha: AuthCaptchaState;
   disabled?: boolean;
   onSuccess: () => void;
@@ -38,6 +39,7 @@ type PasswordSignUpFormProps = {
 export function PasswordSignUpForm({
   defaultEmail,
   invitationId,
+  redirect,
   captcha,
   disabled = false,
   onSuccess,
@@ -85,7 +87,7 @@ export function PasswordSignUpForm({
       // The instance requires a confirmed email: no session until then.
       if (!result.data?.token) {
         toast.success(t("auth:signUp.verifyEmail"));
-        await navigate({ to: "/auth/sign-in" });
+        await navigate({ to: "/auth/sign-in", search: { redirect } });
         return;
       }
       onSuccess();

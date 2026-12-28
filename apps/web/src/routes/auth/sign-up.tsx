@@ -15,6 +15,7 @@ import { AuthFormSkeleton } from "@/components/auth/auth-form-skeleton";
 import { authLinkClassName } from "@/components/auth/auth-link-class";
 import {
   getProviders,
+  getSafeRedirectPath,
   getSignUpEmailMethod,
 } from "@/components/auth/auth-methods";
 import { AuthPage } from "@/components/auth/auth-page";
@@ -40,6 +41,7 @@ import { toast } from "@/lib/toast";
 const signUpSearchSchema = z.object({
   invitationId: z.string().optional(),
   email: z.string().optional(),
+  redirect: z.string().optional(),
 });
 
 export const Route = createFileRoute("/auth/sign-up")({
@@ -77,9 +79,10 @@ function SignUp() {
 
   const invitationId = search.invitationId;
   const isInstanceAdminSetup = instanceStatus?.hasUsers === false;
-  const destination = invitationId
-    ? `/invitation/accept/${invitationId}`
-    : "/dashboard";
+  const redirectPath = getSafeRedirectPath(search.redirect);
+  const destination =
+    redirectPath ??
+    (invitationId ? `/invitation/accept/${invitationId}` : "/dashboard");
   const baseUrl = import.meta.env.VITE_CLIENT_URL ?? window.location.origin;
   const selfServiceAllowed =
     !config?.disableRegistration ||
@@ -90,11 +93,11 @@ function SignUp() {
   const getName = useProviderName(config?.customOAuthName);
   const providerSignIn = useProviderSignIn({
     callbackURL: `${baseUrl}${destination}`,
-    errorCallbackURL: `${baseUrl}/auth/sign-up`,
+    errorCallbackURL: `${baseUrl}/auth/sign-up${redirectPath ? `?redirect=${encodeURIComponent(redirectPath)}` : ""}`,
     captcha,
     getName,
   });
-  const guest = useGuestSignIn(captcha, () => navigate({ to: "/dashboard" }));
+  const guest = useGuestSignIn(captcha, () => navigate({ to: destination }));
   const busy = providerSignIn.pending !== null || guest.isPending;
   const showGuest =
     config?.hasGuestAccess && !invitationId && !isInstanceAdminSetup;
@@ -141,9 +144,14 @@ function SignUp() {
             captcha={captcha}
             disabled={busy}
             onSent={({ email, name }) =>
-              history.push(buildVerifyOtpPath({ email, invitationId }), {
-                signUpName: name,
-              } satisfies VerifyOtpState)
+              history.push(
+                buildVerifyOtpPath({
+                  email,
+                  invitationId,
+                  redirect: redirectPath,
+                }),
+                { signUpName: name } satisfies VerifyOtpState,
+              )
             }
           />
         ) : null}
@@ -151,6 +159,7 @@ function SignUp() {
           <PasswordSignUpForm
             defaultEmail={search.email}
             invitationId={invitationId}
+            redirect={redirectPath}
             captcha={captcha}
             disabled={busy}
             onSuccess={() => navigate({ to: destination })}
@@ -184,7 +193,11 @@ function SignUp() {
               {t("auth:signUp.toggleMessage")}{" "}
               <Link
                 to="/auth/sign-in"
-                search={{ invitationId, email: search.email }}
+                search={{
+                  invitationId,
+                  email: search.email,
+                  redirect: redirectPath,
+                }}
                 className={authLinkClassName}
               >
                 {t("auth:signUp.toggleLink")}
