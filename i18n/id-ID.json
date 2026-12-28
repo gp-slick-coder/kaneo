@@ -579,7 +579,7 @@
 			"permissions": "Izin",
 			"expiredDescription": "Kembali ke aplikasi dan hubungkan lagi.",
 			"scopes": {
-				"tasksRead": "Membaca proyek, tugas, dan komentar",
+				"tasksRead": "Membaca proyek, tugas, dan komentar, serta mengunduh gambar dan lampiran",
 				"tasksWrite": "Membuat dan mengubah tugas",
 				"commentsWrite": "Menulis komentar",
 				"webhooksWrite": "Menerima peristiwa tugas lewat webhook"

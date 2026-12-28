@@ -2,6 +2,7 @@ import type { OpenAPIHono } from "@hono/zod-openapi";
 import { eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import type { ApiEnvironment } from "./api-environment";
+import { authenticateAppAssetRequest } from "./app-integration/oauth/authenticate-app-asset-request";
 import db, { schema } from "./database";
 import { createRoute, errorResponse, z } from "./openapi";
 import { getPrivateObject } from "./storage/s3";
@@ -60,6 +61,7 @@ export function registerPublicAssetRoutes(
       description:
         "Download an uploaded asset. Readable without signing in only when it belongs to a public project; image types are served inline, everything else as an attachment.",
       security: [],
+      middleware: [authenticateAppAssetRequest] as const,
       request: { params: z.object({ id: z.string() }) },
       responses: {
         200: {

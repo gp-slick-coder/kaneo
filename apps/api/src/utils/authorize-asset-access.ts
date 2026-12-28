@@ -1,6 +1,5 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { runWithAppGrant } from "../app-integration/oauth/grant-context";
 import { assertProjectAccess } from "../project-access/assert-project-access";
 import { resolveAssetBearerOrCookie } from "./authenticate-api-request";
 import { validateWorkspaceAccess } from "./validate-workspace-access";
@@ -30,13 +29,11 @@ export async function authorizeAssetAccess(
     throw new HTTPException(404, { message: "Asset not found" });
   }
 
-  const { userId, apiKeyId, apiKeyPermissions, appGrant } =
+  const { userId, apiKeyId, apiKeyPermissions } =
     await resolveAssetBearerOrCookie(c);
-  await runWithAppGrant(appGrant, () =>
-    validateWorkspaceAccess(userId, asset.workspaceId, apiKeyId, {
-      notFoundMessage: "Asset not found",
-    }),
-  );
+  await validateWorkspaceAccess(userId, asset.workspaceId, apiKeyId, {
+    notFoundMessage: "Asset not found",
+  });
   if (asset.surface.startsWith("draft") && asset.createdBy !== userId)
     throw new HTTPException(403, {
       message: "Staged uploads are private to their owner",

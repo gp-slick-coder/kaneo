@@ -579,7 +579,7 @@
 			"permissions": "権限",
 			"expiredDescription": "アプリに戻って、もう一度接続してください。",
 			"scopes": {
-				"tasksRead": "プロジェクト、タスク、コメントの閲覧",
+				"tasksRead": "プロジェクト、タスク、コメントの閲覧と、画像・添付ファイルのダウンロード",
 				"tasksWrite": "タスクの作成と変更",
 				"commentsWrite": "コメントの投稿",
 				"webhooksWrite": "Webhook でタスクのイベントを受信"

@@ -579,7 +579,7 @@
 			"permissions": "권한",
 			"expiredDescription": "앱으로 돌아가 다시 연결하세요.",
 			"scopes": {
-				"tasksRead": "프로젝트, 작업, 댓글 읽기",
+				"tasksRead": "프로젝트, 작업, 댓글 읽기 및 이미지와 첨부 파일 다운로드",
 				"tasksWrite": "작업 만들기 및 변경",
 				"commentsWrite": "댓글 작성",
 				"webhooksWrite": "웹훅으로 작업 이벤트 받기"

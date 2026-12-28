@@ -584,7 +584,7 @@
 			"permissions": "Permissions",
 			"expiredDescription": "Go back to the app and connect again.",
 			"scopes": {
-				"tasksRead": "Read projects, tasks and comments",
+				"tasksRead": "Read projects, tasks and comments, and download images and attachments",
 				"tasksWrite": "Create and change tasks",
 				"commentsWrite": "Write comments",
 				"webhooksWrite": "Receive task events by webhook"

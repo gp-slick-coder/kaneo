@@ -594,7 +594,7 @@
 			"permissions": "Uprawnienia",
 			"expiredDescription": "Wróć do aplikacji i połącz się ponownie.",
 			"scopes": {
-				"tasksRead": "Odczyt projektów, zadań i komentarzy",
+				"tasksRead": "Odczyt projektów, zadań i komentarzy oraz pobieranie obrazów i załączników",
 				"tasksWrite": "Tworzenie i zmiana zadań",
 				"commentsWrite": "Pisanie komentarzy",
 				"webhooksWrite": "Odbieranie zdarzeń zadań przez webhook"

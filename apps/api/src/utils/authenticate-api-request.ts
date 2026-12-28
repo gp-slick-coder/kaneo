@@ -2,9 +2,8 @@ import * as Sentry from "@sentry/node";
 import { APIError } from "better-auth/api";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
-import type { AppGrant } from "../app-integration/oauth/app-grant";
+import { appAssetCaller } from "../app-integration/oauth/app-asset-caller";
 import { authenticateAppToken } from "../app-integration/oauth/authenticate-app-token";
-import { appGrantPermissions } from "../app-integration/oauth/scope-permissions";
 import { isAppAccessToken } from "../app-integration/oauth/tokens";
 import { apiKeyRejection } from "./api-key-rejection";
 import { getUserSession } from "./get-user-session";
@@ -150,8 +149,10 @@ export async function resolveAssetBearerOrCookie(c: Context): Promise<{
   userId: string;
   apiKeyId?: string;
   apiKeyPermissions?: Record<string, string[]> | null;
-  appGrant?: AppGrant;
 }> {
+  const appCaller = appAssetCaller(c);
+  if (appCaller) return appCaller;
+
   const { token, malformed } = parseBearerToken(c.req.header("Authorization"));
   if (malformed) {
     throw new HTTPException(401, { message: "Unauthorized" });
@@ -168,15 +169,6 @@ export async function resolveAssetBearerOrCookie(c: Context): Promise<{
       userId: apiKeyResult.key.userId,
       apiKeyId: apiKeyResult.key.id,
       apiKeyPermissions: apiKeyResult.key.permissions,
-    };
-  }
-
-  if (token && isAppAccessToken(token)) {
-    await authenticateAppToken(c, token);
-    return {
-      userId: c.get("userId"),
-      apiKeyPermissions: appGrantPermissions(c),
-      appGrant: c.get("appGrant"),
     };
   }
 

@@ -64,6 +64,24 @@ describe("API integration: OAuth app assets", () => {
     expect(response.headers.get("content-type")).toBe("image/png");
   });
 
+  it("answers HEAD like GET", async () => {
+    const { user, workspace } = await createWorkspaceMember();
+    const url = await privateAsset(workspace.id, user.id);
+    const { tokens } = await connectApp(
+      app,
+      user as User,
+      workspace.id,
+      "tasks:read",
+    );
+    mockAnonymousSession();
+    const headers = bearer(tokens.access_token);
+
+    for (const path of [url, "/api/oauth/connection"]) {
+      const response = await app.request(path, { method: "HEAD", headers });
+      expect(response.status, path).toBe(200);
+    }
+  });
+
   it("refuses other workspaces and tokens without tasks:read", async () => {
     const { user, workspace } = await createWorkspaceMember();
     const other = await createWorkspaceMember();
