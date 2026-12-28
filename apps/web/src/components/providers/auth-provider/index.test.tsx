@@ -73,7 +73,12 @@ describe("AuthProvider unsaved descriptions", () => {
   });
 
   it("also guards editor queues and clears them when the user changes", () => {
-    const queue = { hasUnsaved: vi.fn(() => true), clear: vi.fn() };
+    const queue = {
+      hasUnsaved: vi.fn(() => true),
+      clear: vi.fn(),
+      pause: vi.fn(),
+      drain: vi.fn(),
+    };
     detachedSaveQueues.add(queue);
     m.hasUnsaved.mockReturnValue(false);
     const view = render(renderAs("user-1"));
