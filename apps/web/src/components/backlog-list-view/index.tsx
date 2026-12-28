@@ -1,5 +1,4 @@
 import {
-  closestCorners,
   DndContext,
   type DragEndEvent,
   type DragOverEvent,
@@ -21,6 +20,7 @@ import { useListTaskMove } from "@/hooks/mutations/task/use-list-task-move";
 import { useTaskViewShortcuts } from "@/components/project/task-view-keys/use-task-view-shortcuts";
 import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
 import { cn } from "@/lib/cn";
+import { collapsedSectionCollision } from "@/lib/collapsed-section-collision";
 import { useBacklogBulkSelectionStore } from "@/store/bulk-selection";
 import type { ProjectWithTasks } from "@/types/project";
 import BulkToolbar from "../bulk-selection/bulk-toolbar";
@@ -181,7 +181,7 @@ function BacklogListView({
           draggable: t("tasks:board.keyboardInstructions"),
         },
       }}
-      collisionDetection={closestCorners}
+      collisionDetection={collapsedSectionCollision}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}

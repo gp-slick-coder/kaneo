@@ -64,7 +64,7 @@ const ListColumnSection = memo(function ListColumnSection({
   const [animateExpand, setAnimateExpand] = useState(false);
   const { setNodeRef } = useDroppable({
     id: columnKey(column),
-    data: { type: "column", column },
+    data: { type: "column", column, collapsed: !isExpanded },
   });
 
   // Reserving the toggle column on every row keeps the titles aligned, but
@@ -76,6 +76,8 @@ const ListColumnSection = memo(function ListColumnSection({
 
   return (
     <div
+      // Collapsed, the header is all there is to drop on.
+      ref={isExpanded ? undefined : setNodeRef}
       className={cn(
         "border-b border-border/50 transition-colors duration-150 overflow-auto",
         showDropIndicator && "border-l-4 border-l-ring bg-accent/35",
