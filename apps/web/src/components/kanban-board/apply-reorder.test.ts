@@ -1,70 +1,78 @@
-import { describe, expect, it } from "vite-plus/test";
-import type { ProjectWithTasks } from "@/types/project";
+import { expect, it } from "vite-plus/test";
 import { applyBoardReorder, rollbackBoardReorder } from "./apply-reorder";
+import { columnIds, testBoard } from "./drag-preview/test-board";
 
-const earlier = "2026-01-01T00:00:00.000Z";
+it("shares untouched cards and lists, including on a replayed move", () => {
+  const board = testBoard();
+  const [todo, doing, done] = board.columns;
+  todo.tasks.push({ ...todo.tasks[0], id: "last", position: 0 });
+  const changes = [{ id: "a", status: "doing", position: 2 }];
+  const moved = applyBoardReorder(board, changes);
 
-function board() {
-  return {
-    id: "project",
-    columns: [
-      {
-        id: "todo",
-        slug: "todo",
-        tasks: [
-          { id: "a", status: "todo", position: 0, updatedAt: earlier },
-          { id: "b", status: "todo", position: 1, updatedAt: earlier },
-        ],
-      },
-      { id: "doing", slug: "doing", tasks: [] },
-    ],
-    plannedTasks: [],
-    archivedTasks: [],
-  } as unknown as ProjectWithTasks;
-}
+  expect(columnIds(board)).toEqual(["a,b,last", "c,d", ""]);
+  expect(columnIds(moved)).toEqual(["b,last", "c,d,a", ""]);
+  expect(moved.columns[0].tasks[0]).toBe(todo.tasks[1]);
+  expect(moved.columns[1].tasks[0]).toBe(doing.tasks[0]);
+  expect(moved.columns[1].tasks[2]).not.toBe(todo.tasks[0]);
+  expect(moved.columns[2]).toBe(done);
+  expect(moved.plannedTasks).toBe(board.plannedTasks);
+  expect(moved.archivedTasks).toBe(board.archivedTasks);
+  expect(applyBoardReorder(moved, changes)).toBe(moved);
+});
 
-describe("applyBoardReorder last updated time", () => {
-  it("keeps the time when tasks are only reordered", () => {
-    const updated = applyBoardReorder(board(), [
-      { id: "a", position: 1 },
-      { id: "b", position: 0 },
-    ]);
-    expect(updated.columns[0].tasks.map((task) => task.updatedAt)).toEqual([
-      earlier,
-      earlier,
-    ]);
-  });
+it("keeps existing cards ahead of tied arrivals from multiple buckets", () => {
+  const board = testBoard();
+  const [todo, doing] = board.columns;
+  doing.tasks[0].position = null;
+  board.plannedTasks = [{ ...todo.tasks[0], id: "p", status: "planned" }];
 
-  it("keeps the time on an optimistic status change", () => {
-    const updated = applyBoardReorder(board(), [
-      { id: "a", position: 0, status: "doing" },
-    ]);
-    expect(updated.columns[1].tasks[0]).toMatchObject({
-      id: "a",
-      updatedAt: earlier,
-    });
-  });
+  const moved = applyBoardReorder(board, [
+    { id: "p", status: "doing", position: null },
+    { id: "a", status: "doing", position: null },
+    { id: "b", status: "doing", position: null },
+    { id: "d", status: "todo", position: 0 },
+  ]);
 
-  it("applies the server's time from a live update", () => {
-    const serverTime = "2026-02-01T00:00:00.000Z";
-    const updated = applyBoardReorder(board(), [
-      { id: "a", position: 0, status: "doing", updatedAt: serverTime },
-    ]);
-    expect(updated.columns[1].tasks[0]).toMatchObject({
-      id: "a",
-      updatedAt: serverTime,
-    });
-    expect(updated.columns[0].tasks[0].updatedAt).toBe(earlier);
-  });
+  expect(columnIds(moved)).toEqual(["d", "c,b,a,p", ""]);
+  expect(moved.plannedTasks).toEqual([]);
+  expect(moved.columns[1].tasks[0]).toBe(doing.tasks[0]);
+});
 
-  it("leaves the time alone when a move is rolled back", () => {
-    const previous = board();
-    const changes = [{ id: "a", position: 0, status: "doing" }];
-    const current = applyBoardReorder(previous, changes);
-    const restored = rollbackBoardReorder(current, previous, changes)!;
-    expect(restored.columns[0].tasks[0]).toMatchObject({
-      id: "a",
-      updatedAt: earlier,
-    });
-  });
+it("sorts an unsorted destination even when the reported position matches", () => {
+  const board = testBoard();
+  board.columns[0].tasks.reverse();
+  const moved = applyBoardReorder(board, [{ id: "a", position: 0 }]);
+  expect(columnIds(moved)).toEqual(["a,b", "c,d", ""]);
+  expect(moved.columns[0].tasks[0]).toBe(board.columns[0].tasks[1]);
+});
+
+it("restores a card's place among tied null positions on rollback", () => {
+  const board = testBoard();
+  for (const task of board.columns[0].tasks) task.position = null;
+  const changes = [{ id: "a", status: "doing", position: 2 }];
+  const current = applyBoardReorder(board, changes);
+  const restored = rollbackBoardReorder(current, board, changes);
+
+  expect(columnIds(restored)).toEqual(["a,b", "c,d", ""]);
+  expect(restored?.columns[0].tasks[0].position).toBeNull();
+  expect(restored?.columns[0].tasks[1]).toBe(board.columns[0].tasks[1]);
+});
+
+it("keeps a newer backlog order if any card in a failed move changed", () => {
+  const board = testBoard();
+  board.plannedTasks = board.columns[0].tasks.map((task) => ({
+    ...task,
+    id: `planned-${task.id}`,
+    status: "planned",
+  }));
+  const changes = [
+    { id: "planned-a", status: "archived", position: 0 },
+    { id: "planned-b", position: 0 },
+  ];
+  const moved = applyBoardReorder(board, changes);
+  const current = applyBoardReorder(moved, [{ id: "planned-b", position: 2 }]);
+
+  expect(current.columns).toBe(board.columns);
+  expect(current.archivedTasks).toBe(moved.archivedTasks);
+  expect(rollbackBoardReorder(current, board, changes)).toBeNull();
 });
