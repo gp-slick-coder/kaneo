@@ -1,3 +1,4 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -54,7 +55,8 @@ vi.mock("@/lib/auth-client", () => ({
 vi.mock("@/components/page-title", () => ({ default: () => null }));
 vi.mock("@/lib/format", () => ({ formatDateMedium: () => "Jan 1, 2999" }));
 vi.mock("@/lib/toast", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-vi.mock("react-i18next", () => ({
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
@@ -70,6 +72,14 @@ const invitation = {
   status: "pending",
   expired: false,
 };
+
+function renderPage() {
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <AcceptInvitation />
+    </QueryClientProvider>,
+  );
+}
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -93,7 +103,7 @@ afterEach(() => {
 
 describe("signed-out invitee", () => {
   it("sends an invitee without an account to sign-up with the invitation", () => {
-    render(<AcceptInvitation />);
+    renderPage();
     fireEvent.click(
       screen.getByRole("button", { name: "auth:invitation.createAccount" }),
     );
@@ -104,7 +114,7 @@ describe("signed-out invitee", () => {
   });
 
   it("keeps the sign-in route for invitees who already have an account", () => {
-    render(<AcceptInvitation />);
+    renderPage();
     fireEvent.click(
       screen.getByRole("button", { name: "auth:invitation.signIn" }),
     );
@@ -124,7 +134,7 @@ describe("signed-in invitee", () => {
     m.setActive.mockResolvedValue({
       error: { message: "Workspace unavailable" },
     });
-    render(<AcceptInvitation />);
+    renderPage();
     fireEvent.click(
       screen.getByRole("button", { name: "auth:invitation.join" }),
     );
@@ -156,7 +166,7 @@ describe("signed-in invitee", () => {
       queryFn: other,
     });
 
-    render(<AcceptInvitation />);
+    renderPage();
     expect(
       screen.getByRole("link", { name: "auth:invitation.notNow" }),
     ).toHaveAttribute("href", "/dashboard");
@@ -185,7 +195,8 @@ describe("signed-in invitee", () => {
       data: { user: { email: "someone@else.test", name: "Someone" } },
       isPending: false,
     };
-    render(<AcceptInvitation />);
+    queryClient.setQueryData(["private"], "previous account");
+    renderPage();
     expect(screen.getByText("auth:invitation.mismatch.title")).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "auth:invitation.join" }),
@@ -197,10 +208,34 @@ describe("signed-in invitee", () => {
       expect(m.navigate).toHaveBeenCalledWith({
         to: "/auth/sign-in",
         search: { invitationId: "invitation-1", email: "invitee@kaneo.test" },
+        replace: true,
       }),
     );
-    expect(m.signOut).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(m.signOut).toHaveBeenCalledTimes(1));
     expect(m.acceptInvitation).not.toHaveBeenCalled();
+    // Nothing of the previous account may stay behind in the open tab.
+    await waitFor(() =>
+      expect(queryClient.getQueryData(["private"])).toBeUndefined(),
+    );
+  });
+
+  it("reports a failed account switch and returns to the invitation", async () => {
+    m.session = {
+      data: { user: { email: "someone@else.test", name: "Someone" } },
+      isPending: false,
+    };
+    m.signOut.mockResolvedValue({ error: { message: "Sign-out unavailable" } });
+    renderPage();
+    fireEvent.click(
+      screen.getByRole("button", { name: "auth:invitation.switchAccount" }),
+    );
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Sign-out unavailable"),
+    );
+    expect(m.navigate).toHaveBeenLastCalledWith({
+      href: window.location.pathname,
+      replace: true,
+    });
   });
 });
 
@@ -215,7 +250,7 @@ describe("unusable invitations", () => {
       isLoading: false,
       error: null,
     };
-    render(<AcceptInvitation />);
+    renderPage();
     expect(screen.getByText("auth:invitation.expired.title")).toBeVisible();
     expect(screen.queryByRole("button")).toBeNull();
   });
@@ -226,7 +261,7 @@ describe("unusable invitations", () => {
       isLoading: false,
       error: null,
     };
-    render(<AcceptInvitation />);
+    renderPage();
     expect(screen.getByText("auth:invitation.invalid.title")).toBeVisible();
   });
 });

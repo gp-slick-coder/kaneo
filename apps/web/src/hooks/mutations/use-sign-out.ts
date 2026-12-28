@@ -8,7 +8,17 @@ import { i18n } from "@/lib/i18n";
 import { authClient } from "@/lib/auth-client";
 import { signOutState } from "@/lib/sign-out-state";
 
-function useSignOut(idpLogoutUrl?: string | null, signInRedirect?: string) {
+export type SignInSearch = {
+  redirect?: string;
+  invitationId?: string;
+  email?: string;
+};
+
+/** `signInSearch` prefills sign-in; a string is the path to return to. */
+function useSignOut(
+  idpLogoutUrl?: string | null,
+  signInSearch?: string | SignInSearch,
+) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: session } = authClient.useSession();
@@ -43,7 +53,10 @@ function useSignOut(idpLogoutUrl?: string | null, signInRedirect?: string) {
             window.location.hash;
           await navigate({
             to: "/auth/sign-in",
-            search: signInRedirect ? { redirect: signInRedirect } : undefined,
+            search:
+              typeof signInSearch === "string"
+                ? { redirect: signInSearch }
+                : signInSearch,
             replace: true,
           });
         }

@@ -1,15 +1,15 @@
 import { useTranslation } from "react-i18next";
-import useSignOut from "@/hooks/mutations/use-sign-out";
+import useSignOut, { type SignInSearch } from "@/hooks/mutations/use-sign-out";
 import useGetConfig from "@/hooks/queries/config/use-get-config";
 import { toast } from "@/lib/toast";
 
-/** Signs out and returns to `returnPath` once another account has signed in. */
-export function useSwitchAccount(returnPath: string) {
+/** Signs out to sign-in, where another account can take over. */
+export function useSwitchAccount(signInSearch: string | SignInSearch) {
   const { t } = useTranslation();
   const { data: config } = useGetConfig();
   const { mutateAsync: signOut, isPending: isSwitching } = useSignOut(
     config?.customOAuthLogoutUrl,
-    returnPath,
+    signInSearch,
   );
 
   const switchAccount = async () => {

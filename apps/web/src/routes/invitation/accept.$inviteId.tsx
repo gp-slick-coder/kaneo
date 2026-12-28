@@ -17,7 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { acceptWorkspaceInvitation } from "@/hooks/mutations/workspace-user/accept-workspace-invitation";
 import { useGetInvitationDetails } from "@/hooks/queries/invitation/use-get-invitation-details";
-import { authClient } from "@/lib/auth-client";
+import { useSwitchAccount } from "@/hooks/use-switch-account";
 import { formatDateMedium } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import queryClient from "@/query-client";
@@ -34,7 +34,6 @@ function AcceptInvitation() {
   const { inviteId } = useParams({ from: "/invitation/accept/$inviteId" });
   const navigate = useNavigate();
   const [isAccepting, setIsAccepting] = useState(false);
-  const [isSwitching, setIsSwitching] = useState(false);
   const { session, isLoading: isSessionLoading } = useSettledSession();
   const {
     data: invitationData,
@@ -42,6 +41,10 @@ function AcceptInvitation() {
     error: invitationError,
   } = useGetInvitationDetails(inviteId);
   const invitation = invitationData?.invitation;
+  const { switchAccount, isSwitching } = useSwitchAccount({
+    invitationId: inviteId,
+    email: invitation?.email,
+  });
 
   const goToAuth = (to: "/auth/sign-in" | "/auth/sign-up") =>
     navigate({
@@ -190,16 +193,6 @@ function AcceptInvitation() {
           : t("auth:invitation.toast.acceptFailed"),
       );
       setIsAccepting(false);
-    }
-  };
-
-  const switchAccount = async () => {
-    setIsSwitching(true);
-    try {
-      await authClient.signOut();
-      goToAuth("/auth/sign-in");
-    } catch {
-      setIsSwitching(false);
     }
   };
 
