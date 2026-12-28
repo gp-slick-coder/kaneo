@@ -3420,6 +3420,7 @@
 				"slashOrderedList": "Нумерованный список",
 				"slashQuote": "Цитата",
 				"slashCodeBlock": "Блок кода",
+				"slashCollapsibleSection": "Сворачиваемый раздел",
 				"slashTable": "Таблица",
 				"slashFile": "Файл",
 				"searchParagraph": "текст параграф обычный",
@@ -3429,6 +3430,7 @@
 				"searchOrderedList": "список нумерованный",
 				"searchQuote": "цитата блок",
 				"searchCodeBlock": "код фрагмент",
+				"searchCollapsibleSection": "сворачиваемый раздел спойлер подробности collapsible",
 				"searchTable": "таблица сетка",
 				"searchFile": "файл вложение изображение фото загрузка",
 				"embedErrorInvalidUrl": "Введите корректный URL",
@@ -3592,6 +3594,7 @@
 						"ordered-list": "Нумерованный список",
 						"blockquote": "Цитата",
 						"code-block": "Блок кода",
+						"collapsible-section": "Сворачиваемый раздел",
 						"table": "Таблица",
 						"file": "Файл"
 					}
@@ -3634,6 +3637,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Показать или скрыть раздел",
+					"titlePlaceholder": "Заголовок раздела"
 				},
 				"embed": {
 					"choice": {
@@ -5028,7 +5035,9 @@
 			"numberedList": "Нумерованный список",
 			"quote": "Цитата",
 			"removeLink": "Удалить ссылку",
-			"hideKeyboard": "Скрыть клавиатуру"
+			"hideKeyboard": "Скрыть клавиатуру",
+			"sectionToggle": "Показать или скрыть раздел",
+			"sectionTitle": "Заголовок раздела"
 		},
 		"composer": {
 			"reply": "Ответить {{name}}…",

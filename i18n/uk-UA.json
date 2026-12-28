@@ -3412,6 +3412,7 @@
 				"slashOrderedList": "Нумерований список",
 				"slashQuote": "Цитата",
 				"slashCodeBlock": "Блок коду",
+				"slashCollapsibleSection": "Згортуваний розділ",
 				"slashTable": "Таблиця",
 				"slashFile": "Файл",
 				"searchParagraph": "текст параграф звичайний",
@@ -3421,6 +3422,7 @@
 				"searchOrderedList": "список нумерований",
 				"searchQuote": "цитата блок цитування",
 				"searchCodeBlock": "код фрагмент",
+				"searchCollapsibleSection": "згортуваний розділ спойлер подробиці collapsible",
 				"searchTable": "таблиця сітка",
 				"searchFile": "файл вкладення зображення фото завантаження",
 				"embedErrorInvalidUrl": "Введіть дійсну URL-адресу",
@@ -3584,6 +3586,7 @@
 						"ordered-list": "Нумерований список",
 						"blockquote": "Цитата",
 						"code-block": "Блок коду",
+						"collapsible-section": "Згортуваний розділ",
 						"table": "Таблиця",
 						"file": "Файл"
 					}
@@ -3626,6 +3629,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Показати або приховати розділ",
+					"titlePlaceholder": "Заголовок розділу"
 				},
 				"embed": {
 					"choice": {
@@ -4976,7 +4983,9 @@
 			"numberedList": "Нумерований список",
 			"quote": "Цитата",
 			"removeLink": "Видалити посилання",
-			"hideKeyboard": "Сховати клавіатуру"
+			"hideKeyboard": "Сховати клавіатуру",
+			"sectionToggle": "Показати або приховати розділ",
+			"sectionTitle": "Заголовок розділу"
 		},
 		"composer": {
 			"reply": "Відповісти {{name}}…",

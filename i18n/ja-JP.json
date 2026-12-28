@@ -3252,6 +3252,7 @@
 				"slashOrderedList": "番号付きリスト",
 				"slashQuote": "引用",
 				"slashCodeBlock": "コードブロック",
+				"slashCollapsibleSection": "折りたたみセクション",
 				"slashTable": "表",
 				"slashFile": "ファイル",
 				"searchParagraph": "テキスト 段落 通常",
@@ -3261,6 +3262,7 @@
 				"searchOrderedList": "リスト 順序 番号付き",
 				"searchQuote": "引用 引用文 ブロッククォート",
 				"searchCodeBlock": "コード スニペット",
+				"searchCollapsibleSection": "折りたたみ セクション 詳細 開閉 collapsible",
 				"searchTable": "表 グリッド テーブル",
 				"searchFile": "ファイル 添付 画像 写真 アップロード",
 				"embedErrorInvalidUrl": "有効なURLを入力してください",
@@ -3419,6 +3421,7 @@
 						"ordered-list": "番号付きリスト",
 						"blockquote": "引用",
 						"code-block": "コードブロック",
+						"collapsible-section": "折りたたみセクション",
 						"table": "表",
 						"file": "ファイル"
 					}
@@ -3461,6 +3464,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "セクションの表示を切り替える",
+					"titlePlaceholder": "セクションのタイトル"
 				},
 				"embed": {
 					"choice": {
@@ -4626,7 +4633,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "セクションの表示を切り替える",
+			"sectionTitle": "セクションのタイトル"
 		},
 		"errors": {
 			"apiKeyRejected": "この API キーは拒否されました。",

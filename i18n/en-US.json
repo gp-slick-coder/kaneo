@@ -3312,6 +3312,7 @@
 				"slashOrderedList": "Numbered list",
 				"slashQuote": "Quote",
 				"slashCodeBlock": "Code block",
+				"slashCollapsibleSection": "Collapsible section",
 				"slashTable": "Table",
 				"slashFile": "File",
 				"searchParagraph": "text paragraph normal",
@@ -3321,6 +3322,7 @@
 				"searchOrderedList": "list ordered numbered",
 				"searchQuote": "quote blockquote",
 				"searchCodeBlock": "code snippet",
+				"searchCollapsibleSection": "collapsible section toggle details fold",
 				"searchTable": "table grid",
 				"searchFile": "file attachment image photo picture upload",
 				"embedErrorInvalidUrl": "Enter a valid URL",
@@ -3465,6 +3467,7 @@
 						"ordered-list": "Numbered list",
 						"blockquote": "Quote",
 						"code-block": "Code block",
+						"collapsible-section": "Collapsible section",
 						"table": "Table",
 						"file": "File"
 					}
@@ -3507,6 +3510,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Show or hide section",
+					"titlePlaceholder": "Section title"
 				},
 				"embed": {
 					"choice": {
@@ -4814,7 +4821,9 @@
 			"linkUrl": "URL",
 			"applyLink": "Apply",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Show or hide section",
+			"sectionTitle": "Section title"
 		},
 		"composer": {
 			"reply": "Reply to {{name}}…",

@@ -97,6 +97,7 @@ export default function RichEditorDom({
   theme,
   placeholder,
   attachmentLabel,
+  sectionLabels,
   loadImage,
   cancelImages,
   onImagesReady,
@@ -111,6 +112,7 @@ export default function RichEditorDom({
   theme: EditorTheme;
   placeholder: string;
   attachmentLabel: string;
+  sectionLabels: { toggle: string; title: string };
   loadImage: (uri: string, id: string) => Promise<string | null>;
   cancelImages: (ids: string[]) => Promise<void>;
   onImagesReady: () => Promise<void>;
@@ -126,7 +128,13 @@ export default function RichEditorDom({
     extensions: createBaseExtensions({
       placeholder,
       tableResizable: false,
-      nodes: domNodeViews(serverUrl, attachmentLabel, loadImage, images),
+      nodes: domNodeViews(
+        serverUrl,
+        attachmentLabel,
+        loadImage,
+        images,
+        sectionLabels,
+      ),
     }),
     content: markdown,
     contentType: isLegacyHtml(markdown) ? "html" : "markdown",
@@ -166,6 +174,8 @@ export default function RichEditorDom({
       void onChange(emitted.current);
     },
     onTransaction: ({ editor: e }) => {
+      // Opening a section reveals images without changing the document.
+      images.refresh();
       if (e.isFocused) void onFormatChange(formatState(e));
     },
     onFocus: ({ editor: e }) => {

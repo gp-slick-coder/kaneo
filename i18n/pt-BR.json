@@ -3360,6 +3360,7 @@
 				"slashOrderedList": "Lista numerada",
 				"slashQuote": "Citação",
 				"slashCodeBlock": "Bloco de código",
+				"slashCollapsibleSection": "Seção recolhível",
 				"slashTable": "Tabela",
 				"slashFile": "Arquivo",
 				"searchParagraph": "texto parágrafo normal",
@@ -3369,6 +3370,7 @@
 				"searchOrderedList": "lista ordenada numerada",
 				"searchQuote": "citação bloco de citação",
 				"searchCodeBlock": "código trecho",
+				"searchCollapsibleSection": "seção recolhível expansível detalhes collapsible",
 				"searchTable": "tabela grade",
 				"searchFile": "arquivo anexo imagem foto figura enviar",
 				"embedErrorInvalidUrl": "Digite uma URL válida",
@@ -3529,6 +3531,7 @@
 						"ordered-list": "Lista numerada",
 						"blockquote": "Citação",
 						"code-block": "Bloco de código",
+						"collapsible-section": "Seção recolhível",
 						"table": "Tabela",
 						"file": "Arquivo"
 					}
@@ -3571,6 +3574,10 @@
 					"xml": "XML",
 					"yaml": "YAML",
 					"mermaid": "Mermaid"
+				},
+				"collapsible": {
+					"toggle": "Mostrar ou ocultar seção",
+					"titlePlaceholder": "Título da seção"
 				},
 				"embed": {
 					"choice": {
@@ -4790,7 +4797,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Mostrar ou ocultar seção",
+			"sectionTitle": "Título da seção"
 		},
 		"errors": {
 			"apiKeyRejected": "Essa chave de API foi rejeitada.",

@@ -155,6 +155,41 @@ body {
 }
 .ProseMirror th { background: ${theme.fill}; font-weight: 600; text-align: left; color: ${theme.ink}; }
 .ProseMirror th p, .ProseMirror td p { margin: 0; }
+.kaneo-collapsible { position: relative; margin: 8px 0; padding-inline-start: 28px; }
+.kaneo-collapsible-toggle {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: ${theme.muted};
+}
+.kaneo-collapsible-toggle::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.kaneo-collapsible.is-open > .kaneo-collapsible-toggle::before { transform: rotate(135deg); }
+.kaneo-collapsible:not(.is-open) > .kaneo-collapsible-body > :not(.kaneo-collapsible-title) {
+  display: none !important;
+}
+.kaneo-collapsible-title { min-height: 24px; font-weight: 600; color: ${theme.ink}; }
+.kaneo-collapsible-title:has(> br.ProseMirror-trailingBreak:only-child)::before {
+  content: attr(data-placeholder);
+  color: ${theme.placeholder};
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
 .kaneo-chip {
   display: inline-flex;
   align-items: center;

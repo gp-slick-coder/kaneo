@@ -3308,6 +3308,7 @@
 				"slashOrderedList": "Nummereret liste",
 				"slashQuote": "Citat",
 				"slashCodeBlock": "Kodeblok",
+				"slashCollapsibleSection": "Sektion, der kan foldes sammen",
 				"slashTable": "Tabel",
 				"slashFile": "Fil",
 				"searchParagraph": "tekst afsnit normal text paragraph",
@@ -3317,6 +3318,7 @@
 				"searchOrderedList": "liste nummereret ordnet list ordered numbered",
 				"searchQuote": "citat blokcitat quote blockquote",
 				"searchCodeBlock": "kode kodestykke code snippet",
+				"searchCollapsibleSection": "sammenfoldelig sektion fold detaljer collapsible",
 				"searchTable": "tabel gitter table grid",
 				"searchFile": "fil vedhæftning billede foto upload file attachment image photo picture",
 				"embedErrorInvalidUrl": "Indtast en gyldig URL",
@@ -3461,6 +3463,7 @@
 						"ordered-list": "Nummereret liste",
 						"blockquote": "Citat",
 						"code-block": "Kodeblok",
+						"collapsible-section": "Sektion, der kan foldes sammen",
 						"table": "Tabel",
 						"file": "Fil"
 					}
@@ -3503,6 +3506,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Vis eller skjul sektion",
+					"titlePlaceholder": "Sektionstitel"
 				},
 				"embed": {
 					"choice": {
@@ -4814,7 +4821,9 @@
 			"linkUrl": "URL",
 			"applyLink": "Anvend",
 			"removeLink": "Fjern link",
-			"hideKeyboard": "Skjul tastatur"
+			"hideKeyboard": "Skjul tastatur",
+			"sectionToggle": "Vis eller skjul sektion",
+			"sectionTitle": "Sektionstitel"
 		},
 		"composer": {
 			"reply": "Svar {{name}}…",

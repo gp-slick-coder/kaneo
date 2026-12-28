@@ -1269,6 +1269,7 @@
 				"searchOrderedList": "lista numerowana uporządkowana",
 				"searchParagraph": "tekst akapit zwykły",
 				"searchQuote": "cytat blok cytatu",
+				"searchCollapsibleSection": "zwijana sekcja rozwijana szczegóły collapsible",
 				"searchTable": "tabela siatka",
 				"searchTaskList": "todo lista zadań lista kontrolna pole wyboru",
 				"slashBulletList": "Lista punktowana",
@@ -1281,6 +1282,7 @@
 				"slashOrderedList": "Lista numerowana",
 				"slashParagraph": "Tekst",
 				"slashQuote": "Cytat",
+				"slashCollapsibleSection": "Zwijana sekcja",
 				"slashTable": "Tabela",
 				"slashTaskList": "Lista zadań",
 				"table": {
@@ -3954,6 +3956,10 @@
 				"copy": "Kopiuj",
 				"copyCode": "Kopiuj kod",
 				"dropToUpload": "Upuść obraz, aby go przesłać",
+				"collapsible": {
+					"toggle": "Pokaż lub ukryj sekcję",
+					"titlePlaceholder": "Tytuł sekcji"
+				},
 				"embed": {
 					"asLink": "Jako link",
 					"choice": {
@@ -4022,6 +4028,7 @@
 						"heading-2": "Nagłówek",
 						"ordered-list": "Lista numerowana",
 						"paragraph": "Tekst",
+						"collapsible-section": "Zwijana sekcja",
 						"table": "Tabela",
 						"task-list": "Lista zadań"
 					},
@@ -4976,7 +4983,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Pokaż lub ukryj sekcję",
+			"sectionTitle": "Tytuł sekcji"
 		},
 		"composer": {
 			"reply": "Odpowiedz: {{name}}…",

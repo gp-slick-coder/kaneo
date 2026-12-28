@@ -1,3 +1,4 @@
+import { insertCollapsibleSection } from "@kaneo/editor";
 import type { Editor } from "@tiptap/core";
 import type { ShortcutId } from "@/lib/shortcuts/catalog";
 
@@ -85,6 +86,16 @@ export const richTextCommands: SlashCommand[] = [
     search: "code snippet",
     run: (editor, range) => {
       editor.chain().focus().deleteRange(range).toggleCodeBlock().run();
+    },
+  },
+  {
+    id: "collapsible-section",
+    label: "Collapsible section",
+    group: "insert",
+    search: "collapsible section toggle details expand fold +++",
+    run: (editor, range) => {
+      editor.chain().focus().deleteRange(range).run();
+      insertCollapsibleSection(editor);
     },
   },
   {

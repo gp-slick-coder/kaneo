@@ -3306,6 +3306,7 @@
 				"slashOrderedList": "Nömrəli siyahı",
 				"slashQuote": "Sitat",
 				"slashCodeBlock": "Kod bloku",
+				"slashCollapsibleSection": "Yığıla bilən bölmə",
 				"slashTable": "Cədvəl",
 				"slashFile": "Fayl",
 				"searchParagraph": "mətn abzas adi",
@@ -3315,6 +3316,7 @@
 				"searchOrderedList": "siyahı sıralı nömrəli",
 				"searchQuote": "sitat sitat bloku",
 				"searchCodeBlock": "kod parçası",
+				"searchCollapsibleSection": "yığıla bilən bölmə açılan təfərrüat collapsible",
 				"searchTable": "cədvəl tor",
 				"searchFile": "fayl əlavə şəkil foto təsvir yükləmə",
 				"embedErrorInvalidUrl": "Etibarlı URL daxil edin",
@@ -3474,6 +3476,7 @@
 						"ordered-list": "Nömrəli siyahı",
 						"blockquote": "Sitat",
 						"code-block": "Kod bloku",
+						"collapsible-section": "Yığıla bilən bölmə",
 						"table": "Cədvəl",
 						"file": "Fayl"
 					}
@@ -3516,6 +3519,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Bölməni göstər və ya gizlət",
+					"titlePlaceholder": "Bölmə başlığı"
 				},
 				"embed": {
 					"choice": {
@@ -4708,7 +4715,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Bölməni göstər və ya gizlət",
+			"sectionTitle": "Bölmə başlığı"
 		},
 		"errors": {
 			"apiKeyRejected": "Bu API açarı rədd edildi.",

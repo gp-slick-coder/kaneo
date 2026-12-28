@@ -3306,6 +3306,7 @@
 				"slashOrderedList": "Genummerde lijst",
 				"slashQuote": "Citaat",
 				"slashCodeBlock": "Codeblok",
+				"slashCollapsibleSection": "Inklapbare sectie",
 				"slashTable": "Tabel",
 				"slashFile": "Bestand",
 				"searchParagraph": "tekst paragraaf normaal",
@@ -3315,6 +3316,7 @@
 				"searchOrderedList": "lijst geordend genummerd",
 				"searchQuote": "citaat quote blockquote",
 				"searchCodeBlock": "code fragment snippet",
+				"searchCollapsibleSection": "inklapbaar uitklapbaar sectie details collapsible",
 				"searchTable": "tabel grid",
 				"searchFile": "bestand bijlage afbeelding foto plaatje upload",
 				"embedErrorInvalidUrl": "Voer een geldige URL in",
@@ -3474,6 +3476,7 @@
 						"ordered-list": "Genummerde lijst",
 						"blockquote": "Citaat",
 						"code-block": "Codeblok",
+						"collapsible-section": "Inklapbare sectie",
 						"table": "Tabel",
 						"file": "Bestand"
 					}
@@ -3516,6 +3519,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Sectie tonen of verbergen",
+					"titlePlaceholder": "Titel van de sectie"
 				},
 				"embed": {
 					"choice": {
@@ -4708,7 +4715,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Sectie tonen of verbergen",
+			"sectionTitle": "Titel van de sectie"
 		},
 		"errors": {
 			"apiKeyRejected": "Die API-sleutel is geweigerd.",

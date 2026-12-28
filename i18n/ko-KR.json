@@ -3252,6 +3252,7 @@
 				"slashOrderedList": "번호 매기기 목록",
 				"slashQuote": "인용",
 				"slashCodeBlock": "코드 블록",
+				"slashCollapsibleSection": "접을 수 있는 섹션",
 				"slashTable": "표",
 				"slashFile": "파일",
 				"searchParagraph": "텍스트 단락 일반",
@@ -3261,6 +3262,7 @@
 				"searchOrderedList": "목록 순서 번호",
 				"searchQuote": "인용 인용구",
 				"searchCodeBlock": "코드 스니펫",
+				"searchCollapsibleSection": "접기 펼치기 섹션 세부정보 collapsible",
 				"searchTable": "표 그리드",
 				"searchFile": "파일 첨부 이미지 사진 그림 업로드",
 				"embedErrorInvalidUrl": "유효한 URL을 입력하세요",
@@ -3419,6 +3421,7 @@
 						"ordered-list": "번호 매기기 목록",
 						"blockquote": "인용",
 						"code-block": "코드 블록",
+						"collapsible-section": "접을 수 있는 섹션",
 						"table": "표",
 						"file": "파일"
 					}
@@ -3461,6 +3464,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "섹션 표시 또는 숨기기",
+					"titlePlaceholder": "섹션 제목"
 				},
 				"embed": {
 					"choice": {
@@ -4626,7 +4633,9 @@
 			"numberedList": "번호 매기기",
 			"quote": "인용문",
 			"removeLink": "링크 삭제",
-			"hideKeyboard": "키보드 숨기기"
+			"hideKeyboard": "키보드 숨기기",
+			"sectionToggle": "섹션 표시 또는 숨기기",
+			"sectionTitle": "섹션 제목"
 		},
 		"errors": {
 			"apiKeyRejected": "API 키가 거부되었습니다.",

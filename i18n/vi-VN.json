@@ -3306,6 +3306,7 @@
 				"slashOrderedList": "Danh sách đánh số",
 				"slashQuote": "Trích dẫn",
 				"slashCodeBlock": "Khối mã",
+				"slashCollapsibleSection": "Mục thu gọn được",
 				"slashTable": "Bảng",
 				"slashFile": "File",
 				"searchParagraph": "văn bản đoạn văn bình thường",
@@ -3315,6 +3316,7 @@
 				"searchOrderedList": "danh sách có thứ tự đánh số",
 				"searchQuote": "trích dẫn blockquote",
 				"searchCodeBlock": "mã đoạn mã code",
+				"searchCollapsibleSection": "mục thu gọn mở rộng chi tiết collapsible",
 				"searchTable": "bảng lưới grid",
 				"searchFile": "file đính kèm ảnh hình ảnh tải lên",
 				"embedErrorInvalidUrl": "Nhập một URL hợp lệ",
@@ -3473,6 +3475,7 @@
 						"ordered-list": "Danh sách đánh số",
 						"blockquote": "Trích dẫn",
 						"code-block": "Khối mã",
+						"collapsible-section": "Mục thu gọn được",
 						"table": "Bảng",
 						"file": "File"
 					}
@@ -3515,6 +3518,10 @@
 					"xml": "XML",
 					"yaml": "YAML",
 					"mermaid": "Mermaid"
+				},
+				"collapsible": {
+					"toggle": "Hiện hoặc ẩn mục",
+					"titlePlaceholder": "Tiêu đề mục"
 				},
 				"embed": {
 					"choice": {
@@ -4812,7 +4819,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Hiện hoặc ẩn mục",
+			"sectionTitle": "Tiêu đề mục"
 		},
 		"composer": {
 			"reply": "Trả lời {{name}}…",

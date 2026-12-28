@@ -9,6 +9,10 @@
 		".": {
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.js"
+		},
+		"./collapsible-markdown": {
+			"types": "./dist/collapsible-section/collapsible-markdown.d.ts",
+			"default": "./dist/collapsible-section/collapsible-markdown.js"
 		}
 	},
 	"license": "MIT",

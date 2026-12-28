@@ -3306,6 +3306,7 @@
 				"slashOrderedList": "有序列表",
 				"slashQuote": "引用",
 				"slashCodeBlock": "代码块",
+				"slashCollapsibleSection": "折叠区块",
 				"slashTable": "表格",
 				"slashFile": "文件",
 				"searchParagraph": "文本 段落 普通",
@@ -3315,6 +3316,7 @@
 				"searchOrderedList": "列表 有序 编号",
 				"searchQuote": "引用 块引用",
 				"searchCodeBlock": "代码 片段",
+				"searchCollapsibleSection": "折叠 展开 区块 详情 collapsible",
 				"searchTable": "表格 网格",
 				"searchFile": "文件 附件 图片 照片 图片 上传",
 				"embedErrorInvalidUrl": "请输入有效的 URL",
@@ -3473,6 +3475,7 @@
 						"ordered-list": "有序列表",
 						"blockquote": "引用",
 						"code-block": "代码块",
+						"collapsible-section": "折叠区块",
 						"table": "表格",
 						"file": "文件"
 					}
@@ -3515,6 +3518,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "展开或收起区块",
+					"titlePlaceholder": "区块标题"
 				},
 				"embed": {
 					"choice": {
@@ -4706,7 +4713,9 @@
 			"numberedList": "有序列表",
 			"quote": "引用",
 			"removeLink": "移除链接",
-			"hideKeyboard": "隐藏键盘"
+			"hideKeyboard": "隐藏键盘",
+			"sectionToggle": "展开或收起区块",
+			"sectionTitle": "区块标题"
 		},
 		"errors": {
 			"apiKeyRejected": "此 API 密钥被拒绝。",

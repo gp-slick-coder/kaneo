@@ -3306,6 +3306,7 @@
 				"slashOrderedList": "Numaralı liste",
 				"slashQuote": "Alıntı",
 				"slashCodeBlock": "Kod bloğu",
+				"slashCollapsibleSection": "Daraltılabilir bölüm",
 				"slashTable": "Tablo",
 				"slashFile": "Dosya",
 				"searchParagraph": "metin paragraf normal",
@@ -3315,6 +3316,7 @@
 				"searchOrderedList": "liste numaralı sıralı",
 				"searchQuote": "alıntı blok alıntı",
 				"searchCodeBlock": "kod parçacığı",
+				"searchCollapsibleSection": "daraltılabilir açılır bölüm ayrıntı collapsible",
 				"searchTable": "tablo ızgara",
 				"searchFile": "dosya ek görsel fotoğraf resim yükleme",
 				"embedErrorInvalidUrl": "Geçerli bir URL girin",
@@ -3474,6 +3476,7 @@
 						"ordered-list": "Numaralı liste",
 						"blockquote": "Alıntı",
 						"code-block": "Kod bloğu",
+						"collapsible-section": "Daraltılabilir bölüm",
 						"table": "Tablo",
 						"file": "Dosya"
 					}
@@ -3516,6 +3519,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Bölümü göster veya gizle",
+					"titlePlaceholder": "Bölüm başlığı"
 				},
 				"embed": {
 					"choice": {
@@ -4708,7 +4715,9 @@
 			"numberedList": "Numaralı liste",
 			"quote": "Alıntı",
 			"removeLink": "Bağlantıyı kaldır",
-			"hideKeyboard": "Klavyeyi gizle"
+			"hideKeyboard": "Klavyeyi gizle",
+			"sectionToggle": "Bölümü göster veya gizle",
+			"sectionTitle": "Bölüm başlığı"
 		},
 		"errors": {
 			"apiKeyRejected": "Bu API anahtarı reddedildi.",

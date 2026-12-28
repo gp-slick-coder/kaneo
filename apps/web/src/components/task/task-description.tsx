@@ -1485,6 +1485,13 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
         onMouseMove={handleEditorMouseMove}
         onMouseLeave={handleEditorMouseLeave}
         onFocusCapture={() => setIsDescriptionExpanded(true)}
+        onClickCapture={(event) => {
+          // An opened section must not disappear behind "Show more".
+          if (
+            (event.target as HTMLElement).closest(".kaneo-collapsible-toggle")
+          )
+            setIsDescriptionExpanded(true);
+        }}
       />
       {isDescriptionOverflowing && (
         <div className="mt-1 flex">
