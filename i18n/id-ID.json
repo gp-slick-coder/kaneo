@@ -3252,6 +3252,7 @@
 				"slashOrderedList": "Daftar bernomor",
 				"slashQuote": "Kutipan",
 				"slashCodeBlock": "Blok kode",
+				"slashCollapsibleSection": "Bagian yang dapat diciutkan",
 				"slashTable": "Tabel",
 				"slashFile": "File",
 				"searchParagraph": "paragraf teks normal",
@@ -3261,6 +3262,7 @@
 				"searchOrderedList": "daftar berurutan bernomor",
 				"searchQuote": "kutipan blockquote",
 				"searchCodeBlock": "cuplikan kode",
+				"searchCollapsibleSection": "bagian ciutkan lipat detail collapsible",
 				"searchTable": "tabel grid",
 				"searchFile": "file lampiran gambar foto unggah",
 				"embedErrorInvalidUrl": "Masukkan URL yang valid",
@@ -3419,6 +3421,7 @@
 						"ordered-list": "Daftar bernomor",
 						"blockquote": "Kutipan",
 						"code-block": "Blok kode",
+						"collapsible-section": "Bagian yang dapat diciutkan",
 						"table": "Tabel",
 						"file": "File"
 					}
@@ -3461,6 +3464,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Tampilkan atau sembunyikan bagian",
+					"titlePlaceholder": "Judul bagian"
 				},
 				"embed": {
 					"choice": {
@@ -4733,7 +4740,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Tampilkan atau sembunyikan bagian",
+			"sectionTitle": "Judul bagian"
 		},
 		"composer": {
 			"reply": "Balas {{name}}…",

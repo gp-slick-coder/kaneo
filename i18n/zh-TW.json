@@ -3252,6 +3252,7 @@
 				"slashOrderedList": "編號清單",
 				"slashQuote": "引用",
 				"slashCodeBlock": "程式碼區塊",
+				"slashCollapsibleSection": "摺疊區塊",
 				"slashTable": "表格",
 				"slashFile": "檔案",
 				"searchParagraph": "文字 段落 一般",
@@ -3261,6 +3262,7 @@
 				"searchOrderedList": "清單 有序 編號",
 				"searchQuote": "引用 區塊引用",
 				"searchCodeBlock": "程式碼 片段",
+				"searchCollapsibleSection": "摺疊 展開 區塊 詳情 collapsible",
 				"searchTable": "表格 格線",
 				"searchFile": "檔案 附件 圖片 照片 上傳",
 				"embedErrorInvalidUrl": "請輸入有效的 URL",
@@ -3419,6 +3421,7 @@
 						"ordered-list": "編號清單",
 						"blockquote": "引用",
 						"code-block": "程式碼區塊",
+						"collapsible-section": "摺疊區塊",
 						"table": "表格",
 						"file": "檔案"
 					}
@@ -3461,6 +3464,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "展開或收合區塊",
+					"titlePlaceholder": "區塊標題"
 				},
 				"embed": {
 					"choice": {
@@ -4626,7 +4633,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "展開或收合區塊",
+			"sectionTitle": "區塊標題"
 		},
 		"errors": {
 			"apiKeyRejected": "此 API 金鑰遭到拒絕。",

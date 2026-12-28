@@ -13534,6 +13534,9 @@
 								"slashCodeBlock": {
 									"type": "string"
 								},
+								"slashCollapsibleSection": {
+									"type": "string"
+								},
 								"slashTable": {
 									"type": "string"
 								},
@@ -13559,6 +13562,9 @@
 									"type": "string"
 								},
 								"searchCodeBlock": {
+									"type": "string"
+								},
+								"searchCollapsibleSection": {
 									"type": "string"
 								},
 								"searchTable": {
@@ -13770,6 +13776,7 @@
 								"slashOrderedList",
 								"slashQuote",
 								"slashCodeBlock",
+								"slashCollapsibleSection",
 								"slashTable",
 								"slashFile",
 								"searchParagraph",
@@ -13779,6 +13786,7 @@
 								"searchOrderedList",
 								"searchQuote",
 								"searchCodeBlock",
+								"searchCollapsibleSection",
 								"searchTable",
 								"searchFile",
 								"embedErrorInvalidUrl",
@@ -14169,6 +14177,9 @@
 												"code-block": {
 													"type": "string"
 												},
+												"collapsible-section": {
+													"type": "string"
+												},
 												"table": {
 													"type": "string"
 												},
@@ -14184,6 +14195,7 @@
 												"ordered-list",
 												"blockquote",
 												"code-block",
+												"collapsible-section",
 												"table",
 												"file"
 											]
@@ -14347,6 +14359,19 @@
 										"yaml"
 									]
 								},
+								"collapsible": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"toggle": {
+											"type": "string"
+										},
+										"titlePlaceholder": {
+											"type": "string"
+										}
+									},
+									"required": ["toggle", "titlePlaceholder"]
+								},
 								"embed": {
 									"type": "object",
 									"additionalProperties": false,
@@ -14468,6 +14493,7 @@
 								"upload",
 								"slash",
 								"languages",
+								"collapsible",
 								"embed",
 								"mermaid",
 								"image",
@@ -19977,6 +20003,12 @@
 						},
 						"hideKeyboard": {
 							"type": "string"
+						},
+						"sectionToggle": {
+							"type": "string"
+						},
+						"sectionTitle": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -19995,7 +20027,9 @@
 						"linkUrl",
 						"applyLink",
 						"removeLink",
-						"hideKeyboard"
+						"hideKeyboard",
+						"sectionToggle",
+						"sectionTitle"
 					]
 				},
 				"composer": {

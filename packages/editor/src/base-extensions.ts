@@ -9,6 +9,7 @@ import TaskList from "@tiptap/extension-task-list";
 import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
 import { AttachmentCard } from "./attachment-card";
+import { CollapsibleSection } from "./collapsible-section/collapsible-section";
 import { EmbedBlock } from "./embed-block";
 import { KaneoImage } from "./kaneo-image";
 import { KaneoIssueLink } from "./kaneo-issue-link";
@@ -21,6 +22,7 @@ export type BaseExtensionNodes = {
   image?: AnyExtension;
   taskItem?: AnyExtension;
   embedBlock?: AnyExtension;
+  collapsibleSection?: AnyExtension;
 };
 
 export type BaseExtensionsOptions = {
@@ -58,6 +60,7 @@ export function createBaseExtensions({
     nodes.embedBlock ?? EmbedBlock,
     nodes.attachmentCard ?? AttachmentCard,
     nodes.kaneoIssueLink ?? KaneoIssueLink,
+    nodes.collapsibleSection ?? CollapsibleSection,
     ...extra,
     TaskList,
     image.configure({

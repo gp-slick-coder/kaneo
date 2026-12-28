@@ -324,6 +324,15 @@ export default function CommentEditor({
           .run,
       },
       {
+        id: "collapsible-section",
+        label: t("activity:comment.editor.slashCollapsibleSection"),
+        group: "insert",
+        search: t("activity:comment.editor.searchCollapsibleSection"),
+        run: richTextCommands.find(
+          (command) => command.id === "collapsible-section",
+        )!.run,
+      },
+      {
         id: "table",
         label: t("activity:comment.editor.slashTable"),
         group: "insert",

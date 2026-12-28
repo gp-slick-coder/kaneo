@@ -3306,6 +3306,7 @@
 				"slashOrderedList": "Нумерирана листа",
 				"slashQuote": "Цитат",
 				"slashCodeBlock": "Блок со код",
+				"slashCollapsibleSection": "Склоплив дел",
 				"slashTable": "Табела",
 				"slashFile": "Датотека",
 				"searchParagraph": "текст параграф нормален",
@@ -3315,6 +3316,7 @@
 				"searchOrderedList": "листа нумерирана подредена",
 				"searchQuote": "цитат блокцитат",
 				"searchCodeBlock": "код фрагмент",
+				"searchCollapsibleSection": "склоплив дел детали свиткај collapsible",
 				"searchTable": "табела мрежа",
 				"searchFile": "датотека прикачување слика фотографија прикачи",
 				"embedErrorInvalidUrl": "Внеси валиден URL",
@@ -3474,6 +3476,7 @@
 						"ordered-list": "Нумерирана листа",
 						"blockquote": "Цитат",
 						"code-block": "Блок со код",
+						"collapsible-section": "Склоплив дел",
 						"table": "Табела",
 						"file": "Датотека"
 					}
@@ -3516,6 +3519,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Прикажи или сокриј го делот",
+					"titlePlaceholder": "Наслов на делот"
 				},
 				"embed": {
 					"choice": {
@@ -4814,7 +4821,9 @@
 			"linkUrl": "URL",
 			"applyLink": "Примени",
 			"removeLink": "Отстрани линк",
-			"hideKeyboard": "Сокриј тастатура"
+			"hideKeyboard": "Сокриј тастатура",
+			"sectionToggle": "Прикажи или сокриј го делот",
+			"sectionTitle": "Наслов на делот"
 		},
 		"composer": {
 			"reply": "Одговори на {{name}}…",

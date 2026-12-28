@@ -3306,6 +3306,7 @@
 				"slashOrderedList": "क्रमांकित सूची",
 				"slashQuote": "उद्धरण",
 				"slashCodeBlock": "कोड ब्लॉक",
+				"slashCollapsibleSection": "संक्षिप्त करने योग्य अनुभाग",
 				"slashTable": "तालिका",
 				"slashFile": "फ़ाइल",
 				"searchParagraph": "पाठ अनुच्छेद पैराग्राफ़ सामान्य text paragraph normal",
@@ -3315,6 +3316,7 @@
 				"searchOrderedList": "सूची क्रमांकित list ordered numbered",
 				"searchQuote": "उद्धरण quote blockquote",
 				"searchCodeBlock": "code snippet",
+				"searchCollapsibleSection": "संक्षिप्त अनुभाग विवरण collapsible section",
 				"searchTable": "table grid",
 				"searchFile": "फ़ाइल संलग्नक चित्र फ़ोटो अपलोड file attachment image photo upload",
 				"embedErrorInvalidUrl": "वैध URL दर्ज करें",
@@ -3474,6 +3476,7 @@
 						"ordered-list": "क्रमांकित सूची",
 						"blockquote": "उद्धरण",
 						"code-block": "कोड ब्लॉक",
+						"collapsible-section": "संक्षिप्त करने योग्य अनुभाग",
 						"table": "तालिका",
 						"file": "फ़ाइल"
 					}
@@ -3516,6 +3519,10 @@
 					"xml": "XML",
 					"yaml": "YAML",
 					"mermaid": "Mermaid"
+				},
+				"collapsible": {
+					"toggle": "अनुभाग दिखाएँ या छिपाएँ",
+					"titlePlaceholder": "अनुभाग का शीर्षक"
 				},
 				"embed": {
 					"choice": {
@@ -4814,7 +4821,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "अनुभाग दिखाएँ या छिपाएँ",
+			"sectionTitle": "अनुभाग का शीर्षक"
 		},
 		"composer": {
 			"reply": "{{name}} को जवाब दें…",

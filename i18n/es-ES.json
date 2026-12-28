@@ -3360,6 +3360,7 @@
 				"slashOrderedList": "Lista numerada",
 				"slashQuote": "Cita",
 				"slashCodeBlock": "Bloque de código",
+				"slashCollapsibleSection": "Sección plegable",
 				"slashTable": "Tabla",
 				"slashFile": "Fichero",
 				"searchParagraph": "párrafo de texto normal",
@@ -3369,6 +3370,7 @@
 				"searchOrderedList": "lista numerada",
 				"searchQuote": "cita",
 				"searchCodeBlock": "fragmento de código",
+				"searchCollapsibleSection": "sección plegable desplegable detalles collapsible",
 				"searchTable": "tabla",
 				"searchFile": "fichero adjunto imagen foto",
 				"embedErrorInvalidUrl": "Introduce una URL válida",
@@ -3529,6 +3531,7 @@
 						"ordered-list": "List numerada",
 						"blockquote": "Cita",
 						"code-block": "Bloque de código",
+						"collapsible-section": "Sección plegable",
 						"table": "Tabla",
 						"file": "Fichero"
 					}
@@ -3571,6 +3574,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Mostrar u ocultar la sección",
+					"titlePlaceholder": "Título de la sección"
 				},
 				"embed": {
 					"choice": {
@@ -4895,7 +4902,9 @@
 			"numberedList": "Lista numerada",
 			"quote": "Cita",
 			"removeLink": "Quitar enlace",
-			"hideKeyboard": "Ocultar teclado"
+			"hideKeyboard": "Ocultar teclado",
+			"sectionToggle": "Mostrar u ocultar la sección",
+			"sectionTitle": "Título de la sección"
 		},
 		"composer": {
 			"reply": "Responder a {{name}}…",

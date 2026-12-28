@@ -1,3 +1,4 @@
+import { splitCollapsibleSections } from "@kaneo/editor/collapsible-markdown";
 import * as WebBrowser from "expo-web-browser";
 import { Text, View } from "react-native";
 import Markdown, {
@@ -11,6 +12,7 @@ import { stripTaskMarker, taskItemState } from "@/lib/task-item";
 import { font, radius, useColors } from "@/theme";
 
 import { MarkdownImage } from "./markdown-image";
+import { MarkdownSection } from "./markdown-section";
 import { MarkdownTaskItem } from "./markdown-task-item";
 import { MarkdownTextRun } from "./markdown-text-run";
 
@@ -26,6 +28,29 @@ export function MarkdownText({
 }) {
   const c = useColors();
   const session = useSession();
+  const segments = splitCollapsibleSections(children);
+  if (segments.some((segment) => segment.type === "section"))
+    return (
+      <View>
+        {segments.map((segment) =>
+          segment.type === "markdown" ? (
+            <MarkdownText key={segment.line} size={size} color={color}>
+              {segment.text}
+            </MarkdownText>
+          ) : (
+            <MarkdownSection
+              key={segment.line}
+              title={segment.title}
+              size={size}
+            >
+              <MarkdownText size={size} color={color}>
+                {segment.content}
+              </MarkdownText>
+            </MarkdownSection>
+          ),
+        )}
+      </View>
+    );
   const text = toDisplayMarkdown(children, session?.serverUrl ?? "");
   const lineHeight = Math.round(size * 1.6);
   const ink = color ?? c.body;

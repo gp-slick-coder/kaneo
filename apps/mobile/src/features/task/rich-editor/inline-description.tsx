@@ -94,6 +94,10 @@ export const InlineDescription = memo(function InlineDescription({
         theme={theme}
         placeholder={t("mobile:taskDetail.screen.addDescription")}
         attachmentLabel={t("mobile:editor.attachment")}
+        sectionLabels={{
+          toggle: t("mobile:editor.sectionToggle"),
+          title: t("mobile:editor.sectionTitle"),
+        }}
         onChange={editor.onChange}
         onFormatChange={editor.onFormatChange}
         onFocusChange={editor.onFocusChange}

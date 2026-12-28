@@ -2,6 +2,7 @@ import { createBaseExtensions } from "@kaneo/editor";
 import type { AnyExtension } from "@tiptap/core";
 import type { Highlighter } from "shiki";
 import { AttachmentCard } from "@/components/task/extensions/attachment-card";
+import { CollapsibleSection } from "@/components/task/extensions/collapsible-section";
 import { EmbedBlock } from "@/components/task/extensions/embed-block";
 import { KaneoIssueLink } from "@/components/task/extensions/kaneo-issue-link";
 import { MermaidBlock } from "@/components/task/extensions/mermaid-block";
@@ -45,6 +46,7 @@ export function createEditorExtensions({
       embedBlock: EmbedBlock,
       attachmentCard: AttachmentCard,
       kaneoIssueLink: KaneoIssueLink,
+      collapsibleSection: CollapsibleSection,
       image,
       taskItem: TaskItemWithCheckbox,
     },

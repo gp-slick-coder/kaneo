@@ -3306,6 +3306,7 @@
 				"slashOrderedList": "Αριθμημένη λίστα",
 				"slashQuote": "Παράθεση",
 				"slashCodeBlock": "Μπλοκ κώδικα",
+				"slashCollapsibleSection": "Πτυσσόμενη ενότητα",
 				"slashTable": "Πίνακας",
 				"slashFile": "Αρχείο",
 				"searchParagraph": "κανονική παράγραφος κειμένου",
@@ -3315,6 +3316,7 @@
 				"searchOrderedList": "λίστα αριθμημένη",
 				"searchQuote": "παράθεση blockquote",
 				"searchCodeBlock": "απόσπασμα κώδικα",
+				"searchCollapsibleSection": "πτυσσόμενη ενότητα λεπτομέρειες σύμπτυξη collapsible",
 				"searchTable": "πίνακας πλέγμα",
 				"searchFile": "επισύναψη αρχείου εικόνα φωτογραφία ανεβάστε",
 				"embedErrorInvalidUrl": "Εισαγάγετε έγκυρο URL",
@@ -3474,6 +3476,7 @@
 						"ordered-list": "Αριθμημένη λίστα",
 						"blockquote": "Παράθεση",
 						"code-block": "Μπλοκ κώδικα",
+						"collapsible-section": "Πτυσσόμενη ενότητα",
 						"table": "Πίνακας",
 						"file": "Αρχείο"
 					}
@@ -3516,6 +3519,10 @@
 					"typescript": "TypeScript",
 					"xml": "XML",
 					"yaml": "YAML"
+				},
+				"collapsible": {
+					"toggle": "Εμφάνιση ή απόκρυψη ενότητας",
+					"titlePlaceholder": "Τίτλος ενότητας"
 				},
 				"embed": {
 					"choice": {
@@ -4814,7 +4821,9 @@
 			"numberedList": "Numbered list",
 			"quote": "Quote",
 			"removeLink": "Remove link",
-			"hideKeyboard": "Hide keyboard"
+			"hideKeyboard": "Hide keyboard",
+			"sectionToggle": "Εμφάνιση ή απόκρυψη ενότητας",
+			"sectionTitle": "Τίτλος ενότητας"
 		},
 		"composer": {
 			"reply": "Απάντηση στον/στην {{name}}…",
