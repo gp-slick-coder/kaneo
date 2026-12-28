@@ -119,6 +119,12 @@ export function createDescriptionSaveQueue(delay = 700) {
     hasUnsaved() {
       return entries.size > 0;
     },
+    /** Drops a failed value that no editor shows any more. */
+    discard(id: string) {
+      if (entries.get(id)?.state !== "failed") return;
+      entries.delete(id);
+      notify();
+    },
     get(id: string, ownerId = "") {
       const entry = entries.get(id);
       return entry?.ownerId === ownerId ? entry : undefined;

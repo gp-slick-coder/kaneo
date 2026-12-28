@@ -299,4 +299,53 @@ describe("TaskTitle", () => {
     detachedSaveQueues.clear();
     expect(detachedSaveQueues.hasUnsaved()).toBe(false);
   });
+
+  it.each(["before", "after"])(
+    "drops a failed title when the task is reopened %s the save fails",
+    async (when) => {
+      detachedSaveQueues.clear();
+      let fail = () => {};
+      mocks.mutateAsync.mockReturnValue(
+        new Promise((_, reject) => {
+          fail = () => reject(new Error("offline"));
+        }),
+      );
+      const previous = render(<TaskTitle taskId="task-1" />);
+      edit(getTextarea(previous.container), "New title");
+      await waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalled());
+      previous.unmount();
+      if (when === "after") {
+        await act(async () => fail());
+        expect(detachedSaveQueues.hasUnsaved()).toBe(true);
+      }
+      const reopened = render(<TaskTitle taskId="task-1" />);
+      if (when === "before") await act(async () => fail());
+      await waitFor(() => expect(detachedSaveQueues.hasUnsaved()).toBe(false));
+      expect(getTextarea(reopened.container)).toHaveValue("Old title");
+    },
+  );
+
+  it("keeps a failed title while its editor still shows it", async () => {
+    detachedSaveQueues.clear();
+    mocks.mutateAsync.mockRejectedValue(new Error("offline"));
+    const { container } = render(<TaskTitle taskId="task-1" />);
+    edit(getTextarea(container), "New title");
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
+    await act(async () => {});
+    expect(detachedSaveQueues.hasUnsaved()).toBe(true);
+    expect(getTextarea(container)).toHaveValue("New title");
+  });
+
+  it("drops a failed title when the stored one is typed back", async () => {
+    detachedSaveQueues.clear();
+    mocks.mutateAsync.mockRejectedValue(new Error("offline"));
+    const { container } = render(<TaskTitle taskId="task-1" />);
+    const textarea = getTextarea(container);
+    edit(textarea, "New title");
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
+    await act(async () => {});
+    edit(textarea, "Old title");
+    expect(detachedSaveQueues.hasUnsaved()).toBe(false);
+    expect(mocks.mutateAsync).toHaveBeenCalledOnce();
+  });
 });
