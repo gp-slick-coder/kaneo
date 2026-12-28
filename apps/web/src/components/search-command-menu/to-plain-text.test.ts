@@ -42,4 +42,18 @@ describe("toPlainText", () => {
   ])("reads %j as plain text", (markdown, expected) => {
     expect(toPlainText(markdown)).toBe(expected);
   });
+
+  it("only cleans the start of a long description", () => {
+    expect(toPlainText("a ".repeat(100_000))).toHaveLength(1999);
+  });
+
+  it.each([
+    ["a code block", `\`\`\`ts\n${"x\n".repeat(2000)}\`\`\``, "x x"],
+    ["an image address", `Intro ![a](data:${"A".repeat(3000)})`, "Intro"],
+    ["a tag", `Intro <img src="data:${"A".repeat(3000)}">`, "Intro"],
+  ])("shows no raw syntax when the limit cuts %s", (_, markdown, start) => {
+    const preview = toPlainText(markdown);
+    expect(preview.startsWith(start)).toBe(true);
+    expect(preview).not.toMatch(/[`<[(]/);
+  });
 });

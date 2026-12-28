@@ -33,6 +33,19 @@ function tagText(tag: string, rawAttributes: string) {
   }
 }
 
+// The preview shows one truncated line, so a long body is not cleaned in full.
+const PREVIEW_SOURCE_LENGTH = 2000;
+
+function previewSource(markdown: string) {
+  // Sections are removed first, so that the limit never cuts one open.
+  const source = withoutSectionContent(markdown);
+  if (source.length <= PREVIEW_SOURCE_LENGTH) return source;
+  // A link address or tag cut open by the limit would show as raw text.
+  return source
+    .slice(0, PREVIEW_SOURCE_LENGTH)
+    .replace(/(?:!?\[[^\]\n]*\]\([^)\n]*|<\/?[a-z][^<>]*)$/i, "");
+}
+
 /** A description as one line of readable text, for the search preview. */
 export function toPlainText(markdown: string): string {
   // Code and escaped characters are literal text, so they are set aside before
@@ -40,9 +53,10 @@ export function toPlainText(markdown: string): string {
   const literals: string[] = [];
   const keep = (text: string) => `\ue000${literals.push(text) - 1}\ue001`;
 
-  const text = withoutSectionContent(markdown)
+  const text = previewSource(markdown)
+    // A fence without an end, as after the limit, runs to the end of the text.
     .replace(
-      /^[ \t]*(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^[ \t]*\1[`~]*[ \t]*$/gm,
+      /^[ \t]*(`{3,}|~{3,})[^\n]*\n([\s\S]*?)(?:^[ \t]*\1[`~]*[ \t]*$|(?![\s\S]))/gm,
       (_, _fence, code: string) => keep(code),
     )
     .replace(
