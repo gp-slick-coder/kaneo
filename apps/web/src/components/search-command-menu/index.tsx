@@ -1,3 +1,4 @@
+import { withoutSectionContent } from "@kaneo/editor/collapsible-markdown";
 import { useNavigate } from "@tanstack/react-router";
 import {
   FileText,
@@ -226,7 +227,7 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
                               </div>
                               {item.description && (
                                 <div className="text-xs text-muted-foreground truncate mt-1">
-                                  {item.description}
+                                  {withoutSectionContent(item.description)}
                                 </div>
                               )}
                             </div>

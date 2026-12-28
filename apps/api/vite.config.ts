@@ -25,6 +25,11 @@ export default defineConfig({
             { pattern: ".env*", base: "workspace" },
             { pattern: "pnpm-lock.yaml", base: "workspace" },
             { pattern: "i18n/*.json", base: "workspace" },
+            {
+              pattern:
+                "packages/editor/src/collapsible-section/collapsible-markdown.ts",
+              base: "workspace",
+            },
           ],
           output: ["dist/**"],
         },

@@ -33,6 +33,8 @@ COPY packages/mcp ./packages/mcp
 COPY packages/plugin-sdk ./packages/plugin-sdk
 COPY packages/plugin-loader ./packages/plugin-loader
 COPY packages/cli ./packages/cli
+# The API bundles this one editor source file without depending on the package.
+COPY packages/editor/src/collapsible-section/collapsible-markdown.ts ./packages/editor/src/collapsible-section/
 COPY plugins/gantt ./plugins/gantt
 COPY i18n ./i18n
 COPY apps/api ./apps/api

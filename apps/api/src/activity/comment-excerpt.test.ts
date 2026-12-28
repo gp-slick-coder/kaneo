@@ -20,4 +20,19 @@ describe("commentExcerpt", () => {
   it("returns null when nothing readable is left", () => {
     expect(commentExcerpt("![only](https://x.test/a.png)")).toBeNull();
   });
+
+  it("shows only the title of a collapsed section", () => {
+    expect(
+      commentExcerpt(
+        "Before\n\n+++ Server logs\n\nstack trace\n\n+++\n\nAfter",
+      ),
+    ).toBe("Before Server logs After");
+  });
+
+  it("keeps plus signs that do not form a section", () => {
+    expect(commentExcerpt("```\n+++ a\nb\n+++\n```")).toBe(
+      "``` +++ a b +++ ```",
+    );
+    expect(commentExcerpt("+++ never closed")).toBe("+++ never closed");
+  });
 });

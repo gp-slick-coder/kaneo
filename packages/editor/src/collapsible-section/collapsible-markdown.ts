@@ -37,7 +37,7 @@ type Fence = string | null;
 function fenceAfter(line: string, fence: Fence): Fence {
   const match = FENCE.exec(line);
   if (!match) return fence;
-  const [, marker, rest] = match;
+  const [, marker = "", rest = ""] = match;
   if (!fence) {
     return marker[0] === "`" && rest.includes("`") ? null : marker;
   }
@@ -49,8 +49,9 @@ function fenceAfter(line: string, fence: Fence): Fence {
 function findClosing(lines: string[], from: number): number {
   let fence: Fence = null;
   for (let index = from; index < lines.length; index += 1) {
-    if (!fence && CLOSING.test(lines[index])) return index;
-    fence = fenceAfter(lines[index], fence);
+    const line = lines[index] ?? "";
+    if (!fence && CLOSING.test(line)) return index;
+    fence = fenceAfter(line, fence);
   }
   return -1;
 }
@@ -58,8 +59,8 @@ function findClosing(lines: string[], from: number): number {
 function trimBlankLines(lines: string[]) {
   let start = 0;
   let end = lines.length;
-  while (start < end && !lines[start].trim()) start += 1;
-  while (end > start && !lines[end - 1].trim()) end -= 1;
+  while (start < end && !lines[start]?.trim()) start += 1;
+  while (end > start && !lines[end - 1]?.trim()) end -= 1;
   return lines.slice(start, end).join("\n");
 }
 
@@ -125,9 +126,10 @@ export function splitCollapsibleSections(
   };
 
   for (let index = 0; index < lines.length; index += 1) {
-    if (!fence && QUOTE.test(lines[index])) {
+    const current = lines[index] ?? "";
+    if (!fence && QUOTE.test(current)) {
       let end = index + 1;
-      while (end < lines.length && QUOTE.test(lines[end])) end += 1;
+      while (end < lines.length && QUOTE.test(lines[end] ?? "")) end += 1;
       const inner = splitCollapsibleSections(
         lines
           .slice(index, end)
@@ -142,14 +144,14 @@ export function splitCollapsibleSections(
       index = end - 1;
       continue;
     }
-    if (!fence && OPENING.test(lines[index])) {
+    if (!fence && OPENING.test(current)) {
       const closing = findClosing(lines, index + 1);
       if (closing !== -1) {
         pushText(index);
         segments.push({
           type: "section",
           line: index,
-          title: (OPENING.exec(lines[index])?.[1] ?? "").trim(),
+          title: (OPENING.exec(current)?.[1] ?? "").trim(),
           content: trimBlankLines(lines.slice(index + 1, closing)),
         });
         index = closing;
@@ -157,7 +159,7 @@ export function splitCollapsibleSections(
         continue;
       }
     }
-    fence = fenceAfter(lines[index], fence);
+    fence = fenceAfter(current, fence);
   }
 
   pushText(lines.length);
@@ -174,5 +176,15 @@ export function escapeSectionContent(content: string): string {
       fence = fenceAfter(line, fence);
       return line;
     })
+    .join("\n");
+}
+
+/** For short previews: each section shrinks to its title. */
+export function withoutSectionContent(markdown: string): string {
+  if (!markdown.includes("+++")) return markdown;
+  return splitCollapsibleSections(markdown)
+    .map((segment) =>
+      segment.type === "section" ? segment.title : segment.text,
+    )
     .join("\n");
 }
