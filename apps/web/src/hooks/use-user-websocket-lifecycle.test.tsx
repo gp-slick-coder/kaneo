@@ -647,4 +647,18 @@ describe("user WebSocket lifecycle", () => {
     expect(cache.getQueryData(["task", "private"])).toBeUndefined();
     unsubscribe();
   });
+
+  it("refreshes newly shared projects when the server sends another snapshot", () => {
+    const key = ["projects", "workspace"];
+    cache.setQueryData(key, []);
+    getProjects.mockResolvedValue([]);
+    const sync = { workspaceIds: ["workspace"] };
+    connect();
+    const socket = TestSocket.instances[0];
+    socket.open();
+    socket.message("WORKSPACE_ACCESS_SYNC", sync);
+    expect(cache.getQueryState(key)?.isInvalidated).toBe(false);
+    socket.message("WORKSPACE_ACCESS_SYNC", sync);
+    expect(cache.getQueryState(key)?.isInvalidated).toBe(true);
+  });
 });

@@ -52,6 +52,7 @@ export function useUserWebSocket() {
     let heartbeat: ReturnType<typeof startSocketHeartbeat> | null = null;
     let hasConnected = false;
     let isReconnect = false;
+    let hasSynced = false;
     // checkEndedSession retries share retryTimeout but must keep their delay.
     let reconnectPending = false;
 
@@ -145,10 +146,13 @@ export function useUserWebSocket() {
             });
             for (const workspaceId of message.workspaceIds)
               reconcileProjectAccess(queryClient, workspaceId, () => !disposed);
-            // Projects shared while disconnected are not replayed either. This
-            // follows the loop above, which first notes the cached projects
-            // and whose requests must not be cancelled.
-            if (isReconnect)
+            // Projects shared while messages were lost are not replayed either:
+            // after a reconnect, or when the server sends another snapshot.
+            // This follows the loop above, which first notes the cached
+            // projects and whose requests must not be cancelled.
+            const missedMessages = isReconnect || hasSynced;
+            hasSynced = true;
+            if (missedMessages)
               for (const key of [
                 "projects",
                 "assigned-tasks",
