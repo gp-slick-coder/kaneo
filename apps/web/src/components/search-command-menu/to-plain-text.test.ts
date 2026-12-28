@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vite-plus/test";
+import { toPlainText } from "./to-plain-text";
+
+describe("toPlainText", () => {
+  it.each([
+    [
+      "## Goal\n\nShip **this** _soon_, ~~not~~ *later*",
+      "Goal Ship this soon, not later",
+    ],
+    ["***all*** __of__ it", "all of it"],
+    ["- one\n* two\n1. three\n> quoted", "one two 1. three quoted"],
+    ["- [ ] open\n- [x] done", "open done"],
+    ["See [the docs](https://example.com) ![shot](/a.png)", "See the docs"],
+    ["<https://example.com>", "https://example.com"],
+    ["| A | B |\n| --- | :-: |\n| 1 | 2 |", "A B 1 2"],
+    ["above\n\n---\n\nbelow", "above below"],
+    ["first\\\nsecond", "first second"],
+    [
+      "run `a_*b*` now\n\n```ts\nconst x = <T>y;\n```",
+      "run a_*b* now const x = <T>y;",
+    ],
+    ["\\*literal\\* \\# 1 &lt;b&gt; &amp;", "*literal* # 1 <b> &"],
+    [
+      "snake_case_name, issue #12, 2 > 1, 3 * 4",
+      "snake_case_name, issue #12, 2 > 1, 3 * 4",
+    ],
+    [
+      'Ask <kaneo-mention id="u1" label="Sam"></kaneo-mention> today',
+      "Ask @Sam today",
+    ],
+    ['<kaneo-attachment url="/f" filename="a.pdf" size="1" />', "a.pdf"],
+    ['<kaneo-issue-link url="/t" issue-key="KAN-1" task-id="t" />', "KAN-1"],
+    [
+      '<kaneo-embed url="https://example.com" mode="embed" />',
+      "https://example.com",
+    ],
+    [
+      "<p>Old <strong>editor</strong> text</p><p>Next</p>",
+      "Old editor text Next",
+    ],
+    ["+++ More\n\nhidden\n\n+++", "More"],
+  ])("reads %j as plain text", (markdown, expected) => {
+    expect(toPlainText(markdown)).toBe(expected);
+  });
+});
