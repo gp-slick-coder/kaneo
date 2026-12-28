@@ -7,14 +7,12 @@ import { createDescriptionSaveQueue } from "./description-save-queue";
  */
 export function createTitleSaveQueue() {
   const queue = createDescriptionSaveQueue(0);
-  const scheduled = new Set<string>();
   const reported = new Set<string>();
   const editors = new Map<string, number>();
 
   return {
     ...queue,
     schedule(...args: Parameters<typeof queue.schedule>) {
-      scheduled.add(args[0]);
       reported.delete(args[0]);
       queue.schedule(...args);
     },
@@ -29,9 +27,7 @@ export function createTitleSaveQueue() {
     },
     async drain(ownerId: string) {
       while (!(await queue.drain(ownerId))) {
-        const failed = [...scheduled].filter(
-          (id) => queue.get(id, ownerId)?.state === "failed",
-        );
+        const failed = queue.failed(ownerId);
         const blocks = failed.some(
           (id) => editors.has(id) || !reported.has(id),
         );
