@@ -10,6 +10,7 @@ import type { AppScope } from "./scopes";
 export const APP_ROUTES: Record<AppScope | "any", readonly string[]> = {
   any: ["GET /oauth/connection"],
   "tasks:read": [
+    "GET /asset/{id}",
     "GET /project",
     "GET /project/{id}",
     "GET /column/{projectId}",
