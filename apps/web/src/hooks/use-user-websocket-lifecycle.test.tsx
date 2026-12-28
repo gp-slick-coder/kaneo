@@ -223,7 +223,8 @@ describe("user WebSocket lifecycle", () => {
     });
     expect(TestSocket.instances).toHaveLength(2);
     expect(old.close).toHaveBeenCalledOnce();
-    expect(old.send).not.toHaveBeenCalled();
+    // Only the ping sent on open; the replaced socket gets no interval pings.
+    expect(old.send).toHaveBeenCalledOnce();
     expect(current.send).toHaveBeenCalledWith('{"type":"ping"}');
     expect(cache.getQueryState(notifications)?.isInvalidated).toBe(false);
     current.message("NOTIFICATION_CREATED");
@@ -480,5 +481,76 @@ describe("user WebSocket lifecycle", () => {
     expect(auth.signOut).not.toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: "/auth/sign-in" });
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("replaces a silently lost connection and fetches missed notifications", () => {
+    const { unmount } = connect();
+    const socket = TestSocket.instances[0];
+    act(() => {
+      socket.open();
+      socket.onmessage?.({ data: '{"type":"pong"}' });
+    });
+    expect(cache.getQueryState(notifications)?.isInvalidated).toBe(false);
+    // The connection dies without a close event, so the next ping goes unanswered.
+    act(() => vi.advanceTimersByTime(40_000));
+    expect(socket.close).toHaveBeenCalledOnce();
+    act(() => vi.advanceTimersByTime(1000));
+    expect(TestSocket.instances).toHaveLength(2);
+    act(() => TestSocket.instances[1].open());
+    expect(cache.getQueryState(notifications)?.isInvalidated).toBe(true);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("keeps a connection to an API that never answers pings", () => {
+    connect();
+    const socket = TestSocket.instances[0];
+    act(() => {
+      socket.open();
+      vi.advanceTimersByTime(120_000);
+    });
+    expect(socket.close).not.toHaveBeenCalled();
+    expect(TestSocket.instances).toHaveLength(1);
+  });
+
+  it.each([
+    ["visibilitychange", document],
+    ["online", window],
+  ] as const)("checks the connection on %s", (event, target) => {
+    const { unmount } = connect();
+    const socket = TestSocket.instances[0];
+    act(() => socket.open());
+    socket.send.mockClear();
+    act(() => {
+      target.dispatchEvent(new Event(event));
+    });
+    expect(socket.send).toHaveBeenCalledExactlyOnceWith('{"type":"ping"}');
+    act(() => socket.onclose?.());
+    // A pending retry runs at once and leaves no second timer behind.
+    act(() => {
+      target.dispatchEvent(new Event(event));
+      target.dispatchEvent(new Event(event));
+    });
+    expect(TestSocket.instances).toHaveLength(2);
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(TestSocket.instances).toHaveLength(2);
+    unmount();
+    target.dispatchEvent(new Event(event));
+    expect(TestSocket.instances).toHaveLength(2);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("leaves a pending session check alone when the network returns", async () => {
+    auth.getSession.mockRejectedValueOnce(new Error("offline"));
+    connect();
+    const socket = TestSocket.instances[0];
+    act(() => socket.open());
+    await act(async () => socket.onclose?.({ code: 4001 }));
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(TestSocket.instances).toHaveLength(1);
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(auth.getSession).toHaveBeenCalledTimes(2);
   });
 });
