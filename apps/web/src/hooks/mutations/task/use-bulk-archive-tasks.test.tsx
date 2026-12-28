@@ -106,7 +106,8 @@ it.each(["success", "conflict"])(
     try {
       await waitFor(() => expect(fetchBoard).toHaveBeenCalledOnce());
       expect(onSettled).not.toHaveBeenCalled();
-      expect(reload).toHaveBeenCalledOnce();
+      expect(client.getQueryState(related)?.isInvalidated).toBe(true);
+      expect(reload).not.toHaveBeenCalled();
       expect(reloadHistory).toHaveBeenCalledOnce();
       expect(fetchPeer).toHaveBeenCalledOnce();
       expect(client.getQueryState(idle)?.isInvalidated).toBe(true);

@@ -152,4 +152,20 @@ describe("createComment", () => {
       ["Failed to create assignee notification"],
     ]);
   });
+
+  it("previews a comment for the assignee like the activity feed", async () => {
+    await createComment(
+      "task-1",
+      "author-1",
+      "See [the docs](https://x.test)\n\n+++ Server logs\n\nstack trace\n\n+++",
+    );
+
+    expect(mocks.createNotification).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        eventData: expect.objectContaining({
+          commentPreview: "See the docs Server logs",
+        }),
+      }),
+    );
+  });
 });

@@ -1,5 +1,6 @@
 import { useParams } from "@tanstack/react-router";
 import { Globe, Users } from "lucide-react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import PageTitle from "@/components/page-title";
 import { PublicLinkUrlRow } from "@/components/settings/project-visibility/public-link-url-row";
@@ -10,12 +11,14 @@ import { SettingsPage } from "@/components/settings/settings-page";
 import { SettingsRow } from "@/components/settings/settings-row";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { StatusBadge } from "@/components/settings/status-badge";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import useGetProject from "@/hooks/queries/project/use-get-project";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 
 export function ProjectVisibilityPage() {
   const { t } = useTranslation();
+  const publicAccessId = useId();
   const { projectId } = useParams({ strict: false });
   const { workspace, canShareProjects, canUpdateProjects } =
     useWorkspacePermission();
@@ -61,7 +64,14 @@ export function ProjectVisibilityPage() {
             </SettingsRow>
             <SettingsRow
               icon={<Globe />}
-              title={t("settings:projectVisibility.publicAccess")}
+              title={
+                <Label
+                  htmlFor={publicAccessId}
+                  className="inline text-sm sm:text-sm"
+                >
+                  {t("settings:projectVisibility.publicAccess")}
+                </Label>
+              }
               badge={
                 isPublic ? (
                   <StatusBadge tone="success">
@@ -72,6 +82,7 @@ export function ProjectVisibilityPage() {
               description={t("settings:projectVisibility.publicAccessHint")}
             >
               <Switch
+                id={publicAccessId}
                 aria-label={t("settings:projectVisibility.publicAccess")}
                 checked={isPublic}
                 onCheckedChange={canShare ? togglePublic : undefined}

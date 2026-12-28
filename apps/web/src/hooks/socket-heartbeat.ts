@@ -7,11 +7,7 @@ const PONG_TIMEOUT_MS = 10_000;
  * network changes, a browser can report a socket as open long after the
  * connection is gone, so only a missing reply reveals it.
  */
-export function startSocketHeartbeat(
-  socket: WebSocket,
-  intervalMs: number,
-  onDead: () => void,
-) {
+export function startSocketHeartbeat(socket: WebSocket, intervalMs: number) {
   // An older API never replies. Expect replies only once one has arrived.
   let replies = false;
   let deadline: ReturnType<typeof setTimeout> | null = null;
@@ -21,10 +17,16 @@ export function startSocketHeartbeat(
     deadline = null;
   }
 
+  function drop() {
+    socket.close();
+    // The browser may report the close much later, so handle it now.
+    socket.onclose?.(new CloseEvent("close"));
+  }
+
   function ping() {
     if (socket.readyState !== WebSocket.OPEN) return;
     socket.send(PING);
-    if (replies) deadline ??= setTimeout(onDead, PONG_TIMEOUT_MS);
+    if (replies) deadline ??= setTimeout(drop, PONG_TIMEOUT_MS);
   }
 
   const interval = setInterval(ping, intervalMs);

@@ -111,3 +111,24 @@ it("drains an unexpired debounce before sign-out and retains a failed drain for 
   });
   queue.clear();
 });
+
+it("reports unsaved text until it is saved or cleared", async () => {
+  vi.useFakeTimers();
+  const queue = createDescriptionSaveQueue(10);
+  const save = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValue(undefined);
+  expect(queue.hasUnsaved()).toBe(false);
+  queue.schedule("task", "edit", save);
+  expect(queue.hasUnsaved()).toBe(true);
+  await vi.advanceTimersByTimeAsync(10);
+  expect(queue.hasUnsaved()).toBe(true);
+  queue.retry("task");
+  expect(queue.hasUnsaved()).toBe(true);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(queue.hasUnsaved()).toBe(false);
+  queue.schedule("task", "another", save);
+  queue.clear();
+  expect(queue.hasUnsaved()).toBe(false);
+});

@@ -1,26 +1,25 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { invalidateTaskRelations } from "./invalidate-task-relations";
 
 describe("invalidateTaskRelations", () => {
-  it("refreshes the inactive child's links after moving its parent", async () => {
+  it("marks the closed child's links stale after moving its parent", async () => {
     const client = new QueryClient();
     const key = ["task-relations", "child"];
     const link = { sourceTaskId: "parent", targetTaskId: "child" };
-    const moved = { ...link, sourceTask: { projectId: "new" } };
     const fetchRelations = vi
       .fn()
-      .mockResolvedValueOnce([{ ...link, sourceTask: { projectId: "old" } }])
-      .mockResolvedValue([moved]);
+      .mockResolvedValue([{ ...link, sourceTask: { projectId: "old" } }]);
     await client.fetchQuery({ queryKey: key, queryFn: fetchRelations });
 
     await invalidateTaskRelations(client, "parent");
 
-    expect(client.getQueryData(key)).toEqual([moved]);
+    expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+    expect(fetchRelations).toHaveBeenCalledOnce();
     client.clear();
   });
 
-  it("refreshes the moved task's empty list but leaves unrelated and project queries alone", async () => {
+  it("marks the moved task's empty list stale but leaves unrelated and project queries alone", async () => {
     const client = new QueryClient();
     const own = vi.fn().mockResolvedValue([]);
     await client.fetchQuery({
@@ -40,7 +39,10 @@ describe("invalidateTaskRelations", () => {
 
     await invalidateTaskRelations(client, "moved");
 
-    expect(own).toHaveBeenCalledTimes(2);
+    expect(
+      client.getQueryState(["task-relations", "moved"])?.isInvalidated,
+    ).toBe(true);
+    expect(own).toHaveBeenCalledOnce();
     for (const key of untouched) {
       expect(client.getQueryState(key)?.isInvalidated).toBe(false);
     }
@@ -48,7 +50,7 @@ describe("invalidateTaskRelations", () => {
   });
 
   it.each(["initial", "background", "direct"])(
-    "refreshes newly returned links from an older %s request exactly once",
+    "marks newly returned links from an older %s request stale",
     async (kind) => {
       const client = new QueryClient({
         defaultOptions: { queries: { refetchOnMount: false, retry: false } },
@@ -62,15 +64,11 @@ describe("invalidateTaskRelations", () => {
           targetTask: { status: "done" },
         },
       ];
-      const fresh = [{ ...stale[0], targetTask: { status: "archived" } }];
       let finish!: () => void;
       const response = new Promise<typeof stale>((resolve) => {
         finish = () => resolve(stale);
       });
-      const fetchRelations = vi
-        .fn()
-        .mockReturnValueOnce(response)
-        .mockResolvedValue(fresh);
+      const fetchRelations = vi.fn().mockReturnValueOnce(response);
       const pending = client.fetchQuery({
         queryKey: key,
         queryFn: fetchRelations,
@@ -84,14 +82,48 @@ describe("invalidateTaskRelations", () => {
         expect(fetchRelations).toHaveBeenCalledOnce();
         finish();
         await Promise.all([pending, first, duplicate]);
-        await vi.waitFor(() => expect(client.getQueryData(key)).toEqual(fresh));
-        expect(fetchRelations).toHaveBeenCalledTimes(2);
+        await vi.waitFor(() =>
+          expect(client.getQueryState(key)?.isInvalidated).toBe(true),
+        );
+        expect(fetchRelations).toHaveBeenCalledOnce();
       } finally {
         finish();
         client.clear();
       }
     },
   );
+
+  it("reloads an open list once its outdated first load lands", async () => {
+    const client = new QueryClient();
+    const link = { sourceTaskId: "parent", targetTaskId: "child" };
+    let finish!: () => void;
+    const load = vi
+      .fn()
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = () => resolve([link]);
+        }),
+      )
+      .mockResolvedValue([]);
+    const observer = new QueryObserver(client, {
+      queryKey: ["task-relations", "parent"],
+      queryFn: load,
+    });
+    const unsubscribe = observer.subscribe(() => {});
+    try {
+      const invalidated = invalidateTaskRelations(client, "child");
+      finish();
+      await invalidated;
+      await vi.waitFor(() =>
+        expect(observer.getCurrentResult().data).toEqual([]),
+      );
+      expect(load).toHaveBeenCalledTimes(2);
+    } finally {
+      finish();
+      unsubscribe();
+      client.clear();
+    }
+  });
 
   it("does not await or refetch unrelated in-flight lists or project edges", async () => {
     const client = new QueryClient();

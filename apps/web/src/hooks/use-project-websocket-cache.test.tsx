@@ -598,7 +598,7 @@ it("drains queued detail events after retries fall back to polling", async () =>
   await vi.advanceTimersByTimeAsync(0);
   for (const key of affected)
     expect(client.getQueryState(key)?.isInvalidated).toBe(true);
-  expect(client.getQueryData(relations)).toEqual([]);
+  expect(client.getQueryState(relations)?.isInvalidated).toBe(true);
   expect(getTask).not.toHaveBeenCalled();
   stop();
 });
@@ -682,7 +682,9 @@ it("refreshes both closed task lists and the hierarchy after unlinking", async (
   await act(async () => Socket.current.message("TASK_RELATION_UPDATED", edge));
   expect(client.getQueryState(hierarchy)?.isInvalidated).toBe(true);
   for (const id of ["a", "b"])
-    expect(client.getQueryData(["task-relations", id])).toEqual([]);
+    expect(client.getQueryState(["task-relations", id])?.isInvalidated).toBe(
+      true,
+    );
 });
 
 it("refreshes a cross-project child without exposing its parent ID", async () => {
@@ -697,7 +699,7 @@ it("refreshes a cross-project child without exposing its parent ID", async () =>
       targetTaskId: "a",
     }),
   );
-  expect(client.getQueryData(child)).toEqual([]);
+  expect(client.getQueryState(child)?.isInvalidated).toBe(true);
   expect(client.getQueryState(hierarchy)?.isInvalidated).toBe(true);
 });
 
@@ -733,7 +735,7 @@ it("refreshes closed parent relations when a linked task moves away", async () =
   connect();
   await act(async () => Socket.current.message("TASK_MOVED", { taskId: "a" }));
   expect(client.getQueryState(hierarchy)?.isInvalidated).toBe(true);
-  expect(client.getQueryData(parent)).toEqual([{ ...edge, projectId: "new" }]);
+  expect(client.getQueryState(parent)?.isInvalidated).toBe(true);
   expect(client.getQueryData(boardKey)).toMatchObject({
     columns: [{ tasks: [] }, { tasks: [] }],
   });

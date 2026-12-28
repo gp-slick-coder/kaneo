@@ -29,13 +29,11 @@ export function invalidateTaskRelations(
     fetchStatus: "fetching",
     predicate: isPerTaskRelationQuery,
   })) {
-    invalidateAfterFetch(queryClient, list, "all", affected);
+    invalidateAfterFetch(queryClient, list, "active", affected);
   }
+  // Closed task details are only marked stale and refetch when reopened.
   return queryClient.invalidateQueries({
     queryKey: ["task-relations"],
     predicate: affected,
-    // Closed task details retain linked statuses and project IDs, and
-    // refetchOnMount is disabled, so refresh inactive relation lists too.
-    refetchType: "all",
   });
 }

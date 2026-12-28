@@ -138,7 +138,10 @@ it.each(["title", "priority", "status", "assignee", "full", "plugin"] as const)(
         await result.current[field].mutateAsync(task);
       }
     });
-    expect(linked).toHaveBeenCalledOnce();
+    expect(
+      client.getQueryState(["task-relations", "parent"])?.isInvalidated,
+    ).toBe(true);
+    expect(linked).not.toHaveBeenCalled();
     expect(unrelated).not.toHaveBeenCalled();
     unmount();
     client.clear();

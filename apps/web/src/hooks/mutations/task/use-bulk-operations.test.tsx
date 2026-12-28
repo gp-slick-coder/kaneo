@@ -154,7 +154,8 @@ it.each(["backlog", "assignee"] as const)(
         expect(patch).toHaveBeenLastCalledWith({
           json: { operation: "updateStatus", taskIds, value: "planned" },
         });
-      expect(reload).toHaveBeenCalledOnce();
+      expect(client.getQueryState(related)?.isInvalidated).toBe(true);
+      expect(reload).not.toHaveBeenCalled();
       expect(client.getQueryState(unrelated)?.isInvalidated).toBe(false);
     } finally {
       unmount();
