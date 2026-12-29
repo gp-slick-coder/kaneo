@@ -21,14 +21,17 @@ import { parseTaskDate } from "@/lib/task-schedule";
 import { toast } from "@/lib/toast";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type Task from "@/types/task";
+import { ShowWhen } from "./show-when";
 import type { SelectionChange } from "./use-apply-to-selection";
 
 export function DueDateSubmenu({
   task,
   applyToSelection,
+  appliesToSelection,
 }: {
   task: Task;
   applyToSelection: (change: SelectionChange) => Promise<void> | null;
+  appliesToSelection: () => boolean;
 }) {
   const { t } = useTranslation();
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
@@ -91,7 +94,7 @@ export function DueDateSubmenu({
             />
           </ContextMenuSubContent>
         </ContextMenuSub>
-        {value && (
+        <ShowWhen test={() => Boolean(value) || appliesToSelection()}>
           <ContextMenuItem
             inset
             className="[&>svg]:mx-0"
@@ -100,7 +103,7 @@ export function DueDateSubmenu({
             <X className="size-3.5 text-muted-foreground" />
             <span>{t("tasks:dueDate.clear")}</span>
           </ContextMenuItem>
-        )}
+        </ShowWhen>
         {start && (
           <>
             <ContextMenuSeparator />

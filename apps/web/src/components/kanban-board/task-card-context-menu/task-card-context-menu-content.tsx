@@ -95,7 +95,10 @@ export default function TaskCardContextMenuContent({
   const { mutateAsync: updateTaskTitle } = useUpdateTaskTitle();
   const { mutateAsync: updateTaskDescription } = useUpdateTaskDescription();
   const { mutate: duplicateTask } = useDuplicateTask();
-  const applyToSelection = useApplyToSelection(task.id, selection);
+  const { applyToSelection, appliesToSelection } = useApplyToSelection(
+    task.id,
+    selection,
+  );
   const {
     canCreateTasks,
     canUpdateTasks,
@@ -262,7 +265,11 @@ export default function TaskCardContextMenuContent({
         )}
 
         {canEdit && (
-          <DueDateSubmenu task={task} applyToSelection={applyToSelection} />
+          <DueDateSubmenu
+            task={task}
+            applyToSelection={applyToSelection}
+            appliesToSelection={appliesToSelection}
+          />
         )}
 
         {canUpdateLabels() && (

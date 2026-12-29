@@ -11,8 +11,12 @@ const operations = {
   bulkPriority: vi.fn(async () => {}),
   bulkAssign: vi.fn(async () => {}),
   bulkDueDate: vi.fn(async () => {}),
+  bulkArchive: vi.fn(async () => {}),
 };
 
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("@/hooks/mutations/task/use-bulk-operations", () => ({
   useBulkOperations: () => operations,
 }));
@@ -21,7 +25,7 @@ const selected = () => [...useBulkSelectionStore.getState().selectedTaskIds];
 
 const applyTo = (taskId: string) =>
   renderHook(() => useApplyToSelection(taskId, useBulkSelectionStore)).result
-    .current;
+    .current.applyToSelection;
 
 afterEach(() => {
   useBulkSelectionStore.getState().clearSelection();
@@ -66,6 +70,25 @@ describe("useApplyToSelection", () => {
     expect(applyTo(clicked)({ field: "status", value: "done" })).toBeNull();
     expect(operations.bulkChangeStatus).not.toHaveBeenCalled();
     expect(selected()).toEqual(ids);
+  });
+
+  it("archives the selection with the bulk archive operation", async () => {
+    useBulkSelectionStore.getState().selectTasks(["a", "b"]);
+
+    await applyTo("a")({ field: "status", value: "archived" });
+
+    expect(operations.bulkArchive).toHaveBeenCalledExactlyOnceWith(["a", "b"]);
+    expect(operations.bulkChangeStatus).not.toHaveBeenCalled();
+  });
+
+  it("reports an incomplete archive and keeps the selection", async () => {
+    operations.bulkArchive.mockRejectedValueOnce(new Error("internal"));
+    useBulkSelectionStore.getState().selectTasks(["a", "b"]);
+
+    await expect(
+      applyTo("a")({ field: "status", value: "archived" }),
+    ).rejects.toThrow("tasks:bulk.archiveError");
+    expect(selected()).toEqual(["a", "b"]);
   });
 
   it("keeps the selection when the change fails", async () => {
