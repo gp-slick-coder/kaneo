@@ -50,7 +50,6 @@ describe("useApplyToSelection", () => {
     ],
     [{ field: "userId", value: "" }, "bulkAssign", { userId: "" }],
     [{ field: "dueDate", value: null }, "bulkDueDate", { dueDate: null }],
-    [{ field: "label", value: "bug" }, "bulkAddLabel", { labelId: "bug" }],
   ] as const)(
     "applies %o to every selected task and clears the selection",
     async (change, operation, expected) => {
@@ -75,6 +74,18 @@ describe("useApplyToSelection", () => {
     expect(applyTo(clicked)({ field: "status", value: "done" })).toBeNull();
     expect(operations.bulkChangeStatus).not.toHaveBeenCalled();
     expect(selected()).toEqual(ids);
+  });
+
+  it("adds a label to every selected task and keeps them selected", async () => {
+    useBulkSelectionStore.getState().selectTasks(["a", "b"]);
+
+    await applyTo("b")({ field: "label", value: "bug" });
+
+    expect(operations.bulkAddLabel).toHaveBeenCalledExactlyOnceWith({
+      taskIds: ["a", "b"],
+      labelId: "bug",
+    });
+    expect(selected()).toEqual(["a", "b"]);
   });
 
   it("asks the bulk bar to confirm deleting the selection", () => {

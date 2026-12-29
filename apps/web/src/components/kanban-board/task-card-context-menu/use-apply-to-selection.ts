@@ -63,9 +63,10 @@ export function useApplyToSelection(
       const state = multiSelection();
       if (!state) return null;
       const submitted = state.selectionTokens;
-      return apply([...submitted.keys()], change).then(() =>
-        state.removeFromSelection(submitted),
-      );
+      return apply([...submitted.keys()], change).then(() => {
+        // Labelling is rarely the last step, so those tasks stay selected.
+        if (change.field !== "label") state.removeFromSelection(submitted);
+      });
     },
   };
 }
