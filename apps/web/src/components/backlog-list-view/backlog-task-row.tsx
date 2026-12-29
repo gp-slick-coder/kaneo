@@ -207,6 +207,7 @@ const BacklogTaskRow = memo(function BacklogTaskRow({
               workspaceSlug: workspace.slug,
             }}
             onDeleteClick={() => setIsDeleteTaskModalOpen(true)}
+            selection={useBacklogBulkSelectionStore}
           />
         )}
       </ContextMenu>

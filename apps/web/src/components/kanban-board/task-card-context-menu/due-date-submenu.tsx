@@ -21,8 +21,15 @@ import { parseTaskDate } from "@/lib/task-schedule";
 import { toast } from "@/lib/toast";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type Task from "@/types/task";
+import type { SelectionChange } from "./use-apply-to-selection";
 
-export function DueDateSubmenu({ task }: { task: Task }) {
+export function DueDateSubmenu({
+  task,
+  applyToSelection,
+}: {
+  task: Task;
+  applyToSelection: (change: SelectionChange) => Promise<void> | null;
+}) {
   const { t } = useTranslation();
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
   const { mutateAsync: updateTaskDueDate } = useUpdateTaskDueDate();
@@ -34,10 +41,10 @@ export function DueDateSubmenu({ task }: { task: Task }) {
 
   const setDueDate = async (date: Date | null) => {
     try {
-      await updateTaskDueDate({
-        ...task,
-        dueDate: date?.toISOString() ?? null,
-      });
+      const dueDate = date?.toISOString() ?? null;
+      const bulk = applyToSelection({ field: "dueDate", value: dueDate });
+      if (bulk) return await bulk;
+      await updateTaskDueDate({ ...task, dueDate });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t("tasks:dueDate.updateError"),
