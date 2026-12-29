@@ -37,6 +37,7 @@ export function GitlabIssuesSection({
       }
       toast.success(t("settings:gitlabIntegration.toast.issuesImported"), {
         icon: ImportIcon,
+        important: true,
       });
     } catch (error) {
       toast.error(

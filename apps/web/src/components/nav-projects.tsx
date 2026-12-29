@@ -338,7 +338,7 @@ export function NavProjects() {
                                   );
                                   toast.success(
                                     t("navigation:projectList.linkCopied"),
-                                    { icon: LinkIcon },
+                                    { icon: LinkIcon, important: true },
                                   );
                                 }}
                               >

@@ -76,7 +76,7 @@ export function ImportTasksDialog({
           t("settings:tasksImportExport.importSuccess", {
             count: result.results.successful,
           }),
-          { icon: UploadIcon },
+          { icon: UploadIcon, important: true },
         );
       }
 

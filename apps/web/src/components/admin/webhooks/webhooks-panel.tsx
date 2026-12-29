@@ -51,7 +51,9 @@ export default function WebhooksPanel() {
   const sendTest = async (id: string) => {
     try {
       await test.mutateAsync(id);
-      toast.success(t("settings:adminWebhooks.testQueued"));
+      toast.success(t("settings:adminWebhooks.testQueued"), {
+        important: true,
+      });
       setHistory(id);
     } catch {
       return;

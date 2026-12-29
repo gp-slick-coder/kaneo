@@ -86,7 +86,7 @@ export function PasswordSignUpForm({
       }
       // The instance requires a confirmed email: no session until then.
       if (!result.data?.token) {
-        toast.success(t("auth:signUp.verifyEmail"));
+        toast.success(t("auth:signUp.verifyEmail"), { important: true });
         await navigate({ to: "/auth/sign-in", search: { redirect } });
         return;
       }

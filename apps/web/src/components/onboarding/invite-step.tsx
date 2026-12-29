@@ -77,6 +77,7 @@ export function InviteStep({ workspaceId, onDone }: InviteStepProps) {
     if (sent > 0) {
       toast.success(t("auth:onboarding.cloud.invite.sent", { count: sent }), {
         icon: SendIcon,
+        important: true,
       });
     }
     const failed: string[] = [];

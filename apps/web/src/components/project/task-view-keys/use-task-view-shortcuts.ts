@@ -214,7 +214,10 @@ export function useTaskViewShortcuts({
     async () => {
       try {
         await navigator.clipboard.writeText(window.location.href);
-        toast.message(t("tasks:shortcuts.pageUrlCopied"), { icon: LinkIcon });
+        toast.message(t("tasks:shortcuts.pageUrlCopied"), {
+          icon: LinkIcon,
+          important: true,
+        });
       } catch {
         toast.error(t("tasks:shortcuts.copyFailed"));
       }
