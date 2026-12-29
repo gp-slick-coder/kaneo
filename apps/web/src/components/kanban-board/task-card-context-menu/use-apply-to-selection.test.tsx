@@ -1,5 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { useBulkRequestStore } from "@/components/bulk-selection/bulk-request-store";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import {
   type SelectionChange,
@@ -12,6 +13,7 @@ const operations = {
   bulkAssign: vi.fn(async () => {}),
   bulkDueDate: vi.fn(async () => {}),
   bulkArchive: vi.fn(async () => {}),
+  bulkAddLabel: vi.fn(async () => {}),
 };
 
 vi.mock("react-i18next", () => ({
@@ -23,12 +25,14 @@ vi.mock("@/hooks/mutations/task/use-bulk-operations", () => ({
 
 const selected = () => [...useBulkSelectionStore.getState().selectedTaskIds];
 
-const applyTo = (taskId: string) =>
+const actionsFor = (taskId: string) =>
   renderHook(() => useApplyToSelection(taskId, useBulkSelectionStore)).result
-    .current.applyToSelection;
+    .current;
+const applyTo = (taskId: string) => actionsFor(taskId).applyToSelection;
 
 afterEach(() => {
   useBulkSelectionStore.getState().clearSelection();
+  useBulkRequestStore.setState(useBulkRequestStore.getInitialState());
   vi.clearAllMocks();
 });
 
@@ -46,6 +50,7 @@ describe("useApplyToSelection", () => {
     ],
     [{ field: "userId", value: "" }, "bulkAssign", { userId: "" }],
     [{ field: "dueDate", value: null }, "bulkDueDate", { dueDate: null }],
+    [{ field: "label", value: "bug" }, "bulkAddLabel", { labelId: "bug" }],
   ] as const)(
     "applies %o to every selected task and clears the selection",
     async (change, operation, expected) => {
@@ -70,6 +75,27 @@ describe("useApplyToSelection", () => {
     expect(applyTo(clicked)({ field: "status", value: "done" })).toBeNull();
     expect(operations.bulkChangeStatus).not.toHaveBeenCalled();
     expect(selected()).toEqual(ids);
+  });
+
+  it("asks the bulk bar to confirm deleting the selection", () => {
+    useBulkSelectionStore.getState().selectTasks(["a", "b"]);
+
+    expect(actionsFor("a").requestSelectionDelete()).toBe(true);
+    expect(useBulkRequestStore.getState()).toMatchObject({
+      request: "delete",
+      temporaryTaskId: null,
+    });
+    expect(selected()).toEqual(["a", "b"]);
+  });
+
+  it.each([
+    ["the clicked task is not selected", ["a", "b"], "c"],
+    ["it is the only selected task", ["a"], "a"],
+  ])("leaves deleting to the clicked task when %s", (_, ids, clicked) => {
+    useBulkSelectionStore.getState().selectTasks(ids);
+
+    expect(actionsFor(clicked).requestSelectionDelete()).toBe(false);
+    expect(useBulkRequestStore.getState().request).toBeNull();
   });
 
   it("archives the selection with the bulk archive operation", async () => {
