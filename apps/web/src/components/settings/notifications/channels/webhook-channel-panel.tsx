@@ -19,7 +19,10 @@ export function WebhookChannelPanel({
   const { t } = useTranslation();
   const urlId = useId();
   const secretId = useId();
-  const { mutateAsync, isPending } = useUpdateNotificationPreferences();
+  const { mutateAsync, isPending } = useUpdateNotificationPreferences({
+    announce: true,
+  });
+  const { mutateAsync: disconnectAsync } = useUpdateNotificationPreferences();
   const configured = preferences.webhookConfigured;
   const [url, setUrl] = useState(preferences.webhookUrl ?? "");
   const [secret, setSecret] = useState("");
@@ -38,7 +41,7 @@ export function WebhookChannelPanel({
   };
 
   const disconnect = async () => {
-    await mutateAsync({
+    await disconnectAsync({
       webhookEnabled: false,
       webhookUrl: null,
       webhookSecret: null,

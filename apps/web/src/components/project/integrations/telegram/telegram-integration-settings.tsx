@@ -81,7 +81,9 @@ export function TelegramIntegrationSettings({
         chatId: values.chatId.trim(),
         threadId: values.threadId.trim(),
       });
-      toast.success(t("settings:telegramIntegration.toast.saved"));
+      toast.success(t("settings:telegramIntegration.toast.saved"), {
+        important: true,
+      });
     } catch (error) {
       toast.error(
         error instanceof Error

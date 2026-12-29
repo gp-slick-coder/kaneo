@@ -27,6 +27,10 @@ const { inviteMember, copyToClipboard } = vi.hoisted(() => ({
   copyToClipboard: vi.fn(),
 }));
 vi.mock("@/lib/copy-to-clipboard", () => ({ copyToClipboard }));
+const config = vi.fn();
+vi.mock("@/hooks/queries/config/use-get-config", () => ({
+  default: () => ({ data: config() }),
+}));
 vi.mock("@/lib/auth-client", () => ({
   authClient: { organization: { inviteMember } },
 }));
@@ -76,6 +80,7 @@ function submit() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  config.mockReturnValue({ hasSmtp: false });
   myAccess.mockReturnValue({
     isPending: false,
     data: { projectAccess: "all", projectIds: [] },
@@ -183,6 +188,23 @@ describe("invitation project access", () => {
     expect(input.selectionStart).toBe(0);
     expect(input.selectionEnd).toBe(url.length);
   });
+
+  it.each([true, false])(
+    "announces the invitation email only when SMTP is set up (%s)",
+    async (hasSmtp) => {
+      config.mockReturnValue({ hasSmtp });
+      render(<InviteTeamMemberModal open onClose={vi.fn()} />, { wrapper });
+      await fillEmail();
+      submit();
+
+      await waitFor(() =>
+        expect(toast.success).toHaveBeenCalledWith(
+          "team:inviteModal.success",
+          expect.objectContaining({ important: hasSmtp }),
+        ),
+      );
+    },
+  );
 
   it("blocks sending until the inviter's limited access loads", async () => {
     myAccess.mockReturnValue({ isPending: true });

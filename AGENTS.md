@@ -33,7 +33,7 @@ The common mistake is finishing one path while leaving another stale. Check the 
 - Realtime: If a mutation drives activity, notifications, integrations, or live UI, use `publishEvent()` and check WebSocket delivery and cache updates. Redis fan-out must remain optional.
 - Data: Put schema and relations in `apps/api/src/database/`. Generate a migration with `pnpm --filter @kaneo/api db:generate`, inspect its SQL, and account for existing installations.
 - Public contracts: Keep Zod validation and OpenAPI descriptions accurate. After route or schema changes, run `pnpm openapi:check:fix`; `apps/docs/openapi.json` is committed.
-- UI: Put user-facing copy in static i18n keys, with `i18n/en-US.json` as the source. Check accessibility and the reverse action: assign/unassign, connect/disconnect, enable/disable.
+- UI: Put user-facing copy in static i18n keys, with `i18n/en-US.json` as the source. Check accessibility and the reverse action: assign/unassign, connect/disconnect, enable/disable. `toast.success` / `toast.message` are hidden unless passed `important: true`; pass it only for what the screen does not show.
 - Other entry points: Consider the mobile app, MCP, API keys, webhooks, Docker, Helm, and docs when the behavior reaches them.
 
 ## Working safely

@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
 import useInviteWorkspaceUser from "@/hooks/mutations/workspace-user/use-invite-workspace-user";
+import useGetConfig from "@/hooks/queries/config/use-get-config";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useGetMyProjectAccess from "@/hooks/queries/workspace-users/use-get-my-project-access";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -52,6 +53,7 @@ type TeamMemberFormValues = z.infer<typeof teamMemberSchema>;
 function InviteTeamMemberModal({ open, onClose }: Props) {
   const { t } = useTranslation();
   const { mutateAsync } = useInviteWorkspaceUser();
+  const { data: config } = useGetConfig();
   const { canInviteUsers, workspace } = useWorkspacePermission();
   const workspaceId = workspace?.id;
   const canInvite = canInviteUsers();
@@ -104,7 +106,10 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
         ...access,
       });
 
-      toast.success(t("team:inviteModal.success"), { icon: SendIcon });
+      toast.success(t("team:inviteModal.success"), {
+        icon: SendIcon,
+        important: config?.hasSmtp === true,
+      });
 
       // Without SMTP the link is the only way to deliver an invitation.
       if (invitation?.id) {

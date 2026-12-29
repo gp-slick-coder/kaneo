@@ -19,7 +19,10 @@ export function GotifyChannelPanel({
   const { t } = useTranslation();
   const serverUrlId = useId();
   const tokenId = useId();
-  const { mutateAsync, isPending } = useUpdateNotificationPreferences();
+  const { mutateAsync, isPending } = useUpdateNotificationPreferences({
+    announce: true,
+  });
+  const { mutateAsync: disconnectAsync } = useUpdateNotificationPreferences();
   const configured = preferences.gotifyConfigured;
   const [serverUrl, setServerUrl] = useState(preferences.gotifyServerUrl ?? "");
   const [token, setToken] = useState("");
@@ -40,7 +43,7 @@ export function GotifyChannelPanel({
   };
 
   const disconnect = async () => {
-    await mutateAsync({
+    await disconnectAsync({
       gotifyEnabled: false,
       gotifyServerUrl: null,
       gotifyToken: null,

@@ -73,7 +73,7 @@ export function ChatWebhookSettings({
     try {
       await saveIntegration(request);
       form.reset({ ...values, webhookUrl: "" });
-      toast.success(t(provider.keys.saved));
+      toast.success(t(provider.keys.saved), { important: true });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t(provider.keys.saveError),
