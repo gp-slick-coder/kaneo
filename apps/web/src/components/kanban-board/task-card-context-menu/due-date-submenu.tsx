@@ -21,8 +21,18 @@ import { parseTaskDate } from "@/lib/task-schedule";
 import { toast } from "@/lib/toast";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type Task from "@/types/task";
+import { ShowWhen } from "./show-when";
+import type { SelectionChange } from "./use-apply-to-selection";
 
-export function DueDateSubmenu({ task }: { task: Task }) {
+export function DueDateSubmenu({
+  task,
+  applyToSelection,
+  appliesToSelection,
+}: {
+  task: Task;
+  applyToSelection: (change: SelectionChange) => Promise<void> | null;
+  appliesToSelection: () => boolean;
+}) {
   const { t } = useTranslation();
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
   const { mutateAsync: updateTaskDueDate } = useUpdateTaskDueDate();
@@ -34,10 +44,10 @@ export function DueDateSubmenu({ task }: { task: Task }) {
 
   const setDueDate = async (date: Date | null) => {
     try {
-      await updateTaskDueDate({
-        ...task,
-        dueDate: date?.toISOString() ?? null,
-      });
+      const dueDate = date?.toISOString() ?? null;
+      const bulk = applyToSelection({ field: "dueDate", value: dueDate });
+      if (bulk) return await bulk;
+      await updateTaskDueDate({ ...task, dueDate });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t("tasks:dueDate.updateError"),
@@ -84,7 +94,7 @@ export function DueDateSubmenu({ task }: { task: Task }) {
             />
           </ContextMenuSubContent>
         </ContextMenuSub>
-        {value && (
+        <ShowWhen test={() => Boolean(value) || appliesToSelection()}>
           <ContextMenuItem
             inset
             className="[&>svg]:mx-0"
@@ -93,7 +103,7 @@ export function DueDateSubmenu({ task }: { task: Task }) {
             <X className="size-3.5 text-muted-foreground" />
             <span>{t("tasks:dueDate.clear")}</span>
           </ContextMenuItem>
-        )}
+        </ShowWhen>
         {start && (
           <>
             <ContextMenuSeparator />

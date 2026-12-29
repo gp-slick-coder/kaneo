@@ -259,6 +259,7 @@ function TaskCardContent({
               workspaceSlug: workspace.slug,
             }}
             onDeleteClick={() => setIsDeleteTaskModalOpen(true)}
+            selection={useBulkSelectionStore}
           />
         )}
       </ContextMenu>

@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import useBulkSelectionStore from "@/store/bulk-selection";
 import type Task from "@/types/task";
 import TaskCardContextMenuContent from "./task-card-context-menu-content";
 
@@ -24,6 +25,10 @@ vi.mock("@/components/shared/modals/create-task-modal", () => ({
       {parentTaskId}:{projectId}:{parentTaskTitle}
     </div>
   ),
+}));
+const bulkChangeStatus = vi.fn(async () => {});
+vi.mock("@/hooks/mutations/task/use-bulk-operations", () => ({
+  useBulkOperations: () => ({ bulkChangeStatus }),
 }));
 vi.mock("@/hooks/mutations/task/use-duplicate-task", () => ({
   useDuplicateTask: () => ({ mutate: duplicateTask }),
@@ -225,6 +230,27 @@ describe("TaskCardContextMenuContent", () => {
     });
     rerender(menu({ ...task, status: "planned" }));
     expect(screen.queryByText("tasks:actions.markAsPlanned")).toBeNull();
+  });
+
+  it("changes the status of every selected task", () => {
+    const selection = useBulkSelectionStore;
+    selection.getState().selectTasks([task.id, "task-2"]);
+    render(
+      <TaskCardContextMenuContent
+        task={task}
+        taskCardContext={taskCardContext}
+        onDeleteClick={vi.fn()}
+        selection={selection}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:actions.markAsPlanned" }),
+    );
+    expect(bulkChangeStatus).toHaveBeenCalledExactlyOnceWith({
+      taskIds: [task.id, "task-2"],
+      status: "planned",
+    });
+    expect(updateStatus).not.toHaveBeenCalled();
   });
 
   it("only offers labels when the user can update them", () => {
