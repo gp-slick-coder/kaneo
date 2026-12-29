@@ -2,6 +2,30 @@
 
 Notable changes in this fork, including important ones merged from upstream. Versions are `<upstream version>-gp.<build>`. For the full upstream history, see the [Kaneo releases](https://github.com/usekaneo/kaneo/releases).
 
+## 2.53.0-gp.10 (2026-12-29)
+
+### Features
+
+- Pop-ups that only confirm what you just did, such as "Comment added", are gone. Errors still show, and so does anything the screen doesn't tell you, such as copied links, sent emails and import results. ([#129](https://github.com/gp-slick-coder/kaneo/pull/129))
+
+### Bug Fixes
+
+- Tasks can be dropped onto collapsed sections in the list and backlog. They go to the end of the section, which stays collapsed. ([#126](https://github.com/gp-slick-coder/kaneo/pull/126))
+- Workspace labels refresh after a lost connection and when an import finishes. ([upstream #2521](https://github.com/usekaneo/kaneo/pull/2521))
+
+### Performance
+
+- Long task lists only render the rows in view. In lists with more than 60 tasks, the browser's own page search (Ctrl+F) therefore only finds those rows. ([upstream #2547](https://github.com/usekaneo/kaneo/pull/2547))
+- The mobile app opens boards faster because it no longer loads every task description up front, and it stops loading when you leave a board. ([upstream #2526](https://github.com/usekaneo/kaneo/pull/2526), [upstream #2518](https://github.com/usekaneo/kaneo/pull/2518))
+- The calendar is much faster with many tasks. ([upstream #2502](https://github.com/usekaneo/kaneo/pull/2502), [upstream #2513](https://github.com/usekaneo/kaneo/pull/2513))
+- Large boards react faster to moved tasks, label filters and refreshes. ([upstream #2531](https://github.com/usekaneo/kaneo/pull/2531), [upstream #2501](https://github.com/usekaneo/kaneo/pull/2501), [upstream #2525](https://github.com/usekaneo/kaneo/pull/2525), [upstream #2532](https://github.com/usekaneo/kaneo/pull/2532))
+- Public boards load faster, and tasks on them open more quickly. ([upstream #2528](https://github.com/usekaneo/kaneo/pull/2528), [upstream #2522](https://github.com/usekaneo/kaneo/pull/2522))
+- The inbox loads faster, and so does reordering projects, columns and custom fields. ([upstream #2533](https://github.com/usekaneo/kaneo/pull/2533), [upstream #2504](https://github.com/usekaneo/kaneo/pull/2504))
+
+### Maintenance
+
+- Merged upstream `main` twice, including many changes that speed up tests, CI and image builds. ([#124](https://github.com/gp-slick-coder/kaneo/pull/124), [#130](https://github.com/gp-slick-coder/kaneo/pull/130))
+
 ## 2.53.0-gp.9 (2026-12-28)
 
 ### Bug Fixes
