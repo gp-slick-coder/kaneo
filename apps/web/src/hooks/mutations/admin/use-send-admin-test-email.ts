@@ -17,6 +17,7 @@ function useSendAdminTestEmail() {
         refetchType: "all",
       });
       toast.success(t("settings:adminSystem.toast.testEmailSent", { to }), {
+        important: true,
         icon: MailCheckIcon,
       });
     },

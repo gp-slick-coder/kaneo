@@ -75,7 +75,9 @@ export function GenericWebhookIntegrationSettings({
     try {
       await saveIntegration(request);
       form.reset({ ...values, webhookUrl: "", secret: "" });
-      toast.success(t("settings:genericWebhookIntegration.toast.saved"));
+      toast.success(t("settings:genericWebhookIntegration.toast.saved"), {
+        important: true,
+      });
     } catch (error) {
       toast.error(
         error instanceof Error

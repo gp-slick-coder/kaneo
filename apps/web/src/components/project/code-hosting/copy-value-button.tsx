@@ -14,7 +14,10 @@ export function CopyValueButton({ value, label }: CopyValueButtonProps) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
-      toast.success(t("settings:codeHosting.copied"), { icon: CopyIcon });
+      toast.success(t("settings:codeHosting.copied"), {
+        icon: CopyIcon,
+        important: true,
+      });
     } catch (error) {
       toast.error(
         error instanceof Error && error.message

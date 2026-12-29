@@ -20,7 +20,10 @@ export function NtfyChannelPanel({
   const serverUrlId = useId();
   const topicId = useId();
   const tokenId = useId();
-  const { mutateAsync, isPending } = useUpdateNotificationPreferences();
+  const { mutateAsync, isPending } = useUpdateNotificationPreferences({
+    announce: true,
+  });
+  const { mutateAsync: disconnectAsync } = useUpdateNotificationPreferences();
   const configured = preferences.ntfyConfigured;
   const [serverUrl, setServerUrl] = useState(preferences.ntfyServerUrl ?? "");
   const [topic, setTopic] = useState(preferences.ntfyTopic ?? "");
@@ -41,7 +44,7 @@ export function NtfyChannelPanel({
   };
 
   const disconnect = async () => {
-    await mutateAsync({
+    await disconnectAsync({
       ntfyEnabled: false,
       ntfyServerUrl: null,
       ntfyTopic: null,

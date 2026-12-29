@@ -41,6 +41,7 @@ export function GiteaIssuesSection({
       }
       toast.success(t("settings:giteaIntegration.toast.issuesImported"), {
         icon: ImportIcon,
+        important: true,
       });
     } catch (error) {
       toast.error(

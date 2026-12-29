@@ -69,7 +69,10 @@ export function MoveProjectRow({
               taskCount: moved.unassignedTaskCount,
             })
           : t("settings:projectGeneral.toastMoved"),
-        { icon: FolderInputIcon },
+        {
+          icon: FolderInputIcon,
+          important: moved.unassignedTaskCount > 0,
+        },
       );
       handleOpenChange(false);
 

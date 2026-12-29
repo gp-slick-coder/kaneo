@@ -43,7 +43,7 @@ export function useTaskCopyActions({
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      toast.message(message, { icon });
+      toast.message(message, { icon, important: true });
     } catch {
       toast.error(t("tasks:shortcuts.copyFailed"));
     }

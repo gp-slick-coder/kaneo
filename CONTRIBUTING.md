@@ -38,6 +38,7 @@ Files that also exist upstream (`git cat-file -e upstream/main:<file>`) are merg
 
 - Do not split, move, rename or reformat upstream code, even when the file is large. Git can only merge upstream changes into code that stays where upstream has it.
 - Put fork code in fork-only files and hook it in with as few lines as possible.
+- In the web app, `toast.success` and `toast.message` show nothing unless passed `important: true`. After an upstream merge, check newly added calls and mark those that report something the screen does not show.
 
 Example: live board updates stay in upstream's layout in `apps/api/src/ws/index.ts`. The fork only adds the `customFieldsChanged` lines for changed field definitions and lists `task.custom_field_changed` among the task updates there, so an edit also refreshes "Last updated". When resolving a conflict in that file, keep those lines; `tests/api/ws/broadcast.test.ts` fails if the custom field event stops reaching boards.
 

@@ -97,7 +97,9 @@ export function TangledIntegrationSettings({
     try {
       await query.save(webhookSecret ? { ...rest, webhookSecret } : rest);
       setValues((current) => ({ ...current, webhookSecret: "" }));
-      toast.success(t("settings:tangledIntegration.saved"));
+      toast.success(t("settings:tangledIntegration.saved"), {
+        important: true,
+      });
     } catch {
       setMessage(t("settings:tangledIntegration.saveError"));
     }

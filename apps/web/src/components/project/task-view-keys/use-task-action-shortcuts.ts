@@ -84,7 +84,7 @@ export function useTaskActionShortcuts(selection: TaskSelectionStore) {
   const copy = async (text: string, message: string, icon: LucideIcon) => {
     try {
       await navigator.clipboard.writeText(text);
-      toast.message(message, { icon });
+      toast.message(message, { icon, important: true });
     } catch {
       toast.error(t("tasks:shortcuts.copyFailed"));
     }

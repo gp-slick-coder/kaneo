@@ -34,6 +34,7 @@ export function useImportRunFinished(run: ImportRun | undefined) {
     } else {
       toast.success(t("settings:workspaceImport.toast.finished", { source }), {
         icon: ImportIcon,
+        important: true,
       });
     }
   }, [run, queryClient, t]);

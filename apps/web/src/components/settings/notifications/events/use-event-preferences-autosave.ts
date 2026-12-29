@@ -20,7 +20,7 @@ export function useEventPreferencesAutosave(
     ...toEventPreferences(preferences),
     leadTimeReset: 0,
   }));
-  const { mutateAsync } = useUpdateNotificationPreferences({ silent: true });
+  const { mutateAsync } = useUpdateNotificationPreferences();
   const saved = useRef({ ...state });
   const latest = useRef<Partial<Record<EventSwitchKey, Toggle>>>({});
   const timer = useRef<number | undefined>(undefined);
