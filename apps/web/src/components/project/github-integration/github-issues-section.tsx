@@ -34,6 +34,7 @@ export function GithubIssuesSection({
       });
       toast.success(t("settings:githubIntegration.toast.issuesImported"), {
         icon: ImportIcon,
+        important: true,
         description: t("settings:githubIntegration.importSummary", result),
       });
     } catch (error) {

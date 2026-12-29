@@ -129,7 +129,10 @@ export default function TaskCardContextMenuContent({
     const taskLink = generateLink(path);
 
     navigator.clipboard.writeText(taskLink);
-    toast.success(t("tasks:contextMenu.copyLinkSuccess"), { icon: LinkIcon });
+    toast.success(t("tasks:contextMenu.copyLinkSuccess"), {
+      icon: LinkIcon,
+      important: true,
+    });
   };
 
   const handleDuplicateTask = () => {

@@ -38,11 +38,14 @@ const BacklogSection = memo(function BacklogSection({
     data: {
       type: "column",
       column: { id: sectionId, name: title },
+      collapsed: !isExpanded,
     },
   });
 
   return (
     <div
+      // Collapsed, the header is all there is to drop on.
+      ref={isExpanded ? undefined : setNodeRef}
       className={cn(
         "border-b border-border/50 transition-colors duration-150 overflow-auto",
         showDropIndicator && "border-l-4 border-l-ring bg-accent/35",

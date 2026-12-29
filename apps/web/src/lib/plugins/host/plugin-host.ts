@@ -21,7 +21,7 @@ import { usePluginTranslation } from "./use-plugin-translation";
 import { usePluginUpdateTask } from "./use-plugin-update-task";
 
 const pluginToast: ToastApi = {
-  success: (message) => void toast.success(message),
+  success: (message) => void toast.success(message, { important: true }),
   error: (message) => void toast.error(message),
   info: (message) => void toast.info(message),
 };

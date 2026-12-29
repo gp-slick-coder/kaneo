@@ -16,6 +16,7 @@ function useSendAdminUserVerificationEmail() {
         t("settings:adminUsers.toast.verificationSent", { email: user.email }),
         {
           icon: MailCheckIcon,
+          important: true,
         },
       );
     },

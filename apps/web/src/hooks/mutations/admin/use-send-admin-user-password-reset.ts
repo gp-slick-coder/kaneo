@@ -16,6 +16,7 @@ function useSendAdminUserPasswordReset() {
         t("settings:adminUsers.toast.passwordResetSent", { email: user.email }),
         {
           icon: KeyRoundIcon,
+          important: true,
         },
       );
     },

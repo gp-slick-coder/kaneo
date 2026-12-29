@@ -37,7 +37,10 @@ export function useCopyInvitationLink() {
       }
 
       setCopied(true);
-      toast.success(t("team:invitations.linkCopied"), { icon: LinkIcon });
+      toast.success(t("team:invitations.linkCopied"), {
+        icon: LinkIcon,
+        important: true,
+      });
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), COPIED_RESET_MS);
     },

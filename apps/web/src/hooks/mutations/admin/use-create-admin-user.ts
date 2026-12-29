@@ -27,7 +27,10 @@ function useCreateAdminUser() {
         passwordSetupEmail === "sent" ||
         passwordSetupEmail === "not_needed"
       ) {
-        toast.success(message, { icon: UserPlusIcon });
+        toast.success(message, {
+          icon: UserPlusIcon,
+          important: passwordSetupEmail === "sent",
+        });
       } else {
         toast.warning(message);
       }

@@ -123,6 +123,7 @@ function VerifyOtp() {
       }
       toast.success(t("auth:verifyOtp.toast.resendSuccess"), {
         icon: MailIcon,
+        important: true,
       });
       setCode("");
       setError(null);

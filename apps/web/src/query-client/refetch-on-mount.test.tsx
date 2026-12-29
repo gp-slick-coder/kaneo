@@ -20,9 +20,12 @@ function wrapper({ children }: PropsWithChildren) {
   );
 }
 
-function mount(queryFn: () => Promise<string>) {
+function mount(
+  queryFn: () => Promise<string>,
+  queryKey: readonly string[] = ["closed-view"],
+) {
   const observer = new QueryObserver(queryClient, {
-    queryKey: ["closed-view"],
+    queryKey,
     queryFn,
   });
   return observer.subscribe(() => {});
@@ -44,6 +47,17 @@ it("loads data invalidated while the view was closed", async () => {
     expect(queryClient.getQueryData(["closed-view"])).toBe("latest"),
   );
   expect(queryFn).toHaveBeenCalledOnce();
+  unsubscribe();
+});
+
+// A default for a key prefix would win over the app-wide rule.
+it("reloads calendar feed labels invalidated while closed", async () => {
+  const key = ["labels", "workspace", "calendar", "project"];
+  queryClient.setQueryData(key, "cached");
+  await queryClient.invalidateQueries({ queryKey: key });
+  const queryFn = vi.fn().mockResolvedValue("latest");
+  const unsubscribe = mount(queryFn, key);
+  await vi.waitFor(() => expect(queryClient.getQueryData(key)).toBe("latest"));
   unsubscribe();
 });
 

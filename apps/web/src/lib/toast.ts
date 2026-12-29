@@ -15,6 +15,8 @@ type ToastOptions = {
   icon?: ToastIcon;
   action?: ToastAction;
   cancel?: ToastAction;
+  /** Shows a `success` or `message` toast, which is dropped otherwise. */
+  important?: boolean;
 };
 
 let repeat = 0;
@@ -49,14 +51,17 @@ function addToast(
 type ToastFn = (title: string, options?: ToastOptions) => string;
 type ToastId = string;
 
+// People see the result of what they just did, so plain confirmations are not
+// shown. Mark a toast `important` when it says something the screen does not,
+// such as a copied link, a sent email, or the outcome of an import.
 const success: ToastFn = (title, options) =>
-  addToast(title, "success", options);
+  options?.important ? addToast(title, "success", options) : "";
 const error: ToastFn = (title, options) => addToast(title, "error", options);
 const info: ToastFn = (title, options) => addToast(title, "info", options);
 const warning: ToastFn = (title, options) =>
   addToast(title, "warning", options);
 const message: ToastFn = (title, options) =>
-  addToast(title, undefined, options);
+  options?.important ? addToast(title, undefined, options) : "";
 const loading: ToastFn = (title, options) =>
   toastManager.add({
     title,
