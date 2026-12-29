@@ -1191,11 +1191,6 @@
 			"title": "Præferencer",
 			"subtitle": "Sådan ser Kaneo ud og fungerer for dig.",
 			"appearanceTitle": "Generelt",
-			"theme": "Tema",
-			"selectTheme": "Vælg et tema",
-			"themeLight": "Lyst",
-			"themeDark": "Mørkt",
-			"themeSystem": "Følg systemet",
 			"language": "Sprog",
 			"selectLanguage": "Vælg et sprog",
 			"firstDayOfWeek": "Første ugedag",
@@ -2984,9 +2979,6 @@
 			"createTask": "Opret opgave",
 			"createProject": "Opret projekt",
 			"createWorkspace": "Opret arbejdsområde",
-			"lightTheme": "Lyst tema",
-			"darkTheme": "Mørkt tema",
-			"systemTheme": "Systemtema",
 			"keyboardShortcuts": "Tastaturgenveje",
 			"inputPlaceholder": "Søg efter apps og kommandoer...",
 			"empty": "Ingen resultater fundet.",
@@ -4321,10 +4313,6 @@
 			"dueWithDate": "Forfalder {{date}}",
 			"created": "Oprettet",
 			"dueDateLabel": "Forfaldsdato"
-		},
-		"theme": {
-			"switchToLight": "Skift til lyst tema",
-			"switchToDark": "Skift til mørkt tema"
 		},
 		"copyUrl": {
 			"successToast": "URL'en er kopieret",

@@ -1191,11 +1191,6 @@
 			"title": "Preferences",
 			"subtitle": "How Kaneo looks and works for you.",
 			"appearanceTitle": "General",
-			"theme": "Theme",
-			"selectTheme": "Select a theme",
-			"themeLight": "Light",
-			"themeDark": "Dark",
-			"themeSystem": "Match system",
 			"language": "Language",
 			"selectLanguage": "Select a language",
 			"firstDayOfWeek": "First day of the week",
@@ -2984,9 +2979,6 @@
 			"createTask": "Create task",
 			"createProject": "Create project",
 			"createWorkspace": "Create workspace",
-			"lightTheme": "Light theme",
-			"darkTheme": "Dark theme",
-			"systemTheme": "System theme",
 			"keyboardShortcuts": "Keyboard shortcuts",
 			"inputPlaceholder": "Search for apps and commands...",
 			"empty": "No results found.",
@@ -4321,10 +4313,6 @@
 			"dueWithDate": "Due {{date}}",
 			"created": "Created",
 			"dueDateLabel": "Due Date"
-		},
-		"theme": {
-			"switchToLight": "Switch to light mode",
-			"switchToDark": "Switch to dark mode"
 		},
 		"copyUrl": {
 			"successToast": "URL copied",

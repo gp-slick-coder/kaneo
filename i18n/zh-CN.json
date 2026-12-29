@@ -761,11 +761,6 @@
 			"title": "偏好设置",
 			"subtitle": "自定义 Kaneo 的外观和使用方式。",
 			"appearanceTitle": "常规",
-			"theme": "主题",
-			"selectTheme": "选择主题",
-			"themeLight": "浅色",
-			"themeDark": "深色",
-			"themeSystem": "跟随系统",
 			"language": "语言",
 			"selectLanguage": "选择语言",
 			"firstDayOfWeek": "每周起始日",
@@ -2984,9 +2979,6 @@
 			"createTask": "创建任务",
 			"createProject": "创建项目",
 			"createWorkspace": "创建工作区",
-			"lightTheme": "浅色主题",
-			"darkTheme": "深色主题",
-			"systemTheme": "跟随系统主题",
 			"keyboardShortcuts": "键盘快捷键",
 			"inputPlaceholder": "搜索应用和命令…",
 			"empty": "未找到结果。",
@@ -4319,10 +4311,6 @@
 			"dueWithDate": "{{date}} 到期",
 			"created": "创建于",
 			"dueDateLabel": "截止日期"
-		},
-		"theme": {
-			"switchToLight": "切换到浅色模式",
-			"switchToDark": "切换到深色模式"
 		},
 		"copyUrl": {
 			"successToast": "链接已复制",

@@ -761,11 +761,6 @@
 			"title": "Προτιμήσεις",
 			"subtitle": "Πώς φαίνεται και λειτουργεί το Kaneo για εσάς.",
 			"appearanceTitle": "Γενικά",
-			"theme": "Θέμα",
-			"selectTheme": "Επιλέξτε θέμα",
-			"themeLight": "Ανοιχτό",
-			"themeDark": "Σκούρο",
-			"themeSystem": "Όπως το σύστημα",
 			"language": "Γλώσσα",
 			"selectLanguage": "Επιλέξτε γλώσσα",
 			"firstDayOfWeek": "Πρώτη ημέρα της εβδομάδας",
@@ -2984,9 +2979,6 @@
 			"createTask": "Δημιουργία εργασίας",
 			"createProject": "Δημιουργία έργου",
 			"createWorkspace": "Δημιουργία χώρου εργασίας",
-			"lightTheme": "Ανοιχτό θέμα",
-			"darkTheme": "Σκούρο θέμα",
-			"systemTheme": "Θέμα συστήματος",
 			"keyboardShortcuts": "Συντομεύσεις πληκτρολογίου",
 			"inputPlaceholder": "Αναζήτηση εφαρμογών και εντολών...",
 			"empty": "Δεν βρέθηκαν αποτελέσματα.",
@@ -4321,10 +4313,6 @@
 			"dueWithDate": "Λήγει {{date}}",
 			"created": "Δημιουργήθηκε",
 			"dueDateLabel": "Ημερομηνία λήξης"
-		},
-		"theme": {
-			"switchToLight": "Μετάβαση σε ανοιχτό θέμα",
-			"switchToDark": "Μετάβαση σε σκούρο θέμα"
 		},
 		"copyUrl": {
 			"successToast": "Το URL αντιγράφηκε",

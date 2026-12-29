@@ -777,11 +777,6 @@
 			"title": "Настройки",
 			"subtitle": "Как Kaneo выглядит и работает для вас.",
 			"appearanceTitle": "Основные",
-			"theme": "Тема",
-			"selectTheme": "Выберите тему",
-			"themeLight": "Светлая",
-			"themeDark": "Тёмная",
-			"themeSystem": "Как в системе",
 			"language": "Язык",
 			"selectLanguage": "Выберите язык",
 			"firstDayOfWeek": "Первый день недели",
@@ -3090,9 +3085,6 @@
 			"createTask": "Создать задачу",
 			"createProject": "Создать проект",
 			"createWorkspace": "Создать рабочую область",
-			"lightTheme": "Светлая тема",
-			"darkTheme": "Тёмная тема",
-			"systemTheme": "Системная тема",
 			"keyboardShortcuts": "Сочетания клавиш",
 			"inputPlaceholder": "Поиск приложений и команд...",
 			"empty": "Результатов не найдено.",
@@ -4531,10 +4523,6 @@
 			"dueWithDate": "Срок: {{date}}",
 			"created": "Создано",
 			"dueDateLabel": "Срок выполнения"
-		},
-		"theme": {
-			"switchToLight": "Переключить на светлую тему",
-			"switchToDark": "Переключить на тёмную тему"
 		},
 		"copyUrl": {
 			"successToast": "URL скопирован",

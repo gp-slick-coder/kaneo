@@ -924,11 +924,6 @@
 			"title": "Einstellungen",
 			"subtitle": "Wie Kaneo für dich aussieht und funktioniert.",
 			"appearanceTitle": "Allgemein",
-			"theme": "Design",
-			"selectTheme": "Design auswählen",
-			"themeLight": "Hell",
-			"themeDark": "Dunkel",
-			"themeSystem": "Systemeinstellung",
 			"language": "Sprache",
 			"selectLanguage": "Sprache auswählen",
 			"firstDayOfWeek": "Erster Wochentag",
@@ -2984,9 +2979,6 @@
 			"createTask": "Aufgabe erstellen",
 			"createProject": "Projekt erstellen",
 			"createWorkspace": "Workspace erstellen",
-			"lightTheme": "Helles Design",
-			"darkTheme": "Dunkles Design",
-			"systemTheme": "Systemdesign",
 			"keyboardShortcuts": "Tastenkürzel",
 			"inputPlaceholder": "Nach Apps und Befehlen suchen...",
 			"empty": "Keine Ergebnisse gefunden.",
@@ -4321,10 +4313,6 @@
 			"dueWithDate": "Fällig {{date}}",
 			"created": "Erstellt",
 			"dueDateLabel": "Fälligkeitsdatum"
-		},
-		"theme": {
-			"switchToLight": "Zu hellem Modus wechseln",
-			"switchToDark": "Zu dunklem Modus wechseln"
 		},
 		"copyUrl": {
 			"successToast": "URL kopiert",

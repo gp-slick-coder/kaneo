@@ -777,11 +777,6 @@
 			"title": "Налаштування",
 			"subtitle": "Як Kaneo виглядає та працює для вас.",
 			"appearanceTitle": "Загальні",
-			"theme": "Тема",
-			"selectTheme": "Обрати тему",
-			"themeLight": "Світла",
-			"themeDark": "Темна",
-			"themeSystem": "Як у системі",
 			"language": "Мова",
 			"selectLanguage": "Обрати мову",
 			"firstDayOfWeek": "Перший день тижня",
@@ -3082,9 +3077,6 @@
 			"createTask": "Створити завдання",
 			"createProject": "Створити проєкт",
 			"createWorkspace": "Створити робочий простір",
-			"lightTheme": "Світла тема",
-			"darkTheme": "Темна тема",
-			"systemTheme": "Системна тема",
 			"keyboardShortcuts": "Гарячі клавіші",
 			"inputPlaceholder": "Пошук застосунків та команд...",
 			"empty": "Нічого не знайдено.",
@@ -4479,10 +4471,6 @@
 			"dueWithDate": "Термін {{date}}",
 			"created": "Створено",
 			"dueDateLabel": "Дата завершення"
-		},
-		"theme": {
-			"switchToLight": "Перемкнути на світлий режим",
-			"switchToDark": "Перемкнути на темний режим"
 		},
 		"copyUrl": {
 			"successToast": "URL скопійовано",

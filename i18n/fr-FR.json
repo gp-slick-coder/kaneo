@@ -769,11 +769,6 @@
 			"title": "Préférences",
 			"subtitle": "L'apparence et le fonctionnement de Kaneo pour vous.",
 			"appearanceTitle": "Général",
-			"theme": "Thème",
-			"selectTheme": "Sélectionnez un thème",
-			"themeLight": "Clair",
-			"themeDark": "Sombre",
-			"themeSystem": "Suivre le système",
 			"language": "Langue",
 			"selectLanguage": "Sélectionnez une langue",
 			"firstDayOfWeek": "Premier jour de la semaine",
@@ -3033,9 +3028,6 @@
 			"createTask": "Créer une tâche",
 			"createProject": "Créer un projet",
 			"createWorkspace": "Créer un espace de travail",
-			"lightTheme": "Thème clair",
-			"darkTheme": "Thème sombre",
-			"systemTheme": "Thème système",
 			"keyboardShortcuts": "Raccourcis clavier",
 			"inputPlaceholder": "Rechercher des applications et des commandes...",
 			"empty": "Aucun résultat trouvé.",
@@ -4400,10 +4392,6 @@
 			"dueWithDate": "Échéance {{date}}",
 			"created": "Créé",
 			"dueDateLabel": "Date d'échéance"
-		},
-		"theme": {
-			"switchToLight": "Passer en mode clair",
-			"switchToDark": "Passer en mode sombre"
 		},
 		"copyUrl": {
 			"successToast": "URL copiée",

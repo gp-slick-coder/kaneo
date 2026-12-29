@@ -4789,21 +4789,6 @@
 						"appearanceTitle": {
 							"type": "string"
 						},
-						"theme": {
-							"type": "string"
-						},
-						"selectTheme": {
-							"type": "string"
-						},
-						"themeLight": {
-							"type": "string"
-						},
-						"themeDark": {
-							"type": "string"
-						},
-						"themeSystem": {
-							"type": "string"
-						},
 						"language": {
 							"type": "string"
 						},
@@ -4896,11 +4881,6 @@
 						"title",
 						"subtitle",
 						"appearanceTitle",
-						"theme",
-						"selectTheme",
-						"themeLight",
-						"themeDark",
-						"themeSystem",
 						"language",
 						"selectLanguage",
 						"firstDayOfWeek",
@@ -12237,15 +12217,6 @@
 						"createWorkspace": {
 							"type": "string"
 						},
-						"lightTheme": {
-							"type": "string"
-						},
-						"darkTheme": {
-							"type": "string"
-						},
-						"systemTheme": {
-							"type": "string"
-						},
 						"keyboardShortcuts": {
 							"type": "string"
 						},
@@ -12284,9 +12255,6 @@
 						"createTask",
 						"createProject",
 						"createWorkspace",
-						"lightTheme",
-						"darkTheme",
-						"systemTheme",
 						"keyboardShortcuts",
 						"inputPlaceholder",
 						"empty",
@@ -18013,19 +17981,6 @@
 						"dueDateLabel"
 					]
 				},
-				"theme": {
-					"type": "object",
-					"additionalProperties": false,
-					"properties": {
-						"switchToLight": {
-							"type": "string"
-						},
-						"switchToDark": {
-							"type": "string"
-						}
-					},
-					"required": ["switchToLight", "switchToDark"]
-				},
 				"copyUrl": {
 					"type": "object",
 					"additionalProperties": false,
@@ -18063,7 +18018,6 @@
 				"error",
 				"taskCard",
 				"taskDetail",
-				"theme",
 				"copyUrl",
 				"branding"
 			]
