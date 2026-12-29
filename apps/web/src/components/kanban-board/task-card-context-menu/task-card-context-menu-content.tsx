@@ -95,10 +95,8 @@ export default function TaskCardContextMenuContent({
   const { mutateAsync: updateTaskTitle } = useUpdateTaskTitle();
   const { mutateAsync: updateTaskDescription } = useUpdateTaskDescription();
   const { mutate: duplicateTask } = useDuplicateTask();
-  const { applyToSelection, appliesToSelection } = useApplyToSelection(
-    task.id,
-    selection,
-  );
+  const { applyToSelection, appliesToSelection, requestSelectionDelete } =
+    useApplyToSelection(task.id, selection);
   const {
     canCreateTasks,
     canUpdateTasks,
@@ -276,6 +274,8 @@ export default function TaskCardContextMenuContent({
           <TaskLabelsContextMenu
             taskId={task.id}
             workspaceId={taskCardContext.worskpaceId}
+            applyToSelection={applyToSelection}
+            appliesToSelection={appliesToSelection}
           />
         )}
 
@@ -381,7 +381,7 @@ export default function TaskCardContextMenuContent({
                   onClick={(e) => {
                     e.preventDefault();
                     setTimeout(() => {
-                      onDeleteClick();
+                      if (!requestSelectionDelete()) onDeleteClick();
                     }, 0);
                   }}
                 >

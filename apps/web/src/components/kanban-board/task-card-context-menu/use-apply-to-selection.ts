@@ -1,15 +1,17 @@
 import { useTranslation } from "react-i18next";
+import { useBulkRequestStore } from "@/components/bulk-selection/bulk-request-store";
 import type { TaskSelectionStore } from "@/components/project/task-view-keys/task-selection";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
 
 export type SelectionChange =
-  | { field: "status" | "priority" | "userId"; value: string }
+  | { field: "status" | "priority" | "userId" | "label"; value: string }
   | { field: "dueDate"; value: string | null };
 
 /**
- * Lets context menu changes reach the whole selection when the clicked task is
+ * Lets context menu actions reach the whole selection when the clicked task is
  * one of several selected tasks. `applyToSelection` returns null when the change
  * concerns only the clicked task, so the caller updates it on its own.
+ * `requestSelectionDelete` likewise returns false in that case.
  */
 export function useApplyToSelection(
   taskId: string,
@@ -34,6 +36,8 @@ export function useApplyToSelection(
         return operations.bulkAssign({ taskIds, userId: change.value });
       case "dueDate":
         return operations.bulkDueDate({ taskIds, dueDate: change.value });
+      case "label":
+        return operations.bulkAddLabel({ taskIds, labelId: change.value });
     }
   };
 
@@ -49,6 +53,12 @@ export function useApplyToSelection(
 
   return {
     appliesToSelection: () => multiSelection() !== null,
+    // The bulk bar asks for confirmation, with the number of tasks, and deletes.
+    requestSelectionDelete: () => {
+      if (!multiSelection()) return false;
+      useBulkRequestStore.getState().send("delete", null);
+      return true;
+    },
     applyToSelection: (change: SelectionChange): Promise<void> | null => {
       const state = multiSelection();
       if (!state) return null;
