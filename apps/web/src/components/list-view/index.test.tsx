@@ -11,6 +11,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
+import useBulkSelectionStore from "@/store/bulk-selection";
 import type { ProjectWithTasks } from "@/types/project";
 import ListView from "./index";
 
@@ -450,4 +451,66 @@ it("keeps the active drag source mounted until cancellation after scrolling", ()
   act(() => m.props.onDragCancel?.());
   expect(source).not.toBeInTheDocument();
   expect(m.reorder).not.toHaveBeenCalled();
+});
+
+it("keeps a nested-only subtask selected until it is really hidden", () => {
+  const parent = { id: "parent", status: "todo" };
+  const child = { id: "child", status: "todo" };
+  const column = { id: "todo", slug: "todo", name: "To do" };
+  const project = {
+    id: "p",
+    workspaceId: "w",
+    columns: [{ ...column, tasks: [parent] }],
+  } as unknown as ProjectWithTasks;
+  const source = {
+    ...project,
+    columns: [{ ...column, tasks: [parent, child] }],
+  } as unknown as ProjectWithTasks;
+  const relations = [
+    { sourceTaskId: "parent", targetTaskId: "child", relationType: "subtask" },
+  ];
+  window.localStorage.setItem(
+    "kaneo:list-view:expanded-subtasks:p",
+    JSON.stringify({ parent: true }),
+  );
+  useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
+  useBulkSelectionStore.getState().selectTasks(["child"]);
+  const selected = () => [...useBulkSelectionStore.getState().selectedTaskIds];
+
+  m.relations = { data: [], isLoading: true, isError: false };
+  const view = <ListView project={project} subtaskSource={source} />;
+  const { rerender } = render(view, { wrapper: Providers });
+  expect(selected()).toEqual(["child"]);
+
+  m.relations = { data: relations, isLoading: false, isError: false };
+  rerender(<ListView project={project} subtaskSource={source} />);
+  act(() =>
+    m.props.onDragStart?.({ active: { id: "parent" } } as DragStartEvent),
+  );
+  expect(selected()).toEqual(["child"]);
+  act(() => m.props.onDragCancel?.());
+  expect(selected()).toEqual(["child"]);
+
+  fireEvent.click(screen.getByRole("button", { name: /^To do/ }));
+  expect(selected()).toEqual([]);
+});
+
+it("waits for a pending filter before deselecting tasks", () => {
+  const project = {
+    id: "p",
+    workspaceId: "w",
+    columns: [
+      { id: "todo", slug: "todo", name: "To do", tasks: [{ id: "a" }] },
+    ],
+  } as unknown as ProjectWithTasks;
+  useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
+  useBulkSelectionStore.getState().selectTasks(["matching"]);
+  const selected = () => [...useBulkSelectionStore.getState().selectedTaskIds];
+
+  const { rerender } = render(<ListView project={project} filtersPending />, {
+    wrapper: Providers,
+  });
+  expect(selected()).toEqual(["matching"]);
+  rerender(<ListView project={project} />);
+  expect(selected()).toEqual([]);
 });

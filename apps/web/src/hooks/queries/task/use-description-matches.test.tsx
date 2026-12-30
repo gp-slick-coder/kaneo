@@ -130,6 +130,28 @@ describe("deferred description search", () => {
     });
     await waitFor(() => expect(result.current.isError).toBe(false));
   });
+  it("is pending only until the first matches for a search arrive", async () => {
+    let finish!: (ids: string[]) => void;
+    vi.mocked(getDescriptionMatches).mockImplementation(
+      () =>
+        new Promise<string[]>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const { result } = renderHook(
+      () => useDescriptionMatches("project", project, "needle"),
+      { wrapper: Wrapper },
+    );
+    expect(result.current.isPending).toBe(true);
+    await waitFor(() => expect(getDescriptionMatches).toHaveBeenCalledOnce());
+    await act(async () => finish(["deferred"]));
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+    act(
+      () => void client.invalidateQueries({ queryKey: ["tasks", "project"] }),
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(true));
+    expect(result.current.isPending).toBe(false);
+  });
   it("keeps search caches separate when labels are updated optimistically", () => {
     client.setQueryData(["tasks", "project"], project);
     client.setQueryData(

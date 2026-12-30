@@ -332,3 +332,53 @@ it("leaves out labels whose deletion is in progress", () => {
 
   expect(result.current.labels.map((label) => label.id)).toEqual(["ready"]);
 });
+
+it("leaves tasks hidden after the delete prompt opened out of the delete", async () => {
+  const { selectTasks, setAvailableTasks } = useBulkSelectionStore.getState();
+  setAvailableTasks(["task-1", "task-2"]);
+  selectTasks(["task-1", "task-2"]);
+  render(<BoardBulkBar />, { wrapper: TooltipProvider });
+  act(() => useBulkRequestStore.getState().send("delete", null));
+  const dialog = await screen.findByRole("alertdialog", {
+    name: "tasks:bulk.deleteConfirmTitle 2",
+  });
+
+  act(() => setAvailableTasks(["task-2"]));
+  expect(dialog).toHaveAccessibleName("tasks:bulk.deleteConfirmTitle 1");
+  fireEvent.click(
+    within(dialog).getByRole("button", { name: "common:actions.delete" }),
+  );
+
+  await waitFor(() =>
+    expect(bulkDelete).toHaveBeenCalledExactlyOnceWith(["task-2"]),
+  );
+});
+
+it("closes the delete prompt once all its tasks are hidden", async () => {
+  const { selectTask, setAvailableTasks } = useBulkSelectionStore.getState();
+  setAvailableTasks(["task-1"]);
+  selectTask("task-1");
+  render(<BoardBulkBar />, { wrapper: TooltipProvider });
+  act(() => useBulkRequestStore.getState().send("delete", null));
+  await screen.findByRole("alertdialog");
+
+  act(() => setAvailableTasks([]));
+
+  await waitFor(() =>
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+  );
+  expect(bulkDelete).not.toHaveBeenCalled();
+
+  // Selecting it again does not revive the old prompt, but a new one opens.
+  act(() => {
+    setAvailableTasks(["task-1"]);
+    selectTask("task-1");
+  });
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  act(() => useBulkRequestStore.getState().send("delete", null));
+  expect(
+    await screen.findByRole("alertdialog", {
+      name: "tasks:bulk.deleteConfirmTitle 1",
+    }),
+  ).toBeInTheDocument();
+});

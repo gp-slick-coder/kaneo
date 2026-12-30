@@ -138,6 +138,7 @@ function RouteComponent() {
               key={projectId}
               project={sortedProject}
               disableDragDrop={!backlogLoaded || sort.field !== "position"}
+              filtersPending={view.descriptionSearch.isPending}
             />
           ) : backlogError ? (
             <BoardLoadError

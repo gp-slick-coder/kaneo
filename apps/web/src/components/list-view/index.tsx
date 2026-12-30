@@ -33,6 +33,7 @@ import { priorityColorsTaskCard } from "@/constants/priority-colors";
 import { useListTaskMove } from "@/hooks/mutations/task/use-list-task-move";
 import useGetProjectTaskRelations from "@/hooks/queries/task-relation/use-get-project-task-relations";
 import { useTaskViewShortcuts } from "@/components/project/task-view-keys/use-task-view-shortcuts";
+import { useIsLoadingBoardPages } from "@/hooks/queries/task/use-is-loading-board-pages";
 import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
 import { cn } from "@/lib/cn";
 import { collapsedSectionCollision } from "@/lib/collapsed-section-collision";
@@ -65,6 +66,8 @@ type ListViewProps = {
   disableCollectionActions?: boolean;
   disableTaskCreation?: boolean;
   disableBulkActions?: boolean;
+  /** See KanbanBoard: missing tasks may yet match a filter. */
+  filtersPending?: boolean;
   /** Cross-project boards have no project relations to nest subtasks by. */
   disableSubtasks?: boolean;
   /** See KanbanBoard: cross-project boards only change a task's status. */
@@ -79,6 +82,7 @@ function ListView({
   disableCollectionActions = false,
   disableTaskCreation = false,
   disableBulkActions = false,
+  filtersPending = false,
   disableSubtasks = false,
   onTaskStatusChange,
 }: ListViewProps) {
@@ -88,6 +92,7 @@ function ListView({
     (state) => state.setAvailableTasks,
   );
   const clearFocus = useBulkSelectionStore((state) => state.clearFocus);
+  const isLoadingPages = useIsLoadingBoardPages(project?.id);
   // Keep the offset available when a short list grows, without a second
   // render on every short list just to register the scroll container.
   const shortScrollRef = useRef<HTMLDivElement>(null);
@@ -224,9 +229,27 @@ function ListView({
       const visibleTaskIds = project.columns
         .filter((column) => isExpanded(sectionId(column)))
         .flatMap(shownTaskIds);
-      setAvailableTasks([...new Set(visibleTaskIds)]);
+      // Nested rows are missing until relations arrive, and during a drag.
+      setAvailableTasks(
+        [...new Set(visibleTaskIds)],
+        isLoadingPages ||
+          filtersPending ||
+          relationsLoading ||
+          activeId !== null,
+        project.id,
+      );
     }
-  }, [project, isExpanded, setAvailableTasks, shownTaskIds, sectionId]);
+  }, [
+    project,
+    isExpanded,
+    setAvailableTasks,
+    shownTaskIds,
+    sectionId,
+    isLoadingPages,
+    filtersPending,
+    relationsLoading,
+    activeId,
+  ]);
 
   useEffect(() => {
     clearFocus();
