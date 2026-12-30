@@ -1,7 +1,9 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { useBulkRequestStore } from "@/components/bulk-selection/bulk-request-store";
-import useBulkSelectionStore from "@/store/bulk-selection";
+import useBulkSelectionStore, {
+  useBacklogBulkSelectionStore,
+} from "@/store/bulk-selection";
 import {
   type SelectionChange,
   useApplyToSelection,
@@ -32,6 +34,7 @@ const applyTo = (taskId: string) => actionsFor(taskId).applyToSelection;
 
 afterEach(() => {
   useBulkSelectionStore.getState().clearSelection();
+  useBacklogBulkSelectionStore.getState().clearSelection();
   useBulkRequestStore.setState(useBulkRequestStore.getInitialState());
   vi.clearAllMocks();
 });
@@ -50,8 +53,9 @@ describe("useApplyToSelection", () => {
     ],
     [{ field: "userId", value: "" }, "bulkAssign", { userId: "" }],
     [{ field: "dueDate", value: null }, "bulkDueDate", { dueDate: null }],
+    [{ field: "label", value: "bug" }, "bulkAddLabel", { labelId: "bug" }],
   ] as const)(
-    "applies %o to every selected task and clears the selection",
+    "applies %o to every selected task and keeps them selected",
     async (change, operation, expected) => {
       useBulkSelectionStore.getState().selectTasks(["a", "b"]);
 
@@ -61,7 +65,28 @@ describe("useApplyToSelection", () => {
         taskIds: ["a", "b"],
         ...expected,
       });
-      expect(selected()).toEqual([]);
+      expect(selected()).toEqual(["a", "b"]);
+    },
+  );
+
+  it.each([
+    ["board", "planned", useBulkSelectionStore, []],
+    ["board", "archived", useBulkSelectionStore, []],
+    ["backlog", "to-do", useBacklogBulkSelectionStore, []],
+    ["backlog", "archived", useBacklogBulkSelectionStore, []],
+    ["backlog", "planned", useBacklogBulkSelectionStore, ["a", "b"]],
+  ])(
+    "keeps only tasks that stay in view selected: %s to %s",
+    async (_, status, store, remaining) => {
+      store.getState().selectTasks(["a", "b"]);
+      const { result } = renderHook(() => useApplyToSelection("a", store));
+
+      await result.current.applyToSelection({
+        field: "status",
+        value: status,
+      });
+
+      expect([...store.getState().selectedTaskIds]).toEqual(remaining);
     },
   );
 
@@ -74,18 +99,6 @@ describe("useApplyToSelection", () => {
     expect(applyTo(clicked)({ field: "status", value: "done" })).toBeNull();
     expect(operations.bulkChangeStatus).not.toHaveBeenCalled();
     expect(selected()).toEqual(ids);
-  });
-
-  it("adds a label to every selected task and keeps them selected", async () => {
-    useBulkSelectionStore.getState().selectTasks(["a", "b"]);
-
-    await applyTo("b")({ field: "label", value: "bug" });
-
-    expect(operations.bulkAddLabel).toHaveBeenCalledExactlyOnceWith({
-      taskIds: ["a", "b"],
-      labelId: "bug",
-    });
-    expect(selected()).toEqual(["a", "b"]);
   });
 
   it("asks the bulk bar to confirm deleting the selection", () => {
