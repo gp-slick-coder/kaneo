@@ -118,9 +118,9 @@ function KanbanBoard({
       const allTaskIds = project.columns.flatMap((column) =>
         column.tasks.map((task) => task.id),
       );
-      setAvailableTasks(allTaskIds);
+      setAvailableTasks(allTaskIds, isLoadingPages);
     }
-  }, [project, setAvailableTasks]);
+  }, [project, isLoadingPages, setAvailableTasks]);
 
   useEffect(() => {
     clearFocus();

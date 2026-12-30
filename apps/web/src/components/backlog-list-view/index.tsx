@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { priorityColorsTaskCard } from "@/constants/priority-colors";
 import { useListTaskMove } from "@/hooks/mutations/task/use-list-task-move";
 import { useTaskViewShortcuts } from "@/components/project/task-view-keys/use-task-view-shortcuts";
+import { useIsLoadingBoardPages } from "@/hooks/queries/task/use-is-loading-board-pages";
 import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
 import { cn } from "@/lib/cn";
 import { collapsedSectionCollision } from "@/lib/collapsed-section-collision";
@@ -43,6 +44,7 @@ function BacklogListView({
     (state) => state.setAvailableTasks,
   );
   const clearFocus = useBacklogBulkSelectionStore((state) => state.clearFocus);
+  const isLoadingPages = useIsLoadingBoardPages(project?.id);
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [overColumnId, setOverColumnId] = useState<string | null>(null);
   const { isExpanded, toggleSection, toggleAllSections } = useCollapsedSections(
@@ -65,9 +67,9 @@ function BacklogListView({
           ...(project.archivedTasks || []).map((task) => task.id),
         );
       }
-      setAvailableTasks(visibleTaskIds);
+      setAvailableTasks(visibleTaskIds, isLoadingPages);
     }
-  }, [project, isExpanded, setAvailableTasks]);
+  }, [project, isExpanded, isLoadingPages, setAvailableTasks]);
 
   useEffect(() => {
     clearFocus();

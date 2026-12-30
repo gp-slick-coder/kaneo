@@ -26,7 +26,8 @@ interface BulkSelectionState {
   removeFromSelection: (submitted: SelectionTokens) => void;
   selectAll: () => void;
   selectTasks: (taskIds: string[]) => void;
-  setAvailableTasks: (taskIds: string[]) => void;
+  /** Tasks missing from a complete list are hidden: deselects and unfocuses them. */
+  setAvailableTasks: (taskIds: string[], stillLoading?: boolean) => void;
   setFocusedTask: (taskId: string | null, rowId?: string | null) => void;
   clearFocus: () => void;
 }
@@ -142,13 +143,25 @@ function createBulkSelectionStore() {
         );
       }),
 
-    setAvailableTasks: (taskIds: string[]) =>
-      set((state) => ({
-        availableTaskIds: taskIds,
-        selectionAnchorId: taskIds.includes(state.selectionAnchorId ?? "")
-          ? state.selectionAnchorId
-          : null,
-      })),
+    setAvailableTasks: (taskIds: string[], stillLoading = false) =>
+      set((state) => {
+        const available = new Set(taskIds);
+        // A partial list cannot tell a hidden task from one yet to arrive.
+        const isHidden = (id: string) => !stillLoading && !available.has(id);
+        return {
+          ...removeFromSelection(
+            state,
+            new Map([...state.selectionTokens].filter(([id]) => isHidden(id))),
+          ),
+          ...(state.focusedTaskId && isHidden(state.focusedTaskId)
+            ? { focusedTaskId: null, focusedTaskRowId: null }
+            : {}),
+          availableTaskIds: taskIds,
+          selectionAnchorId: available.has(state.selectionAnchorId ?? "")
+            ? state.selectionAnchorId
+            : null,
+        };
+      }),
 
     setFocusedTask: (taskId, rowId = null) =>
       set({ focusedTaskId: taskId, focusedTaskRowId: rowId }),

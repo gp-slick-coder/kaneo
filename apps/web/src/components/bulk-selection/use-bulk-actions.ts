@@ -62,6 +62,18 @@ export function useBulkActions(
 
   const count = selectionTokens.size;
 
+  // Tasks hidden since the delete prompt opened are deselected, so they must not
+  // be deleted either. A running delete hides its own tasks; leave that alone.
+  if (deleteSelection && !operations.isDeleting) {
+    const selected = new Map(
+      [...deleteSelection].filter(([id]) => selectionTokens.has(id)),
+    );
+    if (selected.size < deleteSelection.size) {
+      setDeleteSelection(selected.size > 0 ? selected : null);
+      if (selected.size > 0) setLastDeleteCount(selected.size);
+    }
+  }
+
   const run = async (
     action: (taskIds: string[]) => Promise<unknown>,
     success: string,
