@@ -7,6 +7,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import BacklogListView from "@/components/backlog-list-view";
 import { BacklogToolbarActions } from "@/components/backlog-list-view/backlog-toolbar-actions";
+import { useReleaseHiddenTasks } from "@/components/bulk-selection/use-release-hidden-tasks";
 import ProjectLayout from "@/components/common/project-layout";
 import PageTitle from "@/components/page-title";
 import { BoardLoadError } from "@/components/project/board-load-error";
@@ -60,6 +61,7 @@ function RouteComponent() {
     workspaceId,
     scope: "backlog",
   });
+  useReleaseHiddenTasks("backlog", projectId, view);
   const { filters } = view;
 
   const handleCloseTaskSheet = useCallback(() => {
