@@ -752,11 +752,6 @@
 			"title": "偏好設定",
 			"subtitle": "自訂 Kaneo 的外觀與運作方式。",
 			"appearanceTitle": "一般",
-			"theme": "主題",
-			"selectTheme": "選擇主題",
-			"themeLight": "淺色",
-			"themeDark": "深色",
-			"themeSystem": "跟隨系統",
 			"language": "語言",
 			"selectLanguage": "選擇語言",
 			"firstDayOfWeek": "每週起始日",
@@ -2935,9 +2930,6 @@
 			"createTask": "建立任務",
 			"createProject": "建立專案",
 			"createWorkspace": "建立工作區",
-			"lightTheme": "淺色主題",
-			"darkTheme": "深色主題",
-			"systemTheme": "系統主題",
 			"keyboardShortcuts": "鍵盤快速鍵",
 			"inputPlaceholder": "搜尋應用程式與指令...",
 			"empty": "找不到結果。",
@@ -4242,10 +4234,6 @@
 			"dueWithDate": "截止於 {{date}}",
 			"created": "建立時間",
 			"dueDateLabel": "截止日期"
-		},
-		"theme": {
-			"switchToLight": "切換為淺色模式",
-			"switchToDark": "切換為深色模式"
 		},
 		"copyUrl": {
 			"successToast": "網址已複製",

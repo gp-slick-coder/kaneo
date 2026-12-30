@@ -761,11 +761,6 @@
 			"title": "Tùy chọn",
 			"subtitle": "Cách Kaneo hiển thị và hoạt động với bạn.",
 			"appearanceTitle": "Chung",
-			"theme": "Chủ đề",
-			"selectTheme": "Chọn một chủ đề",
-			"themeLight": "Sáng",
-			"themeDark": "Tối",
-			"themeSystem": "Theo hệ thống",
 			"language": "Ngôn ngữ",
 			"selectLanguage": "Chọn một ngôn ngữ",
 			"firstDayOfWeek": "Ngày đầu tuần",
@@ -2984,9 +2979,6 @@
 			"createTask": "Tạo công việc",
 			"createProject": "Tạo dự án",
 			"createWorkspace": "Tạo không gian làm việc",
-			"lightTheme": "Chủ đề sáng",
-			"darkTheme": "Chủ đề tối",
-			"systemTheme": "Chủ đề hệ thống",
 			"keyboardShortcuts": "Phím tắt",
 			"inputPlaceholder": "Tìm ứng dụng và lệnh...",
 			"empty": "Không tìm thấy kết quả nào.",
@@ -4320,10 +4312,6 @@
 			"dueWithDate": "Đến hạn {{date}}",
 			"created": "Đã tạo",
 			"dueDateLabel": "Ngày đến hạn"
-		},
-		"theme": {
-			"switchToLight": "Chuyển sang chế độ sáng",
-			"switchToDark": "Chuyển sang chế độ tối"
 		},
 		"copyUrl": {
 			"successToast": "Đã sao chép URL",

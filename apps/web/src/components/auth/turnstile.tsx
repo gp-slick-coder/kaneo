@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { useUserPreferencesStore } from "@/store/user-preferences";
 
 const SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -70,8 +69,6 @@ export function Turnstile({
   onExpire,
   onError,
 }: TurnstileProps) {
-  const preference = useUserPreferencesStore((state) => state.theme);
-  const theme = preference === "system" ? "auto" : preference;
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
 
@@ -96,7 +93,7 @@ export function Turnstile({
           callback: (token) => onVerifyRef.current(token),
           "expired-callback": () => onExpireRef.current?.(),
           "error-callback": () => onErrorRef.current?.(),
-          theme,
+          theme: "auto",
           size: "flexible",
           appearance: "interaction-only",
           // Don't silently re-challenge on focus regain / timeout. The widget
@@ -115,7 +112,7 @@ export function Turnstile({
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey, theme]);
+  }, [siteKey]);
 
   return <div ref={containerRef} className="w-full empty:hidden" />;
 }

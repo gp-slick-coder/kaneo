@@ -761,11 +761,6 @@
 			"title": "Tercihler",
 			"subtitle": "Kaneo'nun sizin için nasıl göründüğü ve çalıştığı.",
 			"appearanceTitle": "Genel",
-			"theme": "Tema",
-			"selectTheme": "Tema seçin",
-			"themeLight": "Açık",
-			"themeDark": "Koyu",
-			"themeSystem": "Sistemle aynı",
 			"language": "Dil",
 			"selectLanguage": "Bir dil seçin",
 			"firstDayOfWeek": "Haftanın ilk günü",
@@ -2984,9 +2979,6 @@
 			"createTask": "Talep oluştur",
 			"createProject": "Proje oluştur",
 			"createWorkspace": "Çalışma alanı oluştur",
-			"lightTheme": "Açık tema",
-			"darkTheme": "Koyu tema",
-			"systemTheme": "Sistem teması",
 			"keyboardShortcuts": "Klavye kısayolları",
 			"inputPlaceholder": "Uygulama ve komut ara...",
 			"empty": "Sonuç bulunamadı.",
@@ -4321,10 +4313,6 @@
 			"dueWithDate": "Bitiş {{date}}",
 			"created": "Oluşturuldu",
 			"dueDateLabel": "Bitiş Tarihi"
-		},
-		"theme": {
-			"switchToLight": "Açık moduna geç",
-			"switchToDark": "Koyu moduna geç"
 		},
 		"copyUrl": {
 			"successToast": "URL kopyalandı",

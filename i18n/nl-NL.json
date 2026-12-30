@@ -639,11 +639,6 @@
 			"title": "Voorkeuren",
 			"subtitle": "Hoe Kaneo eruitziet en werkt voor jou.",
 			"appearanceTitle": "Algemeen",
-			"theme": "Thema",
-			"selectTheme": "Selecteer een thema",
-			"themeLight": "Licht",
-			"themeDark": "Donker",
-			"themeSystem": "Systeem volgen",
 			"language": "Taal",
 			"selectLanguage": "Selecteer een taal",
 			"firstDayOfWeek": "Eerste dag van de week",
@@ -2984,9 +2979,6 @@
 			"createTask": "Taak aanmaken",
 			"createProject": "Project aanmaken",
 			"createWorkspace": "Werkruimte aanmaken",
-			"lightTheme": "Licht thema",
-			"darkTheme": "Donker thema",
-			"systemTheme": "Systeemthema",
 			"keyboardShortcuts": "Sneltoetsen",
 			"inputPlaceholder": "Zoek naar apps en commando's...",
 			"empty": "Geen resultaten gevonden.",
@@ -4321,10 +4313,6 @@
 			"dueWithDate": "Vervalt op {{date}}",
 			"created": "Aangemaakt",
 			"dueDateLabel": "Einddatum"
-		},
-		"theme": {
-			"switchToLight": "Wissel naar lichte modus",
-			"switchToDark": "Wissel naar donkere modus"
 		},
 		"copyUrl": {
 			"successToast": "URL gekopieerd",

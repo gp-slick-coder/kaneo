@@ -761,11 +761,6 @@
 			"title": "Tərcihlər",
 			"subtitle": "Kaneo sizin üçün necə görünür və işləyir.",
 			"appearanceTitle": "Ümumi",
-			"theme": "Tema",
-			"selectTheme": "Tema seçin",
-			"themeLight": "Açıq",
-			"themeDark": "Tünd",
-			"themeSystem": "Sistemə uyğun",
 			"language": "Dil",
 			"selectLanguage": "Dil seçin",
 			"firstDayOfWeek": "Həftənin ilk günü",
@@ -2984,9 +2979,6 @@
 			"createTask": "Tapşırıq yarat",
 			"createProject": "Layihə yarat",
 			"createWorkspace": "İş sahəsi yarat",
-			"lightTheme": "Açıq tema",
-			"darkTheme": "Tünd tema",
-			"systemTheme": "Sistem teması",
 			"keyboardShortcuts": "Klaviatura qısayolları",
 			"inputPlaceholder": "Tətbiqləri və əmrləri axtar...",
 			"empty": "Nəticə tapılmadı.",
@@ -4321,10 +4313,6 @@
 			"dueWithDate": "Son tarix: {{date}}",
 			"created": "Yaradılıb",
 			"dueDateLabel": "Son tarix"
-		},
-		"theme": {
-			"switchToLight": "Açıq rejimə keç",
-			"switchToDark": "Tünd rejimə keç"
 		},
 		"copyUrl": {
 			"successToast": "URL kopyalandı",

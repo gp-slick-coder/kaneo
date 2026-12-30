@@ -753,11 +753,6 @@
 			"title": "Preferensi",
 			"subtitle": "Tampilan dan cara kerja Kaneo untuk Anda.",
 			"appearanceTitle": "Umum",
-			"theme": "Tema",
-			"selectTheme": "Pilih tema",
-			"themeLight": "Terang",
-			"themeDark": "Gelap",
-			"themeSystem": "Ikuti sistem",
 			"language": "Bahasa",
 			"selectLanguage": "Pilih bahasa",
 			"firstDayOfWeek": "Hari pertama dalam seminggu",
@@ -2935,9 +2930,6 @@
 			"createTask": "Buat tugas",
 			"createProject": "Buat proyek",
 			"createWorkspace": "Buat ruang kerja",
-			"lightTheme": "Tema terang",
-			"darkTheme": "Tema gelap",
-			"systemTheme": "Tema sistem",
 			"keyboardShortcuts": "Pintasan keyboard",
 			"inputPlaceholder": "Cari aplikasi dan perintah...",
 			"empty": "Tidak ada hasil ditemukan.",
@@ -4242,10 +4234,6 @@
 			"dueWithDate": "Tenggat {{date}}",
 			"created": "Dibuat",
 			"dueDateLabel": "Tenggat"
-		},
-		"theme": {
-			"switchToLight": "Beralih ke mode terang",
-			"switchToDark": "Beralih ke mode gelap"
 		},
 		"copyUrl": {
 			"successToast": "URL disalin",

@@ -753,11 +753,6 @@
 			"title": "環境設定",
 			"subtitle": "Kaneo の見た目と動作を自分好みに設定します。",
 			"appearanceTitle": "一般",
-			"theme": "テーマ",
-			"selectTheme": "テーマを選択",
-			"themeLight": "ライト",
-			"themeDark": "ダーク",
-			"themeSystem": "システムに合わせる",
 			"language": "言語",
 			"selectLanguage": "言語を選択",
 			"firstDayOfWeek": "週の始まり",
@@ -2935,9 +2930,6 @@
 			"createTask": "タスクを作成",
 			"createProject": "プロジェクトを作成",
 			"createWorkspace": "ワークスペースを作成",
-			"lightTheme": "ライトテーマ",
-			"darkTheme": "ダークテーマ",
-			"systemTheme": "システムテーマ",
 			"keyboardShortcuts": "キーボードショートカット",
 			"inputPlaceholder": "アプリやコマンドを検索...",
 			"empty": "結果が見つかりません。",
@@ -4242,10 +4234,6 @@
 			"dueWithDate": "期限: {{date}}",
 			"created": "作成日",
 			"dueDateLabel": "期限"
-		},
-		"theme": {
-			"switchToLight": "ライトモードに切り替え",
-			"switchToDark": "ダークモードに切り替え"
 		},
 		"copyUrl": {
 			"successToast": "URLをコピーしました",

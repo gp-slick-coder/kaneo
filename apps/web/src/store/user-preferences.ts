@@ -15,9 +15,6 @@ export type TaskLayout = "board" | "list" | "calendar" | PluginLayoutId;
 type PriorityIconStyle = "marks" | "classic";
 
 type UserPreferencesStore = {
-  theme: "light" | "dark" | "system";
-  setTheme: (theme: "light" | "dark" | "system") => void;
-
   viewMode: "board" | "list";
   setViewMode: (mode: "board" | "list") => void;
 
@@ -62,17 +59,6 @@ type UserPreferencesStore = {
 export const useUserPreferencesStore = create<UserPreferencesStore>()(
   persist(
     (set) => ({
-      theme: "dark",
-      setTheme: (theme) => {
-        if ("startViewTransition" in document) {
-          document.startViewTransition(() => {
-            set({ theme });
-          });
-        } else {
-          set({ theme });
-        }
-      },
-
       viewMode: "board",
       setViewMode: (mode) => set({ viewMode: mode }),
 

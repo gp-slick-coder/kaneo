@@ -753,11 +753,6 @@
 			"title": "환경설정",
 			"subtitle": "Kaneo의 모양과 동작을 내게 맞게 설정합니다.",
 			"appearanceTitle": "일반",
-			"theme": "테마",
-			"selectTheme": "테마 선택",
-			"themeLight": "라이트",
-			"themeDark": "다크",
-			"themeSystem": "시스템 설정 따르기",
 			"language": "언어",
 			"selectLanguage": "언어 선택",
 			"firstDayOfWeek": "한 주의 시작 요일",
@@ -2935,9 +2930,6 @@
 			"createTask": "작업 만들기",
 			"createProject": "프로젝트 만들기",
 			"createWorkspace": "워크스페이스 만들기",
-			"lightTheme": "라이트 테마",
-			"darkTheme": "다크 테마",
-			"systemTheme": "시스템 테마",
 			"keyboardShortcuts": "키보드 단축키",
 			"inputPlaceholder": "앱과 명령 검색...",
 			"empty": "결과를 찾을 수 없습니다.",
@@ -4242,10 +4234,6 @@
 			"dueWithDate": "{{date}} 마감",
 			"created": "생성됨",
 			"dueDateLabel": "마감일"
-		},
-		"theme": {
-			"switchToLight": "라이트 모드로 전환",
-			"switchToDark": "다크 모드로 전환"
 		},
 		"copyUrl": {
 			"successToast": "URL이 복사되었습니다",

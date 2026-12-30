@@ -761,11 +761,6 @@
 			"title": "Преференции",
 			"subtitle": "Како Kaneo изгледа и работи за тебе.",
 			"appearanceTitle": "Општо",
-			"theme": "Тема",
-			"selectTheme": "Избери тема",
-			"themeLight": "Светла",
-			"themeDark": "Темна",
-			"themeSystem": "Според системот",
 			"language": "Јазик",
 			"selectLanguage": "Избери јазик",
 			"firstDayOfWeek": "Прв ден од неделата",
@@ -2984,9 +2979,6 @@
 			"createTask": "Креирај задача",
 			"createProject": "Креирај проект",
 			"createWorkspace": "Креирај работен простор",
-			"lightTheme": "Светла тема",
-			"darkTheme": "Темна тема",
-			"systemTheme": "Системска тема",
 			"keyboardShortcuts": "Кратенки на тастатура",
 			"inputPlaceholder": "Пребарај апликации и команди...",
 			"empty": "Нема пронајдени резултати.",
@@ -4321,10 +4313,6 @@
 			"dueWithDate": "Рок {{date}}",
 			"created": "Креирана",
 			"dueDateLabel": "Краен рок"
-		},
-		"theme": {
-			"switchToLight": "Префрли на светол режим",
-			"switchToDark": "Префрли на темен режим"
 		},
 		"copyUrl": {
 			"successToast": "URL е копиран",

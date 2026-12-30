@@ -611,9 +611,6 @@
 			"createTask": "Utwórz zadanie",
 			"createProject": "Utwórz projekt",
 			"createWorkspace": "Utwórz obszar roboczy",
-			"lightTheme": "Jasny motyw",
-			"darkTheme": "Ciemny motyw",
-			"systemTheme": "Motyw systemowy",
 			"keyboardShortcuts": "Skróty klawiszowe",
 			"inputPlaceholder": "Szukaj aplikacji i poleceń...",
 			"empty": "Nie znaleziono wyników.",
@@ -1143,10 +1140,6 @@
 			"dueWithDate": "Termin {{date}}",
 			"created": "Utworzono",
 			"dueDateLabel": "Termin"
-		},
-		"theme": {
-			"switchToLight": "Przełącz na tryb jasny",
-			"switchToDark": "Przełącz na tryb ciemny"
 		},
 		"copyUrl": {
 			"successToast": "Adres URL skopiowany",
@@ -1760,16 +1753,11 @@
 			"priority": "Priorytet",
 			"selectFirstDayOfWeek": "Wybierz pierwszy dzień tygodnia",
 			"selectLanguage": "Wybierz język",
-			"selectTheme": "Wybierz motyw",
 			"selectViewMode": "Wybierz tryb wyświetlania",
 			"sidebarDefault": "Pozostaw pasek boczny otwarty",
 			"sidebarDefaultDescription": "Zaczynaj z rozwiniętym paskiem bocznym.",
 			"subtitle": "Jak Kaneo wygląda i działa dla Ciebie.",
 			"taskNumbers": "Numery zadań",
-			"theme": "Motyw",
-			"themeDark": "Ciemny",
-			"themeLight": "Jasny",
-			"themeSystem": "Zgodnie z systemem",
 			"title": "Preferencje",
 			"weekStartsOnMonday": "Poniedziałek",
 			"weekStartsOnSaturday": "Sobota",

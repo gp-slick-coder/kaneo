@@ -761,11 +761,6 @@
 			"title": "प्राथमिकताएँ",
 			"subtitle": "Kaneo आपके लिए कैसा दिखता और काम करता है।",
 			"appearanceTitle": "सामान्य",
-			"theme": "थीम",
-			"selectTheme": "थीम चुनें",
-			"themeLight": "लाइट",
-			"themeDark": "डार्क",
-			"themeSystem": "सिस्टम के अनुसार",
 			"language": "भाषा",
 			"selectLanguage": "भाषा चुनें",
 			"firstDayOfWeek": "सप्ताह का पहला दिन",
@@ -2984,9 +2979,6 @@
 			"createTask": "कार्य बनाएँ",
 			"createProject": "प्रोजेक्ट बनाएँ",
 			"createWorkspace": "वर्कस्पेस बनाएँ",
-			"lightTheme": "लाइट थीम",
-			"darkTheme": "डार्क थीम",
-			"systemTheme": "सिस्टम थीम",
 			"keyboardShortcuts": "कीबोर्ड शॉर्टकट",
 			"inputPlaceholder": "ऐप्स और कमांड खोजें...",
 			"empty": "कोई परिणाम नहीं मिला।",
@@ -4321,10 +4313,6 @@
 			"dueWithDate": "{{date}} तक देय",
 			"created": "बनाया गया",
 			"dueDateLabel": "नियत तारीख"
-		},
-		"theme": {
-			"switchToLight": "लाइट मोड पर स्विच करें",
-			"switchToDark": "डार्क मोड पर स्विच करें"
 		},
 		"copyUrl": {
 			"successToast": "URL कॉपी किया गया",
