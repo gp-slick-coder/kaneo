@@ -785,6 +785,7 @@
 			"taskNumbers": "任务编号",
 			"assignees": "负责人",
 			"dueDates": "截止日期",
+			"createdDates": "创建日期",
 			"labels": "标签",
 			"priority": "优先级",
 			"projectBackgrounds": "项目背景",
@@ -3994,6 +3995,9 @@
 			"markdownCopied": "已复制为 Markdown",
 			"copyFailed": "无法复制到剪贴板。",
 			"pageUrlCopied": "已复制页面 URL"
+		},
+		"created": {
+			"fullDate": "创建时间：{{date}}"
 		},
 		"due": {
 			"overdueDays_one": "逾期 {{count}} 天",

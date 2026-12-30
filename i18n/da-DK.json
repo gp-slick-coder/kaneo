@@ -1215,6 +1215,7 @@
 			"taskNumbers": "Opgavenumre",
 			"assignees": "Ansvarlige",
 			"dueDates": "Forfaldsdatoer",
+			"createdDates": "Oprettelsesdatoer",
 			"labels": "Etiketter",
 			"priority": "Prioritet",
 			"projectBackgrounds": "Projektbaggrunde",
@@ -3982,6 +3983,9 @@
 			"markdownCopied": "Kopieret som Markdown",
 			"copyFailed": "Der kunne ikke kopieres til udklipsholderen.",
 			"pageUrlCopied": "Sidens URL kopieret"
+		},
+		"created": {
+			"fullDate": "Oprettet: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} dag over forfald",

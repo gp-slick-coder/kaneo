@@ -801,6 +801,7 @@
 			"taskNumbers": "Номери завдань",
 			"assignees": "Виконавці",
 			"dueDates": "Дати завершення",
+			"createdDates": "Дати створення",
 			"labels": "Мітки",
 			"priority": "Пріоритет",
 			"projectBackgrounds": "Фони проєктів",
@@ -4138,6 +4139,9 @@
 			"markdownCopied": "Скопійовано як Markdown",
 			"copyFailed": "Не вдалося скопіювати в буфер обміну.",
 			"pageUrlCopied": "URL сторінки скопійовано"
+		},
+		"created": {
+			"fullDate": "Створено: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "Прострочено на {{count}} дн.",

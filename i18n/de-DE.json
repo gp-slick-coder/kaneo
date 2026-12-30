@@ -948,6 +948,7 @@
 			"taskNumbers": "Aufgabennummern",
 			"assignees": "Zugewiesene",
 			"dueDates": "Fälligkeitsdaten",
+			"createdDates": "Erstellungsdaten",
 			"labels": "Labels",
 			"priority": "Priorität",
 			"projectBackgrounds": "Projekthintergründe",
@@ -3996,6 +3997,9 @@
 			"markdownCopied": "Als Markdown kopiert",
 			"copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen.",
 			"pageUrlCopied": "Seiten-URL kopiert"
+		},
+		"created": {
+			"fullDate": "Erstellt: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} Tg. überfällig",

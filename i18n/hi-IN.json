@@ -785,6 +785,7 @@
 			"taskNumbers": "कार्य संख्याएँ",
 			"assignees": "सौंपे गए लोग",
 			"dueDates": "नियत तारीखें",
+			"createdDates": "निर्माण तिथियाँ",
 			"labels": "लेबल",
 			"priority": "प्राथमिकता",
 			"projectBackgrounds": "Project backgrounds",
@@ -3996,6 +3997,9 @@
 			"markdownCopied": "Markdown के रूप में कॉपी हुआ",
 			"copyFailed": "क्लिपबोर्ड पर कॉपी नहीं हो सका।",
 			"pageUrlCopied": "पेज URL कॉपी हुआ"
+		},
+		"created": {
+			"fullDate": "बनाया गया: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} दिन देर",

@@ -785,6 +785,7 @@
 			"taskNumbers": "Броеви на задачи",
 			"assignees": "Доделени",
 			"dueDates": "Крајни рокови",
+			"createdDates": "Датуми на создавање",
 			"labels": "Етикети",
 			"priority": "Приоритет",
 			"projectBackgrounds": "Project backgrounds",
@@ -3996,6 +3997,9 @@
 			"markdownCopied": "Копирано како Markdown",
 			"copyFailed": "Не може да се копира во клипбордот.",
 			"pageUrlCopied": "URL на страницата е копиран"
+		},
+		"created": {
+			"fullDate": "Создадено: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} д. задоцнето",

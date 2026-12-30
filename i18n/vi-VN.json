@@ -785,6 +785,7 @@
 			"taskNumbers": "Số công việc",
 			"assignees": "Người được giao",
 			"dueDates": "Ngày đến hạn",
+			"createdDates": "Ngày tạo",
 			"labels": "Nhãn",
 			"priority": "Mức ưu tiên",
 			"projectBackgrounds": "Project backgrounds",
@@ -3995,6 +3996,9 @@
 			"markdownCopied": "Đã sao chép dưới dạng Markdown",
 			"copyFailed": "Không thể sao chép vào bộ nhớ tạm.",
 			"pageUrlCopied": "Đã sao chép URL trang"
+		},
+		"created": {
+			"fullDate": "Đã tạo: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "Quá hạn {{count}} ngày",

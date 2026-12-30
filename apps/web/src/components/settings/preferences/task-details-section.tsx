@@ -15,6 +15,8 @@ export function TaskDetailsSection() {
     setShowAssignees,
     showDueDates,
     setShowDueDates,
+    showCreatedDates,
+    setShowCreatedDates,
     showLabels,
     setShowLabels,
     showPriority,
@@ -40,6 +42,12 @@ export function TaskDetailsSection() {
       title: t("settings:preferencesPage.dueDates"),
       checked: showDueDates,
       onCheckedChange: setShowDueDates,
+    },
+    {
+      id: "createdDates",
+      title: t("settings:preferencesPage.createdDates"),
+      checked: showCreatedDates,
+      onCheckedChange: setShowCreatedDates,
     },
     {
       id: "labels",

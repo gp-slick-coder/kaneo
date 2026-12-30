@@ -777,6 +777,7 @@
 			"taskNumbers": "작업 번호",
 			"assignees": "담당자",
 			"dueDates": "마감일",
+			"createdDates": "생성일",
 			"labels": "라벨",
 			"priority": "우선순위",
 			"projectBackgrounds": "Project backgrounds",
@@ -3925,6 +3926,9 @@
 			"markdownCopied": "Markdown으로 복사했습니다",
 			"copyFailed": "클립보드에 복사하지 못했습니다.",
 			"pageUrlCopied": "페이지 URL을 복사했습니다"
+		},
+		"created": {
+			"fullDate": "생성: {{date}}"
 		},
 		"due": {
 			"overdueDays_other": "{{count}}일 지남",

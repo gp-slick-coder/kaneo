@@ -1741,6 +1741,7 @@
 			"displayOptions": "Szczegóły zadań",
 			"displayOptionsDescription": "Co widać na kartach i w wierszach tablic i list.",
 			"dueDates": "Terminy",
+			"createdDates": "Daty utworzenia",
 			"firstDayOfWeek": "Pierwszy dzień tygodnia",
 			"firstDayOfWeekDescription": "Używany w kalendarzach i selektorach dat.",
 			"priorityIcons": "Ikony priorytetu",
@@ -4437,6 +4438,9 @@
 			"markdownCopied": "Skopiowano jako Markdown",
 			"copyFailed": "Nie udało się skopiować do schowka.",
 			"pageUrlCopied": "Skopiowano URL strony"
+		},
+		"created": {
+			"fullDate": "Utworzono: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} d. po terminie",

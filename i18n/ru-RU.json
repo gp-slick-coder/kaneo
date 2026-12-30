@@ -801,6 +801,7 @@
 			"taskNumbers": "Номера задач",
 			"assignees": "Исполнители",
 			"dueDates": "Сроки выполнения",
+			"createdDates": "Даты создания",
 			"labels": "Метки",
 			"priority": "Приоритет",
 			"projectBackgrounds": "Фоны проектов",
@@ -4190,6 +4191,9 @@
 			"markdownCopied": "Скопировано как Markdown",
 			"copyFailed": "Не удалось скопировать в буфер обмена.",
 			"pageUrlCopied": "URL страницы скопирован"
+		},
+		"created": {
+			"fullDate": "Создано: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "Просрочено на {{count}} д.",

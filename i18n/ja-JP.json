@@ -777,6 +777,7 @@
 			"taskNumbers": "タスク番号",
 			"assignees": "担当者",
 			"dueDates": "期限",
+			"createdDates": "作成日",
 			"labels": "ラベル",
 			"priority": "優先度",
 			"projectBackgrounds": "Project backgrounds",
@@ -3925,6 +3926,9 @@
 			"markdownCopied": "Markdown としてコピーしました",
 			"copyFailed": "クリップボードにコピーできませんでした。",
 			"pageUrlCopied": "ページの URL をコピーしました"
+		},
+		"created": {
+			"fullDate": "作成日時: {{date}}"
 		},
 		"due": {
 			"overdueDays_other": "{{count}}日超過",

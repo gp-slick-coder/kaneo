@@ -785,6 +785,7 @@
 			"taskNumbers": "Talep numaraları",
 			"assignees": "Atananlar",
 			"dueDates": "Bitiş tarihleri",
+			"createdDates": "Oluşturulma tarihleri",
 			"labels": "Etiketler",
 			"priority": "Öncelik",
 			"projectBackgrounds": "Proje arka planları",
@@ -3996,6 +3997,9 @@
 			"markdownCopied": "Markdown olarak kopyalandı",
 			"copyFailed": "Panoya kopyalanamadı.",
 			"pageUrlCopied": "Sayfa URL'si kopyalandı"
+		},
+		"created": {
+			"fullDate": "Oluşturulma: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} g gecikti",

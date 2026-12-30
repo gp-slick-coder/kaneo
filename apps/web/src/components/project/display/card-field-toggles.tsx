@@ -26,6 +26,12 @@ export function CardFieldToggles() {
       onPressedChange: preferences.setShowDueDates,
     },
     {
+      id: "createdDates",
+      label: t("settings:preferencesPage.createdDates"),
+      pressed: preferences.showCreatedDates,
+      onPressedChange: preferences.setShowCreatedDates,
+    },
+    {
       id: "labels",
       label: t("settings:preferencesPage.labels"),
       pressed: preferences.showLabels,
