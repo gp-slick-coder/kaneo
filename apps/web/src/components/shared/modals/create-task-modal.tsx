@@ -428,8 +428,16 @@ function CreateTaskModalContent({
   }, [customFields, rawCustomFields, setCustomFieldValues]);
 
   const filteredLabels = (() => {
-    const searchFiltered = workspaceLabels.filter((label) =>
-      label.name.toLowerCase().includes(searchValue.toLowerCase()),
+    // A label being deleted cannot be assigned under any of its names.
+    const deletingNames = new Set(
+      workspaceLabels
+        .filter((label) => label.deletionStartedAt)
+        .map((label) => label.name),
+    );
+    const searchFiltered = workspaceLabels.filter(
+      (label) =>
+        !deletingNames.has(label.name) &&
+        label.name.toLowerCase().includes(searchValue.toLowerCase()),
     );
 
     const labelMap = new Map<string, (typeof workspaceLabels)[0]>();

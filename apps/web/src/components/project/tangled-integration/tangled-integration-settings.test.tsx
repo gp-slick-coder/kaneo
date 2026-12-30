@@ -112,13 +112,48 @@ describe("Tangled integration settings", () => {
     expect(
       screen.getByLabelText("settings:tangledIntegration.repositoryDid"),
     ).toHaveAttribute("readonly");
-    fireEvent.click(
+    const save = screen.getByRole("button", {
+      name: "settings:chatIntegrations.saveChanges",
+    });
+    expect(save).toBeDisabled();
+    const url = screen.getByLabelText(
+      "settings:tangledIntegration.repositoryUrl",
+    );
+    fireEvent.change(url, {
+      target: { value: " https://tangled.org/owner/repo " },
+    });
+    expect(save).toBeDisabled();
+    fireEvent.change(url, {
+      target: { value: "https://tangled.org/owner/other" },
+    });
+    fireEvent.click(save);
+    await waitFor(() => expect(state.save).toHaveBeenCalled());
+    expect(state.save.mock.calls[0]![0]).not.toHaveProperty("webhookSecret");
+  });
+
+  it("can save a replacement secret on its own", () => {
+    state.data = {
+      integrationId: "id1",
+      webhookUrl:
+        "https://api.example.test/api/tangled-integration/webhook/id1",
+      baseUrl: "https://api.tangled.org",
+      repositoryDid: "did:plc:repo",
+      repositoryId: "did:plc:owner/repo",
+      repositoryUrl: "https://tangled.org/owner/repo",
+      branchPattern: "{slug}-{number}",
+      isActive: true,
+      hasSecret: true,
+    };
+    render(<TangledIntegrationSettings projectId="project" />);
+    fireEvent.change(
+      screen.getByLabelText("settings:tangledIntegration.secret"),
+      { target: { value: "new-secret" } },
+    );
+    expect(
       screen.getByRole("button", {
         name: "settings:chatIntegrations.saveChanges",
       }),
-    );
-    await waitFor(() => expect(state.save).toHaveBeenCalled());
-    expect(state.save.mock.calls[0]![0]).not.toHaveProperty("webhookSecret");
+    ).toBeEnabled();
   });
 
   it("disables editing for users without workspace management permission", () => {
