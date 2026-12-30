@@ -106,7 +106,8 @@ const BacklogSection = memo(function BacklogSection({
         <div
           ref={setNodeRef}
           className={cn(
-            "bg-card",
+            // Anchors a leaving row while it fades out in a scrolled list.
+            "relative bg-card",
             animateExpand &&
               "transition-[translate,opacity] duration-150 ease-out starting:-translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0",
           )}
