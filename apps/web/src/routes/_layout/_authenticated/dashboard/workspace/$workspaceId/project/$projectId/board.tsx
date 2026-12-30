@@ -192,6 +192,7 @@ function RouteComponent() {
                 completeProject={project}
                 projectTasks={projectTasks}
                 disableCollectionActions={boardFetching || boardError}
+                filtersPending={descriptionSearch.isPending}
                 disableDragDrop={
                   (boardFetching && !boardLoaded) ||
                   boardError ||
@@ -212,6 +213,7 @@ function RouteComponent() {
                 subtaskSource={filters.subtaskSource}
                 completeProject={project}
                 disableCollectionActions={boardFetching || boardError}
+                filtersPending={descriptionSearch.isPending}
                 disableDragDrop={
                   (boardFetching && !boardLoaded) ||
                   boardError ||

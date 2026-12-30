@@ -32,11 +32,14 @@ import { moveBacklogTask } from "./move-backlog-task";
 type BacklogListViewProps = {
   project?: ProjectWithTasks;
   disableDragDrop?: boolean;
+  /** See KanbanBoard: missing tasks may yet match a filter. */
+  filtersPending?: boolean;
 };
 
 function BacklogListView({
   project,
   disableDragDrop = false,
+  filtersPending = false,
 }: BacklogListViewProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
@@ -67,9 +70,13 @@ function BacklogListView({
           ...(project.archivedTasks || []).map((task) => task.id),
         );
       }
-      setAvailableTasks(visibleTaskIds, isLoadingPages);
+      setAvailableTasks(
+        visibleTaskIds,
+        isLoadingPages || filtersPending,
+        project.id,
+      );
     }
-  }, [project, isExpanded, isLoadingPages, setAvailableTasks]);
+  }, [project, isExpanded, isLoadingPages, filtersPending, setAvailableTasks]);
 
   useEffect(() => {
     clearFocus();

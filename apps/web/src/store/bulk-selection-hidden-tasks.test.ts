@@ -52,4 +52,25 @@ describe("hidden tasks", () => {
     expect(store.getState().selectedTaskIds).toEqual(new Set(["a", "b"]));
     expect(store.getState().focusedTaskId).toBeNull();
   });
+
+  it("drops everything for another list, even while it is still loading", () => {
+    store.getState().setAvailableTasks(["a", "b", "c"], false, "first");
+    store.getState().selectAll();
+    store.getState().setSelectionAnchor("a");
+    store.getState().setFocusedTask("b");
+    store.getState().setAvailableTasks(["d"], true, "second");
+
+    expect(store.getState().selectedTaskIds.size).toBe(0);
+    expect(store.getState().isSelectMode).toBe(false);
+    expect(store.getState().selectionAnchorId).toBeNull();
+    expect(store.getState().focusedTaskId).toBeNull();
+  });
+
+  it("keeps the selection when the same list is shown again", () => {
+    store.getState().setAvailableTasks(["a", "b", "c"], false, "first");
+    store.getState().selectAll();
+    store.getState().setAvailableTasks(["a"], true, "first");
+
+    expect(store.getState().selectedTaskIds).toEqual(new Set(["a", "b", "c"]));
+  });
 });

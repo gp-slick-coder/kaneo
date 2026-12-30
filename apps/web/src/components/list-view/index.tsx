@@ -66,6 +66,8 @@ type ListViewProps = {
   disableCollectionActions?: boolean;
   disableTaskCreation?: boolean;
   disableBulkActions?: boolean;
+  /** See KanbanBoard: missing tasks may yet match a filter. */
+  filtersPending?: boolean;
   /** Cross-project boards have no project relations to nest subtasks by. */
   disableSubtasks?: boolean;
   /** See KanbanBoard: cross-project boards only change a task's status. */
@@ -80,6 +82,7 @@ function ListView({
   disableCollectionActions = false,
   disableTaskCreation = false,
   disableBulkActions = false,
+  filtersPending = false,
   disableSubtasks = false,
   onTaskStatusChange,
 }: ListViewProps) {
@@ -229,7 +232,11 @@ function ListView({
       // Nested rows are missing until relations arrive, and during a drag.
       setAvailableTasks(
         [...new Set(visibleTaskIds)],
-        isLoadingPages || relationsLoading || activeId !== null,
+        isLoadingPages ||
+          filtersPending ||
+          relationsLoading ||
+          activeId !== null,
+        project.id,
       );
     }
   }, [
@@ -239,6 +246,7 @@ function ListView({
     shownTaskIds,
     sectionId,
     isLoadingPages,
+    filtersPending,
     relationsLoading,
     activeId,
   ]);

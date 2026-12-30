@@ -10,6 +10,8 @@ interface BulkSelectionState {
   selectionTokens: SelectionTokens;
   isSelectMode: boolean;
   availableTaskIds: string[];
+  /** The list `availableTaskIds` describes, usually a project's ID. */
+  availableListId: string | null;
   selectionAnchorId: string | null;
   focusedTaskId: string | null;
   focusedTaskRowId: string | null;
@@ -26,8 +28,15 @@ interface BulkSelectionState {
   removeFromSelection: (submitted: SelectionTokens) => void;
   selectAll: () => void;
   selectTasks: (taskIds: string[]) => void;
-  /** Tasks missing from a complete list are hidden: deselects and unfocuses them. */
-  setAvailableTasks: (taskIds: string[], stillLoading?: boolean) => void;
+  /**
+   * Tasks missing from a complete list are hidden: deselects and unfocuses them.
+   * Another `listId` drops selection and focus even while that list loads.
+   */
+  setAvailableTasks: (
+    taskIds: string[],
+    stillLoading?: boolean,
+    listId?: string,
+  ) => void;
   setFocusedTask: (taskId: string | null, rowId?: string | null) => void;
   clearFocus: () => void;
 }
@@ -36,6 +45,7 @@ function createBulkSelectionStore() {
   return create<BulkSelectionState>((set, get) => ({
     ...selectionWithIds(new Set()),
     availableTaskIds: [],
+    availableListId: null,
     selectionAnchorId: null,
     focusedTaskId: null,
     focusedTaskRowId: null,
@@ -143,11 +153,17 @@ function createBulkSelectionStore() {
         );
       }),
 
-    setAvailableTasks: (taskIds: string[], stillLoading = false) =>
+    setAvailableTasks: (taskIds, stillLoading, listId) =>
       set((state) => {
         const available = new Set(taskIds);
+        const availableListId = listId ?? state.availableListId;
+        const switched =
+          state.availableListId !== null &&
+          availableListId !== state.availableListId;
         // A partial list cannot tell a hidden task from one yet to arrive.
-        const isHidden = (id: string) => !stillLoading && !available.has(id);
+        const isHidden = (id: string) =>
+          switched || (!stillLoading && !available.has(id));
+        const anchor = state.selectionAnchorId ?? "";
         return {
           ...removeFromSelection(
             state,
@@ -157,9 +173,9 @@ function createBulkSelectionStore() {
             ? { focusedTaskId: null, focusedTaskRowId: null }
             : {}),
           availableTaskIds: taskIds,
-          selectionAnchorId: available.has(state.selectionAnchorId ?? "")
-            ? state.selectionAnchorId
-            : null,
+          availableListId,
+          selectionAnchorId:
+            !switched && available.has(anchor) ? state.selectionAnchorId : null,
         };
       }),
 

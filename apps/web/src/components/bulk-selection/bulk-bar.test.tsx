@@ -310,4 +310,17 @@ it("closes the delete prompt once all its tasks are hidden", async () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
   );
   expect(bulkDelete).not.toHaveBeenCalled();
+
+  // Selecting it again does not revive the old prompt, but a new one opens.
+  act(() => {
+    setAvailableTasks(["task-1"]);
+    selectTask("task-1");
+  });
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  act(() => useBulkRequestStore.getState().send("delete", null));
+  expect(
+    await screen.findByRole("alertdialog", {
+      name: "tasks:bulk.deleteConfirmTitle 1",
+    }),
+  ).toBeInTheDocument();
 });

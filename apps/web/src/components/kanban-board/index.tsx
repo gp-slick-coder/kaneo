@@ -57,6 +57,8 @@ type KanbanBoardProps = {
   disableCollectionActions?: boolean;
   disableTaskCreation?: boolean;
   disableBulkActions?: boolean;
+  /** A filter is still being resolved, so missing tasks may yet match. */
+  filtersPending?: boolean;
   /** Columns keep the server order; a drop only changes the column. */
   automaticSort?: SortField;
   /**
@@ -74,6 +76,7 @@ function KanbanBoard({
   disableCollectionActions = false,
   disableTaskCreation = false,
   disableBulkActions = false,
+  filtersPending = false,
   automaticSort,
   onTaskStatusChange,
 }: KanbanBoardProps) {
@@ -118,9 +121,13 @@ function KanbanBoard({
       const allTaskIds = project.columns.flatMap((column) =>
         column.tasks.map((task) => task.id),
       );
-      setAvailableTasks(allTaskIds, isLoadingPages);
+      setAvailableTasks(
+        allTaskIds,
+        isLoadingPages || filtersPending,
+        project.id,
+      );
     }
-  }, [project, isLoadingPages, setAvailableTasks]);
+  }, [project, isLoadingPages, filtersPending, setAvailableTasks]);
 
   useEffect(() => {
     clearFocus();

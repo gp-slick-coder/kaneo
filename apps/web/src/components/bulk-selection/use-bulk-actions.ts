@@ -62,17 +62,16 @@ export function useBulkActions(
 
   const count = selectionTokens.size;
 
-  // Tasks hidden since the delete prompt opened are deselected, so they must not
-  // be deleted either. A running delete hides its own tasks; leave that alone.
-  if (deleteSelection && !operations.isDeleting) {
-    const selected = new Map(
-      [...deleteSelection].filter(([id]) => selectionTokens.has(id)),
-    );
-    if (selected.size < deleteSelection.size) {
-      setDeleteSelection(selected.size > 0 ? selected : null);
-      if (selected.size > 0) setLastDeleteCount(selected.size);
-    }
-  }
+  // Tasks deselected since the delete prompt opened, such as hidden ones, must
+  // not be deleted. A running delete hides its own tasks, so leave that alone.
+  const pendingDelete =
+    deleteSelection && !operations.isDeleting
+      ? new Map(
+          [...deleteSelection].filter(
+            ([id, token]) => selectionTokens.get(id) === token,
+          ),
+        )
+      : deleteSelection;
 
   const run = async (
     action: (taskIds: string[]) => Promise<unknown>,
@@ -163,30 +162,35 @@ export function useBulkActions(
         t("tasks:bulk.archiveError"),
       ),
     deleteConfirm: {
-      open: deleteSelection !== null,
-      count: deleteSelection?.size ?? lastDeleteCount,
+      open: Boolean(pendingDelete?.size),
+      count: pendingDelete?.size || lastDeleteCount,
       pending: operations.isDeleting,
       request: () => {
-        if (deleteSelection || count === 0) return;
+        if (pendingDelete?.size || count === 0) return;
         setDeleteSelection(selectionTokens);
         setLastDeleteCount(count);
       },
       onOpenChange: (open: boolean) => {
-        if (!open) setDeleteSelection(null);
+        if (open) return;
+        if (pendingDelete?.size) setLastDeleteCount(pendingDelete.size);
+        setDeleteSelection(null);
       },
       confirm: async () => {
-        if (!deleteSelection || operations.isDeleting) return;
+        if (!pendingDelete?.size || operations.isDeleting) return;
+        // Keep what was confirmed while the delete runs.
+        setDeleteSelection(pendingDelete);
+        setLastDeleteCount(pendingDelete.size);
         try {
-          await operations.bulkDelete(Array.from(deleteSelection.keys()));
+          await operations.bulkDelete(Array.from(pendingDelete.keys()));
           toast.success(
-            t("tasks:bulk.deleteSuccess", { count: deleteSelection.size }),
+            t("tasks:bulk.deleteSuccess", { count: pendingDelete.size }),
             { icon: Trash2Icon },
           );
           setDeleteSelection(null);
-          removeFromSelection(deleteSelection);
+          removeFromSelection(pendingDelete);
         } catch (error) {
           if (error instanceof BulkDeleteError && error.deleted.length) {
-            const remaining = new Map(deleteSelection);
+            const remaining = new Map(pendingDelete);
             const removed = new Map<string, symbol>();
             for (const { id } of error.deleted) {
               const token = remaining.get(id);
@@ -195,7 +199,7 @@ export function useBulkActions(
             }
             removeFromSelection(removed);
             setDeleteSelection((current) =>
-              current === deleteSelection ? remaining : current,
+              current === pendingDelete ? remaining : current,
             );
           }
           toast.error(t("tasks:bulk.deleteError"));

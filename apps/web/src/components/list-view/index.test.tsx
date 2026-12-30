@@ -494,3 +494,23 @@ it("keeps a nested-only subtask selected until it is really hidden", () => {
   fireEvent.click(screen.getByRole("button", { name: /^To do/ }));
   expect(selected()).toEqual([]);
 });
+
+it("waits for a pending filter before deselecting tasks", () => {
+  const project = {
+    id: "p",
+    workspaceId: "w",
+    columns: [
+      { id: "todo", slug: "todo", name: "To do", tasks: [{ id: "a" }] },
+    ],
+  } as unknown as ProjectWithTasks;
+  useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
+  useBulkSelectionStore.getState().selectTasks(["matching"]);
+  const selected = () => [...useBulkSelectionStore.getState().selectedTaskIds];
+
+  const { rerender } = render(<ListView project={project} filtersPending />, {
+    wrapper: Providers,
+  });
+  expect(selected()).toEqual(["matching"]);
+  rerender(<ListView project={project} />);
+  expect(selected()).toEqual([]);
+});

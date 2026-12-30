@@ -33,9 +33,12 @@ export function useDescriptionMatches(
     () => new Set(needed ? result.data : []),
     [needed, result.data],
   );
+  const isLoading = needed && (query !== debouncedQuery || result.isFetching);
   return {
     ids,
-    isLoading: needed && (query !== debouncedQuery || result.isFetching),
+    isLoading,
+    // A refetch keeps the previous matches; only then is `ids` still complete.
+    isPending: isLoading && result.data === undefined,
     isError: needed && result.isError,
     retry: result.refetch,
   };
