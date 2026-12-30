@@ -131,7 +131,7 @@ describe("useTaskActionShortcuts", () => {
     });
   });
 
-  it("assigns the selection to the current user and clears it", async () => {
+  it("assigns the selection to the current user and keeps it", async () => {
     act(() => selection().selectTasks(["a", "b"]));
 
     press({ key: "i", code: "KeyI" });
@@ -141,31 +141,20 @@ describe("useTaskActionShortcuts", () => {
       taskIds: ["a", "b"],
       userId: "user-1",
     });
-    expect(selection().selectedTaskIds.size).toBe(0);
+    expect(selection().selectedTaskIds).toEqual(new Set(["a", "b"]));
   });
 
-  it("keeps later selections when a due date change finishes", async () => {
+  it("removes the due date of the selection and keeps it", async () => {
     act(() => selection().selectTasks(["a", "b"]));
+
     press({ key: "D", code: "KeyD", ctrlKey: true, shiftKey: true });
-    act(() => selection().selectTask("c"));
     await act(async () => {});
 
-    expect(mocks.bulkDueDate).toHaveBeenCalledOnce();
-    expect(selection().selectedTaskIds).toEqual(new Set(["c"]));
-  });
-
-  it("preserves tasks selected again during a keyboard assignment", async () => {
-    act(() => selection().selectTasks(["a", "b"]));
-    press({ key: "i", code: "KeyI" });
-    act(() => {
-      selection().clearSelection();
-      selection().selectTask("a");
+    expect(mocks.bulkDueDate).toHaveBeenCalledWith({
+      taskIds: ["a", "b"],
+      dueDate: null,
     });
-    await act(async () => {});
-
-    expect(mocks.bulkAssign).toHaveBeenCalledOnce();
-    expect(selection().selectedTaskIds).toEqual(new Set(["a"]));
-    expect(selection().selectionAnchorId).toBe("a");
+    expect(selection().selectedTaskIds).toEqual(new Set(["a", "b"]));
   });
 
   it("removes the due date of the focused task without selecting it", async () => {

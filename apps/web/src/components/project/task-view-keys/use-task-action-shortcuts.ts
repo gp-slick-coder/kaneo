@@ -46,9 +46,8 @@ export function useTaskActionShortcuts(selection: TaskSelectionStore) {
 
   const targets = () => {
     const { selectionTokens, focusedTaskId } = selection.getState();
-    if (selectionTokens.size > 0)
-      return { ids: [...selectionTokens.keys()], submitted: selectionTokens };
-    return focusedTaskId ? { ids: [focusedTaskId], submitted: null } : null;
+    if (selectionTokens.size > 0) return [...selectionTokens.keys()];
+    return focusedTaskId ? [focusedTaskId] : null;
   };
 
   const request = (kind: BulkRequest) => {
@@ -69,13 +68,11 @@ export function useTaskActionShortcuts(selection: TaskSelectionStore) {
     icon: LucideIcon,
     error: string,
   ) => {
-    const target = targets();
-    if (!target) return;
+    const ids = targets();
+    if (!ids) return;
     try {
-      await action(target.ids);
-      toast.message(success(target.ids.length), { icon });
-      if (target.submitted)
-        selection.getState().removeFromSelection(target.submitted);
+      await action(ids);
+      toast.message(success(ids.length), { icon });
     } catch {
       toast.error(error);
     }

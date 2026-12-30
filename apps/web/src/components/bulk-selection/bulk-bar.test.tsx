@@ -16,15 +16,23 @@ import { BulkBar } from "./bulk-bar";
 import { useBulkActions } from "./use-bulk-actions";
 import { useBulkRequestStore } from "./bulk-request-store";
 
-const { bulkArchive, bulkDelete, canEdit, success, labels } = vi.hoisted(
-  () => ({
-    labels: vi.fn((): { data?: unknown[] } => ({})),
-    bulkArchive: vi.fn(),
-    bulkDelete: vi.fn().mockResolvedValue(undefined),
-    canEdit: vi.fn(() => false),
-    success: vi.fn(),
-  }),
-);
+const {
+  bulkArchive,
+  bulkDelete,
+  bulkPriority,
+  bulkMoveToBacklog,
+  canEdit,
+  success,
+  labels,
+} = vi.hoisted(() => ({
+  labels: vi.fn((): { data?: unknown[] } => ({})),
+  bulkArchive: vi.fn(),
+  bulkDelete: vi.fn().mockResolvedValue(undefined),
+  bulkPriority: vi.fn().mockResolvedValue(undefined),
+  bulkMoveToBacklog: vi.fn().mockResolvedValue(undefined),
+  canEdit: vi.fn(() => false),
+  success: vi.fn(),
+}));
 
 vi.mock("react-i18next", async () => ({
   ...(await vi.importActual<typeof import("react-i18next")>("react-i18next")),
@@ -38,6 +46,8 @@ vi.mock("@/hooks/mutations/task/use-bulk-operations", () => ({
   useBulkOperations: () => ({
     bulkArchive,
     bulkDelete,
+    bulkPriority,
+    bulkMoveToBacklog,
     isDeleting: false,
   }),
 }));
@@ -135,6 +145,54 @@ it("releases a temporary selection when Escape closes its picker", async () => {
   expect(useBulkSelectionStore.getState().selectedTaskIds.size).toBe(0);
   expect(toolbar.closest("[inert]")).not.toBeNull();
   expect(within(toolbar).getByText("1")).toBeInTheDocument();
+});
+
+async function pickPriority() {
+  const search = await screen.findByPlaceholderText(
+    "tasks:bulk.priorityPlaceholder",
+  );
+  fireEvent.keyDown(search, { key: "Enter", code: "Enter" });
+  await waitFor(() => expect(success).toHaveBeenCalledOnce());
+}
+
+it("keeps the selection after changing the tasks", async () => {
+  canEdit.mockReturnValue(true);
+  useBulkSelectionStore.getState().selectTasks(["a", "b"]);
+  render(<BoardBulkBar />, { wrapper: TooltipProvider });
+
+  act(() => useBulkRequestStore.getState().send("priority", null));
+  await pickPriority();
+
+  expect(bulkPriority).toHaveBeenCalledOnce();
+  expect(useBulkSelectionStore.getState().selectedTaskIds).toEqual(
+    new Set(["a", "b"]),
+  );
+});
+
+it("releases a temporary selection once its change is made", async () => {
+  canEdit.mockReturnValue(true);
+  useBulkSelectionStore.getState().selectTask("a");
+  render(<BoardBulkBar />, { wrapper: TooltipProvider });
+
+  act(() => useBulkRequestStore.getState().send("priority", "a"));
+  await pickPriority();
+
+  expect(useBulkSelectionStore.getState().selectedTaskIds.size).toBe(0);
+  expect(useBulkRequestStore.getState().temporaryTaskId).toBeNull();
+});
+
+it("clears the selection after moving the tasks off the board", async () => {
+  canEdit.mockReturnValue(true);
+  useBulkSelectionStore.getState().selectTasks(["a", "b"]);
+  render(<BoardBulkBar />, { wrapper: TooltipProvider });
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "tasks:bulk.moveToBacklog" }),
+  );
+
+  await waitFor(() =>
+    expect(useBulkSelectionStore.getState().selectedTaskIds.size).toBe(0),
+  );
 });
 
 it("keeps new selections while an archive is refreshing the board", async () => {

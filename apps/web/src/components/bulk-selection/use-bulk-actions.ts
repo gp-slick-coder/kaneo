@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { createElement, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useBulkRequestStore } from "./bulk-request-store";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
 import { BulkDeleteError } from "@/hooks/mutations/task/bulk-delete-error";
 import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
@@ -67,12 +68,20 @@ export function useBulkActions(
     success: string,
     icon: ToastIcon,
     error: string,
+    // Set when the change takes the tasks out of the view.
+    deselect = false,
   ) => {
+    // A shortcut selects the focused task only to open its picker.
+    const { temporaryTaskId } = useBulkRequestStore.getState();
+    const temporary =
+      count === 1 &&
+      temporaryTaskId !== null &&
+      selectionTokens.has(temporaryTaskId);
     try {
       const taskIds = Array.from(selectionTokens.keys());
       await action(taskIds);
       toast.success(success, { icon });
-      removeFromSelection(selectionTokens);
+      if (deselect || temporary) removeFromSelection(selectionTokens);
     } catch (_error) {
       toast.error(error);
     }
@@ -135,6 +144,7 @@ export function useBulkActions(
         t("tasks:bulk.moveToBacklogSuccess", { count }),
         SquircleDashedIcon,
         t("tasks:bulk.moveToBacklogError"),
+        true,
       ),
     moveToBoard: (status: string) =>
       run(
@@ -142,6 +152,7 @@ export function useBulkActions(
         t("tasks:bulk.moveToBoardSuccess", { count }),
         SquareKanbanIcon,
         t("tasks:bulk.moveToBoardError"),
+        true,
       ),
     archive: () =>
       run(
@@ -149,6 +160,7 @@ export function useBulkActions(
         t("tasks:bulk.archiveSuccess", { count }),
         ArchiveIcon,
         t("tasks:bulk.archiveError"),
+        true,
       ),
     deleteConfirm: {
       open: deleteSelection !== null,

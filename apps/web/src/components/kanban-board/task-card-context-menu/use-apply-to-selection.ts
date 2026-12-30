@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useBulkRequestStore } from "@/components/bulk-selection/bulk-request-store";
 import type { TaskSelectionStore } from "@/components/project/task-view-keys/task-selection";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
+import { useBacklogBulkSelectionStore } from "@/store/bulk-selection";
 
 export type SelectionChange =
   | { field: "status" | "priority" | "userId" | "label"; value: string }
@@ -41,6 +42,13 @@ export function useApplyToSelection(
     }
   };
 
+  // Archiving, and moving between board and backlog, takes tasks out of the view.
+  const leavesView = (change: SelectionChange) =>
+    change.field === "status" &&
+    (change.value === "archived" ||
+      (change.value === "planned") !==
+        (selection === useBacklogBulkSelectionStore));
+
   // Read on demand, so that rows do not re-render with every selection change.
   const multiSelection = () => {
     const state = selection?.getState();
@@ -64,8 +72,8 @@ export function useApplyToSelection(
       if (!state) return null;
       const submitted = state.selectionTokens;
       return apply([...submitted.keys()], change).then(() => {
-        // Labelling is rarely the last step, so those tasks stay selected.
-        if (change.field !== "label") state.removeFromSelection(submitted);
+        // Otherwise the tasks stay selected for the next change.
+        if (leavesView(change)) state.removeFromSelection(submitted);
       });
     },
   };
