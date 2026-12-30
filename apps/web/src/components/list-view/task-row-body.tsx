@@ -108,13 +108,13 @@ export function TaskRowBody({
       </div>
 
       {showCreatedDates && (
-        <div className="flex w-28 shrink-0 justify-end">
+        <div className="flex min-w-28 shrink-0 justify-end">
           <CreatedDateChip createdAt={task.createdAt} />
         </div>
       )}
 
       {showDueDates && (
-        <div className="flex w-24 shrink-0 justify-end">
+        <div className="flex min-w-24 shrink-0 justify-end">
           <DueDateChip task={task} isCompleted={isCompleted} />
         </div>
       )}
