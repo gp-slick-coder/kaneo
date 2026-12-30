@@ -6,6 +6,7 @@ import {
 import { Archive, ChevronRight, Plus } from "lucide-react";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSectionHeaderDroppable } from "@/hooks/use-section-header-droppable";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import type { SubtaskRow } from "@/lib/subtask-tree";
@@ -66,6 +67,10 @@ const ListColumnSection = memo(function ListColumnSection({
     id: columnKey(column),
     data: { type: "column", column, collapsed: !isExpanded },
   });
+  const setHeaderRef = useSectionHeaderDroppable(
+    columnKey(column),
+    column.tasks,
+  );
 
   // Reserving the toggle column on every row keeps the titles aligned, but
   // only where the group actually has subtasks. Until the relations arrive,
@@ -83,7 +88,10 @@ const ListColumnSection = memo(function ListColumnSection({
         showDropIndicator && "border-l-4 border-l-ring bg-accent/35",
       )}
     >
-      <div className="flex items-center justify-between py-2 px-4 bg-muted/60 border-b border-border/50">
+      <div
+        ref={isExpanded ? setHeaderRef : undefined}
+        className="flex items-center justify-between py-2 px-4 bg-muted/60 border-b border-border/50"
+      >
         <button
           type="button"
           onClick={() => {
