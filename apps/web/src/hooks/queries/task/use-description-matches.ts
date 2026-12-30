@@ -17,9 +17,11 @@ export function useDescriptionMatches(
   const needed =
     project?.id === projectId &&
     !!query &&
-    project.columns.some((column) =>
-      column.tasks.some((task) => task.descriptionDeferred),
-    );
+    [
+      ...project.columns.flatMap((column) => column.tasks),
+      ...(project.plannedTasks ?? []),
+      ...(project.archivedTasks ?? []),
+    ].some((task) => task.descriptionDeferred);
   const result = useQuery({
     // Board mutations already invalidate this project prefix, including edits,
     // imports and websocket events whose omitted text is unchanged in the cache.

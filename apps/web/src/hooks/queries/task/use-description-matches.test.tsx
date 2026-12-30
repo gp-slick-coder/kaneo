@@ -176,6 +176,24 @@ describe("deferred description search", () => {
         .tasks[0].labels,
     ).toEqual([{ id: "label", name: "Label", color: "red" }]);
   });
+  it.each(["plannedTasks", "archivedTasks"] as const)(
+    "searches when only %s have a deferred description",
+    async (list) => {
+      vi.mocked(getDescriptionMatches).mockResolvedValue(["deferred"]);
+      const { result } = renderHook(
+        () =>
+          useDescriptionMatches(
+            "project",
+            { ...project, columns: [], [list]: [task] },
+            "needle",
+          ),
+        { wrapper: Wrapper },
+      );
+      await waitFor(() =>
+        expect([...result.current.ids]).toEqual(["deferred"]),
+      );
+    },
+  );
   it("does not search empty queries, ordinary-only boards or stale project stores", () => {
     renderHook(() => useDescriptionMatches("project", project, "  "), {
       wrapper: Wrapper,
