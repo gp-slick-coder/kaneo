@@ -44,7 +44,14 @@ export function useBulkActions(
 
   const labels = useMemo(() => {
     const byName = new Map<string, (typeof workspaceLabels)[number]>();
+    // The server rejects adding a name whose deletion is in progress.
+    const deletingNames = new Set(
+      workspaceLabels
+        .filter((label) => label.deletionStartedAt)
+        .map((label) => label.name),
+    );
     for (const label of workspaceLabels) {
+      if (deletingNames.has(label.name)) continue;
       const existing = byName.get(label.name);
       if (!existing || (label.taskId === null && existing.taskId !== null)) {
         byName.set(label.name, label);

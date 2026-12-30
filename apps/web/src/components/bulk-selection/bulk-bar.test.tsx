@@ -16,12 +16,15 @@ import { BulkBar } from "./bulk-bar";
 import { useBulkActions } from "./use-bulk-actions";
 import { useBulkRequestStore } from "./bulk-request-store";
 
-const { bulkArchive, bulkDelete, canEdit, success } = vi.hoisted(() => ({
-  bulkArchive: vi.fn(),
-  bulkDelete: vi.fn().mockResolvedValue(undefined),
-  canEdit: vi.fn(() => false),
-  success: vi.fn(),
-}));
+const { bulkArchive, bulkDelete, canEdit, success, labels } = vi.hoisted(
+  () => ({
+    labels: vi.fn((): { data?: unknown[] } => ({})),
+    bulkArchive: vi.fn(),
+    bulkDelete: vi.fn().mockResolvedValue(undefined),
+    canEdit: vi.fn(() => false),
+    success: vi.fn(),
+  }),
+);
 
 vi.mock("react-i18next", async () => ({
   ...(await vi.importActual<typeof import("react-i18next")>("react-i18next")),
@@ -52,7 +55,7 @@ vi.mock("@/hooks/queries/workspace-users/use-get-project-members", () => ({
 }));
 
 vi.mock("@/hooks/queries/label/use-get-labels-by-workspace", () => ({
-  default: () => ({}),
+  default: labels,
 }));
 
 vi.mock("@/hooks/use-workspace-permission", () => ({
@@ -70,6 +73,7 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   canEdit.mockReset();
+  labels.mockReset();
   useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
   useBulkRequestStore.setState(useBulkRequestStore.getInitialState());
 });
@@ -252,4 +256,21 @@ it("keeps a task selected again while delete is pending", async () => {
     selectionAnchorId: "a",
     isSelectMode: true,
   });
+});
+
+it("leaves out labels whose deletion is in progress", () => {
+  const data = [
+    { id: "copy", name: "Bug", taskId: "task-1" },
+    {
+      id: "root",
+      name: "Bug",
+      taskId: null,
+      deletionStartedAt: "2026-09-19T12:00:00Z",
+    },
+    { id: "ready", name: "Ready", taskId: null },
+  ];
+  labels.mockReturnValue({ data });
+  const { result } = renderHook(() => useBulkActions(new Map(), vi.fn()));
+
+  expect(result.current.labels.map((label) => label.id)).toEqual(["ready"]);
 });
