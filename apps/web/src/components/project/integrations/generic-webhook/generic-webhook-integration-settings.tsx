@@ -75,9 +75,7 @@ export function GenericWebhookIntegrationSettings({
     try {
       await saveIntegration(request);
       form.reset({ ...values, webhookUrl: "", secret: "" });
-      toast.success(t("settings:genericWebhookIntegration.toast.saved"), {
-        important: true,
-      });
+      toast.success(t("settings:genericWebhookIntegration.toast.saved"));
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -165,6 +163,7 @@ export function GenericWebhookIntegrationSettings({
             busy={isBusy}
             connectLabel={t("settings:genericWebhookIntegration.connect")}
             connected={isConnected}
+            dirty={form.formState.isDirty}
             disconnectDescription={t(
               "settings:genericWebhookIntegration.disconnectDescription",
             )}

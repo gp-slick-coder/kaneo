@@ -20,15 +20,17 @@ export function NtfyChannelPanel({
   const serverUrlId = useId();
   const topicId = useId();
   const tokenId = useId();
-  const { mutateAsync, isPending } = useUpdateNotificationPreferences({
-    announce: true,
-  });
-  const { mutateAsync: disconnectAsync } = useUpdateNotificationPreferences();
+  const { mutateAsync, isPending } = useUpdateNotificationPreferences();
   const configured = preferences.ntfyConfigured;
   const [serverUrl, setServerUrl] = useState(preferences.ntfyServerUrl ?? "");
   const [topic, setTopic] = useState(preferences.ntfyTopic ?? "");
   const [token, setToken] = useState("");
   const canSubmit = serverUrl.trim() !== "" && topic.trim() !== "";
+  // The server stores trimmed values and never returns the token.
+  const isDirty =
+    serverUrl.trim() !== (preferences.ntfyServerUrl ?? "") ||
+    topic.trim() !== (preferences.ntfyTopic ?? "") ||
+    token.trim() !== "";
 
   const submit = async () => {
     const saved = await mutateAsync({
@@ -44,7 +46,7 @@ export function NtfyChannelPanel({
   };
 
   const disconnect = async () => {
-    await disconnectAsync({
+    await mutateAsync({
       ntfyEnabled: false,
       ntfyServerUrl: null,
       ntfyTopic: null,
@@ -120,7 +122,7 @@ export function NtfyChannelPanel({
         channelName={t("settings:notificationsPage.ntfyTitle")}
         configured={configured}
         onDisconnect={disconnect}
-        submitDisabled={isPending || !canSubmit}
+        submitDisabled={isPending || !canSubmit || (configured && !isDirty)}
         submitLabel={
           configured
             ? t("settings:notificationsPage.saveChanges")

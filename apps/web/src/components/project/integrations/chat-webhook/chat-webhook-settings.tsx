@@ -73,7 +73,7 @@ export function ChatWebhookSettings({
     try {
       await saveIntegration(request);
       form.reset({ ...values, webhookUrl: "" });
-      toast.success(t(provider.keys.saved), { important: true });
+      toast.success(t(provider.keys.saved));
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t(provider.keys.saveError),
@@ -160,6 +160,7 @@ export function ChatWebhookSettings({
             busy={isBusy}
             connectLabel={t(provider.keys.connect)}
             connected={isConnected}
+            dirty={form.formState.isDirty}
             disconnectDescription={t(
               "settings:chatIntegrations.disconnectDescription",
               { provider: provider.name },

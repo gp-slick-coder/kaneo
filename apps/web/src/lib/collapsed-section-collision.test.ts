@@ -13,15 +13,24 @@ const rect = (top: number, height: number) => ({
   width: 800,
 });
 
-// An open section's row between two collapsed headers.
+// An open section, header and row, between two collapsed headers.
 const rects = new Map([
   ["above", rect(0, 40)],
+  ["header", rect(40, 40)],
   ["row", rect(80, 40)],
   ["below", rect(120, 40)],
 ]);
 
-function overAt(y: number | null) {
+const data = new Map<string, object>([
+  ["above", { collapsed: true }],
+  ["header", { headerOf: "open", tasks: [{ id: "row" }, { id: "second" }] }],
+  ["row", {}],
+  ["below", { collapsed: true }],
+]);
+
+function overAt(y: number | null, activeId = "elsewhere") {
   const args = {
+    active: { id: activeId },
     collisionRect: {
       top: (y ?? 0) - 20,
       bottom: (y ?? 0) + 20,
@@ -33,7 +42,7 @@ function overAt(y: number | null) {
     droppableRects: rects,
     droppableContainers: [...rects.keys()].map((id) => ({
       id,
-      data: { current: { collapsed: id !== "row" } },
+      data: { current: data.get(id) },
     })),
     pointerCoordinates: y === null ? null : { x: 400, y },
   } as unknown as Args;
@@ -47,12 +56,19 @@ describe("collapsedSectionCollision", () => {
   });
 
   it("ignores collapsed sections the pointer is not on", () => {
-    // On an open section's header, which is closer to "above" than to the row.
-    expect(overAt(48)).toBe("row");
+    // Between the headers and rows, closer to "above" than to the row.
     expect(overAt(400)).toBe("row");
   });
 
   it("leaves collapsed sections out without a pointer", () => {
     expect(overAt(null)).toBe("row");
+  });
+
+  it("targets the open section whose header is under the pointer", () => {
+    expect(overAt(60, "elsewhere")).toBe("open");
+  });
+
+  it("keeps a task at the top on its own section's header", () => {
+    expect(overAt(60, "second")).toBe("row");
   });
 });

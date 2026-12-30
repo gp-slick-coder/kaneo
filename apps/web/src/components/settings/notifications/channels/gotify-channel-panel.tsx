@@ -19,16 +19,17 @@ export function GotifyChannelPanel({
   const { t } = useTranslation();
   const serverUrlId = useId();
   const tokenId = useId();
-  const { mutateAsync, isPending } = useUpdateNotificationPreferences({
-    announce: true,
-  });
-  const { mutateAsync: disconnectAsync } = useUpdateNotificationPreferences();
+  const { mutateAsync, isPending } = useUpdateNotificationPreferences();
   const configured = preferences.gotifyConfigured;
   const [serverUrl, setServerUrl] = useState(preferences.gotifyServerUrl ?? "");
   const [token, setToken] = useState("");
   const canSubmit =
     serverUrl.trim() !== "" &&
     (token.trim() !== "" || preferences.gotifyTokenConfigured);
+  // The server stores trimmed values and never returns the token.
+  const isDirty =
+    serverUrl.trim() !== (preferences.gotifyServerUrl ?? "") ||
+    token.trim() !== "";
 
   const submit = async () => {
     const saved = await mutateAsync({
@@ -43,7 +44,7 @@ export function GotifyChannelPanel({
   };
 
   const disconnect = async () => {
-    await disconnectAsync({
+    await mutateAsync({
       gotifyEnabled: false,
       gotifyServerUrl: null,
       gotifyToken: null,
@@ -108,7 +109,7 @@ export function GotifyChannelPanel({
         channelName={t("settings:notificationsPage.gotifyTitle")}
         configured={configured}
         onDisconnect={disconnect}
-        submitDisabled={isPending || !canSubmit}
+        submitDisabled={isPending || !canSubmit || (configured && !isDirty)}
         submitLabel={
           configured
             ? t("settings:notificationsPage.saveChanges")
