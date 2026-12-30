@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 type DeliveryFooterProps = {
   connected: boolean;
   busy: boolean;
+  /** Whether a connected form has something left to save. */
+  dirty?: boolean;
   disconnecting: boolean;
   connectLabel: string;
   disconnectTitle: string;
@@ -17,6 +19,7 @@ type DeliveryFooterProps = {
 export function DeliveryFooter({
   connected,
   busy,
+  dirty = true,
   disconnecting,
   connectLabel,
   disconnectTitle,
@@ -60,7 +63,7 @@ export function DeliveryFooter({
         ) : null
       }
     >
-      <Button disabled={busy} size="sm" type="submit">
+      <Button disabled={busy || (connected && !dirty)} size="sm" type="submit">
         {connected ? t("settings:chatIntegrations.saveChanges") : connectLabel}
       </Button>
     </IntegrationPanelFooter>

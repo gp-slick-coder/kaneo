@@ -158,16 +158,20 @@ describe("ChatWebhookSettings", () => {
       "settings:chatIntegrations.webhookUrlLabel",
     );
     expect(urlInput).toHaveValue("");
+    const save = screen.getByRole("button", {
+      name: "settings:chatIntegrations.saveChanges",
+    });
+    expect(save).toBeDisabled();
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "settings:chatIntegrations.saveChanges",
-      }),
+    fireEvent.change(
+      screen.getByLabelText(/settings:chatIntegrations\.channelLabel/),
+      { target: { value: "#release" } },
     );
+    fireEvent.click(save);
 
     await waitFor(() => expect(request).toHaveBeenCalledOnce());
     expect(requestBody("PATCH")).toEqual({
-      channelName: "#launch",
+      channelName: "#release",
       events: toChatEvents(),
     });
   });
@@ -195,6 +199,7 @@ describe("ChatWebhookSettings", () => {
 
     await waitFor(() => expect(urlInput).toHaveValue(""));
     expect(requestBody("PATCH")).toMatchObject({ webhookUrl: slackUrl });
+    await waitFor(() => expect(save).toBeDisabled());
   });
 
   it("pauses posting from the switch row", async () => {

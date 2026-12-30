@@ -81,9 +81,7 @@ export function TelegramIntegrationSettings({
         chatId: values.chatId.trim(),
         threadId: values.threadId.trim(),
       });
-      toast.success(t("settings:telegramIntegration.toast.saved"), {
-        important: true,
-      });
+      toast.success(t("settings:telegramIntegration.toast.saved"));
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -181,6 +179,7 @@ export function TelegramIntegrationSettings({
             busy={isBusy}
             connectLabel={t("settings:telegramIntegration.connect")}
             connected={isConnected}
+            dirty={form.formState.isDirty}
             disconnectDescription={t(
               "settings:chatIntegrations.disconnectDescription",
               { provider: PROVIDER_NAME },
