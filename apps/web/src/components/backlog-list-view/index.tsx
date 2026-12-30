@@ -22,6 +22,7 @@ import { useIsLoadingBoardPages } from "@/hooks/queries/task/use-is-loading-boar
 import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
 import { cn } from "@/lib/cn";
 import { collapsedSectionCollision } from "@/lib/collapsed-section-collision";
+import type { DropOutcome } from "@/lib/get-drop-outcome";
 import { glideToDroppedRow } from "@/lib/glide-to-dropped-row";
 import { useBacklogBulkSelectionStore } from "@/store/bulk-selection";
 import type { ProjectWithTasks } from "@/types/project";
@@ -51,7 +52,7 @@ function BacklogListView({
   const isLoadingPages = useIsLoadingBoardPages(project?.id);
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [overColumnId, setOverColumnId] = useState<string | null>(null);
-  const [droppedElsewhere, setDroppedElsewhere] = useState(false);
+  const [dropOutcome, setDropOutcome] = useState<DropOutcome>("stays");
   const { isExpanded, toggleSection, toggleAllSections } = useCollapsedSections(
     project?.id,
     "backlog",
@@ -99,7 +100,7 @@ function BacklogListView({
   const handleDragStart = (event: DragStartEvent) => {
     if (disableDragDrop) return;
     setActiveId(event.active.id);
-    setDroppedElsewhere(false);
+    setDropOutcome("stays");
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -140,8 +141,9 @@ function BacklogListView({
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     resetDrag();
-    setDroppedElsewhere(Boolean(over) && over?.id !== active.id);
-    if (over) moveTask(active.id.toString(), over.id.toString());
+    setDropOutcome(
+      over ? moveTask(active.id.toString(), over.id.toString()) : "stays",
+    );
   };
 
   const getGroups = (source?: ProjectWithTasks) => [
@@ -227,9 +229,7 @@ function BacklogListView({
       </div>
 
       <DragOverlay
-        dropAnimation={
-          reduceMotion ? null : glideToDroppedRow(droppedElsewhere)
-        }
+        dropAnimation={reduceMotion ? null : glideToDroppedRow(dropOutcome)}
       >
         {activeTask && (
           <div className="bg-card border border-border rounded-lg shadow-lg p-2 max-w-[200px] cursor-grabbing">

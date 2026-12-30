@@ -40,7 +40,7 @@ function drop(released: HTMLElement, redrawn: () => HTMLElement | undefined) {
 it("flies to the place the row has after the list redraws", async () => {
   const released = rowAt(100);
   let shown = released;
-  const done = glideToDroppedRow(true)(drop(released, () => shown));
+  const done = glideToDroppedRow("leaves")(drop(released, () => shown));
   shown = rowAt(300);
   await done;
 
@@ -54,19 +54,28 @@ it("flies to the place the row has after the list redraws", async () => {
   expect(shown.style.opacity).toBe("");
 });
 
-it("does not fly back while the move is still pending", async () => {
+it("does not fly back while a reorder is still pending", async () => {
   const released = rowAt(100);
-  await glideToDroppedRow(true)(drop(released, () => released));
+  await glideToDroppedRow("reorders")(drop(released, () => released));
+  expect(animate).not.toHaveBeenCalled();
+});
+
+it("ignores the released row of a task that left its section", async () => {
+  const released = rowAt(100);
+  const done = glideToDroppedRow("leaves")(drop(released, () => released));
+  // Fading out, it can be drawn somewhere else than it was released.
+  released.dataset.top = "700";
+  await done;
   expect(animate).not.toHaveBeenCalled();
 });
 
 it("returns to the row when the drag ends where it began", async () => {
   const released = rowAt(100);
-  await glideToDroppedRow(false)(drop(released, () => released));
+  await glideToDroppedRow("stays")(drop(released, () => released));
   expect(animate).toHaveBeenCalledOnce();
 });
 
 it("skips the animation when the destination shows no row", async () => {
-  await glideToDroppedRow(true)(drop(rowAt(100), () => undefined));
+  await glideToDroppedRow("leaves")(drop(rowAt(100), () => undefined));
   expect(animate).not.toHaveBeenCalled();
 });

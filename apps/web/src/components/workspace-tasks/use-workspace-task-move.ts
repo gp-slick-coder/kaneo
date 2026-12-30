@@ -13,7 +13,8 @@ import { moveWorkspaceTask } from "./move-workspace-task";
 /**
  * Move a task on the workspace board by changing its status. The card moves
  * at once when the board is cached; while the first load is still running the
- * change goes out anyway and lands when the load settles.
+ * change goes out anyway and lands when the load settles. Returns false when
+ * the task's project cannot take the status, so nothing moves.
  */
 export function useWorkspaceTaskMove(
   workspaceId: string,
@@ -35,7 +36,7 @@ export function useWorkspaceTaskMove(
           column: column.name,
         }),
       );
-      return;
+      return false;
     }
 
     const queryKey = workspaceBoardQueryKey(workspaceId, serverQuery);
@@ -80,5 +81,6 @@ export function useWorkspaceTaskMove(
         },
       },
     );
+    return true;
   };
 }
