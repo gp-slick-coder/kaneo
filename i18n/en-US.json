@@ -1215,6 +1215,7 @@
 			"taskNumbers": "Task numbers",
 			"assignees": "Assignees",
 			"dueDates": "Due dates",
+			"createdDates": "Created dates",
 			"labels": "Labels",
 			"priority": "Priority",
 			"projectBackgrounds": "Project backgrounds",
@@ -3982,6 +3983,9 @@
 			"markdownCopied": "Copied as Markdown",
 			"copyFailed": "Couldn't copy to the clipboard.",
 			"pageUrlCopied": "Copied page URL"
+		},
+		"created": {
+			"fullDate": "Created: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}}d overdue",

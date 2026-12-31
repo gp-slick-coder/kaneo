@@ -6,6 +6,7 @@ import { TaskPullRequests } from "@/components/task/task-pull-requests";
 import { TaskRecurrenceBadge } from "@/components/task/task-recurrence-badge";
 import { AssigneeButton } from "@/components/task-chips/assignee-button";
 import { ChecklistChip } from "@/components/task-chips/checklist-chip";
+import { CreatedDateChip } from "@/components/task-chips/created-date-chip";
 import { DueDateChip } from "@/components/task-chips/due-date-chip";
 import { LabelChips } from "@/components/task-chips/label-chips";
 import { stopCardEvents } from "@/components/task-chips/stop-card-events";
@@ -46,6 +47,7 @@ export function TaskRowBody({
     showAssignees,
     showPriority,
     showDueDates,
+    showCreatedDates,
     showLabels,
     showTaskNumbers,
     showTaskItemCounts,
@@ -105,8 +107,14 @@ export function TaskRowBody({
         )}
       </div>
 
+      {showCreatedDates && (
+        <div className="flex min-w-28 shrink-0 justify-end">
+          <CreatedDateChip createdAt={task.createdAt} />
+        </div>
+      )}
+
       {showDueDates && (
-        <div className="flex w-24 shrink-0 justify-end">
+        <div className="flex min-w-24 shrink-0 justify-end">
           <DueDateChip task={task} isCompleted={isCompleted} />
         </div>
       )}

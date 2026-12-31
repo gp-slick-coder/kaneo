@@ -4861,6 +4861,9 @@
 						"dueDates": {
 							"type": "string"
 						},
+						"createdDates": {
+							"type": "string"
+						},
 						"labels": {
 							"type": "string"
 						},
@@ -4905,6 +4908,7 @@
 						"taskNumbers",
 						"assignees",
 						"dueDates",
+						"createdDates",
 						"labels",
 						"priority",
 						"projectBackgrounds",
@@ -16572,6 +16576,16 @@
 						"pageUrlCopied"
 					]
 				},
+				"created": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"fullDate": {
+							"type": "string"
+						}
+					},
+					"required": ["fullDate"]
+				},
 				"due": {
 					"type": "object",
 					"additionalProperties": false,
@@ -16849,6 +16863,7 @@
 				"filterBar",
 				"filterMenu",
 				"shortcuts",
+				"created",
 				"due",
 				"datePicker",
 				"dateFilter",

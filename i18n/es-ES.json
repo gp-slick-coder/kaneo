@@ -668,6 +668,7 @@
 			"taskNumbers": "Números de tarea",
 			"assignees": "Asignados",
 			"dueDates": "Fechas de vencimiento",
+			"createdDates": "Fechas de creación",
 			"labels": "Etiquetas",
 			"priority": "Prioridad",
 			"projectBackgrounds": "Fondos de proyecto",
@@ -4067,6 +4068,9 @@
 			"markdownCopied": "Copiado como Markdown",
 			"copyFailed": "No se ha podido copiar al portapapeles.",
 			"pageUrlCopied": "URL de la página copiada"
+		},
+		"created": {
+			"fullDate": "Creado: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} d de retraso",

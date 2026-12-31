@@ -777,6 +777,7 @@
 			"taskNumbers": "Nomor tugas",
 			"assignees": "Penanggung Jawab",
 			"dueDates": "Tenggat",
+			"createdDates": "Tanggal dibuat",
 			"labels": "Label",
 			"priority": "Prioritas",
 			"projectBackgrounds": "Project backgrounds",
@@ -3925,6 +3926,9 @@
 			"markdownCopied": "Disalin sebagai Markdown",
 			"copyFailed": "Tidak dapat menyalin ke papan klip.",
 			"pageUrlCopied": "URL halaman disalin"
+		},
+		"created": {
+			"fullDate": "Dibuat: {{date}}"
 		},
 		"due": {
 			"overdueDays_other": "Terlambat {{count}} hr",

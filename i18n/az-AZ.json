@@ -785,6 +785,7 @@
 			"taskNumbers": "Tapşırıq nömrələri",
 			"assignees": "İcraçılar",
 			"dueDates": "Son tarixlər",
+			"createdDates": "Yaradılma tarixləri",
 			"labels": "Etiketlər",
 			"priority": "Prioritet",
 			"projectBackgrounds": "Project backgrounds",
@@ -3996,6 +3997,9 @@
 			"markdownCopied": "Markdown kimi kopyalandı",
 			"copyFailed": "Mübadilə buferinə kopyalamaq alınmadı.",
 			"pageUrlCopied": "Səhifə URL-i kopyalandı"
+		},
+		"created": {
+			"fullDate": "Yaradılıb: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} g gecikib",

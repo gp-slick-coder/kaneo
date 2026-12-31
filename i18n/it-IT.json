@@ -793,6 +793,7 @@
 			"taskNumbers": "Numeri attività",
 			"assignees": "Assegnatari",
 			"dueDates": "Date di scadenza",
+			"createdDates": "Date di creazione",
 			"labels": "Etichette",
 			"priority": "Priorità",
 			"projectBackgrounds": "Project backgrounds",
@@ -4067,6 +4068,9 @@
 			"markdownCopied": "Copiato come Markdown",
 			"copyFailed": "Impossibile copiare negli appunti.",
 			"pageUrlCopied": "URL della pagina copiato"
+		},
+		"created": {
+			"fullDate": "Creato: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "In ritardo di {{count}} g",

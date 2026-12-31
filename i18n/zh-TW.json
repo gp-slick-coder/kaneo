@@ -776,6 +776,7 @@
 			"taskNumbers": "任務編號",
 			"assignees": "負責人",
 			"dueDates": "截止日期",
+			"createdDates": "建立日期",
 			"labels": "標籤",
 			"priority": "優先順序",
 			"projectBackgrounds": "專案背景",
@@ -3925,6 +3926,9 @@
 			"markdownCopied": "已複製為 Markdown",
 			"copyFailed": "無法複製到剪貼簿。",
 			"pageUrlCopied": "已複製頁面 URL"
+		},
+		"created": {
+			"fullDate": "建立時間：{{date}}"
 		},
 		"due": {
 			"overdueDays_other": "逾期 {{count}} 天",

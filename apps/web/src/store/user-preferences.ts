@@ -30,6 +30,8 @@ type UserPreferencesStore = {
   setShowAssignees: (show: boolean) => void;
   showDueDates: boolean;
   setShowDueDates: (show: boolean) => void;
+  showCreatedDates: boolean;
+  setShowCreatedDates: (show: boolean) => void;
   showLabels: boolean;
   setShowLabels: (show: boolean) => void;
   showPriority: boolean;
@@ -74,6 +76,8 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
       setShowAssignees: (show) => set({ showAssignees: show }),
       showDueDates: true,
       setShowDueDates: (show) => set({ showDueDates: show }),
+      showCreatedDates: false,
+      setShowCreatedDates: (show) => set({ showCreatedDates: show }),
       showLabels: true,
       setShowLabels: (show) => set({ showLabels: show }),
       showPriority: true,
@@ -94,6 +98,7 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
         set({
           hiddenCardFieldIds: [],
           showAssignees: true,
+          showCreatedDates: false,
           showDueDates: true,
           showLabels: true,
           showTaskNumbers: true,

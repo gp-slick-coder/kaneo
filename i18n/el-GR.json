@@ -785,6 +785,7 @@
 			"taskNumbers": "Αριθμοί εργασιών",
 			"assignees": "Ανατεθειμένοι",
 			"dueDates": "Ημερομηνίες λήξης",
+			"createdDates": "Ημερομηνίες δημιουργίας",
 			"labels": "Ετικέτες",
 			"priority": "Προτεραιότητα",
 			"projectBackgrounds": "Project backgrounds",
@@ -3996,6 +3997,9 @@
 			"markdownCopied": "Αντιγράφηκε ως Markdown",
 			"copyFailed": "Δεν ήταν δυνατή η αντιγραφή στο πρόχειρο.",
 			"pageUrlCopied": "Το URL της σελίδας αντιγράφηκε"
+		},
+		"created": {
+			"fullDate": "Δημιουργήθηκε: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "Καθυστέρηση {{count}} ημ.",

@@ -663,6 +663,7 @@
 			"taskNumbers": "Taaknummers",
 			"assignees": "Toegewezen personen",
 			"dueDates": "Einddatums",
+			"createdDates": "Aanmaakdatums",
 			"labels": "Labels",
 			"priority": "Prioriteit",
 			"projectBackgrounds": "Project backgrounds",
@@ -3996,6 +3997,9 @@
 			"markdownCopied": "Gekopieerd als Markdown",
 			"copyFailed": "Kopiëren naar het klembord is mislukt.",
 			"pageUrlCopied": "Pagina-URL gekopieerd"
+		},
+		"created": {
+			"fullDate": "Aangemaakt: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} d te laat",
