@@ -37,6 +37,8 @@ import { useIsLoadingBoardPages } from "@/hooks/queries/task/use-is-loading-boar
 import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
 import { cn } from "@/lib/cn";
 import { collapsedSectionCollision } from "@/lib/collapsed-section-collision";
+import type { DropOutcome } from "@/lib/get-drop-outcome";
+import { glideToDroppedRow } from "@/lib/glide-to-dropped-row";
 import { boardTaskProject, findBoardTask } from "@/lib/board-task";
 import { useBulkSelectionEnabled } from "@/hooks/use-bulk-selection-enabled";
 import {
@@ -71,7 +73,7 @@ type ListViewProps = {
   /** Cross-project boards have no project relations to nest subtasks by. */
   disableSubtasks?: boolean;
   /** See KanbanBoard: cross-project boards only change a task's status. */
-  onTaskStatusChange?: (task: ListTask, column: ListColumn) => void;
+  onTaskStatusChange?: (task: ListTask, column: ListColumn) => boolean;
 };
 
 function ListView({
@@ -105,6 +107,7 @@ function ListView({
   );
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [overColumnId, setOverColumnId] = useState<string | null>(null);
+  const [dropOutcome, setDropOutcome] = useState<DropOutcome>("stays");
   const { isExpanded, toggleSection, toggleAllSections } = useCollapsedSections(
     project.id,
     "list",
@@ -272,6 +275,7 @@ function ListView({
   const handleDragStart = (event: DragStartEvent) => {
     if (disableDragDrop) return;
     setActiveId(event.active.id);
+    setDropOutcome("stays");
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -310,22 +314,26 @@ function ListView({
     activeTaskId: string,
     overId: string,
     expectedGroupId?: string,
-  ) => {
-    if (!onTaskStatusChange) {
-      reorderTask(activeTaskId, overId, expectedGroupId);
-      return;
-    }
-    if (disableDragDrop) return;
+  ): DropOutcome => {
+    if (!onTaskStatusChange)
+      return reorderTask(activeTaskId, overId, expectedGroupId);
+    if (disableDragDrop) return "stays";
     const task = findBoardTask(project, activeTaskId);
     const target = findTaskColumn(project, overId);
-    if (task && target && target.slug !== task.status)
+    const changed =
+      task &&
+      target &&
+      target.slug !== task.status &&
       onTaskStatusChange(task, target);
+    return changed ? "leaves" : "stays";
   };
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     setActiveId(null);
     setOverColumnId(null);
-    if (over) moveTask(active.id.toString(), over.id.toString());
+    setDropOutcome(
+      over ? moveTask(active.id.toString(), over.id.toString()) : "stays",
+    );
   };
 
   // Escape ends a drag without onDragEnd, so without this the dragged row
@@ -448,7 +456,9 @@ function ListView({
         </div>
       </div>
 
-      <DragOverlay dropAnimation={reduceMotion ? null : undefined}>
+      <DragOverlay
+        dropAnimation={reduceMotion ? null : glideToDroppedRow(dropOutcome)}
+      >
         {activeTask && (
           <div className="bg-card border border-border rounded-lg shadow-lg p-2 max-w-[200px] cursor-grabbing">
             <div className="flex items-center gap-2">

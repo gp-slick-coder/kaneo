@@ -7,6 +7,7 @@ import {
 import type { moveBoardTask } from "@/components/kanban-board/move-task";
 import { useBoardMoveQueue } from "@/components/kanban-board/use-board-move-queue";
 import { markBoardCacheChanged } from "@/lib/board-cache-version";
+import { type DropOutcome, getDropOutcome } from "@/lib/get-drop-outcome";
 import { MAX_REORDER_TASKS } from "@/lib/task-reorder-limits";
 import { toast } from "@/lib/toast";
 import type { ProjectWithTasks } from "@/types/project";
@@ -85,17 +86,43 @@ export function useListTaskMove({
           : board,
       project,
     );
+  const previewOutcome = (activeId: string, overId: string): DropOutcome => {
+    const cached =
+      queryClient.getQueryData<ProjectWithTasks>(["tasks", projectId]) ??
+      completeProject;
+    if (disabled || !cached) return "stays";
+    const board = withPendingMoves(cached);
+    const moved = move(board, activeId, overId);
+    if (!moved?.tasks.length || moved.tasks.length > MAX_REORDER_TASKS)
+      return "stays";
+    return getDropOutcome(board, moved.project, activeId);
+  };
+
   return {
-    moveTask: (activeId: string, overId: string, expectedGroupId?: string) => {
+    /** Returns what the move does to the task's row, now or once it is its turn. */
+    moveTask: (
+      activeId: string,
+      overId: string,
+      expectedGroupId?: string,
+    ): DropOutcome => {
       const queued = { activeId, overId, expectedGroupId };
+      // Read before the move reaches the cache.
+      const outcome = previewOutcome(activeId, overId);
       // The backlog uses virtual sections, not workflow columns.
-      if (!completeProject) return queueMove(queued);
+      if (!completeProject) {
+        queueMove(queued);
+        return outcome;
+      }
       const captured = captureBoardMove(
         withPendingMoves(completeProject),
         queued,
       );
-      if (!captured) return onCancel();
+      if (!captured) {
+        onCancel();
+        return "stays";
+      }
       queueMove(captured);
+      return outcome;
     },
     withPendingMoves,
   };
