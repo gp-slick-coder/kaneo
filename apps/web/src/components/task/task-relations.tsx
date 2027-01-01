@@ -162,6 +162,9 @@ export default function TaskRelations({
       }
     }
 
+    // Planned tasks belong to no board column, so the API lists them apart.
+    tasks.push(...(projectData.plannedTasks ?? []));
+
     return tasks;
   }, [projectData]);
 
