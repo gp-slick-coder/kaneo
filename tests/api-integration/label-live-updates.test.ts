@@ -94,6 +94,10 @@ it("announces committed workspace label edits once per affected board", async ()
   expect(publish.mock.calls.map((call) => call)).toEqual(
     expect.arrayContaining([
       ["workspace.labels_updated", { workspaceId: workspace.id }],
+      [
+        "workspace.label_renamed",
+        { workspaceId: workspace.id, labelId: root.id, userId: undefined },
+      ],
       ["project.updated", { projectId: first.id }],
       ["project.updated", { projectId: second.id }],
       [
@@ -102,7 +106,7 @@ it("announces committed workspace label edits once per affected board", async ()
       ],
     ]),
   );
-  expect(publish).toHaveBeenCalledTimes(4);
+  expect(publish).toHaveBeenCalledTimes(5);
   const labels = await db.query.labelTable.findMany();
   expect(
     labels
@@ -162,9 +166,13 @@ it("announces an unassigned workspace label edit to every local board's choices"
       ["workspace.labels_updated", { workspaceId: workspace.id }],
       ["project.updated", { projectId: first.id }],
       ["project.updated", { projectId: second.id }],
+      [
+        "workspace.label_renamed",
+        { workspaceId: workspace.id, labelId: label.id, userId: undefined },
+      ],
     ]),
   );
-  expect(publish).toHaveBeenCalledTimes(3);
+  expect(publish).toHaveBeenCalledTimes(4);
 });
 
 it("refreshes sync label choices on deletion without requiring changed task links", async () => {

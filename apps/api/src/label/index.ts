@@ -314,7 +314,13 @@ const label = apiRouter<BaseVariables & { workspaceId: string }>()
     const { name, color } = c.req.valid("json");
     return c.json(
       labelSchema.parse(
-        await updateLabel(id, name, color, c.get("workspaceId")),
+        await updateLabel(
+          id,
+          name,
+          color,
+          c.get("workspaceId"),
+          c.get("userId"),
+        ),
       ),
       200,
     );

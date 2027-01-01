@@ -8052,6 +8052,7 @@
                 "task.unassigned",
                 "task.status_changed",
                 "task.deleted",
+                "task.labels_changed",
                 "comment.created"
               ]
             }
@@ -8086,6 +8087,7 @@
               "task.unassigned",
               "task.status_changed",
               "task.deleted",
+              "task.labels_changed",
               "comment.created"
             ]
           },
@@ -33215,6 +33217,7 @@
                         "task.unassigned",
                         "task.status_changed",
                         "task.deleted",
+                        "task.labels_changed",
                         "comment.created"
                       ]
                     },

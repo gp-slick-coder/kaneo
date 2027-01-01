@@ -11,6 +11,7 @@ async function updateLabel(
   name: string,
   color: string,
   authorizedWorkspaceId?: string,
+  userId?: string,
 ) {
   const result = await withLabelTransaction(async (tx) => {
     const [label] = await tx
@@ -99,15 +100,21 @@ async function updateLabel(
       workspaceId: result.original.workspaceId,
     });
   if (result.original.name !== name) {
-    if (!result.original.taskId && result.original.workspaceId)
+    if (!result.original.taskId && result.original.workspaceId) {
+      await publishEvent("workspace.label_renamed", {
+        workspaceId: result.original.workspaceId,
+        labelId: id,
+        userId,
+      });
       await notifySyncWorkspaceLabelChanged(result.original.workspaceId, id, {
         publishProjectUpdates: false,
       });
-    else if (result.original.taskId)
+    } else if (result.original.taskId)
       for (const { projectId } of result.projects)
         await publishEvent("task.labels_updated", {
           projectId,
           taskId: result.original.taskId,
+          userId,
         });
   }
   return result.updatedLabel;

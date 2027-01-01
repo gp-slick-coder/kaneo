@@ -10,6 +10,8 @@ type AppWebhookEventData = {
   "task.unassigned": { assigneeId: null; previousAssigneeId: string | null };
   "task.status_changed": { oldStatus: string; newStatus: string };
   "task.deleted": Record<never, never>;
+  // The app reads the labels with GET /label/task/{taskId}.
+  "task.labels_changed": Record<never, never>;
   "comment.created": { comment: { id: string; content: string } };
 };
 

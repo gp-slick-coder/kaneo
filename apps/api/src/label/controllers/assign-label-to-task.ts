@@ -55,6 +55,7 @@ async function assignLabelToTask(
     await publishEvent("task.labels_updated", {
       projectId: previous.projectId,
       taskId: previous.id,
+      userId,
     });
     syncRemovedTaskLabel(previous.id, label.name);
   }
@@ -72,6 +73,7 @@ async function assignLabelToTask(
     await publishEvent("task.labels_updated", {
       projectId: task.projectId,
       taskId: task.id,
+      userId,
     });
   }
   return label;

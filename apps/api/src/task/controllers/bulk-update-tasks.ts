@@ -506,6 +506,7 @@ async function bulkUpdateTasks({
           await publishEvent("task.labels_updated", {
             projectId: task.projectId,
             taskId: task.id,
+            userId,
           });
       }
       for (const assignment of assignments) {
