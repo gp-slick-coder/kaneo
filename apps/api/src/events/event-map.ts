@@ -185,8 +185,14 @@ export interface EventMap {
   "task.label_assigned": LabelChange;
   "task.label_unassigned": LabelChange;
   "task.label_deleted": LabelChange;
-  "task.labels_updated": TaskRef;
+  // No userId when nobody in Kaneo made the change, e.g. a sync.
+  "task.labels_updated": TaskRef & { userId?: string };
   "workspace.labels_updated": WorkspaceRef;
+  // The tasks carrying the label now show its new name.
+  "workspace.label_renamed": WorkspaceRef & {
+    labelId: string;
+    userId: string | undefined;
+  };
 
   "task-relation.created": TaskRelationChange;
   "task-relation.deleted": TaskRelationChange;

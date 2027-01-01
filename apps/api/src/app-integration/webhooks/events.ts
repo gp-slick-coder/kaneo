@@ -4,6 +4,7 @@ export const APP_WEBHOOK_EVENTS = [
   "task.unassigned",
   "task.status_changed",
   "task.deleted",
+  "task.labels_changed",
   "comment.created",
 ] as const;
 
