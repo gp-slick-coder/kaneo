@@ -78,6 +78,7 @@ import { uploadDraftAsset } from "@/lib/upload-draft-asset";
 import { formatDateMedium } from "@/lib/format";
 import { getInitials } from "@/lib/get-initials";
 import { isComposing } from "@/lib/is-composing";
+import { LabelCustomColorForm } from "@/components/settings/labels/label-custom-color-form";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
 import { toast } from "@/lib/toast";
@@ -314,7 +315,7 @@ function CreateTaskModalContent({
   const [labelsOpen, setLabelsOpen] = useState(false);
   const [labelsStep, setLabelsStep] = useState<PopoverStep>("select");
   const [searchValue, setSearchValue] = useState("");
-  const [selectedColor, setSelectedColor] = useState<LabelColor>("gray");
+  const [selectedColor, setSelectedColor] = useState<string>("gray");
   const [newLabelName, setNewLabelName] = useState("");
 
   const { data: workspaceProjects } = useGetProjects({
@@ -818,7 +819,7 @@ function CreateTaskModalContent({
     setLabelsStep("color");
   };
 
-  const handleColorSelect = async (color: LabelColor) => {
+  const handleColorSelect = async (color: string) => {
     setSelectedColor(color);
 
     if (!newLabelName.trim() || !workspace?.id) return;
@@ -1326,9 +1327,7 @@ function CreateTaskModalContent({
                               className="w-2 h-2 rounded-full flex-shrink-0"
                               style={{
                                 backgroundColor:
-                                  labelColors.find(
-                                    (c) => c.value === selectedColor,
-                                  )?.color || "var(--color-neutral-400)",
+                                  resolveLabelColor(selectedColor),
                               }}
                             />
                             <span className="truncate">
@@ -1356,7 +1355,7 @@ function CreateTaskModalContent({
                         </button>
                       </div>
 
-                      <div className="py-1">
+                      <div className="max-h-40 overflow-y-auto py-1">
                         {labelColors.map((color) => (
                           <button
                             key={color.value}
@@ -1380,6 +1379,7 @@ function CreateTaskModalContent({
                           </button>
                         ))}
                       </div>
+                      <LabelCustomColorForm onSelect={handleColorSelect} />
                     </div>
                   )}
                 </PopoverContent>

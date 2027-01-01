@@ -69,6 +69,7 @@ export interface EventMap {
     toWorkspaceId: string;
     userId: string;
   };
+  "project.archive_changed": { projectId: string; workspaceId: string };
   "project_access.updated": {
     workspaceId: string;
     userId: string;
@@ -130,6 +131,8 @@ export interface EventMap {
     newStatus: string;
     assigneeId?: string | null;
     skipSubtaskParentRefresh?: boolean;
+    // Pairs this with the relation refresh of the same status-only write.
+    statusChangeId?: string;
   };
   "task.priority_changed": TaskChange & {
     oldPriority: string | null | undefined;
@@ -197,7 +200,13 @@ export interface EventMap {
   "task-relation.created": TaskRelationChange;
   "task-relation.deleted": TaskRelationChange;
   // A task's relation responses embed its status; no endpoints change.
-  "task-relation.refresh": { projectId: string; userId?: string };
+  "task-relation.refresh": {
+    projectId: string;
+    userId?: string;
+    // Sent together, for a status-only write.
+    taskId?: string;
+    statusChangeId?: string;
+  };
   "subtask-parents.refresh": { projects: { projectId: string }[] };
   "subtask-children.refresh": {
     children: { id: string; projectId: string }[];

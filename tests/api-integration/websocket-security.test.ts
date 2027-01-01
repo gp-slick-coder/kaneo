@@ -276,7 +276,7 @@ async function createScopedKey(permissions: Record<string, string[]>) {
 }
 
 describe("project WebSocket read authorization", () => {
-  it("delivers only task and project IDs when an API key edits a custom field", async () => {
+  it("keeps custom field data out of refresh hints when an API key edits a value", async () => {
     await initializeWebSocketAdapter();
     const { key } = await createScopedKey({ task: ["update"] });
     const task = await insertFixture(schema.taskTable, {
@@ -309,9 +309,10 @@ describe("project WebSocket read authorization", () => {
       type: "TASK_CUSTOM_FIELD_UPDATED",
       taskId: task.id,
       projectId,
+      projectResync: true,
     };
     // Moves the task in "Last updated".
-    const touched = { ...update, type: "TASK_UPDATED" };
+    const touched = { type: "TASK_UPDATED", taskId: task.id, projectId };
     const url = `${baseUrl.replace("ws:", "http:")}/api/custom-field/value`;
     const save = (value: string, windowId?: string) =>
       fetch(url, {

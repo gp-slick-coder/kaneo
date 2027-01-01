@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { ExternalActor } from "../../activity/external-actor";
 import { recordTaskActivities } from "../../activity/record-task-activities";
@@ -181,15 +182,26 @@ export async function publishTaskMutation(
       ? { sourceIntegrationId: options.sourceIntegrationId }
       : {}),
   };
+  const statusChanged = changed("status");
+  // Only the single-field status write leaves task order and membership alone.
+  // Pair its two broadcasts so either one can refresh the card on its own.
+  const statusChangeId =
+    statusChanged &&
+    options.fields?.length === 1 &&
+    !options.skipRelationRefresh &&
+    !options.skipSubtaskParentRefresh
+      ? randomUUID()
+      : undefined;
   // Status and title events always carry both values. Callers with narrower
   // rows must limit `fields` to the ones they loaded.
   if (
-    changed("status") &&
+    statusChanged &&
     before.status !== undefined &&
     after.status !== undefined
   ) {
     await publishEvent("task.status_changed", {
       ...common,
+      ...(statusChangeId && { statusChangeId }),
       oldStatus: before.status,
       newStatus: after.status,
       assigneeId: after.userId,
@@ -204,14 +216,15 @@ export async function publishTaskMutation(
     before.columnId !== undefined &&
     after.columnId !== undefined &&
     before.columnId !== after.columnId;
-  if (columnChanged && !changed("status") && !options.skipSubtaskParentRefresh)
+  if (columnChanged && !statusChanged && !options.skipSubtaskParentRefresh)
     await publishEvent("subtask-parents.refresh", {
       projects: await getSubtaskParentProjects([after.id]),
     });
-  if (!options.skipRelationRefresh && (changed("status") || columnChanged))
+  if (!options.skipRelationRefresh && (statusChanged || columnChanged))
     await publishEvent("task-relation.refresh", {
       projectId: after.projectId,
       userId,
+      ...(statusChangeId && { taskId: after.id, statusChangeId }),
     });
   if (changed("title") && before.title !== undefined)
     await publishEvent("task.title_changed", {
