@@ -66,6 +66,7 @@ export function ProjectDangerZone({
       }
       await archiveProject({ id: project.id, action: "archive" });
       toast.success(t("settings:projectGeneral.toastArchived"), {
+        important: true,
         icon: ArchiveIcon,
         action: {
           label: t("workspace:projects.archived"),
