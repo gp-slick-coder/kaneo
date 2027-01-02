@@ -173,7 +173,7 @@ function verify(secret: string, header: string, body: string) {
 }
 ```
 
-Deliveries can arrive in any order. Kaneo sends up to four at a time per subscription, so a slow endpoint or a large backlog does not delay other subscriptions.
+Deliveries can arrive in any order. Kaneo sends up to four at a time per app, across all its connections and subscriptions, so a slow endpoint or a large backlog does not hold back other apps.
 
 ### Retries
 

@@ -42,8 +42,9 @@ export async function connectApp(
   user: User,
   workspaceId: string,
   scope?: string,
+  registered?: Awaited<ReturnType<typeof registerClient>>,
 ) {
-  const client = await registerClient(app);
+  const client = registered ?? (await registerClient(app));
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
   const query = new URLSearchParams({

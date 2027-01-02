@@ -1,40 +1,58 @@
+import { claimAppWebhookDelivery } from "./claim";
 import { sendAppWebhookDelivery } from "./send";
 
 const MAX_SENDERS = 8;
 
+// Database errors may embed payloads.
+const reportFailure = () => {
+  console.error("App webhook delivery worker failed");
+};
+
 /**
- * Polls the delivery queue every second. A sender takes one delivery after the
- * other until none is due, and each one it takes starts another sender, so a
- * burst still leaves within seconds while an idle instance polls only once.
- * Ticks don't wait for earlier senders: a slow endpoint must not keep the free
- * ones from picking up new deliveries.
+ * Polls the delivery queue every second. One dispatcher per process claims the
+ * due deliveries one at a time, so only one connection waits for the claim
+ * lock, and hands each to its own send. A finished send wakes it again, so a
+ * burst still leaves within seconds and a slow endpoint holds only its sender.
  */
 export function startAppWebhookWorker() {
-  const senders = new Set<Promise<void>>();
+  const sending = new Set<Promise<void>>();
+  let dispatching: Promise<void> | null = null;
+  let wanted = false;
   let stopped = false;
-  const send = async () => {
-    while (!stopped) {
-      if (!(await sendAppWebhookDelivery(startSender))) return;
+  const dispatch = async () => {
+    // A send that ends during a claim asks for another round.
+    while (wanted && !stopped) {
+      wanted = false;
+      while (!stopped && sending.size < MAX_SENDERS) {
+        const job = await claimAppWebhookDelivery();
+        if (!job) break;
+        const send: Promise<void> = sendAppWebhookDelivery(job)
+          .catch(reportFailure)
+          .finally(() => {
+            sending.delete(send);
+            wake();
+          });
+        sending.add(send);
+      }
     }
   };
-  const startSender = () => {
-    if (stopped || senders.size >= MAX_SENDERS) return;
-    const running: Promise<void> = send()
-      .catch(() => {
-        // Database errors may embed payloads.
-        console.error("App webhook delivery worker failed");
-      })
+  const wake = () => {
+    wanted = true;
+    if (dispatching || stopped) return;
+    dispatching = dispatch()
+      .catch(reportFailure)
       .finally(() => {
-        senders.delete(running);
+        dispatching = null;
       });
-    senders.add(running);
   };
-  const timer = setInterval(startSender, 1_000);
+  const timer = setInterval(wake, 1_000);
   timer.unref();
-  startSender();
+  wake();
   return async () => {
     stopped = true;
     clearInterval(timer);
-    await Promise.all(senders);
+    // A claim under way may still add a send.
+    await dispatching;
+    await Promise.all(sending);
   };
 }

@@ -13,14 +13,20 @@ import {
 import { appWebhookDeliveryTable } from "../../apps/api/src/app-integration/schema";
 import {
   claimAppWebhookDelivery,
-  MAX_IN_FLIGHT_PER_SUBSCRIPTION,
+  MAX_IN_FLIGHT_PER_APP,
 } from "../../apps/api/src/app-integration/webhooks/claim";
+import { sendAppWebhookDelivery } from "../../apps/api/src/app-integration/webhooks/send";
 import { startAppWebhookWorker } from "../../apps/api/src/app-integration/webhooks/worker";
 import db from "../../apps/api/src/database";
 import { createApp } from "../../apps/api/src/index";
-import { bearer, connectApp } from "./helpers/oauth-app/connect-app";
+import {
+  bearer,
+  connectApp,
+  registerClient,
+} from "./helpers/oauth-app/connect-app";
 import { resetTestDatabase } from "./helpers/database";
 import { createWorkspaceMember } from "./helpers/fixtures";
+import { addWorkspaceMember } from "./helpers/project-access/add-workspace-member";
 
 const { app } = createApp();
 
@@ -36,6 +42,7 @@ beforeAll(async () => {
     req.resume();
     req.on("end", () => {
       if (req.url === "/slow") held.push(res);
+      else if (req.url === "/broken") res.writeHead(500).end();
       else {
         fastRequests++;
         res.writeHead(204).end();
@@ -59,26 +66,43 @@ beforeEach(async () => {
   fastRequests = 0;
 });
 
-async function createSubscriptions(...paths: string[]) {
+/**
+ * One app per list of paths. Every path is a subscription of its own, made by
+ * another member's connection to that app.
+ */
+async function createApps(...apps: string[][]) {
   const { user, workspace } = await createWorkspaceMember({ role: "owner" });
-  const ids: string[] = [];
-  for (const path of paths) {
-    const { tokens } = await connectApp(app, user as User, workspace.id);
-    const created = await app.request("/api/app-webhook", {
-      method: "POST",
-      headers: {
-        ...bearer(tokens.access_token),
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        url: `${receiverUrl}${path}`,
-        events: ["task.assigned"],
-      }),
-    });
-    expect(created.status).toBe(201);
-    ids.push(((await created.json()) as { id: string }).id);
+  const members = [user as User];
+  const result: string[][] = [];
+  for (const paths of apps) {
+    const client = await registerClient(app);
+    const ids: string[] = [];
+    for (const [index, path] of paths.entries()) {
+      members[index] ??= (await addWorkspaceMember(workspace.id)) as User;
+      const { tokens } = await connectApp(
+        app,
+        members[index],
+        workspace.id,
+        undefined,
+        client,
+      );
+      const created = await app.request("/api/app-webhook", {
+        method: "POST",
+        headers: {
+          ...bearer(tokens.access_token),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          url: `${receiverUrl}${path}`,
+          events: ["task.assigned"],
+        }),
+      });
+      expect(created.status).toBe(201);
+      ids.push(((await created.json()) as { id: string }).id);
+    }
+    result.push(ids);
   }
-  return ids;
+  return result;
 }
 
 /** Due deliveries; a larger age puts them further ahead in the queue. */
@@ -101,47 +125,70 @@ const claimedSubscription = async () =>
   (await claimAppWebhookDelivery())?.delivery.subscriptionId;
 
 describe("API integration: app webhook queue", () => {
-  it("limits the deliveries of one subscription that are in flight", async () => {
-    const [busy, other] = await createSubscriptions("/slow", "/fast");
-    await queue(busy, 20, 60);
+  it("limits what one app has in flight across its connections", async () => {
+    const [[first, second], [other]] = await createApps(
+      ["/slow", "/slow"],
+      ["/fast"],
+    );
+    await queue(first, 20, 60);
+    await queue(second, 20, 60);
 
-    // Claimed at the same time, as the parallel senders do.
+    // Claimed at the same time, as several API instances would.
     const claimed = await Promise.all(
       Array.from({ length: 10 }, claimedSubscription),
     );
-    expect(claimed.filter(Boolean)).toHaveLength(
-      MAX_IN_FLIGHT_PER_SUBSCRIPTION,
-    );
+    expect(claimed.filter(Boolean)).toHaveLength(MAX_IN_FLIGHT_PER_APP);
 
     await queue(other, 1, 10);
     expect(await claimedSubscription()).toBe(other);
     expect(await claimedSubscription()).toBeUndefined();
   });
 
-  it("prefers a subscription with nothing in flight over an older backlog", async () => {
-    const [busy, other] = await createSubscriptions("/slow", "/fast");
-    await queue(busy, 3, 60);
+  it("prefers an app with nothing in flight over an older backlog", async () => {
+    const [[first, second], [other]] = await createApps(
+      ["/slow", "/slow"],
+      ["/fast"],
+    );
+    await queue(first, 2, 60);
+    await queue(second, 2, 50);
     await queue(other, 2, 10);
 
-    expect(await claimedSubscription()).toBe(busy);
+    expect(await claimedSubscription()).toBe(first);
     expect(await claimedSubscription()).toBe(other);
-    // Both are busy now, so the oldest is next again.
-    expect(await claimedSubscription()).toBe(busy);
+    // Both apps are busy now, so the oldest is next again.
+    expect(await claimedSubscription()).toBe(first);
+  });
+
+  it("frees the slot of an attempt that waits for its retry", async () => {
+    const [[broken]] = await createApps(["/broken"]);
+    await queue(broken, 8, 60);
+    const jobs = [];
+    for (let i = 0; i < MAX_IN_FLIGHT_PER_APP; i++)
+      jobs.push(await claimAppWebhookDelivery());
+    expect(await claimedSubscription()).toBeUndefined();
+
+    for (const job of jobs) if (job) await sendAppWebhookDelivery(job);
+
+    expect(await claimedSubscription()).toBe(broken);
   });
 
   it("delivers to another app while a slow one works through a backlog", async () => {
-    const [slow, fast] = await createSubscriptions("/slow", "/fast");
-    await queue(slow, 60, 60);
+    const [[first, second], [fast]] = await createApps(
+      ["/slow", "/slow"],
+      ["/fast"],
+    );
+    await queue(first, 30, 60);
+    await queue(second, 30, 60);
     const stop = startAppWebhookWorker();
     try {
-      await vi.waitFor(
-        () => expect(held).toHaveLength(MAX_IN_FLIGHT_PER_SUBSCRIPTION),
-        { timeout: 5000 },
-      );
+      await vi.waitFor(() => expect(held).toHaveLength(MAX_IN_FLIGHT_PER_APP), {
+        timeout: 5000,
+      });
 
-      await queue(fast, 1, 0);
-      await vi.waitFor(() => expect(fastRequests).toBe(1), { timeout: 5000 });
-      expect(held).toHaveLength(MAX_IN_FLIGHT_PER_SUBSCRIPTION);
+      // Far more than fit at once: finished sends make room for the next.
+      await queue(fast, 40, 0);
+      await vi.waitFor(() => expect(fastRequests).toBe(40), { timeout: 5000 });
+      expect(held).toHaveLength(MAX_IN_FLIGHT_PER_APP);
     } finally {
       const stopped = stop();
       for (const response of held) response.writeHead(204).end();
