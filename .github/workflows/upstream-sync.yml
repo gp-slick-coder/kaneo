@@ -2,7 +2,8 @@ name: Upstream sync
 
 # Merges usekaneo/kaneo main into this fork's dev branch and opens a PR for it.
 # A merge with conflicts cannot be pushed, and github.token may not push one that changes
-# .github/workflows. In both cases the workflow opens an issue instead.
+# .github/workflows. In both cases the workflow opens an issue instead, and closes it once
+# dev contains upstream main.
 
 on:
   schedule:
@@ -78,6 +79,18 @@ jobs:
             git merge --abort
             echo "state=conflict" >> "$GITHUB_OUTPUT"
           fi
+
+      # A PR to dev does not close its issue on merge, as dev is not the default branch.
+      - name: Close the issue once the update is in
+        if: steps.merge.outputs.state == 'current'
+        env:
+          SHA: ${{ steps.merge.outputs.sha }}
+        run: |
+          issues=$(gh issue list --state open --search 'in:title "Upstream sync"' --json number,title \
+            --jq ".[] | select(.title == \"$CONFLICT_TITLE\" or .title == \"$WORKFLOWS_TITLE\") | .number")
+          for issue in $issues; do
+            gh issue close "$issue" --comment "Closing: \`$BASE\` contains usekaneo/kaneo \`main\` ($SHA)."
+          done
 
       - name: Open or refresh the sync PR
         id: pr
