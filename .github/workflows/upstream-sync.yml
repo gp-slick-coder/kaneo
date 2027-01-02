@@ -2,7 +2,8 @@ name: Upstream sync
 
 # Merges usekaneo/kaneo main into this fork's dev branch and opens a PR for it.
 # A merge with conflicts cannot be pushed, and github.token may not push one that changes
-# .github/workflows. In both cases the workflow opens an issue instead.
+# .github/workflows. In both cases the workflow opens an issue instead, and closes it once
+# nothing is left to merge by hand.
 
 on:
   schedule:
@@ -113,6 +114,18 @@ jobs:
           else
             gh pr create --base "$BASE" --head "$BRANCH" --title 'chore: merge upstream main' --body-file body.md --assignee "$ASSIGNEE"
           fi
+
+      # A PR to dev does not close its issue on merge, as dev is not the default branch.
+      - name: Close the issue once nothing is left to merge by hand
+        if: steps.merge.outputs.state != 'conflict' && steps.pr.outputs.rejected != 'true'
+        env:
+          SHA: ${{ steps.merge.outputs.sha }}
+        run: |
+          issues=$(gh issue list --state open --search 'in:title "Upstream sync"' --json number,title \
+            --jq ".[] | select(.title == \"$CONFLICT_TITLE\" or .title == \"$WORKFLOWS_TITLE\") | .number")
+          for issue in $issues; do
+            gh issue close "$issue" --comment "Closing: nothing is left to merge by hand (usekaneo/kaneo \`main\` at $SHA)."
+          done
 
       - name: Report a merge to finish by hand
         if: steps.merge.outputs.state == 'conflict' || steps.pr.outputs.rejected == 'true'

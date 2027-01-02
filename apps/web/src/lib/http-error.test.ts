@@ -1,6 +1,12 @@
+// @vitest-environment node
+// jsdom does not allow replacing `window`, which the redirect tests need to do.
 import i18n from "i18next";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { HttpError, isUnauthorizedError } from "./http-error";
+import {
+  handleUnauthorized,
+  HttpError,
+  isUnauthorizedError,
+} from "./http-error";
 import { isWorkspaceArchivedError } from "./is-workspace-archived-error";
 
 vi.mock("i18next", async (importOriginal) => {
@@ -21,6 +27,25 @@ describe("isUnauthorizedError", () => {
       code: "INVALID_EMAIL_OR_PASSWORD",
     });
     expect(isUnauthorizedError(error)).toBe(false);
+  });
+});
+
+describe("handleUnauthorized", () => {
+  it.each([
+    ["/public-project/project-1", 0],
+    ["/auth/sign-in", 0],
+    ["/dashboard", 1],
+  ])("redirects from %s %i time(s)", (pathname, redirects) => {
+    const replace = vi.fn();
+    vi.stubGlobal("window", {
+      location: { pathname, search: "", hash: "", replace },
+    });
+    try {
+      handleUnauthorized();
+      expect(replace).toHaveBeenCalledTimes(redirects);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

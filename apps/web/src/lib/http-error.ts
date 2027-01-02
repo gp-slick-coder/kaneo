@@ -59,11 +59,13 @@ export function isUnauthorizedError(error: unknown): boolean {
 // Shared unauthorized redirect for both the React Query error cache and direct
 // fetcher calls (e.g. route loaders) that bypass the QueryCache. Stashes the
 // current pathname/search/hash so the sign-in page can return the user to
-// where they were instead of dropping them on /dashboard.
+// where they were instead of dropping them on /dashboard. Visitors of a public
+// board have no session, so they stay on it.
 export function handleUnauthorized(): void {
   if (
     signOutState.isRedirecting ||
-    window.location.pathname.startsWith("/auth/")
+    window.location.pathname.startsWith("/auth/") ||
+    window.location.pathname.startsWith("/public-project/")
   )
     return;
   const currentPath =
