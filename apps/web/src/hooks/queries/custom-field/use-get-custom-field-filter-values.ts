@@ -5,7 +5,7 @@ import { projectFieldFilterValuesKey } from "@/lib/custom-field-query-keys";
 function useGetCustomFieldFilterValues(projectId: string) {
   return useQuery({
     queryKey: projectFieldFilterValuesKey(projectId),
-    queryFn: () => getCustomFieldFilterValues({ projectId }),
+    queryFn: ({ signal }) => getCustomFieldFilterValues({ projectId }, signal),
     enabled: !!projectId,
     refetchOnMount: ({ state }) => state.isInvalidated,
   });

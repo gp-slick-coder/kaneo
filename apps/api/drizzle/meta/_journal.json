@@ -617,6 +617,20 @@
       "when": 1798855879698,
       "tag": "0087_app_webhook_claim",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1798855879699,
+      "tag": "0088_luxuriant_deadpool",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1798855879700,
+      "tag": "0089_deferred_label_fields_index",
+      "breakpoints": true
     }
   ]
 }

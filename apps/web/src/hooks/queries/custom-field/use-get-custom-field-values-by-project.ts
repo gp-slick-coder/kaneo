@@ -16,7 +16,8 @@ export type CustomFieldValue = {
 function useGetCustomFieldValuesByProject(projectId: string) {
   return useQuery<CustomFieldValue[]>({
     queryKey: projectFieldValuesKey(projectId),
-    queryFn: () => getCustomFieldValuesByProject({ projectId }),
+    queryFn: ({ signal }) =>
+      getCustomFieldValuesByProject({ projectId }, signal),
     enabled: Boolean(projectId),
     refetchOnMount: ({ state }) => state.isInvalidated,
   });

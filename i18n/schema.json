@@ -864,6 +864,12 @@
 								}
 							},
 							"required": ["title", "subtitle", "opening", "stuck", "continue"]
+						},
+						"usePassword": {
+							"type": "string"
+						},
+						"useCode": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -877,7 +883,9 @@
 						"submitPassword",
 						"invitation",
 						"footer",
-						"autoLogin"
+						"autoLogin",
+						"usePassword",
+						"useCode"
 					]
 				},
 				"providers": {
@@ -3971,6 +3979,15 @@
 								},
 								"webhookSecretRotated": {
 									"type": "string"
+								},
+								"instanceEmailUpdated": {
+									"type": "string"
+								},
+								"instanceEmailRemoved": {
+									"type": "string"
+								},
+								"instanceEmailCodeSignInUpdated": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -4006,7 +4023,10 @@
 								"webhookCreated",
 								"webhookUpdated",
 								"webhookDeleted",
-								"webhookSecretRotated"
+								"webhookSecretRotated",
+								"instanceEmailUpdated",
+								"instanceEmailRemoved",
+								"instanceEmailCodeSignInUpdated"
 							]
 						},
 						"fields": {
@@ -6246,6 +6266,21 @@
 						},
 						"loadError": {
 							"type": "string"
+						},
+						"pickColor": {
+							"type": "string"
+						},
+						"customColor": {
+							"type": "string"
+						},
+						"customColorPlaceholder": {
+							"type": "string"
+						},
+						"colorInvalid": {
+							"type": "string"
+						},
+						"useColor": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -6283,7 +6318,12 @@
 						"resume",
 						"emptyTitle",
 						"emptyDescription",
-						"loadError"
+						"loadError",
+						"pickColor",
+						"customColor",
+						"customColorPlaceholder",
+						"colorInvalid",
+						"useColor"
 					]
 				},
 				"workspacePlugins": {
@@ -9669,6 +9709,12 @@
 						"chatLabelPlaceholder": {
 							"type": "string"
 						},
+						"disableLinkPreviewLabel": {
+							"type": "string"
+						},
+						"disableLinkPreviewHint": {
+							"type": "string"
+						},
 						"connect": {
 							"type": "string"
 						},
@@ -9695,6 +9741,8 @@
 						"threadIdPlaceholder",
 						"chatLabelLabel",
 						"chatLabelPlaceholder",
+						"disableLinkPreviewLabel",
+						"disableLinkPreviewHint",
 						"connect",
 						"loadError",
 						"botTokenSavedPlaceholder"
@@ -12124,6 +12172,127 @@
 						"errors",
 						"save"
 					]
+				},
+				"adminEmail": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"server": {
+							"type": "string"
+						},
+						"verificationLock": {
+							"type": "string"
+						},
+						"notSetUp": {
+							"type": "string"
+						},
+						"setUp": {
+							"type": "string"
+						},
+						"edit": {
+							"type": "string"
+						},
+						"remove": {
+							"type": "string"
+						},
+						"removeTitle": {
+							"type": "string"
+						},
+						"removeDescription": {
+							"type": "string"
+						},
+						"tested": {
+							"type": "string"
+						},
+						"notTested": {
+							"type": "string"
+						},
+						"codeSignIn": {
+							"type": "string"
+						},
+						"codeSignInDescription": {
+							"type": "string"
+						},
+						"codeSignInNeedsTest": {
+							"type": "string"
+						},
+						"confirmTitle": {
+							"type": "string"
+						},
+						"confirmDescription": {
+							"type": "string"
+						},
+						"confirmAction": {
+							"type": "string"
+						},
+						"saveTurnsOffCodes": {
+							"type": "string"
+						},
+						"passwordKept": {
+							"type": "string"
+						},
+						"fields": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"host": {
+									"type": "string"
+								},
+								"port": {
+									"type": "string"
+								},
+								"security": {
+									"type": "string"
+								},
+								"username": {
+									"type": "string"
+								},
+								"password": {
+									"type": "string"
+								},
+								"from": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"host",
+								"port",
+								"security",
+								"username",
+								"password",
+								"from"
+							]
+						}
+					},
+					"required": [
+						"title",
+						"loadError",
+						"server",
+						"verificationLock",
+						"notSetUp",
+						"setUp",
+						"edit",
+						"remove",
+						"removeTitle",
+						"removeDescription",
+						"tested",
+						"notTested",
+						"codeSignIn",
+						"codeSignInDescription",
+						"codeSignInNeedsTest",
+						"confirmTitle",
+						"confirmDescription",
+						"confirmAction",
+						"saveTurnsOffCodes",
+						"passwordKept",
+						"fields"
+					]
 				}
 			},
 			"required": [
@@ -12186,7 +12355,8 @@
 				"adminOverview",
 				"adminRoles",
 				"adminSettings",
-				"adminWebhooks"
+				"adminWebhooks",
+				"adminEmail"
 			]
 		},
 		"navigation": {
@@ -14449,6 +14619,9 @@
 								},
 								"retrySave": {
 									"type": "string"
+								},
+								"videoNotSupported": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -14472,7 +14645,8 @@
 								"saved",
 								"saving",
 								"saveFailed",
-								"retrySave"
+								"retrySave",
+								"videoNotSupported"
 							]
 						}
 					},

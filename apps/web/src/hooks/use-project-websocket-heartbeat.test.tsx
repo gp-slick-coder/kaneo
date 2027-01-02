@@ -11,7 +11,13 @@ import { useProjectWebSocket } from "./use-project-websocket";
 
 const { client, auth } = vi.hoisted(() => ({
   client: {
-    getQueryCache: () => ({ subscribe: () => () => {}, findAll: () => [] }),
+    getQueryCache: () => ({
+      subscribe: () => () => {},
+      findAll: () => [],
+      get: () => undefined,
+    }),
+    defaultQueryOptions: () => ({ queryHash: "" }),
+    removeQueries: vi.fn(),
     getQueryState: vi.fn(),
     cancelQueries: vi.fn().mockResolvedValue(undefined),
     invalidateQueries: vi.fn(),
