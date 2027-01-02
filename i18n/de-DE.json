@@ -3814,6 +3814,10 @@
 			"addTask": "Aufgabe hinzufügen",
 			"automaticallySortedHint": "Automatisch nach {{sort}} sortiert"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} Datei",
+			"files_other": "{{count}} Dateien"
+		},
 		"pr": {
 			"merged": "Zusammengeführt",
 			"draft": "Entwurf",

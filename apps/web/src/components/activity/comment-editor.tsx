@@ -6,6 +6,7 @@ import {
   type SlashRange,
 } from "@/components/editor/slash-commands";
 import { BubbleLinkEditor } from "@/components/editor/bubble-link-editor";
+import { LinkPreviewLayer } from "@/components/link-preview/link-preview-layer";
 import { selectionStartAnchor } from "@/components/editor/selection-start-anchor";
 import { TableToolbar } from "@/components/editor/table-toolbar";
 import { createEditorExtensions } from "@/components/editor/extensions";
@@ -1052,6 +1053,11 @@ export default function CommentEditor({
       )}
       {...dragHandlers}
     >
+      <LinkPreviewLayer
+        containerRef={editorShellRef}
+        workspaceId={workspaceId}
+        enabled={Boolean(taskId || projectId || workspaceId)}
+      />
       {!readOnly && (
         <span className="sr-only" role="status">
           {uploadStatus}

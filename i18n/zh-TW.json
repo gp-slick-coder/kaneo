@@ -3769,6 +3769,9 @@
 			"addTask": "新增任務",
 			"automaticallySortedHint": "依{{sort}}自動排序"
 		},
+		"linkPreview": {
+			"files_other": "{{count}} 個檔案"
+		},
 		"pr": {
 			"merged": "已合併",
 			"draft": "草稿",

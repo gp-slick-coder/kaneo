@@ -15713,6 +15713,31 @@
 					},
 					"required": ["addTask", "automaticallySortedHint"]
 				},
+				"linkPreview": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"files_one": {
+							"type": "string"
+						},
+						"files_zero": {
+							"type": "string"
+						},
+						"files_two": {
+							"type": "string"
+						},
+						"files_few": {
+							"type": "string"
+						},
+						"files_many": {
+							"type": "string"
+						},
+						"files_other": {
+							"type": "string"
+						}
+					},
+					"required": []
+				},
 				"pr": {
 					"type": "object",
 					"additionalProperties": false,
@@ -16841,6 +16866,7 @@
 				"archive",
 				"listView",
 				"kanban",
+				"linkPreview",
 				"pr",
 				"assignee",
 				"dueDate",

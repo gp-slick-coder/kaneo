@@ -3813,6 +3813,9 @@
 			"addTask": "Thêm công việc",
 			"automaticallySortedHint": "Tự động sắp xếp theo {{sort}}"
 		},
+		"linkPreview": {
+			"files_other": "{{count}} tệp"
+		},
 		"pr": {
 			"merged": "Đã gộp",
 			"draft": "Bản nháp",

@@ -3956,6 +3956,12 @@
 			"addTask": "Добавить задачу",
 			"automaticallySortedHint": "Автоматическая сортировка: {{sort}}"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} файл",
+			"files_few": "{{count}} файла",
+			"files_many": "{{count}} файлов",
+			"files_other": "{{count}} файла"
+		},
 		"pr": {
 			"merged": "Влит",
 			"draft": "Черновик",
