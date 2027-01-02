@@ -172,6 +172,9 @@ Creates a task. In a terminal, the title is asked for when you leave it out.
 | `--start` | Start date |
 | `--label` | Add a workspace label by name. Repeatable. |
 | `--parent` | Create it as a subtask of this task, such as `KAN-12`. The project defaults to the parent's. |
+| `--bottom` | Add the task at the bottom of its column instead of the top |
+
+A new task goes to the top of its column. Use `--bottom` to keep several tasks created one after another in that order.
 
 ```bash
 kaneo task create "Fix login redirect" -p KAN --priority high --due tomorrow --label Bug

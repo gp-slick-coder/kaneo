@@ -53,6 +53,7 @@ const runTaskCreate = Effect.fn("command.task.create")(function* (options: {
   readonly start: Option.Option<string>;
   readonly label: ReadonlyArray<string>;
   readonly parent: Option.Option<string>;
+  readonly bottom: boolean;
 }) {
   const session = yield* Session;
   const now = new Date();
@@ -95,6 +96,7 @@ const runTaskCreate = Effect.fn("command.task.create")(function* (options: {
     ...(assignee ? { userId: assignee.id } : {}),
     ...(dueDate ? calendarDueDate(dueDate) : {}),
     ...(startDate ? { startDate } : {}),
+    ...(options.bottom ? { placement: "bottom" } : {}),
   };
   const created = yield* withSpinner("Creating task")(
     createTask(project.id, body),
@@ -227,6 +229,12 @@ export const taskCreate = Command.make(
         "Create it as a subtask of this task, for example KAN-12 (default project: the parent's)",
       ),
       Flag.optional,
+    ),
+    bottom: Flag.Boolean("bottom").pipe(
+      Flag.withDescription(
+        "Add it at the bottom of its column instead of the top",
+      ),
+      Flag.withDefault(false),
     ),
   },
   (options) =>

@@ -37,6 +37,7 @@ export type CreateTaskBody = {
   readonly dueDate?: string;
   readonly dueDateTimeZone?: string;
   readonly startDate?: string;
+  readonly placement?: "bottom";
 };
 
 function taskPath(route: string, id: string): string {
