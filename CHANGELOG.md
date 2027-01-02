@@ -2,6 +2,56 @@
 
 Notable changes in this fork, including important ones merged from upstream. Versions are `<upstream version>-gp.<build>`. For the full upstream history, see the [Kaneo releases](https://github.com/usekaneo/kaneo/releases).
 
+## 2.53.0-gp.11 (2027-01-02)
+
+Before you update:
+
+- Outgoing requests to reserved address ranges are now refused. If your server sits behind a proxy that answers DNS with `198.18.x.x` addresses, webhooks, notifications and imports stop working until it gets real DNS answers or you set `KANEO_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS=true`.
+- Tasks created through the API, MCP or the CLI now go to the top of their column by default. Ask for the bottom with `placement: "bottom"` or `kaneo task create --bottom`.
+
+### Features
+
+- A task whose status changes goes to the top of its new column, also when Git automation, the API or an agent changes it. Dragged tasks stay where you drop them. ([#160](https://github.com/gp-slick-coder/kaneo/pull/160), [#171](https://github.com/gp-slick-coder/kaneo/pull/171))
+- The right-click menu changes all selected tasks at once: status, priority, assignee, due date, labels, archive and delete. ([#133](https://github.com/gp-slick-coder/kaneo/pull/133), [#135](https://github.com/gp-slick-coder/kaneo/pull/135))
+- Hover over a GitHub issue, pull request or Kaneo task link in a description or comment to see a preview. ([#162](https://github.com/gp-slick-coder/kaneo/pull/162))
+- Archive a project in its settings and restore it from the projects page. ([upstream #2162](https://github.com/usekaneo/kaneo/pull/2162))
+- Labels can have any color, not just the presets. ([upstream #2573](https://github.com/usekaneo/kaneo/pull/2573))
+- MP4 and WebM attachments play right in the task. ([upstream #2572](https://github.com/usekaneo/kaneo/pull/2572))
+- Board cards and list rows can show the created date. Turn on "Created dates" in the display menu. ([#149](https://github.com/gp-slick-coder/kaneo/pull/149))
+- Light and dark mode follow your browser or system. The manual theme switch is gone. ([#140](https://github.com/gp-slick-coder/kaneo/pull/140))
+- Admins can set up and test the mail server under Administration, Settings. `SMTP_*` variables still take precedence. ([upstream #2554](https://github.com/usekaneo/kaneo/pull/2554))
+- Connected apps can subscribe to label changes on tasks with the new `task.labels_changed` webhook event. ([#156](https://github.com/gp-slick-coder/kaneo/pull/156))
+- MCP can create, change, reorder and delete a project's custom fields. ([upstream #2571](https://github.com/usekaneo/kaneo/pull/2571))
+- Telegram notifications can hide the link preview. ([upstream #2569](https://github.com/usekaneo/kaneo/pull/2569))
+- Single sign-on with Microsoft Entra ID can link existing accounts with the new `CUSTOM_OAUTH_EMAIL_VERIFIED_CLAIM` setting. Read the [security note](https://github.com/gp-slick-coder/kaneo/blob/main/apps/docs/core/social-providers/custom-oauth.mdx) first. ([upstream #2582](https://github.com/usekaneo/kaneo/pull/2582))
+
+### Bug Fixes
+
+- Tasks stay selected after a change, so you can make several in a row. Tasks that leave the view or are hidden by a filter are deselected, so bulk actions no longer reach them. ([#137](https://github.com/gp-slick-coder/kaneo/pull/137), [#143](https://github.com/gp-slick-coder/kaneo/pull/143), [#144](https://github.com/gp-slick-coder/kaneo/pull/144))
+- Dropped tasks glide straight to their new place in the list and backlog, and moves that have to wait show up at once. ([#150](https://github.com/gp-slick-coder/kaneo/pull/150), [#164](https://github.com/gp-slick-coder/kaneo/pull/164))
+- Tasks can be dropped onto the heading of an open section. ([#142](https://github.com/gp-slick-coder/kaneo/pull/142))
+- Planned tasks can be linked as relations, and the search there finds tasks by their ID. ([#159](https://github.com/gp-slick-coder/kaneo/pull/159), [#164](https://github.com/gp-slick-coder/kaneo/pull/164))
+- Public boards no longer send visitors to the sign-in page. ([#164](https://github.com/gp-slick-coder/kaneo/pull/164), [#174](https://github.com/gp-slick-coder/kaneo/pull/174))
+- The server keeps running when the database connection drops. ([upstream #2564](https://github.com/usekaneo/kaneo/pull/2564))
+- One busy connected app no longer delays webhooks for the others. ([#164](https://github.com/gp-slick-coder/kaneo/pull/164))
+- The mobile app opens private attachments instead of showing a 401 error. ([upstream #2556](https://github.com/usekaneo/kaneo/pull/2556))
+- Webhooks and notification channels can be paused even if their address no longer works. ([upstream #2555](https://github.com/usekaneo/kaneo/pull/2555))
+- Integration and notification settings can only be saved when something changed. ([#142](https://github.com/gp-slick-coder/kaneo/pull/142), [#145](https://github.com/gp-slick-coder/kaneo/pull/145))
+- Labels that are being deleted are no longer offered in the bulk bar and the new-task window. ([#142](https://github.com/gp-slick-coder/kaneo/pull/142), [#145](https://github.com/gp-slick-coder/kaneo/pull/145))
+- Search finds text in long descriptions of backlog and archived tasks. ([#145](https://github.com/gp-slick-coder/kaneo/pull/145))
+- The stripes behind the board are gone. ([#172](https://github.com/gp-slick-coder/kaneo/pull/172))
+- Autofilled text on the sign-in page stays readable in dark mode. ([upstream #2567](https://github.com/usekaneo/kaneo/pull/2567))
+
+### Performance
+
+- Changes by other people load much less data on large boards and during bulk edits, on web and mobile. ([upstream #2509](https://github.com/usekaneo/kaneo/pull/2509), [upstream #2530](https://github.com/usekaneo/kaneo/pull/2530), [upstream #2516](https://github.com/usekaneo/kaneo/pull/2516))
+- The background sync of labels uses a new database index. ([upstream #2517](https://github.com/usekaneo/kaneo/pull/2517))
+
+### Maintenance
+
+- Merged upstream `main` twice, including an update of `better-auth` and security updates for `minimatch`, `glob`, `node-forge` and `vite-plus`. ([#166](https://github.com/gp-slick-coder/kaneo/pull/166), [#168](https://github.com/gp-slick-coder/kaneo/pull/168))
+- The daily upstream sync opens an issue when it can't push workflow changes, and closes it once nothing is left to merge. ([#173](https://github.com/gp-slick-coder/kaneo/pull/173), [#174](https://github.com/gp-slick-coder/kaneo/pull/174))
+
 ## 2.53.0-gp.10 (2026-12-29)
 
 ### Features
