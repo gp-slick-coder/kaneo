@@ -1,11 +1,15 @@
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   canReplayMove,
   captureBoardMove,
 } from "@/components/kanban-board/can-replay-move";
 import type { moveBoardTask } from "@/components/kanban-board/move-task";
-import { useBoardMoveQueue } from "@/components/kanban-board/use-board-move-queue";
+import {
+  type BoardMove,
+  useBoardMoveQueue,
+} from "@/components/kanban-board/use-board-move-queue";
 import { markBoardCacheChanged } from "@/lib/board-cache-version";
 import { type DropOutcome, getDropOutcome } from "@/lib/get-drop-outcome";
 import { MAX_REORDER_TASKS } from "@/lib/task-reorder-limits";
@@ -13,14 +17,31 @@ import { toast } from "@/lib/toast";
 import type { ProjectWithTasks } from "@/types/project";
 import { useReorderTasks } from "./use-reorder-tasks";
 
-export function useListTaskMove({
+function applyMoves(
+  move: typeof moveBoardTask,
+  project: ProjectWithTasks,
+  moves: BoardMove[],
+) {
+  return moves.reduce(
+    (board, queued) =>
+      canReplayMove(board, queued)
+        ? (move(board, queued.activeId, queued.overId)?.project ?? board)
+        : board,
+    project,
+  );
+}
+
+export function useListTaskMove<Shown extends ProjectWithTasks | undefined>({
   projectId,
+  project,
   disabled,
   completeProject,
   onKeyboardMove,
   move,
 }: {
   projectId: string;
+  /** The rows on screen, possibly filtered. */
+  project: Shown;
   disabled: boolean;
   completeProject?: ProjectWithTasks;
   move: typeof moveBoardTask;
@@ -32,6 +53,11 @@ export function useListTaskMove({
   const isFetching =
     useIsFetching({ queryKey: ["tasks", projectId], exact: true }) > 0;
   const onCancel = () => toast.error(t("tasks:board.reorderFailed"));
+  // A move leaves the queue before the cache has told React about it.
+  const [sentMove, setSentMove] = useState<{
+    base: Shown;
+    move: BoardMove;
+  } | null>(null);
   const { queueMove, pendingMoves } = useBoardMoveQueue({
     projectId,
     waiting: isReordering || isFetching,
@@ -59,6 +85,7 @@ export function useListTaskMove({
         onCancel();
         return;
       }
+      setSentMove({ base: project, move: queued });
       for (const task of moved.tasks)
         markBoardCacheChanged(queryClient, projectId, task.id);
       queryClient.setQueryData(queryKey, moved.project);
@@ -71,21 +98,28 @@ export function useListTaskMove({
           expectedTasks: moved.expectedTasks,
           previousBoard,
         },
-        { onSettled: (_result, error) => onSettled(Boolean(error)) },
+        {
+          onSettled: (_result, error) => {
+            if (error) setSentMove(null);
+            onSettled(Boolean(error));
+          },
+        },
       );
     },
     onCancel,
   });
 
   // A second shortcut must target the next neighbour after the queued move.
-  const withPendingMoves = (project: ProjectWithTasks) =>
-    pendingMoves.reduce(
-      (board, queued) =>
-        canReplayMove(board, queued)
-          ? (move(board, queued.activeId, queued.overId)?.project ?? board)
-          : board,
-      project,
-    );
+  const withPendingMoves = (board: ProjectWithTasks) =>
+    applyMoves(move, board, pendingMoves);
+  const shownProject = useMemo(() => {
+    const moves =
+      sentMove && sentMove.base === project
+        ? [sentMove.move, ...pendingMoves]
+        : pendingMoves;
+    if (!project || disabled || !moves.length) return project;
+    return applyMoves(move, project, moves) as Shown;
+  }, [project, disabled, sentMove, pendingMoves, move]);
   const previewOutcome = (activeId: string, overId: string): DropOutcome => {
     const cached =
       queryClient.getQueryData<ProjectWithTasks>(["tasks", projectId]) ??
@@ -122,8 +156,13 @@ export function useListTaskMove({
         return "stays";
       }
       queueMove(captured);
+      // A waiting move is on screen before it is sent.
+      if (expectedGroupId !== undefined && outcome === "reorders")
+        onKeyboardMove?.(activeId);
       return outcome;
     },
+    /** `project` with the moves that are still waiting already applied. */
+    project: shownProject,
     withPendingMoves,
   };
 }
