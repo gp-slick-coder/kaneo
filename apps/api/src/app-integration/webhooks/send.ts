@@ -10,10 +10,13 @@ import { pruneAppWebhookDeliveries } from "./prune";
 import { isRetryable, retryDelaySeconds } from "./retry-schedule";
 import { appWebhookSecret, signAppWebhook } from "./signing";
 
-/** Sends one due delivery. Returns false when nothing was due. */
-export async function sendAppWebhookDelivery(): Promise<boolean> {
+/** Sends one due delivery. Returns false when none could be taken. */
+export async function sendAppWebhookDelivery(
+  onClaimed?: () => void,
+): Promise<boolean> {
   const job = await claimAppWebhookDelivery();
   if (!job) return false;
+  onClaimed?.();
   const { delivery, url, secretSalt } = job;
 
   let statusCode: number | null = null;

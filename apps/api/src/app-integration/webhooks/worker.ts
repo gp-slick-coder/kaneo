@@ -1,43 +1,40 @@
 import { sendAppWebhookDelivery } from "./send";
 
-const PARALLEL_SENDERS = 4;
-const MAX_PER_TICK = 50;
+const MAX_SENDERS = 8;
 
 /**
- * Polls the delivery queue every second. A tick drains up to MAX_PER_TICK due
- * deliveries with a few parallel senders, so a burst still leaves within
- * seconds without one slow endpoint holding up the rest.
+ * Polls the delivery queue every second. A sender takes one delivery after the
+ * other until none is due, and each one it takes starts another sender, so a
+ * burst still leaves within seconds while an idle instance polls only once.
+ * Ticks don't wait for earlier senders: a slow endpoint must not keep the free
+ * ones from picking up new deliveries.
  */
 export function startAppWebhookWorker() {
-  let running: Promise<unknown> | null = null;
+  const senders = new Set<Promise<void>>();
   let stopped = false;
-  const drain = async () => {
-    let sent = 0;
-    const sender = async () => {
-      while (!stopped && sent < MAX_PER_TICK) {
-        if (!(await sendAppWebhookDelivery())) return;
-        sent++;
-      }
-    };
-    await Promise.all(Array.from({ length: PARALLEL_SENDERS }, sender));
+  const send = async () => {
+    while (!stopped) {
+      if (!(await sendAppWebhookDelivery(startSender))) return;
+    }
   };
-  const tick = () => {
-    if (running || stopped) return;
-    running = drain()
+  const startSender = () => {
+    if (stopped || senders.size >= MAX_SENDERS) return;
+    const running: Promise<void> = send()
       .catch(() => {
         // Database errors may embed payloads.
         console.error("App webhook delivery worker failed");
       })
       .finally(() => {
-        running = null;
+        senders.delete(running);
       });
+    senders.add(running);
   };
-  const timer = setInterval(tick, 1_000);
+  const timer = setInterval(startSender, 1_000);
   timer.unref();
-  tick();
+  startSender();
   return async () => {
     stopped = true;
     clearInterval(timer);
-    await running;
+    await Promise.all(senders);
   };
 }
