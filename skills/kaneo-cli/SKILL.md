@@ -33,6 +33,7 @@ You are ready when `kaneo context` shows a user and the workspace you mean to ac
 - Statuses are the slugs of a project's columns, such as `to-do`, `in-progress` or `done`. Projects can have custom columns, so list them with `kaneo column list -p KAN` before moving a task somewhere unfamiliar.
 - The workspace comes from `-w`, then `KANEO_WORKSPACE`, then a `.kaneo.json` in the current folder or any parent, then the default from `kaneo workspace use`. The project comes from `-p`, then `KANEO_PROJECT`, then `.kaneo.json`. A `.kaneo.json` further up the tree can select a different workspace than expected; `kaneo context` shows which source won.
 - Dates take `YYYY-MM-DD`, `today`, `tomorrow` or `+3d`.
+- `task create` puts the new task at the top of its column. When creating several whose order matters, pass `--bottom` and create them first to last.
 - `kaneo task repeat` matches weekdays and month ends in the time zone of the machine it runs on. When that may not be the user's, such as in CI or on a remote host, pass their zone with `--time-zone`. `--stop` ends a series.
 - Descriptions and comments are Markdown. Pass long text with `-F <file>`, or `-F -` to read stdin.
 
