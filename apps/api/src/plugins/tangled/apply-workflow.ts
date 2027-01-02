@@ -12,7 +12,6 @@ import {
 } from "../../task/controllers/task-mutation-effects";
 import type { TangledTransaction, TangledConnection } from "./connection";
 import { touchWhenChanged } from "../../task/touch-when-changed";
-import type { publishRenumberedTasks } from "../../task/controllers/publish-renumbered-tasks";
 import { topPositionIfStatusChanges } from "../../task/controllers/top-position-if-status-changes";
 
 // The caller holds the project's position lock and the task row lock until the
@@ -25,7 +24,6 @@ export async function applyTangledWorkflow(
 ): Promise<{
   statusChange: ReturnType<typeof integrationStatusChange> | null;
   columnChanged: boolean;
-  renumbered?: Parameters<typeof publishRenumberedTasks>[2];
 } | null> {
   const [rule] = await tx
     .select({ id: columnTable.id, slug: columnTable.slug })
@@ -55,7 +53,7 @@ export async function applyTangledWorkflow(
       ownership.statusRevision !== task.statusRevision)
   )
     return null;
-  const top = await topPositionIfStatusChanges(
+  const position = await topPositionIfStatusChanges(
     tx,
     connection.projectId,
     task.status,
@@ -70,7 +68,7 @@ export async function applyTangledWorkflow(
             touchWhenChanged({
               status: rule.slug,
               columnId: rule.id,
-              position: top?.position,
+              position,
             }),
           )
           .where(
@@ -98,7 +96,6 @@ export async function applyTangledWorkflow(
   await recordTaskMutation(tx, task, { status: updated.status });
   return {
     columnChanged,
-    renumbered: top?.renumbered,
     statusChange: integrationStatusChange(
       task,
       updated,

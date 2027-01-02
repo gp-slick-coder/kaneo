@@ -165,7 +165,7 @@ describe.each(pathNames)("status change through %s", (path) => {
     expect(await order("done")).toEqual(["a", "moved"]);
   });
 
-  it("renumbers a full column without marking its tasks as updated", async () => {
+  it("goes below zero without touching the other tasks", async () => {
     const { paths, order, find } = await setup([
       { id: "unpositioned", position: null, status: "done" },
       { id: "b", position: 1, status: "done" },
@@ -174,24 +174,14 @@ describe.each(pathNames)("status change through %s", (path) => {
     ]);
     await paths[path]("moved", "done");
     expect(await order("done")).toEqual(["moved", "a", "b", "unpositioned"]);
-    for (const id of ["a", "b", "unpositioned"])
-      expect((await find(id)).updatedAt).toEqual(editedAt);
-
-    const names = events();
-    expect(names.indexOf("tasks.reordered")).toBeGreaterThanOrEqual(0);
-    expect(names.indexOf("tasks.reordered")).toBeLessThan(
-      names.indexOf("task.status_changed"),
-    );
-    const payload = vi
-      .mocked(publishEvent)
-      .mock.calls.find(([name]) => name === "tasks.reordered")?.[1] as {
-      tasks: { id: string }[];
-    };
-    expect(payload.tasks.map((task) => task.id).sort()).toEqual([
-      "a",
-      "b",
-      "unpositioned",
-    ]);
+    expect((await find("moved")).position).toBe(-1);
+    for (const [id, position] of [
+      ["a", 0],
+      ["b", 1],
+      ["unpositioned", null],
+    ] as const)
+      expect(await find(id)).toMatchObject({ position, updatedAt: editedAt });
+    expect(events()).not.toContain("tasks.reordered");
   });
 });
 
@@ -205,12 +195,9 @@ describe("status change placement", () => {
     expect((await find("moved")).position).toBe(20);
   });
 
-  it.each([
-    { column: "with room", first: 5 },
-    { column: "without room", first: 0 },
-  ])(
-    "keeps the board order of tasks moved together into a column $column",
-    async ({ first }) => {
+  it.each([5, 0, -5])(
+    "keeps the board order of tasks moved together into a column starting at %i",
+    async (first) => {
       const { send, order } = await setup([
         { id: "a", position: first, status: "done" },
         { id: "b", position: first + 1, status: "done" },
@@ -230,37 +217,19 @@ describe("status change placement", () => {
     },
   );
 
-  // Sync callbacks hold their task before the target status is known.
   it.each(["status", "patch", "update", "bulk"] as const)(
-    "does not deadlock with a bulk edit when %s renumbers",
+    "does not wait for the other tasks of the column through %s",
     async (path) => {
-      // Reverse ID order in both the table and the column.
-      const { paths } = await setup([
-        { id: "c", position: 0, status: "done" },
-        { id: "b", position: 1, status: "done" },
-        { id: "a", position: 2, status: "done" },
+      const { paths, order } = await setup([
+        { id: "a", position: 0, status: "done" },
         { id: "z", position: 1, status: "to-do" },
       ]);
-      const lock = (tx: Pick<typeof db, "execute">, id: string) =>
-        tx.execute(sql`select id from task where id = ${id} for update`);
-      let changing: Promise<void> | undefined;
       await db.transaction(async (tx) => {
-        // Bulk updates lock tasks in ID order without the project lock.
-        await lock(tx, "a");
-        changing = paths[path]("z", "done");
-        await vi.waitFor(
-          async () => {
-            const { rows } = await db.execute(
-              sql`select 1 from pg_stat_activity
-                where datname = current_database() and wait_event_type = 'Lock'`,
-            );
-            expect(rows.length).toBeGreaterThan(0);
-          },
-          { timeout: 5000 },
-        );
-        for (const id of ["b", "c", "z"]) await lock(tx, id);
+        // As a bulk edit of the column would, without the project lock.
+        await tx.execute(sql`select id from task where id = 'a' for update`);
+        await paths[path]("z", "done");
       });
-      await changing;
+      expect(await order("done")).toEqual(["z", "a"]);
     },
   );
 

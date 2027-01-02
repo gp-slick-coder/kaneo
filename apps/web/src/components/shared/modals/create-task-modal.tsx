@@ -690,7 +690,7 @@ function CreateTaskModalContent({
       if (activeRef.current) {
         queryClient.setQueryData<ProjectWithTasks>(
           ["tasks", savedTask.projectId],
-          (board) => addCreatedTask(board, savedTask, selectedUser, placement),
+          (board) => addCreatedTask(board, savedTask, selectedUser),
         );
       }
 

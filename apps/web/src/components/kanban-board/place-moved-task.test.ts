@@ -34,8 +34,19 @@ describe("placeMovedTask", () => {
   });
 
   it.each([
-    { initial: [99, -8, -4], index: 0 },
-    { initial: [-8, 99, -4], index: 1 },
+    { initial: [99, 0, 1], expected: [-1, 0, 1] },
+    { initial: [99, -8, -4], expected: [-9, -8, -4] },
+  ])(
+    "drops on top of $initial without moving the others",
+    ({ initial, expected }) => {
+      const tasks = column(...initial);
+      placeMovedTask(tasks, 0);
+      expect(positions(tasks)).toEqual(expected);
+    },
+  );
+
+  it.each([
+    { initial: [99, -2_147_483_648, -4], index: 0 },
     { initial: [2_147_483_645, 99, 2_147_483_646], index: 1 },
   ])(
     "keeps the drop and any shifted neighbours writable for $initial",
@@ -61,7 +72,7 @@ describe("placeMovedTask", () => {
   it("orders tasks that never had distinct positions", () => {
     const tasks = column(0, 0, 0, null);
     placeMovedTask(tasks, 1);
-    expect(positions(tasks)).toEqual([0, 1, 2, 3]);
+    expect(positions(tasks)).toEqual([-2, -1, 0, null]);
   });
 
   it("shifts only the nearby rows when the whole column exceeds the write limit", () => {
@@ -75,8 +86,9 @@ describe("placeMovedTask", () => {
   });
 
   it("spaces out a long dense column once so later drops touch one task", () => {
-    const tasks = column(99, ...Array.from({ length: 40 }, (_, i) => i));
-    placeMovedTask(tasks, 0);
+    const dense = Array.from({ length: 40 }, (_, i) => i);
+    const tasks = column(...dense.slice(0, 10), 99, ...dense.slice(10));
+    placeMovedTask(tasks, 10);
     expect(positions(tasks).slice(0, 3)).toEqual([1024, 2048, 3072]);
 
     const [moved] = tasks.splice(5, 1);

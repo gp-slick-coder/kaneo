@@ -175,8 +175,7 @@ export interface EventMap {
   "task.bulk_unassigned": { projectId: string; userId: string };
   "tasks.reordered": {
     projectId: string;
-    // Absent when a sync changed a status.
-    userId?: string;
+    userId: string;
     tasks: Array<{
       id: string;
       position: number | null;

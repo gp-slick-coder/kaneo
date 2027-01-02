@@ -49,7 +49,6 @@ import { taskDescriptionFromIssue } from "../../plugins/gitlab/utils/issue-descr
 import { isSystemLabelName } from "../../plugins/gitlab/utils/system-labels";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
 import { nextTaskPosition } from "../../task/controllers/next-task-position";
-import { publishRenumberedTasks } from "../../task/controllers/publish-renumbered-tasks";
 import { topPositionIfStatusChanges } from "../../task/controllers/top-position-if-status-changes";
 
 type GitlabClient = ReturnType<typeof createGitlabClient>;
@@ -218,7 +217,6 @@ async function importSingleIssue(
         };
 
         if (priority) updateData.priority = priority;
-        let renumbered: Parameters<typeof publishRenumberedTasks>[2];
         if (status) {
           const target = await resolveImportedStatus(
             database,
@@ -226,14 +224,13 @@ async function importSingleIssue(
             status,
             linked.status,
           );
-          const top = await topPositionIfStatusChanges(
+          const position = await topPositionIfStatusChanges(
             database,
             projectId,
             linked.status,
             target,
           );
-          renumbered = top?.renumbered;
-          Object.assign(updateData, target, { position: top?.position });
+          Object.assign(updateData, target, { position });
         }
 
         await database
@@ -250,7 +247,6 @@ async function importSingleIssue(
         await importNotesForTask(issue, notes, existingLink.taskId, database);
 
         afterCommit(async () => {
-          await publishRenumberedTasks(projectId, currentUserId, renumbered);
           for (const type of [
             "task.updated",
             "task.labels_updated",

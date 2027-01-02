@@ -17,8 +17,7 @@ import type {
 import { activeIntegrationCondition } from "../../active-integration-condition";
 import { recordTaskMutation } from "../../../task/controllers/task-mutation-effects";
 import { touchWhenChanged } from "../../../task/touch-when-changed";
-import { lockColumnTop } from "../../../task/controllers/lock-column-top";
-import type { publishRenumberedTasks } from "../../../task/controllers/publish-renumbered-tasks";
+import { lockProjectPositions } from "../../../task/controllers/lock-project-positions";
 import { topPositionIfStatusChanges } from "../../../task/controllers/top-position-if-status-changes";
 
 type TaskRow = InferSelectModel<typeof taskTable>;
@@ -29,7 +28,6 @@ export type UpdateTaskStatusResult =
       applied: true;
       before: TaskRow;
       after: TaskRow;
-      renumbered?: Parameters<typeof publishRenumberedTasks>[2];
     };
 
 const NON_COLUMN_STATUSES = new Set(["planned", "archived"]);
@@ -110,8 +108,8 @@ export async function updateTaskStatus(
   ): Promise<UpdateTaskStatusResult> => {
     const tx = executor as IntegrationTransaction;
     if (task.status !== newStatus)
-      await lockColumnTop(tx, [task.projectId], newStatus, [taskId]);
-    const top = await topPositionIfStatusChanges(
+      await lockProjectPositions(tx, [task.projectId]);
+    const position = await topPositionIfStatusChanges(
       tx,
       task.projectId,
       task.status,
@@ -123,7 +121,7 @@ export async function updateTaskStatus(
         touchWhenChanged({
           status: newStatus,
           columnId,
-          position: top?.position,
+          position,
         }),
       )
       .where(
@@ -139,12 +137,7 @@ export async function updateTaskStatus(
       externalActor,
     });
 
-    return {
-      applied: true,
-      before: task,
-      after,
-      renumbered: top?.renumbered,
-    };
+    return { applied: true, before: task, after };
   };
 
   if (database === db) {

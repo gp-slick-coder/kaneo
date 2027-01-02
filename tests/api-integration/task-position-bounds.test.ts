@@ -5,7 +5,10 @@ import { publishEvent } from "../../apps/api/src/events";
 import { createApp } from "../../apps/api/src/index";
 import createTask from "../../apps/api/src/task/controllers/create-task";
 import moveTask from "../../apps/api/src/task/controllers/move-task";
-import { MAX_TASK_POSITION } from "../../apps/api/src/task/controllers/next-task-position";
+import {
+  MAX_TASK_POSITION,
+  MIN_TASK_POSITION,
+} from "../../apps/api/src/task/controllers/next-task-position";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
@@ -44,7 +47,7 @@ async function setup() {
 }
 
 describe("task position bounds and legacy recovery", () => {
-  it.each([-1, 0.5, 2_147_483_647])(
+  it.each([-2_147_483_649, 0.5, 2_147_483_647])(
     "rejects unsafe position %s before updating any task field",
     async (position) => {
       const { project, task } = await setup();
@@ -70,6 +73,21 @@ describe("task position bounds and legacy recovery", () => {
       ).toMatchObject({ title: "Original", position: 1 });
     },
   );
+
+  it("ties at the lowest position when there is no room above it", async () => {
+    const { project, task, user } = await setup();
+    await db
+      .update(schema.taskTable)
+      .set({ position: MIN_TASK_POSITION })
+      .where(eq(schema.taskTable.id, task.id));
+    const added = await createTask({
+      projectId: project.id,
+      currentUserId: user.id,
+      title: "On top",
+      status: "to-do",
+    });
+    expect(added.position).toBe(MIN_TASK_POSITION);
+  });
 
   it("accepts bounded positions and recovers legacy overflow without touching other columns", async () => {
     const { project, columns, task, user } = await setup();

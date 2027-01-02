@@ -4,7 +4,6 @@ import { publishEvent } from "../../events";
 import { updateExternalLink } from "../../plugins/github/services/link-manager";
 import { withSyncLease } from "../../plugins/sync/lease";
 import { SyncLeaseBusyError } from "../../plugins/sync/lease-busy-error";
-import { publishRenumberedTasks } from "../../task/controllers/publish-renumbered-tasks";
 import { publishTaskMutation } from "../../task/controllers/task-mutation-effects";
 import { applySyncResume } from "./apply-resume";
 import { lockResumeScope } from "./lock-resume-scope";
@@ -155,7 +154,6 @@ async function resumeWithLease(
     });
   }
   if (adoption) {
-    await publishRenumberedTasks(projectId, undefined, adoption.renumbered);
     await publishTaskMutation(adoption.before, adoption.after, undefined, {
       workspaceId: authorizedWorkspaceId,
       fields: ["title", "description", "status"],

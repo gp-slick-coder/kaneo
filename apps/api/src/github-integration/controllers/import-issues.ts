@@ -45,7 +45,7 @@ import { formatTaskDescriptionFromIssue } from "../../plugins/github/utils/forma
 import { getVerifiedInstallationOctokit } from "../../plugins/github/utils/github-app";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
 import { nextTaskPosition } from "../../task/controllers/next-task-position";
-import { lockProjectPositions } from "../../task/controllers/lock-column-top";
+import { lockProjectPositions } from "../../task/controllers/lock-project-positions";
 import { topPositionIfStatusChanges } from "../../task/controllers/top-position-if-status-changes";
 import { isDetachedGithubIssue } from "../../plugins/github/services/detached-issue";
 import { VIRTUAL_STATUSES } from "../../task/validate-task-fields";
@@ -507,9 +507,7 @@ async function applyPage(
       const target = status
         ? await resolveImportedStatus(tx, project.id, status, task.status)
         : undefined;
-      // The project.updated that follows each page refreshes boards, also after
-      // a renumbering.
-      const top =
+      const position =
         target &&
         (await topPositionIfStatusChanges(tx, project.id, task.status, target));
       await tx
@@ -518,7 +516,7 @@ async function applyPage(
           touchWhenChanged({
             ...(priority ? { priority } : {}),
             ...target,
-            position: top?.position,
+            position,
           }),
         )
         .where(
@@ -623,7 +621,7 @@ async function importIssue(
       status,
       task.status,
     );
-    const top = await topPositionIfStatusChanges(
+    const position = await topPositionIfStatusChanges(
       tx,
       projectId,
       task.status,
@@ -636,7 +634,7 @@ async function importIssue(
           title: issue.title,
           description,
           ...target,
-          position: top?.position,
+          position,
           ...(priority ? { priority } : {}),
         }),
       )

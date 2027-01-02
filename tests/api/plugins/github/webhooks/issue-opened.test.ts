@@ -54,9 +54,12 @@ vi.mock(
     findExternalLink: async () => null,
   }),
 );
-vi.mock("../../../../../apps/api/src/task/controllers/lock-column-top", () => ({
-  lockProjectPositions: async () => {},
-}));
+vi.mock(
+  "../../../../../apps/api/src/task/controllers/lock-project-positions",
+  () => ({
+    lockProjectPositions: async () => {},
+  }),
+);
 vi.mock(
   "../../../../../apps/api/src/task/controllers/claim-task-numbers",
   () => ({

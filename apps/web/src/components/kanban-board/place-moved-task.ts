@@ -4,7 +4,8 @@ type Positioned = { position?: number | null };
 
 const SPACING = 1024;
 const MAX_SHIFT = 4;
-// Match the API's reorder limit and leave room for PostgreSQL's next integer.
+// Match the API's reorder limits and leave room for PostgreSQL's next integer.
+const MIN_TASK_POSITION = -2_147_483_648;
 const MAX_TASK_POSITION = 2_147_483_646;
 
 function costAfter(tasks: Positioned[], index: number) {
@@ -20,13 +21,13 @@ function costAfter(tasks: Positioned[], index: number) {
 
 function costBefore(tasks: Positioned[], index: number) {
   let ceiling = (tasks[index + 1].position as number) - 1;
-  if (ceiling < 0) return Number.POSITIVE_INFINITY;
+  if (ceiling < MIN_TASK_POSITION) return Number.POSITIVE_INFINITY;
   let cost = 0;
   for (let i = index - 1; i >= 0; i--) {
     const position = tasks[i].position;
     if (position != null && position < ceiling) break;
     ceiling -= 1;
-    if (ceiling < 0) return Number.POSITIVE_INFINITY;
+    if (ceiling < MIN_TASK_POSITION) return Number.POSITIVE_INFINITY;
     cost += 1;
   }
   return cost;
@@ -59,6 +60,11 @@ function placeInGap(
 ): [firstChanged: number, lastChanged: number] {
   const low = tasks[index - 1]?.position ?? -1;
   const next = tasks[index + 1]?.position;
+  // Positions can go below zero, so a drop on top never has to move others.
+  if (index === 0 && next != null && next <= 0) {
+    tasks[index].position = next - 1;
+    return [index, index];
+  }
   if (next == null) {
     tasks[index].position = low + 1;
     return [index, index];
@@ -111,7 +117,9 @@ export function placeMovedTask(
       ({ position }, i) =>
         (i >= firstChanged &&
           i <= lastChanged &&
-          (position == null || position < 0 || position > MAX_TASK_POSITION)) ||
+          (position == null ||
+            position < MIN_TASK_POSITION ||
+            position > MAX_TASK_POSITION)) ||
         (!appendOnly &&
           i > 0 &&
           (position ?? Infinity) < (tasks[i - 1].position ?? Infinity)),

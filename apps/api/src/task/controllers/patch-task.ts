@@ -18,8 +18,6 @@ import {
   recordTaskMutation,
 } from "./task-mutation-effects";
 import { touchWhenChanged } from "../touch-when-changed";
-import { lockColumnTop } from "./lock-column-top";
-import { publishRenumberedTasks } from "./publish-renumbered-tasks";
 import { topPositionIfStatusChanges } from "./top-position-if-status-changes";
 
 export async function patchTask(
@@ -61,7 +59,6 @@ export async function patchTask(
         descriptionDeferred,
       }
     : getTableColumns(taskTable);
-  let renumbered: Parameters<typeof publishRenumberedTasks>[2];
   const { before, after } = await db.transaction(async (tx) => {
     await lockTaskUpdateAccess(tx, workspaceId, actorId);
     // Lock the project before the task, matching the order used by moves.
@@ -83,9 +80,6 @@ export async function patchTask(
         message: "You don't have access to this project",
       });
     }
-
-    if (changes.status !== undefined)
-      await lockColumnTop(tx, [project.id], changes.status, [id]);
 
     const [before] = await tx
       .select(columns)
@@ -121,14 +115,12 @@ export async function patchTask(
         before,
         changes.status,
       );
-      const top = await topPositionIfStatusChanges(
+      changes.position = await topPositionIfStatusChanges(
         tx,
         project.id,
         before.status,
         { status: changes.status, columnId: changes.columnId },
       );
-      changes.position = top?.position;
-      renumbered = top?.renumbered;
     }
     if (changes.userId && changes.userId !== before.userId) {
       await assertAssignableUser(changes.userId, workspaceId, project.id, tx);
@@ -145,7 +137,6 @@ export async function patchTask(
     return { before, after };
   });
 
-  await publishRenumberedTasks(after.projectId, actorId, renumbered);
   await publishTaskMutation(before, after, actorId, { workspaceId });
   await publishEvent("task.updated", {
     taskId: id,

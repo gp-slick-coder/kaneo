@@ -8,7 +8,7 @@ import {
 } from "../../database/schema";
 import type { IntegrationDatabase } from "../../plugins/github/services/integration-task-scope";
 import { readSyncRules } from "../../plugins/sync/rules";
-import { lockProjectPositions } from "../../task/controllers/lock-column-top";
+import { lockProjectPositions } from "../../task/controllers/lock-project-positions";
 import { getSyncIntegration } from "./get-integration";
 import { getAuthorizedSyncProject } from "./authorized-project";
 
