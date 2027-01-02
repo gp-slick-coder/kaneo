@@ -1,6 +1,9 @@
 import { pagingNumber, z } from "../openapi";
 import { parseValidDate } from "../utils/parse-valid-date";
-import { MAX_TASK_POSITION } from "./controllers/next-task-position";
+import {
+  MAX_TASK_POSITION,
+  MIN_TASK_POSITION,
+} from "./controllers/next-task-position";
 import { isTimeZone } from "./is-time-zone";
 import { TASK_SORT_FIELDS } from "./sort-fields";
 import { taskRecurrenceSchema } from "./recurrence/schema";
@@ -181,7 +184,7 @@ export const updateTaskBody = z.object({
   priority,
   status: z.string(),
   projectId: z.string(),
-  position: z.number().int().min(0).max(MAX_TASK_POSITION),
+  position: z.number().int().min(MIN_TASK_POSITION).max(MAX_TASK_POSITION),
   userId: z.string().optional(),
 });
 
@@ -328,7 +331,11 @@ export const reorderTasksBody = z.object({
     .array(
       z.object({
         id: z.string(),
-        position: z.number().int().min(0).max(MAX_TASK_POSITION),
+        position: z
+          .number()
+          .int()
+          .min(MIN_TASK_POSITION)
+          .max(MAX_TASK_POSITION),
         status: z.string().optional(),
       }),
     )

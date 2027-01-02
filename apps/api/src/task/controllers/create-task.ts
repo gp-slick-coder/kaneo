@@ -33,7 +33,6 @@ import {
 import { claimTaskNumber } from "./claim-task-numbers";
 import { firstTaskPosition } from "./first-task-position";
 import { nextTaskPosition } from "./next-task-position";
-import { publishRenumberedTasks } from "./publish-renumbered-tasks";
 import { dueDateResolver } from "./resolve-due-date";
 
 type CustomFieldInput = {
@@ -177,30 +176,19 @@ async function createTask({
       message: "Create the task in an open column to make it repeat",
     });
 
-  const { createdTask, workspaceId, relation, renumbered } =
-    await db.transaction(async (tx) => {
+  const { createdTask, workspaceId, relation } = await db.transaction(
+    async (tx) => {
       const taskNumber = await claimTaskNumber(projectId, tx);
       const workspaceId = await getProjectWorkspaceId(projectId, tx);
-      // Before the parent lock below: this may lock the whole column in ID order.
       const columnId = column?.id ?? null;
-      const { position, renumbered } =
-        placement === "top"
-          ? await firstTaskPosition(
-              tx,
-              projectId,
-              resolvedStatus,
-              columnId,
-              parentTaskId,
-            )
-          : {
-              position: await nextTaskPosition(
-                tx,
-                projectId,
-                resolvedStatus,
-                columnId,
-              ),
-              renumbered: [],
-            };
+      const findPosition =
+        placement === "top" ? firstTaskPosition : nextTaskPosition;
+      const position = await findPosition(
+        tx,
+        projectId,
+        resolvedStatus,
+        columnId,
+      );
       if (parentTaskId) {
         const [parent] = await tx
           .select({ id: taskTable.id })
@@ -312,10 +300,9 @@ async function createTask({
             })
             .returning()
         : [];
-      return { createdTask: task, workspaceId, relation, renumbered };
-    });
-
-  await publishRenumberedTasks(projectId, currentUserId, renumbered);
+      return { createdTask: task, workspaceId, relation };
+    },
+  );
 
   await publishEvent("task.created", {
     ...createdTask,

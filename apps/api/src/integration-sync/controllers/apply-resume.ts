@@ -17,7 +17,6 @@ import {
 } from "../../task/controllers/task-mutation-effects";
 import type { reviewSyncResume } from "./review-resume";
 import { touchWhenChanged } from "../../task/touch-when-changed";
-import type { publishRenumberedTasks } from "../../task/controllers/publish-renumbered-tasks";
 import { topPositionIfStatusChanges } from "../../task/controllers/top-position-if-status-changes";
 
 export async function applySyncResume(
@@ -33,7 +32,6 @@ export async function applySyncResume(
         before: TaskBefore;
         after: TaskBefore;
         integrationId: string;
-        renumbered?: Parameters<typeof publishRenumberedTasks>[2];
       }
     | undefined;
   if (source === "provider") {
@@ -61,7 +59,7 @@ export async function applySyncResume(
       const target = columns.find((column) => column.slug === slug)!;
       status = { status: target.slug, columnId: target.id };
     }
-    const top = await topPositionIfStatusChanges(
+    const position = await topPositionIfStatusChanges(
       tx,
       task.projectId,
       task.status,
@@ -74,7 +72,7 @@ export async function applySyncResume(
           title: review.remote.title,
           description: review.remote.description,
           ...status,
-          position: top?.position,
+          position,
         }),
       )
       .where(eq(taskTable.id, task.id))
@@ -84,7 +82,6 @@ export async function applySyncResume(
       before: task,
       after: after!,
       integrationId: review.integration.id,
-      renumbered: top?.renumbered,
     };
   }
   const metadata = JSON.parse(link.metadata ?? "{}");

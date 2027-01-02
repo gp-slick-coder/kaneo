@@ -5,7 +5,6 @@ import {
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
-import { publishRenumberedTasks } from "../../task/controllers/publish-renumbered-tasks";
 import { getSubtaskParentProjects } from "../../task/get-subtask-parent-projects";
 import {
   createOrUpdateExternalLink,
@@ -193,11 +192,6 @@ export async function reconcileTangledBranch(
     },
   );
   if (workflow.change !== null && workflow.taskId !== null) {
-    await publishRenumberedTasks(
-      connection.projectId,
-      undefined,
-      workflow.change.renumbered,
-    );
     if (workflow.change.statusChange)
       await publishEvent("task.status_changed", workflow.change.statusChange);
     else if (workflow.change.columnChanged)

@@ -32,20 +32,14 @@ export async function columnTopPositions(
       asc(taskTable.createdAt),
       asc(taskTable.id),
     );
-  if (moving.length === 0) return { position: undefined, renumbered: [] };
+  if (moving.length === 0) return;
   const first = await firstTaskPosition(
     tx,
     projectId,
     status,
     columnId,
-    undefined,
     moving.length,
   );
-  const positions = new Map(
-    moving.map(({ id }, index) => [id, first.position + index]),
-  );
-  return {
-    position: sql<number>`coalesce((${JSON.stringify(Object.fromEntries(positions))}::jsonb ->> ${taskTable.id})::integer, ${taskTable.position})`,
-    renumbered: first.renumbered.filter(({ id }) => !positions.has(id)),
-  };
+  const positions = new Map(moving.map(({ id }, index) => [id, first + index]));
+  return sql<number>`coalesce((${JSON.stringify(Object.fromEntries(positions))}::jsonb ->> ${taskTable.id})::integer, ${taskTable.position})`;
 }

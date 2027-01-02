@@ -18,7 +18,7 @@ import { prepareGithubMove } from "../../plugins/github/services/detached-issue"
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
 import { claimTaskNumber } from "./claim-task-numbers";
-import { lockProjectPositions } from "./lock-column-top";
+import { lockProjectPositions } from "./lock-project-positions";
 import { nextTaskPosition } from "./next-task-position";
 import { touchWhenChanged } from "../touch-when-changed";
 

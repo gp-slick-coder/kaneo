@@ -38,8 +38,7 @@ import {
 import { assertValidPriority } from "../validate-task-fields";
 import { touchWhenChanged } from "../touch-when-changed";
 import { columnTopPositions } from "./column-top-positions";
-import { lockColumnTop } from "./lock-column-top";
-import { publishRenumberedTasks } from "./publish-renumbered-tasks";
+import { lockProjectPositions } from "./lock-project-positions";
 
 type BulkOperation =
   | "updateStatus"
@@ -161,10 +160,6 @@ async function bulkUpdateTasks({
       }
       const projectIds = [...new Set(tasks.map((t) => t.projectId))];
 
-      const renumberedByProject = new Map<
-        string,
-        Parameters<typeof publishRenumberedTasks>[2]
-      >();
       const { updatedTasks, beforeById } = await db.transaction(async (tx) => {
         const confirmation = expectedColumn
           ? await lockConfirmedColumn(tx, expectedColumn, value, userId)
@@ -178,7 +173,7 @@ async function bulkUpdateTasks({
               : await resolveTaskStatusColumn(tx, projectId, value),
           );
         }
-        await lockColumnTop(tx, projectIds, value, foundIds);
+        await lockProjectPositions(tx, projectIds);
         const before = await tx
           .select({
             id: taskTable.id,
@@ -214,21 +209,20 @@ async function bulkUpdateTasks({
             .filter((task) => task.projectId === projectId)
             .map((task) => task.id);
           const columnId = destinations.get(projectId) ?? null;
-          const top = await columnTopPositions(
+          const position = await columnTopPositions(
             tx,
             projectId,
             value,
             columnId,
             projectTaskIds,
           );
-          renumberedByProject.set(projectId, top.renumbered);
           const changed = await tx
             .update(taskTable)
             .set(
               touchWhenChanged({
                 status: value,
                 columnId,
-                position: top.position,
+                position,
               }),
             )
             .where(
@@ -272,8 +266,6 @@ async function bulkUpdateTasks({
       await publishEvent("subtask-parents.refresh", {
         projects: parentProjects,
       });
-      for (const [projectId, renumbered] of renumberedByProject)
-        await publishRenumberedTasks(projectId, userId, renumbered);
       for (const updatedTask of updatedTasks) {
         const before = beforeById.get(updatedTask.id)!;
         await publishTaskMutation(before, updatedTask, userId, {

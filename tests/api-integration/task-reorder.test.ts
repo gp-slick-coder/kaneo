@@ -268,7 +268,7 @@ it("rejects a legacy full update superseded by an atomic reorder", async () => {
   }
 });
 
-it.each([-1, 2_147_483_647])(
+it.each([2_147_483_647])(
   "accepts a stored position of %i as a reorder precondition only",
   async (position) => {
     const { user, workspace } = await createWorkspaceMember();

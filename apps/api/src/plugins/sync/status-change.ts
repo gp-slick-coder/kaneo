@@ -1,5 +1,4 @@
 import { publishEvent } from "../../events";
-import { publishRenumberedTasks } from "../../task/controllers/publish-renumbered-tasks";
 import type { TaskBefore } from "../../task/controllers/task-mutation-effects";
 import type { UpdateTaskStatusResult } from "../github/services/task-service";
 
@@ -36,10 +35,5 @@ export function queueStatusChange(
     workspaceId,
     sourceIntegrationId,
   );
-  const { after, renumbered } = result;
-  if (renumbered?.length)
-    afterCommit(() =>
-      publishRenumberedTasks(after.projectId, undefined, renumbered),
-    );
   afterCommit(() => publishEvent("task.status_changed", event));
 }

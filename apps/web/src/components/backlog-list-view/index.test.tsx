@@ -443,6 +443,7 @@ function drop(activeId: string, overId: string) {
 
 it("rejects an oversized write before mutating a filtered backlog", () => {
   const plannedTasks = makeTasks("planned", 10_001);
+  plannedTasks[0].position = -2_147_483_648;
   const full = { ...project, plannedTasks };
   const key = ["tasks", project.id];
   queryClient.setQueryData(key, full);
@@ -453,7 +454,7 @@ it("rejects an oversized write before mutating a filtered backlog", () => {
     { wrapper: Providers },
   );
 
-  // Moving the last task before zero requires rewriting every integer position.
+  // Moving before the lowest position requires rewriting every position.
   drop(last.id, first.id);
   expect(toast.error).toHaveBeenCalledWith("tasks:board.reorderFailed");
   expect(queryClient.getQueryData(key)).toBe(full);
@@ -558,15 +559,14 @@ it("keeps a legacy position when an append only needs to write the moved task", 
   expect(moved?.project.archivedTasks[0]).toBe(target);
 });
 
-it("restores a negative legacy position after a cross-section move rolls back", () => {
+it("restores a negative position after a cross-section move rolls back", () => {
   const moving = project.plannedTasks[0];
   const target = { ...project.archivedTasks[0], position: -2 };
   const current = { ...project, archivedTasks: [target] };
 
   const moved = moveBacklogTask(current, moving.id, "archived");
   expect(moved?.tasks).toEqual([
-    { id: target.id, position: 0 },
-    { id: moving.id, position: 1, status: "archived" },
+    { id: moving.id, position: -1, status: "archived" },
   ]);
   expect(
     moved && rollbackBoardReorder(moved.project, current, moved.tasks),

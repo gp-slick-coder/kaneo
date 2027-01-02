@@ -18,11 +18,11 @@ const afterPositionLock = vi.hoisted(() => ({
   next: undefined as (() => Promise<void>) | undefined,
 }));
 vi.mock(
-  "../../apps/api/src/task/controllers/lock-column-top",
+  "../../apps/api/src/task/controllers/lock-project-positions",
   async (importOriginal) => {
     const actual =
       await importOriginal<
-        typeof import("../../apps/api/src/task/controllers/lock-column-top")
+        typeof import("../../apps/api/src/task/controllers/lock-project-positions")
       >();
     return {
       ...actual,

@@ -18,7 +18,7 @@ import {
   taskTable,
 } from "../../../database/schema";
 import { claimTaskNumber } from "../../../task/controllers/claim-task-numbers";
-import { lockProjectPositions } from "../../../task/controllers/lock-column-top";
+import { lockProjectPositions } from "../../../task/controllers/lock-project-positions";
 import { nextTaskPosition } from "../../../task/controllers/next-task-position";
 import type { GitHubConfig } from "../config";
 import { isDetachedGithubIssue } from "../services/detached-issue";

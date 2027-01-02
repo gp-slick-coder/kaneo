@@ -379,7 +379,7 @@ describe("cross-column dragging", () => {
     expect(mocks.reorder).toHaveBeenCalledOnce();
     expect(mocks.reorder.mock.calls[0][0].tasks).toContainEqual({
       id: "a",
-      position: 0,
+      position: -1,
       status: "doing",
     });
     expect(shownIds(view, "todo")).toBe("");

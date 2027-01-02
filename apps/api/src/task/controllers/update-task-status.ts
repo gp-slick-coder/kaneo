@@ -9,8 +9,7 @@ import {
 } from "./task-mutation-effects";
 import { resolveTaskEditColumn } from "./resolve-task-edit-column";
 import { touchWhenChanged } from "../touch-when-changed";
-import { lockColumnTop } from "./lock-column-top";
-import { publishRenumberedTasks } from "./publish-renumbered-tasks";
+import { lockProjectPositions } from "./lock-project-positions";
 import { topPositionIfStatusChanges } from "./top-position-if-status-changes";
 
 async function updateTaskStatus({
@@ -22,7 +21,6 @@ async function updateTaskStatus({
   status: string;
   currentUserId: string;
 }) {
-  let renumbered: Parameters<typeof publishRenumberedTasks>[2];
   const {
     before: existingTask,
     after: updatedTask,
@@ -32,17 +30,16 @@ async function updateTaskStatus({
     async (tx, existingTask) => {
       const columnId = await resolveTaskEditColumn(tx, existingTask, status);
 
-      const top = await topPositionIfStatusChanges(
+      const position = await topPositionIfStatusChanges(
         tx,
         existingTask.projectId,
         existingTask.status,
         { status, columnId },
       );
-      renumbered = top?.renumbered;
 
       const [updatedTask] = await tx
         .update(taskTable)
-        .set(touchWhenChanged({ status, columnId, position: top?.position }))
+        .set(touchWhenChanged({ status, columnId, position }))
         .where(eq(taskTable.id, id))
         .returning();
 
@@ -61,15 +58,10 @@ async function updateTaskStatus({
         .select({ projectId: taskTable.projectId })
         .from(taskTable)
         .where(eq(taskTable.id, id));
-      if (task) await lockColumnTop(tx, [task.projectId], status, [id]);
+      if (task) await lockProjectPositions(tx, [task.projectId]);
     },
   );
 
-  await publishRenumberedTasks(
-    updatedTask.projectId,
-    currentUserId,
-    renumbered,
-  );
   await publishTaskMutation(existingTask, updatedTask, currentUserId, {
     workspaceId,
     fields: ["status"],

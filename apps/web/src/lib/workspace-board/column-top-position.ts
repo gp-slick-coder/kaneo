@@ -5,8 +5,7 @@ const FIRST_POSITION = 1024;
 
 /**
  * Where the server puts a task whose status changes: above the tasks of its
- * project already in that column. Below zero stands for "on top" until the
- * board reloads with the renumbered column.
+ * project already in that column.
  */
 export function columnTopPosition(tasks: Task[], projectId: string) {
   const positions = tasks.flatMap((task) =>

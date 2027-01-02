@@ -6,7 +6,7 @@ import {
   projectTable,
   taskTable,
 } from "../../../database/schema";
-import { lockProjectPositions } from "../../../task/controllers/lock-column-top";
+import { lockProjectPositions } from "../../../task/controllers/lock-project-positions";
 import { activeIntegrationCondition } from "../../active-integration-condition";
 
 export type IntegrationTransaction = Parameters<

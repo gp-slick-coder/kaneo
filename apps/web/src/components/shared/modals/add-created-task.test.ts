@@ -27,14 +27,11 @@ const board = () =>
     archivedTasks: [],
   }) as unknown as ProjectWithTasks;
 
-// Position 1023 follows a renumbering the cached neighbours do not know yet.
-it("puts a new card first even when cached positions are stale", () => {
-  const updated = addCreatedTask(
-    board(),
-    { ...task("new", "to-do", 1023), columnId: "todo" },
-    undefined,
-    "top",
-  );
+it("puts a new card above the ones it was created on top of", () => {
+  const updated = addCreatedTask(board(), {
+    ...task("new", "to-do", -1),
+    columnId: "todo",
+  });
   expect(updated?.columns[0].tasks.map(({ id }) => id)).toEqual([
     "new",
     "a",
@@ -44,16 +41,11 @@ it("puts a new card first even when cached positions are stale", () => {
 });
 
 it("puts a new backlog task first", () => {
-  const updated = addCreatedTask(
-    board(),
-    task("new", "planned", 1023),
-    undefined,
-    "top",
-  );
+  const updated = addCreatedTask(board(), task("new", "planned", -1));
   expect(updated?.plannedTasks.map(({ id }) => id)).toEqual(["new", "c"]);
 });
 
-it("puts a new card last by default", () => {
+it("puts a new card last at the next position", () => {
   const updated = addCreatedTask(board(), {
     ...task("new", "to-do", 2),
     columnId: "todo",
