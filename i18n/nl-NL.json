@@ -220,7 +220,9 @@
 				"opening": "{{provider}} wordt geopend…",
 				"stuck": "Gebeurt er niets?",
 				"continue": "Doorgaan naar {{provider}}"
-			}
+			},
+			"useCode": "Email me a code instead",
+			"usePassword": "Use a password instead"
 		},
 		"providers": {
 			"google": "Google",
@@ -639,11 +641,6 @@
 			"title": "Voorkeuren",
 			"subtitle": "Hoe Kaneo eruitziet en werkt voor jou.",
 			"appearanceTitle": "Algemeen",
-			"theme": "Thema",
-			"selectTheme": "Selecteer een thema",
-			"themeLight": "Licht",
-			"themeDark": "Donker",
-			"themeSystem": "Systeem volgen",
 			"language": "Taal",
 			"selectLanguage": "Selecteer een taal",
 			"firstDayOfWeek": "Eerste dag van de week",
@@ -668,6 +665,7 @@
 			"taskNumbers": "Taaknummers",
 			"assignees": "Toegewezen personen",
 			"dueDates": "Einddatums",
+			"createdDates": "Aanmaakdatums",
 			"labels": "Labels",
 			"priority": "Prioriteit",
 			"projectBackgrounds": "Project backgrounds",
@@ -851,7 +849,15 @@
 			"taskFeaturesTitle": "Taakfuncties",
 			"taskFeaturesDescription": "Optionele onderdelen die bij elke taak in dit project worden getoond.",
 			"timeTrackingLabel": "Tijdregistratie",
-			"timeTrackingHint": "Leg de tijd vast die aan taken wordt besteed. Uitschakelen verbergt het onderdeel, maar vastgelegde tijd blijft bewaard."
+			"timeTrackingHint": "Leg de tijd vast die aan taken wordt besteed. Uitschakelen verbergt het onderdeel, maar vastgelegde tijd blijft bewaard.",
+			"archiveModalConfirm": "Project archiveren",
+			"archiveModalDescription": "“{{name}}” — Het verdwijnt uit de projectenlijst. Je kunt het later herstellen.",
+			"archiveModalTitle": "Project archiveren?",
+			"archiveProject": "Project archiveren",
+			"archiveProjectDescription": "“{{name}}” — Het verdwijnt uit de projectenlijst. Je kunt het later herstellen.",
+			"archiving": "Archiveren…",
+			"toastArchived": "Project gearchiveerd",
+			"toastArchiveError": "Project archiveren is mislukt"
 		},
 		"projectIntegrations": {
 			"pageTitle": "Integraties",
@@ -1499,7 +1505,12 @@
 			"rowActions": "Acties voor {{name}}",
 			"sectionDescription": "Als je een label hernoemt of de kleur wijzigt, wordt elke taak met dat label bijgewerkt.",
 			"sectionTitle": "Werkruimtelabels",
-			"subtitleWithWorkspace": "Labels worden gedeeld door alle projecten in {{workspaceName}}."
+			"subtitleWithWorkspace": "Labels worden gedeeld door alle projecten in {{workspaceName}}.",
+			"colorInvalid": "Enter a hex color, such as #1d4ed8",
+			"customColor": "Custom hex color",
+			"customColorPlaceholder": "Custom, e.g. #1d4ed8",
+			"pickColor": "Pick a custom color",
+			"useColor": "Use this color"
 		},
 		"giteaIntegration": {
 			"validation": {
@@ -1564,6 +1575,8 @@
 			"threadIdPlaceholder": "Voor forumtopics",
 			"chatLabelLabel": "Chatnaam",
 			"chatLabelPlaceholder": "Engineering-updates",
+			"disableLinkPreviewLabel": "Linkvoorbeeld verbergen",
+			"disableLinkPreviewHint": "Telegram-meldingen tonen geen voorbeeld van de Kaneo-pagina.",
 			"connect": "Verbind Telegram",
 			"botTokenSavedPlaceholder": "Opgeslagen. Plak een nieuw token om het te vervangen.",
 			"loadError": "De Telegram-instellingen konden niet worden geladen."
@@ -1750,7 +1763,7 @@
 				"createdForSso": "User created for single sign-on.",
 				"createdLinkFailed": "User created. Password email failed; retry “Send password reset link”.",
 				"createdLinkSent": "User created. Password link sent to {{email}}.",
-				"createdNoSmtp": "User created. Set SMTP_HOST to send a password link.",
+				"createdNoSmtp": "User created. Set up email to send a password link.",
 				"createError": "Failed to create user",
 				"emailError": "The email could not be sent",
 				"emailVerified": "Email marked as verified",
@@ -1764,7 +1777,7 @@
 				"submit": "Create user",
 				"title": "Create user",
 				"nameRequired": "Enter a name",
-				"hintNoEmail": "Set SMTP_HOST to send password links."
+				"hintNoEmail": "Set up email to send password links."
 			},
 			"details": {
 				"emailStatus": "Email",
@@ -2622,7 +2635,10 @@
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
-				"webhookUpdated": "Updated webhook"
+				"webhookUpdated": "Updated webhook",
+				"instanceEmailCodeSignInUpdated": "Changed email code sign-in",
+				"instanceEmailRemoved": "Removed email settings",
+				"instanceEmailUpdated": "Updated email settings"
 			},
 			"categories": {
 				"all": "All actions",
@@ -2701,7 +2717,7 @@
 			"checkedAt": "Checked {{time}}",
 			"email": {
 				"down": "Can't connect to the mail server ({{code}})",
-				"notConfigured": "Set SMTP_HOST and SMTP_FROM to turn on email.",
+				"notConfigured": "Set up a mail server in Settings to turn on email.",
 				"ok": "Connected to the mail server",
 				"send": "Send test email",
 				"sending": "Sending…",
@@ -2810,8 +2826,8 @@
 			"warnings": {
 				"noSecondAdmin": "Only one administrator has access. Assign a second admin in User management.",
 				"redisUnreachable": "Redis is unavailable. Check the connection.",
-				"registrationWithoutEmail": "Registration is open without email. Configure SMTP or set DISABLE_REGISTRATION=true.",
-				"smtpNotConfigured": "Email is not configured. Set SMTP_HOST and SMTP_FROM.",
+				"registrationWithoutEmail": "Registration is open without email. Set up a mail server or close registration in Settings.",
+				"smtpNotConfigured": "Email is not set up. Add a mail server in Settings.",
 				"smtpUnreachable": "Email is unavailable. Check SMTP settings.",
 				"storageIncomplete": "Storage setup is incomplete. Check S3 settings.",
 				"storageUnreachable": "Storage needs attention. Check S3 access."
@@ -2972,6 +2988,36 @@
 			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
 			"webhookUrl": "Webhook URL",
 			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
+		"adminEmail": {
+			"codeSignIn": "Sign in with email codes",
+			"codeSignInDescription": "Sends a code by email. People with a password can still use it.",
+			"codeSignInNeedsTest": "Send a test email first",
+			"confirmAction": "It arrived, turn on",
+			"confirmDescription": "People will be asked for a code from their inbox. Anyone without a password can only sign in while email works.",
+			"confirmTitle": "Did the test email arrive?",
+			"edit": "Edit",
+			"fields": {
+				"from": "Sender address",
+				"host": "Host",
+				"password": "Password",
+				"port": "Port",
+				"security": "Security",
+				"username": "Username"
+			},
+			"loadError": "Couldn't load email settings.",
+			"verificationLock": "Schakel verplichte e-mailverificatie uit voordat je de mailserver wijzigt.",
+			"notSetUp": "Not set up. Password resets, invitations, and notifications aren't emailed.",
+			"notTested": "Not tested with these settings",
+			"passwordKept": "Saved. Leave empty to keep it",
+			"remove": "Remove",
+			"removeDescription": "Kaneo stops sending email and deletes the saved password. People who never set a password can't sign in until email works again.",
+			"removeTitle": "Remove the mail server?",
+			"saveTurnsOffCodes": "Saving turns off email code sign-in until you send another test email.",
+			"server": "Mail server",
+			"setUp": "Set up",
+			"tested": "Last accepted {{date}}",
+			"title": "Email"
 		}
 	},
 	"navigation": {
@@ -2984,9 +3030,6 @@
 			"createTask": "Taak aanmaken",
 			"createProject": "Project aanmaken",
 			"createWorkspace": "Werkruimte aanmaken",
-			"lightTheme": "Licht thema",
-			"darkTheme": "Donker thema",
-			"systemTheme": "Systeemthema",
 			"keyboardShortcuts": "Sneltoetsen",
 			"inputPlaceholder": "Zoek naar apps en commando's...",
 			"empty": "Geen resultaten gevonden.",
@@ -3552,7 +3595,8 @@
 				"saved": "Saved",
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
-				"retrySave": "Retry"
+				"retrySave": "Retry",
+				"videoNotSupported": "Your browser can't play this video. Download it to watch it."
 			},
 			"description": {
 				"collapse": "Inklappen",
@@ -3810,6 +3854,10 @@
 			"addTask": "Taak toevoegen",
 			"automaticallySortedHint": "Automatisch gesorteerd op {{sort}}"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} bestand",
+			"files_other": "{{count}} bestanden"
+		},
 		"pr": {
 			"merged": "Samengevoegd",
 			"draft": "Concept",
@@ -4005,6 +4053,9 @@
 			"copyFailed": "Kopiëren naar het klembord is mislukt.",
 			"pageUrlCopied": "Pagina-URL gekopieerd"
 		},
+		"created": {
+			"fullDate": "Aangemaakt: {{date}}"
+		},
 		"due": {
 			"overdueDays_one": "{{count}} d te laat",
 			"overdueDays_other": "{{count}} d te laat",
@@ -4108,7 +4159,13 @@
 				"noAccessTitle": "You don't have access to this project",
 				"notFoundDescription": "This project doesn't exist or has been deleted.",
 				"notFoundTitle": "Project not found"
-			}
+			},
+			"active": "Actief",
+			"archived": "Gearchiveerd",
+			"noArchived": "Geen gearchiveerde projecten",
+			"retry": "Opnieuw proberen",
+			"restore": "Project herstellen",
+			"restored": "Project hersteld"
 		},
 		"search": {
 			"pageTitle": "Zoeken",
@@ -4321,10 +4378,6 @@
 			"dueWithDate": "Vervalt op {{date}}",
 			"created": "Aangemaakt",
 			"dueDateLabel": "Einddatum"
-		},
-		"theme": {
-			"switchToLight": "Wissel naar lichte modus",
-			"switchToDark": "Wissel naar donkere modus"
 		},
 		"copyUrl": {
 			"successToast": "URL gekopieerd",

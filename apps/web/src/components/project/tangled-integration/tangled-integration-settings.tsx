@@ -83,6 +83,15 @@ export function TangledIntegrationSettings({
     values.repositoryId.trim() &&
     values.repositoryUrl.trim() &&
     (integration || values.webhookSecret.trim());
+  const dirty =
+    !!integration &&
+    (values.baseUrl.trim() !== integration.baseUrl ||
+      values.repositoryDid.trim() !== integration.repositoryDid ||
+      values.repositoryId.trim() !== integration.repositoryId ||
+      values.repositoryUrl.trim() !== integration.repositoryUrl ||
+      values.branchPattern !== integration.branchPattern ||
+      values.isActive !== integration.isActive ||
+      !!values.webhookSecret);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
@@ -97,9 +106,7 @@ export function TangledIntegrationSettings({
     try {
       await query.save(webhookSecret ? { ...rest, webhookSecret } : rest);
       setValues((current) => ({ ...current, webhookSecret: "" }));
-      toast.success(t("settings:tangledIntegration.saved"), {
-        important: true,
-      });
+      toast.success(t("settings:tangledIntegration.saved"));
     } catch {
       setMessage(t("settings:tangledIntegration.saveError"));
     }
@@ -210,6 +217,7 @@ export function TangledIntegrationSettings({
             busy={busy || !ready}
             connectLabel={t("settings:tangledIntegration.connect")}
             connected={Boolean(integration)}
+            dirty={dirty}
             disconnectDescription={t(
               "settings:tangledIntegration.disconnectDescription",
             )}

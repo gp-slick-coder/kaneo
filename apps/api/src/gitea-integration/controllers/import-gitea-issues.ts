@@ -51,6 +51,7 @@ import {
 import { formatTaskDescriptionFromIssue } from "../../plugins/github/utils/format";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
 import { nextTaskPosition } from "../../task/controllers/next-task-position";
+import { topPositionIfStatusChanges } from "../../task/controllers/top-position-if-status-changes";
 import { onlyNewItems } from "../only-new-items";
 
 import {
@@ -238,16 +239,21 @@ async function importSingleIssue(
         };
 
         if (priority) updateData.priority = priority;
-        if (status)
-          Object.assign(
-            updateData,
-            await resolveImportedStatus(
-              database,
-              projectId,
-              status,
-              linked.status,
-            ),
+        if (status) {
+          const target = await resolveImportedStatus(
+            database,
+            projectId,
+            status,
+            linked.status,
           );
+          const position = await topPositionIfStatusChanges(
+            database,
+            projectId,
+            linked.status,
+            target,
+          );
+          Object.assign(updateData, target, { position });
+        }
 
         await database
           .update(taskTable)

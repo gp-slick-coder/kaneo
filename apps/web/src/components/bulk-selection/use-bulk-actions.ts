@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { createElement, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useBulkRequestStore } from "./bulk-request-store";
 import { useBulkOperations } from "@/hooks/mutations/task/use-bulk-operations";
 import { BulkDeleteError } from "@/hooks/mutations/task/bulk-delete-error";
 import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
@@ -44,7 +45,14 @@ export function useBulkActions(
 
   const labels = useMemo(() => {
     const byName = new Map<string, (typeof workspaceLabels)[number]>();
+    // The server rejects adding a name whose deletion is in progress.
+    const deletingNames = new Set(
+      workspaceLabels
+        .filter((label) => label.deletionStartedAt)
+        .map((label) => label.name),
+    );
     for (const label of workspaceLabels) {
+      if (deletingNames.has(label.name)) continue;
       const existing = byName.get(label.name);
       if (!existing || (label.taskId === null && existing.taskId !== null)) {
         byName.set(label.name, label);
@@ -55,17 +63,36 @@ export function useBulkActions(
 
   const count = selectionTokens.size;
 
+  // Tasks deselected since the delete prompt opened, such as hidden ones, must
+  // not be deleted. A running delete hides its own tasks, so leave that alone.
+  const pendingDelete =
+    deleteSelection && !operations.isDeleting
+      ? new Map(
+          [...deleteSelection].filter(
+            ([id, token]) => selectionTokens.get(id) === token,
+          ),
+        )
+      : deleteSelection;
+
   const run = async (
     action: (taskIds: string[]) => Promise<unknown>,
     success: string,
     icon: ToastIcon,
     error: string,
+    // Set when the change takes the tasks out of the view.
+    deselect = false,
   ) => {
+    // A shortcut selects the focused task only to open its picker.
+    const { temporaryTaskId } = useBulkRequestStore.getState();
+    const temporary =
+      count === 1 &&
+      temporaryTaskId !== null &&
+      selectionTokens.has(temporaryTaskId);
     try {
       const taskIds = Array.from(selectionTokens.keys());
       await action(taskIds);
       toast.success(success, { icon });
-      removeFromSelection(selectionTokens);
+      if (deselect || temporary) removeFromSelection(selectionTokens);
     } catch (_error) {
       toast.error(error);
     }
@@ -128,6 +155,7 @@ export function useBulkActions(
         t("tasks:bulk.moveToBacklogSuccess", { count }),
         SquircleDashedIcon,
         t("tasks:bulk.moveToBacklogError"),
+        true,
       ),
     moveToBoard: (status: string) =>
       run(
@@ -135,6 +163,7 @@ export function useBulkActions(
         t("tasks:bulk.moveToBoardSuccess", { count }),
         SquareKanbanIcon,
         t("tasks:bulk.moveToBoardError"),
+        true,
       ),
     archive: () =>
       run(
@@ -142,32 +171,38 @@ export function useBulkActions(
         t("tasks:bulk.archiveSuccess", { count }),
         ArchiveIcon,
         t("tasks:bulk.archiveError"),
+        true,
       ),
     deleteConfirm: {
-      open: deleteSelection !== null,
-      count: deleteSelection?.size ?? lastDeleteCount,
+      open: Boolean(pendingDelete?.size),
+      count: pendingDelete?.size || lastDeleteCount,
       pending: operations.isDeleting,
       request: () => {
-        if (deleteSelection || count === 0) return;
+        if (pendingDelete?.size || count === 0) return;
         setDeleteSelection(selectionTokens);
         setLastDeleteCount(count);
       },
       onOpenChange: (open: boolean) => {
-        if (!open) setDeleteSelection(null);
+        if (open) return;
+        if (pendingDelete?.size) setLastDeleteCount(pendingDelete.size);
+        setDeleteSelection(null);
       },
       confirm: async () => {
-        if (!deleteSelection || operations.isDeleting) return;
+        if (!pendingDelete?.size || operations.isDeleting) return;
+        // Keep what was confirmed while the delete runs.
+        setDeleteSelection(pendingDelete);
+        setLastDeleteCount(pendingDelete.size);
         try {
-          await operations.bulkDelete(Array.from(deleteSelection.keys()));
+          await operations.bulkDelete(Array.from(pendingDelete.keys()));
           toast.success(
-            t("tasks:bulk.deleteSuccess", { count: deleteSelection.size }),
+            t("tasks:bulk.deleteSuccess", { count: pendingDelete.size }),
             { icon: Trash2Icon },
           );
           setDeleteSelection(null);
-          removeFromSelection(deleteSelection);
+          removeFromSelection(pendingDelete);
         } catch (error) {
           if (error instanceof BulkDeleteError && error.deleted.length) {
-            const remaining = new Map(deleteSelection);
+            const remaining = new Map(pendingDelete);
             const removed = new Map<string, symbol>();
             for (const { id } of error.deleted) {
               const token = remaining.get(id);
@@ -176,7 +211,7 @@ export function useBulkActions(
             }
             removeFromSelection(removed);
             setDeleteSelection((current) =>
-              current === deleteSelection ? remaining : current,
+              current === pendingDelete ? remaining : current,
             );
           }
           toast.error(t("tasks:bulk.deleteError"));

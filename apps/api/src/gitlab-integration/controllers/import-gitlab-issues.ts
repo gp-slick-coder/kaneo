@@ -49,6 +49,7 @@ import { taskDescriptionFromIssue } from "../../plugins/gitlab/utils/issue-descr
 import { isSystemLabelName } from "../../plugins/gitlab/utils/system-labels";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
 import { nextTaskPosition } from "../../task/controllers/next-task-position";
+import { topPositionIfStatusChanges } from "../../task/controllers/top-position-if-status-changes";
 
 type GitlabClient = ReturnType<typeof createGitlabClient>;
 
@@ -216,16 +217,21 @@ async function importSingleIssue(
         };
 
         if (priority) updateData.priority = priority;
-        if (status)
-          Object.assign(
-            updateData,
-            await resolveImportedStatus(
-              database,
-              projectId,
-              status,
-              linked.status,
-            ),
+        if (status) {
+          const target = await resolveImportedStatus(
+            database,
+            projectId,
+            status,
+            linked.status,
           );
+          const position = await topPositionIfStatusChanges(
+            database,
+            projectId,
+            linked.status,
+            target,
+          );
+          Object.assign(updateData, target, { position });
+        }
 
         await database
           .update(taskTable)

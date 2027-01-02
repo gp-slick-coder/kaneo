@@ -45,6 +45,8 @@ import { PriorityGlyph } from "@/components/task-chips/priority-glyph";
 import CreateTaskModal from "@/components/shared/modals/create-task-modal";
 import { DueDateSubmenu } from "./due-date-submenu";
 import { TaskLabelsContextMenu } from "./task-labels-context-menu";
+import { useApplyToSelection } from "./use-apply-to-selection";
+import type { TaskSelectionStore } from "@/components/project/task-view-keys/task-selection";
 
 type TaskCardContext = {
   worskpaceId: string;
@@ -56,12 +58,15 @@ type TaskCardContextMenuContentProps = {
   task: Task;
   taskCardContext: TaskCardContext;
   onDeleteClick: () => void;
+  /** The view's bulk selection; omitted where tasks cannot be selected. */
+  selection?: TaskSelectionStore;
 };
 
 export default function TaskCardContextMenuContent({
   task,
   taskCardContext,
   onDeleteClick,
+  selection,
 }: TaskCardContextMenuContentProps) {
   const { t } = useTranslation();
   const [createSubtaskOpen, setCreateSubtaskOpen] = useState(false);
@@ -90,6 +95,8 @@ export default function TaskCardContextMenuContent({
   const { mutateAsync: updateTaskTitle } = useUpdateTaskTitle();
   const { mutateAsync: updateTaskDescription } = useUpdateTaskDescription();
   const { mutate: duplicateTask } = useDuplicateTask();
+  const { applyToSelection, appliesToSelection, requestSelectionDelete } =
+    useApplyToSelection(task.id, selection);
   const {
     canCreateTasks,
     canUpdateTasks,
@@ -144,6 +151,10 @@ export default function TaskCardContextMenuContent({
 
   const handleChange = async (field: keyof Task, value: string | Date) => {
     try {
+      if (field === "status" || field === "priority" || field === "userId") {
+        const bulk = applyToSelection({ field, value: value as string });
+        if (bulk) return await bulk;
+      }
       switch (field) {
         case "priority":
           await updateTaskPriority({ ...task, priority: value as string });
@@ -251,12 +262,20 @@ export default function TaskCardContextMenuContent({
           </ContextMenuSub>
         )}
 
-        {canEdit && <DueDateSubmenu task={task} />}
+        {canEdit && (
+          <DueDateSubmenu
+            task={task}
+            applyToSelection={applyToSelection}
+            appliesToSelection={appliesToSelection}
+          />
+        )}
 
         {canUpdateLabels() && (
           <TaskLabelsContextMenu
             taskId={task.id}
             workspaceId={taskCardContext.worskpaceId}
+            applyToSelection={applyToSelection}
+            appliesToSelection={appliesToSelection}
           />
         )}
 
@@ -362,7 +381,7 @@ export default function TaskCardContextMenuContent({
                   onClick={(e) => {
                     e.preventDefault();
                     setTimeout(() => {
-                      onDeleteClick();
+                      if (!requestSelectionDelete()) onDeleteClick();
                     }, 0);
                   }}
                 >

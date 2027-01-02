@@ -200,6 +200,8 @@ describe("GenericWebhookIntegrationSettings", () => {
     expect(mocks.saveIntegration).not.toHaveBeenCalled();
 
     setEndpoint("");
+    expect(save).toBeDisabled();
+    fireEvent.click(eventCheckbox("taskUnassigned"));
     fireEvent.click(save);
     await waitFor(() =>
       expect(mocks.saveIntegration).toHaveBeenCalledWith({
@@ -207,7 +209,10 @@ describe("GenericWebhookIntegrationSettings", () => {
         json: {
           webhookUrl: undefined,
           secret: undefined,
-          events: toGenericWebhookEvents(),
+          events: {
+            ...toGenericWebhookEvents(),
+            taskUnassigned: !toGenericWebhookEvents().taskUnassigned,
+          },
         },
       }),
     );

@@ -864,6 +864,12 @@
 								}
 							},
 							"required": ["title", "subtitle", "opening", "stuck", "continue"]
+						},
+						"usePassword": {
+							"type": "string"
+						},
+						"useCode": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -877,7 +883,9 @@
 						"submitPassword",
 						"invitation",
 						"footer",
-						"autoLogin"
+						"autoLogin",
+						"usePassword",
+						"useCode"
 					]
 				},
 				"providers": {
@@ -3971,6 +3979,15 @@
 								},
 								"webhookSecretRotated": {
 									"type": "string"
+								},
+								"instanceEmailUpdated": {
+									"type": "string"
+								},
+								"instanceEmailRemoved": {
+									"type": "string"
+								},
+								"instanceEmailCodeSignInUpdated": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -4006,7 +4023,10 @@
 								"webhookCreated",
 								"webhookUpdated",
 								"webhookDeleted",
-								"webhookSecretRotated"
+								"webhookSecretRotated",
+								"instanceEmailUpdated",
+								"instanceEmailRemoved",
+								"instanceEmailCodeSignInUpdated"
 							]
 						},
 						"fields": {
@@ -4789,21 +4809,6 @@
 						"appearanceTitle": {
 							"type": "string"
 						},
-						"theme": {
-							"type": "string"
-						},
-						"selectTheme": {
-							"type": "string"
-						},
-						"themeLight": {
-							"type": "string"
-						},
-						"themeDark": {
-							"type": "string"
-						},
-						"themeSystem": {
-							"type": "string"
-						},
 						"language": {
 							"type": "string"
 						},
@@ -4876,6 +4881,9 @@
 						"dueDates": {
 							"type": "string"
 						},
+						"createdDates": {
+							"type": "string"
+						},
 						"labels": {
 							"type": "string"
 						},
@@ -4896,11 +4904,6 @@
 						"title",
 						"subtitle",
 						"appearanceTitle",
-						"theme",
-						"selectTheme",
-						"themeLight",
-						"themeDark",
-						"themeSystem",
 						"language",
 						"selectLanguage",
 						"firstDayOfWeek",
@@ -4925,6 +4928,7 @@
 						"taskNumbers",
 						"assignees",
 						"dueDates",
+						"createdDates",
 						"labels",
 						"priority",
 						"projectBackgrounds",
@@ -6262,6 +6266,21 @@
 						},
 						"loadError": {
 							"type": "string"
+						},
+						"pickColor": {
+							"type": "string"
+						},
+						"customColor": {
+							"type": "string"
+						},
+						"customColorPlaceholder": {
+							"type": "string"
+						},
+						"colorInvalid": {
+							"type": "string"
+						},
+						"useColor": {
+							"type": "string"
 						}
 					},
 					"required": [
@@ -6299,7 +6318,12 @@
 						"resume",
 						"emptyTitle",
 						"emptyDescription",
-						"loadError"
+						"loadError",
+						"pickColor",
+						"customColor",
+						"customColorPlaceholder",
+						"colorInvalid",
+						"useColor"
 					]
 				},
 				"workspacePlugins": {
@@ -9685,6 +9709,12 @@
 						"chatLabelPlaceholder": {
 							"type": "string"
 						},
+						"disableLinkPreviewLabel": {
+							"type": "string"
+						},
+						"disableLinkPreviewHint": {
+							"type": "string"
+						},
 						"connect": {
 							"type": "string"
 						},
@@ -9711,6 +9741,8 @@
 						"threadIdPlaceholder",
 						"chatLabelLabel",
 						"chatLabelPlaceholder",
+						"disableLinkPreviewLabel",
+						"disableLinkPreviewHint",
 						"connect",
 						"loadError",
 						"botTokenSavedPlaceholder"
@@ -12140,6 +12172,127 @@
 						"errors",
 						"save"
 					]
+				},
+				"adminEmail": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"server": {
+							"type": "string"
+						},
+						"verificationLock": {
+							"type": "string"
+						},
+						"notSetUp": {
+							"type": "string"
+						},
+						"setUp": {
+							"type": "string"
+						},
+						"edit": {
+							"type": "string"
+						},
+						"remove": {
+							"type": "string"
+						},
+						"removeTitle": {
+							"type": "string"
+						},
+						"removeDescription": {
+							"type": "string"
+						},
+						"tested": {
+							"type": "string"
+						},
+						"notTested": {
+							"type": "string"
+						},
+						"codeSignIn": {
+							"type": "string"
+						},
+						"codeSignInDescription": {
+							"type": "string"
+						},
+						"codeSignInNeedsTest": {
+							"type": "string"
+						},
+						"confirmTitle": {
+							"type": "string"
+						},
+						"confirmDescription": {
+							"type": "string"
+						},
+						"confirmAction": {
+							"type": "string"
+						},
+						"saveTurnsOffCodes": {
+							"type": "string"
+						},
+						"passwordKept": {
+							"type": "string"
+						},
+						"fields": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"host": {
+									"type": "string"
+								},
+								"port": {
+									"type": "string"
+								},
+								"security": {
+									"type": "string"
+								},
+								"username": {
+									"type": "string"
+								},
+								"password": {
+									"type": "string"
+								},
+								"from": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"host",
+								"port",
+								"security",
+								"username",
+								"password",
+								"from"
+							]
+						}
+					},
+					"required": [
+						"title",
+						"loadError",
+						"server",
+						"verificationLock",
+						"notSetUp",
+						"setUp",
+						"edit",
+						"remove",
+						"removeTitle",
+						"removeDescription",
+						"tested",
+						"notTested",
+						"codeSignIn",
+						"codeSignInDescription",
+						"codeSignInNeedsTest",
+						"confirmTitle",
+						"confirmDescription",
+						"confirmAction",
+						"saveTurnsOffCodes",
+						"passwordKept",
+						"fields"
+					]
 				}
 			},
 			"required": [
@@ -12202,7 +12355,8 @@
 				"adminOverview",
 				"adminRoles",
 				"adminSettings",
-				"adminWebhooks"
+				"adminWebhooks",
+				"adminEmail"
 			]
 		},
 		"navigation": {
@@ -12235,15 +12389,6 @@
 							"type": "string"
 						},
 						"createWorkspace": {
-							"type": "string"
-						},
-						"lightTheme": {
-							"type": "string"
-						},
-						"darkTheme": {
-							"type": "string"
-						},
-						"systemTheme": {
 							"type": "string"
 						},
 						"keyboardShortcuts": {
@@ -12284,9 +12429,6 @@
 						"createTask",
 						"createProject",
 						"createWorkspace",
-						"lightTheme",
-						"darkTheme",
-						"systemTheme",
 						"keyboardShortcuts",
 						"inputPlaceholder",
 						"empty",
@@ -14477,6 +14619,9 @@
 								},
 								"retrySave": {
 									"type": "string"
+								},
+								"videoNotSupported": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -14500,7 +14645,8 @@
 								"saved",
 								"saving",
 								"saveFailed",
-								"retrySave"
+								"retrySave",
+								"videoNotSupported"
 							]
 						}
 					},
@@ -15741,6 +15887,31 @@
 					},
 					"required": ["addTask", "automaticallySortedHint"]
 				},
+				"linkPreview": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"files_one": {
+							"type": "string"
+						},
+						"files_zero": {
+							"type": "string"
+						},
+						"files_two": {
+							"type": "string"
+						},
+						"files_few": {
+							"type": "string"
+						},
+						"files_many": {
+							"type": "string"
+						},
+						"files_other": {
+							"type": "string"
+						}
+					},
+					"required": []
+				},
 				"pr": {
 					"type": "object",
 					"additionalProperties": false,
@@ -16604,6 +16775,16 @@
 						"pageUrlCopied"
 					]
 				},
+				"created": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"fullDate": {
+							"type": "string"
+						}
+					},
+					"required": ["fullDate"]
+				},
 				"due": {
 					"type": "object",
 					"additionalProperties": false,
@@ -16859,6 +17040,7 @@
 				"archive",
 				"listView",
 				"kanban",
+				"linkPreview",
 				"pr",
 				"assignee",
 				"dueDate",
@@ -16881,6 +17063,7 @@
 				"filterBar",
 				"filterMenu",
 				"shortcuts",
+				"created",
 				"due",
 				"datePicker",
 				"dateFilter",
@@ -18013,19 +18196,6 @@
 						"dueDateLabel"
 					]
 				},
-				"theme": {
-					"type": "object",
-					"additionalProperties": false,
-					"properties": {
-						"switchToLight": {
-							"type": "string"
-						},
-						"switchToDark": {
-							"type": "string"
-						}
-					},
-					"required": ["switchToLight", "switchToDark"]
-				},
 				"copyUrl": {
 					"type": "object",
 					"additionalProperties": false,
@@ -18063,7 +18233,6 @@
 				"error",
 				"taskCard",
 				"taskDetail",
-				"theme",
 				"copyUrl",
 				"branding"
 			]

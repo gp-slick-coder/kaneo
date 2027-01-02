@@ -152,7 +152,7 @@ it("still sends the move while the board has no cached data", async () => {
 
 it("refuses columns the task's project does not have", async () => {
   const { move, task, column } = setup(true);
-  await act(() => move(task, column("qa")));
+  await act(() => expect(move(task, column("qa"))).toBe(false));
   expect(m.mutate).not.toHaveBeenCalled();
   expect(m.toastError).toHaveBeenCalledWith("workspace:tasks.moveNotAvailable");
 });

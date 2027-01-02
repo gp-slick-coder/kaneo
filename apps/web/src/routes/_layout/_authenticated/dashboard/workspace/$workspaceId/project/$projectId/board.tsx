@@ -6,6 +6,7 @@ import {
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ProjectLayout from "@/components/common/project-layout";
+import { useReleaseHiddenTasks } from "@/components/bulk-selection/use-release-hidden-tasks";
 import KanbanBoard from "@/components/kanban-board";
 import BoardSkeleton from "@/components/kanban-board/board-skeleton";
 import ListView from "@/components/list-view";
@@ -73,6 +74,7 @@ function RouteComponent() {
     workspaceId,
     scope: "board",
   });
+  useReleaseHiddenTasks("board", projectId, view);
   const { descriptionSearch, filters } = view;
   const { filterTasks } = filters;
 
@@ -192,6 +194,7 @@ function RouteComponent() {
                 completeProject={project}
                 projectTasks={projectTasks}
                 disableCollectionActions={boardFetching || boardError}
+                filtersPending={descriptionSearch.isPending}
                 disableDragDrop={
                   (boardFetching && !boardLoaded) ||
                   boardError ||
@@ -212,6 +215,7 @@ function RouteComponent() {
                 subtaskSource={filters.subtaskSource}
                 completeProject={project}
                 disableCollectionActions={boardFetching || boardError}
+                filtersPending={descriptionSearch.isPending}
                 disableDragDrop={
                   (boardFetching && !boardLoaded) ||
                   boardError ||

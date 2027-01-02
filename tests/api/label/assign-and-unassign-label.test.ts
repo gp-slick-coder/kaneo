@@ -185,6 +185,7 @@ describe("assignLabelToTask", () => {
     expect(m.publish).toHaveBeenCalledWith("task.labels_updated", {
       projectId: "proj-1",
       taskId: "task-old",
+      userId: "user-1",
     });
     expect(m.githubRemove).toHaveBeenCalledWith("task-old", "bug");
     expect(m.giteaRemove).toHaveBeenCalledWith("task-old", "bug");

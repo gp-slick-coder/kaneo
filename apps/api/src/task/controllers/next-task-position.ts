@@ -3,17 +3,19 @@ import { HTTPException } from "hono/http-exception";
 import type db from "../../database";
 import { taskTable } from "../../database/schema";
 
+// Negative, so a task can go on top without moving the others.
+export const MIN_TASK_POSITION = -2_147_483_648;
 export const MAX_TASK_POSITION = 2_147_483_646;
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export function assertTaskPosition(position: number) {
   if (
     !Number.isInteger(position) ||
-    position < 0 ||
+    position < MIN_TASK_POSITION ||
     position > MAX_TASK_POSITION
   ) {
     throw new HTTPException(400, {
-      message: `Position must be an integer between 0 and ${MAX_TASK_POSITION}`,
+      message: `Position must be an integer between ${MIN_TASK_POSITION} and ${MAX_TASK_POSITION}`,
     });
   }
 }

@@ -55,6 +55,12 @@ vi.mock(
   }),
 );
 vi.mock(
+  "../../../../../apps/api/src/task/controllers/lock-project-positions",
+  () => ({
+    lockProjectPositions: async () => {},
+  }),
+);
+vi.mock(
   "../../../../../apps/api/src/task/controllers/claim-task-numbers",
   () => ({
     claimTaskNumber: async () => 7,

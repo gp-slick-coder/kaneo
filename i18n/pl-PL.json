@@ -220,7 +220,9 @@
 				"opening": "Otwieranie {{provider}}…",
 				"stuck": "Nic się nie dzieje?",
 				"continue": "Przejdź do {{provider}}"
-			}
+			},
+			"useCode": "Email me a code instead",
+			"usePassword": "Use a password instead"
 		},
 		"providers": {
 			"google": "Google",
@@ -611,9 +613,6 @@
 			"createTask": "Utwórz zadanie",
 			"createProject": "Utwórz projekt",
 			"createWorkspace": "Utwórz obszar roboczy",
-			"lightTheme": "Jasny motyw",
-			"darkTheme": "Ciemny motyw",
-			"systemTheme": "Motyw systemowy",
 			"keyboardShortcuts": "Skróty klawiszowe",
 			"inputPlaceholder": "Szukaj aplikacji i poleceń...",
 			"empty": "Nie znaleziono wyników.",
@@ -920,7 +919,13 @@
 				"noAccessTitle": "You don't have access to this project",
 				"notFoundDescription": "This project doesn't exist or has been deleted.",
 				"notFoundTitle": "Project not found"
-			}
+			},
+			"active": "Aktywne",
+			"archived": "Zarchiwizowane",
+			"noArchived": "Brak zarchiwizowanych projektów",
+			"retry": "Spróbuj ponownie",
+			"restore": "Przywróć projekt",
+			"restored": "Przywrócono projekt"
 		},
 		"search": {
 			"pageTitle": "Szukaj",
@@ -1143,10 +1148,6 @@
 			"dueWithDate": "Termin {{date}}",
 			"created": "Utworzono",
 			"dueDateLabel": "Termin"
-		},
-		"theme": {
-			"switchToLight": "Przełącz na tryb jasny",
-			"switchToDark": "Przełącz na tryb ciemny"
 		},
 		"copyUrl": {
 			"successToast": "Adres URL skopiowany",
@@ -1748,6 +1749,7 @@
 			"displayOptions": "Szczegóły zadań",
 			"displayOptionsDescription": "Co widać na kartach i w wierszach tablic i list.",
 			"dueDates": "Terminy",
+			"createdDates": "Daty utworzenia",
 			"firstDayOfWeek": "Pierwszy dzień tygodnia",
 			"firstDayOfWeekDescription": "Używany w kalendarzach i selektorach dat.",
 			"priorityIcons": "Ikony priorytetu",
@@ -1760,16 +1762,11 @@
 			"priority": "Priorytet",
 			"selectFirstDayOfWeek": "Wybierz pierwszy dzień tygodnia",
 			"selectLanguage": "Wybierz język",
-			"selectTheme": "Wybierz motyw",
 			"selectViewMode": "Wybierz tryb wyświetlania",
 			"sidebarDefault": "Pozostaw pasek boczny otwarty",
 			"sidebarDefaultDescription": "Zaczynaj z rozwiniętym paskiem bocznym.",
 			"subtitle": "Jak Kaneo wygląda i działa dla Ciebie.",
 			"taskNumbers": "Numery zadań",
-			"theme": "Motyw",
-			"themeDark": "Ciemny",
-			"themeLight": "Jasny",
-			"themeSystem": "Zgodnie z systemem",
 			"title": "Preferencje",
 			"weekStartsOnMonday": "Poniedziałek",
 			"weekStartsOnSaturday": "Sobota",
@@ -1840,7 +1837,15 @@
 			"taskFeaturesTitle": "Funkcje zadań",
 			"taskFeaturesDescription": "Opcjonalne sekcje widoczne w każdym zadaniu tego projektu.",
 			"timeTrackingLabel": "Śledzenie czasu",
-			"timeTrackingHint": "Rejestruj czas poświęcony na zadania. Wyłączenie ukrywa sekcję, ale zachowuje zarejestrowany czas."
+			"timeTrackingHint": "Rejestruj czas poświęcony na zadania. Wyłączenie ukrywa sekcję, ale zachowuje zarejestrowany czas.",
+			"archiveModalConfirm": "Archiwizuj projekt",
+			"archiveModalDescription": "“{{name}}” — Zniknie z listy projektów. Możesz go później przywrócić.",
+			"archiveModalTitle": "Zarchiwizować projekt?",
+			"archiveProject": "Archiwizuj projekt",
+			"archiveProjectDescription": "“{{name}}” — Zniknie z listy projektów. Możesz go później przywrócić.",
+			"archiving": "Archiwizowanie…",
+			"toastArchived": "Zarchiwizowano projekt",
+			"toastArchiveError": "Nie udało się zarchiwizować projektu"
 		},
 		"projectIntegrations": {
 			"discordSectionSubtitle": "Wysyłaj aktualizacje zadań projektu na kanał Discord za pomocą webhooka.",
@@ -1980,6 +1985,8 @@
 			"chatIdPlaceholder": "-1001234567890 lub @team_updates",
 			"chatLabelLabel": "Nazwa czatu",
 			"chatLabelPlaceholder": "Aktualizacje zespołu",
+			"disableLinkPreviewLabel": "Ukryj podgląd linku",
+			"disableLinkPreviewHint": "Powiadomienia Telegram nie będą wyświetlać podglądu strony Kaneo.",
 			"connect": "Połącz Telegram",
 			"threadIdLabel": "ID tematu",
 			"threadIdPlaceholder": "Dla tematów na forum",
@@ -2092,7 +2099,12 @@
 			"rowActions": "Akcje dla {{name}}",
 			"sectionDescription": "Zmiana nazwy lub koloru etykiety aktualizuje każde zadanie, które jej używa.",
 			"sectionTitle": "Etykiety obszaru roboczego",
-			"subtitleWithWorkspace": "Etykiety są wspólne dla wszystkich projektów w {{workspaceName}}."
+			"subtitleWithWorkspace": "Etykiety są wspólne dla wszystkich projektów w {{workspaceName}}.",
+			"colorInvalid": "Enter a hex color, such as #1d4ed8",
+			"customColor": "Custom hex color",
+			"customColorPlaceholder": "Custom, e.g. #1d4ed8",
+			"pickColor": "Pick a custom color",
+			"useColor": "Use this color"
 		},
 		"workspaceRoles": {
 			"allChangesSaved": "Wszystkie zmiany zostały zapisane",
@@ -2490,7 +2502,7 @@
 				"createdForSso": "User created for single sign-on.",
 				"createdLinkFailed": "User created. Password email failed; retry “Send password reset link”.",
 				"createdLinkSent": "User created. Password link sent to {{email}}.",
-				"createdNoSmtp": "User created. Set SMTP_HOST to send a password link.",
+				"createdNoSmtp": "User created. Set up email to send a password link.",
 				"createError": "Failed to create user",
 				"emailError": "The email could not be sent",
 				"emailVerified": "Email marked as verified",
@@ -2504,7 +2516,7 @@
 				"submit": "Create user",
 				"title": "Create user",
 				"nameRequired": "Enter a name",
-				"hintNoEmail": "Set SMTP_HOST to send password links."
+				"hintNoEmail": "Set up email to send password links."
 			},
 			"details": {
 				"emailStatus": "Email",
@@ -3426,7 +3438,10 @@
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
-				"webhookUpdated": "Updated webhook"
+				"webhookUpdated": "Updated webhook",
+				"instanceEmailCodeSignInUpdated": "Changed email code sign-in",
+				"instanceEmailRemoved": "Removed email settings",
+				"instanceEmailUpdated": "Updated email settings"
 			},
 			"categories": {
 				"all": "All actions",
@@ -3507,7 +3522,7 @@
 			"checkedAt": "Checked {{time}}",
 			"email": {
 				"down": "Can't connect to the mail server ({{code}})",
-				"notConfigured": "Set SMTP_HOST and SMTP_FROM to turn on email.",
+				"notConfigured": "Set up a mail server in Settings to turn on email.",
 				"ok": "Connected to the mail server",
 				"send": "Send test email",
 				"sending": "Sending…",
@@ -3622,8 +3637,8 @@
 			"warnings": {
 				"noSecondAdmin": "Only one administrator has access. Assign a second admin in User management.",
 				"redisUnreachable": "Redis is unavailable. Check the connection.",
-				"registrationWithoutEmail": "Registration is open without email. Configure SMTP or set DISABLE_REGISTRATION=true.",
-				"smtpNotConfigured": "Email is not configured. Set SMTP_HOST and SMTP_FROM.",
+				"registrationWithoutEmail": "Registration is open without email. Set up a mail server or close registration in Settings.",
+				"smtpNotConfigured": "Email is not set up. Add a mail server in Settings.",
 				"smtpUnreachable": "Email is unavailable. Check SMTP settings.",
 				"storageIncomplete": "Storage setup is incomplete. Check S3 settings.",
 				"storageUnreachable": "Storage needs attention. Check S3 access."
@@ -3790,6 +3805,36 @@
 			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
 			"webhookUrl": "Webhook URL",
 			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
+		"adminEmail": {
+			"codeSignIn": "Sign in with email codes",
+			"codeSignInDescription": "Sends a code by email. People with a password can still use it.",
+			"codeSignInNeedsTest": "Send a test email first",
+			"confirmAction": "It arrived, turn on",
+			"confirmDescription": "People will be asked for a code from their inbox. Anyone without a password can only sign in while email works.",
+			"confirmTitle": "Did the test email arrive?",
+			"edit": "Edit",
+			"fields": {
+				"from": "Sender address",
+				"host": "Host",
+				"password": "Password",
+				"port": "Port",
+				"security": "Security",
+				"username": "Username"
+			},
+			"loadError": "Couldn't load email settings.",
+			"verificationLock": "Przed zmianą serwera poczty wyłącz obowiązkową weryfikację adresu e-mail.",
+			"notSetUp": "Not set up. Password resets, invitations, and notifications aren't emailed.",
+			"notTested": "Not tested with these settings",
+			"passwordKept": "Saved. Leave empty to keep it",
+			"remove": "Remove",
+			"removeDescription": "Kaneo stops sending email and deletes the saved password. People who never set a password can't sign in until email works again.",
+			"removeTitle": "Remove the mail server?",
+			"saveTurnsOffCodes": "Saving turns off email code sign-in until you send another test email.",
+			"server": "Mail server",
+			"setUp": "Set up",
+			"tested": "Last accepted {{date}}",
+			"title": "Email"
 		}
 	},
 	"tasks": {
@@ -4055,7 +4100,8 @@
 				"saved": "Saved",
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
-				"retrySave": "Retry"
+				"retrySave": "Retry",
+				"videoNotSupported": "Your browser can't play this video. Download it to watch it."
 			},
 			"noActivity": "Nie znaleziono aktywności",
 			"showMoreActivity_one": "Pokaż {{count}} starszy wpis",
@@ -4233,6 +4279,12 @@
 					"years_other": "roku"
 				}
 			}
+		},
+		"linkPreview": {
+			"files_one": "{{count}} plik",
+			"files_few": "{{count}} pliki",
+			"files_many": "{{count}} plików",
+			"files_other": "{{count}} pliku"
 		},
 		"pr": {
 			"count_one": "{{count}} PR",
@@ -4449,6 +4501,9 @@
 			"markdownCopied": "Skopiowano jako Markdown",
 			"copyFailed": "Nie udało się skopiować do schowka.",
 			"pageUrlCopied": "Skopiowano URL strony"
+		},
+		"created": {
+			"fullDate": "Utworzono: {{date}}"
 		},
 		"due": {
 			"overdueDays_one": "{{count}} d. po terminie",

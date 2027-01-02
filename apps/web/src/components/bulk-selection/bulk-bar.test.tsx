@@ -16,9 +16,20 @@ import { BulkBar } from "./bulk-bar";
 import { useBulkActions } from "./use-bulk-actions";
 import { useBulkRequestStore } from "./bulk-request-store";
 
-const { bulkArchive, bulkDelete, canEdit, success } = vi.hoisted(() => ({
+const {
+  bulkArchive,
+  bulkDelete,
+  bulkPriority,
+  bulkMoveToBacklog,
+  canEdit,
+  success,
+  labels,
+} = vi.hoisted(() => ({
+  labels: vi.fn((): { data?: unknown[] } => ({})),
   bulkArchive: vi.fn(),
   bulkDelete: vi.fn().mockResolvedValue(undefined),
+  bulkPriority: vi.fn().mockResolvedValue(undefined),
+  bulkMoveToBacklog: vi.fn().mockResolvedValue(undefined),
   canEdit: vi.fn(() => false),
   success: vi.fn(),
 }));
@@ -35,6 +46,8 @@ vi.mock("@/hooks/mutations/task/use-bulk-operations", () => ({
   useBulkOperations: () => ({
     bulkArchive,
     bulkDelete,
+    bulkPriority,
+    bulkMoveToBacklog,
     isDeleting: false,
   }),
 }));
@@ -52,7 +65,7 @@ vi.mock("@/hooks/queries/workspace-users/use-get-project-members", () => ({
 }));
 
 vi.mock("@/hooks/queries/label/use-get-labels-by-workspace", () => ({
-  default: () => ({}),
+  default: labels,
 }));
 
 vi.mock("@/hooks/use-workspace-permission", () => ({
@@ -70,6 +83,7 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   canEdit.mockReset();
+  labels.mockReset();
   useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
   useBulkRequestStore.setState(useBulkRequestStore.getInitialState());
 });
@@ -131,6 +145,54 @@ it("releases a temporary selection when Escape closes its picker", async () => {
   expect(useBulkSelectionStore.getState().selectedTaskIds.size).toBe(0);
   expect(toolbar.closest("[inert]")).not.toBeNull();
   expect(within(toolbar).getByText("1")).toBeInTheDocument();
+});
+
+async function pickPriority() {
+  const search = await screen.findByPlaceholderText(
+    "tasks:bulk.priorityPlaceholder",
+  );
+  fireEvent.keyDown(search, { key: "Enter", code: "Enter" });
+  await waitFor(() => expect(success).toHaveBeenCalledOnce());
+}
+
+it("keeps the selection after changing the tasks", async () => {
+  canEdit.mockReturnValue(true);
+  useBulkSelectionStore.getState().selectTasks(["a", "b"]);
+  render(<BoardBulkBar />, { wrapper: TooltipProvider });
+
+  act(() => useBulkRequestStore.getState().send("priority", null));
+  await pickPriority();
+
+  expect(bulkPriority).toHaveBeenCalledOnce();
+  expect(useBulkSelectionStore.getState().selectedTaskIds).toEqual(
+    new Set(["a", "b"]),
+  );
+});
+
+it("releases a temporary selection once its change is made", async () => {
+  canEdit.mockReturnValue(true);
+  useBulkSelectionStore.getState().selectTask("a");
+  render(<BoardBulkBar />, { wrapper: TooltipProvider });
+
+  act(() => useBulkRequestStore.getState().send("priority", "a"));
+  await pickPriority();
+
+  expect(useBulkSelectionStore.getState().selectedTaskIds.size).toBe(0);
+  expect(useBulkRequestStore.getState().temporaryTaskId).toBeNull();
+});
+
+it("clears the selection after moving the tasks off the board", async () => {
+  canEdit.mockReturnValue(true);
+  useBulkSelectionStore.getState().selectTasks(["a", "b"]);
+  render(<BoardBulkBar />, { wrapper: TooltipProvider });
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "tasks:bulk.moveToBacklog" }),
+  );
+
+  await waitFor(() =>
+    expect(useBulkSelectionStore.getState().selectedTaskIds.size).toBe(0),
+  );
 });
 
 it("keeps new selections while an archive is refreshing the board", async () => {
@@ -252,4 +314,71 @@ it("keeps a task selected again while delete is pending", async () => {
     selectionAnchorId: "a",
     isSelectMode: true,
   });
+});
+
+it("leaves out labels whose deletion is in progress", () => {
+  const data = [
+    { id: "copy", name: "Bug", taskId: "task-1" },
+    {
+      id: "root",
+      name: "Bug",
+      taskId: null,
+      deletionStartedAt: "2026-09-19T12:00:00Z",
+    },
+    { id: "ready", name: "Ready", taskId: null },
+  ];
+  labels.mockReturnValue({ data });
+  const { result } = renderHook(() => useBulkActions(new Map(), vi.fn()));
+
+  expect(result.current.labels.map((label) => label.id)).toEqual(["ready"]);
+});
+
+it("leaves tasks hidden after the delete prompt opened out of the delete", async () => {
+  const { selectTasks, setAvailableTasks } = useBulkSelectionStore.getState();
+  setAvailableTasks(["task-1", "task-2"]);
+  selectTasks(["task-1", "task-2"]);
+  render(<BoardBulkBar />, { wrapper: TooltipProvider });
+  act(() => useBulkRequestStore.getState().send("delete", null));
+  const dialog = await screen.findByRole("alertdialog", {
+    name: "tasks:bulk.deleteConfirmTitle 2",
+  });
+
+  act(() => setAvailableTasks(["task-2"]));
+  expect(dialog).toHaveAccessibleName("tasks:bulk.deleteConfirmTitle 1");
+  fireEvent.click(
+    within(dialog).getByRole("button", { name: "common:actions.delete" }),
+  );
+
+  await waitFor(() =>
+    expect(bulkDelete).toHaveBeenCalledExactlyOnceWith(["task-2"]),
+  );
+});
+
+it("closes the delete prompt once all its tasks are hidden", async () => {
+  const { selectTask, setAvailableTasks } = useBulkSelectionStore.getState();
+  setAvailableTasks(["task-1"]);
+  selectTask("task-1");
+  render(<BoardBulkBar />, { wrapper: TooltipProvider });
+  act(() => useBulkRequestStore.getState().send("delete", null));
+  await screen.findByRole("alertdialog");
+
+  act(() => setAvailableTasks([]));
+
+  await waitFor(() =>
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+  );
+  expect(bulkDelete).not.toHaveBeenCalled();
+
+  // Selecting it again does not revive the old prompt, but a new one opens.
+  act(() => {
+    setAvailableTasks(["task-1"]);
+    selectTask("task-1");
+  });
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  act(() => useBulkRequestStore.getState().send("delete", null));
+  expect(
+    await screen.findByRole("alertdialog", {
+      name: "tasks:bulk.deleteConfirmTitle 1",
+    }),
+  ).toBeInTheDocument();
 });

@@ -126,6 +126,7 @@ The response includes the subscription's signing `secret`, returned only once. A
 | `task.unassigned` | A task's assignee is removed |
 | `task.status_changed` | A task moves to another status |
 | `task.deleted` | A task is deleted |
+| `task.labels_changed` | The labels of a task change: one is added, removed, moved, renamed or deleted, or they arrive through the GitHub, GitLab or Gitea sync |
 | `comment.created` | A comment is added to a task |
 
 ### Payload
@@ -147,7 +148,7 @@ The response includes the subscription's signing `secret`, returned only once. A
 }
 ```
 
-`actorId` is the user who made the change, or null for changes from integrations. `data` holds `assigneeId`/`previousAssigneeId` for assignment events, `oldStatus`/`newStatus` for status changes, and `comment` (`id`, `content`) for comments. All events except `task.deleted` include the task's current `task` summary.
+`actorId` is the user who made the change, or null for changes from integrations. `data` holds `assigneeId`/`previousAssigneeId` for assignment events, `oldStatus`/`newStatus` for status changes, and `comment` (`id`, `content`) for comments. `task.labels_changed` does not list the labels: read them with `GET /api/label/task/{taskId}`. It can also arrive when the names stayed the same, for example after a colour change or a repeated import, so compare what you read instead of assuming a difference. All events except `task.deleted` include the task's current `task` summary.
 
 ### Headers and signature
 
@@ -171,6 +172,8 @@ function verify(secret: string, header: string, body: string) {
   return fresh && given.length === expected.length && timingSafeEqual(Buffer.from(expected), given);
 }
 ```
+
+Deliveries can arrive in any order. Kaneo sends up to four at a time per app, across all its connections and subscriptions, so a slow endpoint or a large backlog does not hold back other apps.
 
 ### Retries
 

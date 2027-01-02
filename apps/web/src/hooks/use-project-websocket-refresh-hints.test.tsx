@@ -99,6 +99,16 @@ it.each(["idle", "loading"])(
   },
 );
 
+it("refreshes the history of a status change that arrives while the board loads", () => {
+  const load = startBoardLoad();
+  Socket.current.message("TASK_UPDATED", {
+    taskId: "a",
+    statusChangeId: "edit-1",
+  });
+  expect(stale(history)).toBe(true);
+  load.stop();
+});
+
 it("leaves custom field values alone when only the task changed", () => {
   Socket.current.message("TASK_UPDATED", { taskId: "a" });
   expect(stale(taskFieldValuesKey("a"))).toBe(false);

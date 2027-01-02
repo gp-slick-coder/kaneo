@@ -1,5 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { useBulkRequestStore } from "@/components/bulk-selection/bulk-request-store";
+import useBulkSelectionStore from "@/store/bulk-selection";
 import type Task from "@/types/task";
 import TaskCardContextMenuContent from "./task-card-context-menu-content";
 
@@ -25,6 +27,10 @@ vi.mock("@/components/shared/modals/create-task-modal", () => ({
     </div>
   ),
 }));
+const bulkChangeStatus = vi.fn(async () => {});
+vi.mock("@/hooks/mutations/task/use-bulk-operations", () => ({
+  useBulkOperations: () => ({ bulkChangeStatus }),
+}));
 vi.mock("@/hooks/mutations/task/use-duplicate-task", () => ({
   useDuplicateTask: () => ({ mutate: duplicateTask }),
 }));
@@ -35,6 +41,8 @@ afterEach(() => {
   canUpdateLabels.mockReturnValue(true);
   getColumns.mockReset();
   getQueryData.mockReset();
+  useBulkSelectionStore.getState().clearSelection();
+  useBulkRequestStore.setState(useBulkRequestStore.getInitialState());
   cleanup();
   vi.clearAllMocks();
 });
@@ -225,6 +233,49 @@ describe("TaskCardContextMenuContent", () => {
     });
     rerender(menu({ ...task, status: "planned" }));
     expect(screen.queryByText("tasks:actions.markAsPlanned")).toBeNull();
+  });
+
+  it("changes the status of every selected task", () => {
+    const selection = useBulkSelectionStore;
+    selection.getState().selectTasks([task.id, "task-2"]);
+    render(
+      <TaskCardContextMenuContent
+        task={task}
+        taskCardContext={taskCardContext}
+        onDeleteClick={vi.fn()}
+        selection={selection}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:actions.markAsPlanned" }),
+    );
+    expect(bulkChangeStatus).toHaveBeenCalledExactlyOnceWith({
+      taskIds: [task.id, "task-2"],
+      status: "planned",
+    });
+    expect(updateStatus).not.toHaveBeenCalled();
+  });
+
+  it("leaves deleting several selected tasks to the bulk bar", () => {
+    vi.useFakeTimers();
+    useBulkSelectionStore.getState().selectTasks([task.id, "task-2"]);
+    const onDeleteClick = vi.fn();
+    render(
+      <TaskCardContextMenuContent
+        task={task}
+        taskCardContext={taskCardContext}
+        onDeleteClick={onDeleteClick}
+        selection={useBulkSelectionStore}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "tasks:actions.delete" }),
+    );
+    vi.runAllTimers();
+    vi.useRealTimers();
+
+    expect(useBulkRequestStore.getState().request).toBe("delete");
+    expect(onDeleteClick).not.toHaveBeenCalled();
   });
 
   it("only offers labels when the user can update them", () => {

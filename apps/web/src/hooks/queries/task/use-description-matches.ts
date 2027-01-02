@@ -17,9 +17,11 @@ export function useDescriptionMatches(
   const needed =
     project?.id === projectId &&
     !!query &&
-    project.columns.some((column) =>
-      column.tasks.some((task) => task.descriptionDeferred),
-    );
+    [
+      ...project.columns.flatMap((column) => column.tasks),
+      ...(project.plannedTasks ?? []),
+      ...(project.archivedTasks ?? []),
+    ].some((task) => task.descriptionDeferred);
   const result = useQuery({
     // Board mutations already invalidate this project prefix, including edits,
     // imports and websocket events whose omitted text is unchanged in the cache.
@@ -33,9 +35,12 @@ export function useDescriptionMatches(
     () => new Set(needed ? result.data : []),
     [needed, result.data],
   );
+  const isLoading = needed && (query !== debouncedQuery || result.isFetching);
   return {
     ids,
-    isLoading: needed && (query !== debouncedQuery || result.isFetching),
+    isLoading,
+    // A refetch keeps the previous matches; only then is `ids` still complete.
+    isPending: isLoading && result.data === undefined,
     isError: needed && result.isError,
     retry: result.refetch,
   };

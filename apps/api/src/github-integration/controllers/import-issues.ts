@@ -45,6 +45,8 @@ import { formatTaskDescriptionFromIssue } from "../../plugins/github/utils/forma
 import { getVerifiedInstallationOctokit } from "../../plugins/github/utils/github-app";
 import { claimTaskNumber } from "../../task/controllers/claim-task-numbers";
 import { nextTaskPosition } from "../../task/controllers/next-task-position";
+import { lockProjectPositions } from "../../task/controllers/lock-project-positions";
+import { topPositionIfStatusChanges } from "../../task/controllers/top-position-if-status-changes";
 import { isDetachedGithubIssue } from "../../plugins/github/services/detached-issue";
 import { VIRTUAL_STATUSES } from "../../task/validate-task-fields";
 import { githubImportBusy, withGithubImportLock } from "../import-lock";
@@ -243,6 +245,9 @@ export async function importIssues(projectId: string, runId?: string) {
         { type: ImportEvent; taskId: string }
       >();
       checkpoint = await lease.transaction(async (tx) => {
+        // A page can change a task's status and with it its position. Taken
+        // before the integration lock, as webhook callbacks do.
+        await lockProjectPositions(tx, [project.id]);
         const [currentProject] = await tx
           .select()
           .from(projectTable)
@@ -498,20 +503,26 @@ async function applyPage(
         : 0;
     const priority = current.prioritySeen ? null : extractIssuePriority(labels);
     const status = current.statusSeen ? null : extractIssueStatus(labels);
-    if (priority || status)
+    if (priority || status) {
+      const target = status
+        ? await resolveImportedStatus(tx, project.id, status, task.status)
+        : undefined;
+      const position =
+        target &&
+        (await topPositionIfStatusChanges(tx, project.id, task.status, target));
       await tx
         .update(taskTable)
         .set(
           touchWhenChanged({
             ...(priority ? { priority } : {}),
-            ...(status
-              ? await resolveImportedStatus(tx, project.id, status, task.status)
-              : {}),
+            ...target,
+            position,
           }),
         )
         .where(
           and(eq(taskTable.id, task.id), eq(taskTable.projectId, project.id)),
         );
+    }
     current.prioritySeen ||= labels.some((label) =>
       label.name.startsWith("priority:"),
     );
@@ -604,13 +615,26 @@ async function importIssue(
       task.description,
       description,
     );
+    const target = await resolveImportedStatus(
+      tx,
+      projectId,
+      status,
+      task.status,
+    );
+    const position = await topPositionIfStatusChanges(
+      tx,
+      projectId,
+      task.status,
+      target,
+    );
     const [updated] = await tx
       .update(taskTable)
       .set(
         touchWhenChanged({
           title: issue.title,
           description,
-          ...(await resolveImportedStatus(tx, projectId, status, task.status)),
+          ...target,
+          position,
           ...(priority ? { priority } : {}),
         }),
       )

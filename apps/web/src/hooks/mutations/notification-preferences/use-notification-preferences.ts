@@ -33,15 +33,15 @@ function usePreferencesMutation<T>(
 }
 
 export function useUpdateNotificationPreferences({
-  announce = false,
-}: { announce?: boolean } = {}) {
+  silent = false,
+}: { silent?: boolean } = {}) {
   return usePreferencesMutation(
     updateNotificationPreferences,
     () => {
-      if (announce) {
+      if (!silent) {
         toast.success(
           i18n.t("settings:notificationsPage.toastPreferencesSaved"),
-          { icon: BellIcon, important: true },
+          { icon: BellIcon },
         );
       }
     },

@@ -12,8 +12,10 @@ import {
 } from "../../task/controllers/task-mutation-effects";
 import type { TangledTransaction, TangledConnection } from "./connection";
 import { touchWhenChanged } from "../../task/touch-when-changed";
+import { topPositionIfStatusChanges } from "../../task/controllers/top-position-if-status-changes";
 
-// The caller holds the task row lock until the transaction commits.
+// The caller holds the project's position lock and the task row lock until the
+// transaction commits.
 export async function applyTangledWorkflow(
   tx: TangledTransaction,
   connection: TangledConnection,
@@ -51,12 +53,24 @@ export async function applyTangledWorkflow(
       ownership.statusRevision !== task.statusRevision)
   )
     return null;
+  const position = await topPositionIfStatusChanges(
+    tx,
+    connection.projectId,
+    task.status,
+    { status: rule.slug, columnId: rule.id },
+  );
   const [updated] =
     task.status === rule.slug && task.columnId === rule.id
       ? [task]
       : await tx
           .update(taskTable)
-          .set(touchWhenChanged({ status: rule.slug, columnId: rule.id }))
+          .set(
+            touchWhenChanged({
+              status: rule.slug,
+              columnId: rule.id,
+              position,
+            }),
+          )
           .where(
             and(
               eq(taskTable.id, task.id),

@@ -17,6 +17,7 @@ import {
 } from "../../task/controllers/task-mutation-effects";
 import type { reviewSyncResume } from "./review-resume";
 import { touchWhenChanged } from "../../task/touch-when-changed";
+import { topPositionIfStatusChanges } from "../../task/controllers/top-position-if-status-changes";
 
 export async function applySyncResume(
   review: Awaited<ReturnType<typeof reviewSyncResume>>,
@@ -27,7 +28,11 @@ export async function applySyncResume(
 ) {
   const { task, link } = review;
   let adoption:
-    | { before: TaskBefore; after: TaskBefore; integrationId: string }
+    | {
+        before: TaskBefore;
+        after: TaskBefore;
+        integrationId: string;
+      }
     | undefined;
   if (source === "provider") {
     let status = { status: task.status, columnId: task.columnId };
@@ -54,6 +59,12 @@ export async function applySyncResume(
       const target = columns.find((column) => column.slug === slug)!;
       status = { status: target.slug, columnId: target.id };
     }
+    const position = await topPositionIfStatusChanges(
+      tx,
+      task.projectId,
+      task.status,
+      status,
+    );
     const [after] = await tx
       .update(taskTable)
       .set(
@@ -61,6 +72,7 @@ export async function applySyncResume(
           title: review.remote.title,
           description: review.remote.description,
           ...status,
+          position,
         }),
       )
       .where(eq(taskTable.id, task.id))

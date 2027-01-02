@@ -18,9 +18,12 @@ import { useTranslation } from "react-i18next";
 import { priorityColorsTaskCard } from "@/constants/priority-colors";
 import { useListTaskMove } from "@/hooks/mutations/task/use-list-task-move";
 import { useTaskViewShortcuts } from "@/components/project/task-view-keys/use-task-view-shortcuts";
+import { useIsLoadingBoardPages } from "@/hooks/queries/task/use-is-loading-board-pages";
 import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
 import { cn } from "@/lib/cn";
 import { collapsedSectionCollision } from "@/lib/collapsed-section-collision";
+import type { DropOutcome } from "@/lib/get-drop-outcome";
+import { glideToDroppedRow } from "@/lib/glide-to-dropped-row";
 import { useBacklogBulkSelectionStore } from "@/store/bulk-selection";
 import type { ProjectWithTasks } from "@/types/project";
 import BulkToolbar from "../bulk-selection/bulk-toolbar";
@@ -31,20 +34,32 @@ import { moveBacklogTask } from "./move-backlog-task";
 type BacklogListViewProps = {
   project?: ProjectWithTasks;
   disableDragDrop?: boolean;
+  /** See KanbanBoard: missing tasks may yet match a filter. */
+  filtersPending?: boolean;
 };
 
 function BacklogListView({
-  project,
+  project: savedProject,
   disableDragDrop = false,
+  filtersPending = false,
 }: BacklogListViewProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
+  // Called first, so that everything below shows moves that are still waiting.
+  const { moveTask, project } = useListTaskMove({
+    projectId: savedProject?.id ?? "",
+    project: savedProject,
+    disabled: disableDragDrop,
+    move: moveBacklogTask,
+  });
   const setAvailableTasks = useBacklogBulkSelectionStore(
     (state) => state.setAvailableTasks,
   );
   const clearFocus = useBacklogBulkSelectionStore((state) => state.clearFocus);
+  const isLoadingPages = useIsLoadingBoardPages(project?.id);
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [overColumnId, setOverColumnId] = useState<string | null>(null);
+  const [dropOutcome, setDropOutcome] = useState<DropOutcome>("stays");
   const { isExpanded, toggleSection, toggleAllSections } = useCollapsedSections(
     project?.id,
     "backlog",
@@ -65,9 +80,13 @@ function BacklogListView({
           ...(project.archivedTasks || []).map((task) => task.id),
         );
       }
-      setAvailableTasks(visibleTaskIds);
+      setAvailableTasks(
+        visibleTaskIds,
+        isLoadingPages || filtersPending,
+        project.id,
+      );
     }
-  }, [project, isExpanded, setAvailableTasks]);
+  }, [project, isExpanded, isLoadingPages, filtersPending, setAvailableTasks]);
 
   useEffect(() => {
     clearFocus();
@@ -88,6 +107,7 @@ function BacklogListView({
   const handleDragStart = (event: DragStartEvent) => {
     if (disableDragDrop) return;
     setActiveId(event.active.id);
+    setDropOutcome("stays");
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -115,12 +135,6 @@ function BacklogListView({
     }
   };
 
-  const { moveTask, withPendingMoves } = useListTaskMove({
-    projectId: project?.id ?? "",
-    disabled: disableDragDrop,
-    move: moveBacklogTask,
-  });
-
   const resetDrag = () => {
     setActiveId(null);
     setOverColumnId(null);
@@ -128,7 +142,9 @@ function BacklogListView({
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     resetDrag();
-    if (over) moveTask(active.id.toString(), over.id.toString());
+    setDropOutcome(
+      over ? moveTask(active.id.toString(), over.id.toString()) : "stays",
+    );
   };
 
   const getGroups = (source?: ProjectWithTasks) => [
@@ -148,7 +164,6 @@ function BacklogListView({
     layout: "list",
     selection: useBacklogBulkSelectionStore,
     getGroups: () => getGroups(project),
-    getMoveGroups: () => getGroups(project && withPendingMoves(project)),
     project,
     enabled: activeId === null,
     canMove: !disableDragDrop,
@@ -213,7 +228,9 @@ function BacklogListView({
         </div>
       </div>
 
-      <DragOverlay dropAnimation={reduceMotion ? null : undefined}>
+      <DragOverlay
+        dropAnimation={reduceMotion ? null : glideToDroppedRow(dropOutcome)}
+      >
         {activeTask && (
           <div className="bg-card border border-border rounded-lg shadow-lg p-2 max-w-[200px] cursor-grabbing">
             <div className="flex items-center gap-2">

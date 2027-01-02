@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, type Clock, Plus } from "lucide-react";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSectionHeaderDroppable } from "@/hooks/use-section-header-droppable";
 import { cn } from "@/lib/cn";
 import { EASE_OUT } from "@/lib/motion";
 import type Task from "@/types/task";
@@ -41,6 +42,7 @@ const BacklogSection = memo(function BacklogSection({
       collapsed: !isExpanded,
     },
   });
+  const setHeaderRef = useSectionHeaderDroppable(sectionId, tasks);
 
   return (
     <div
@@ -51,7 +53,10 @@ const BacklogSection = memo(function BacklogSection({
         showDropIndicator && "border-l-4 border-l-ring bg-accent/35",
       )}
     >
-      <div className="flex items-center justify-between py-2 px-4 bg-muted/60 border-b border-border/50">
+      <div
+        ref={isExpanded ? setHeaderRef : undefined}
+        className="flex items-center justify-between py-2 px-4 bg-muted/60 border-b border-border/50"
+      >
         <button
           type="button"
           onClick={() => {
@@ -101,7 +106,8 @@ const BacklogSection = memo(function BacklogSection({
         <div
           ref={setNodeRef}
           className={cn(
-            "bg-card",
+            // Anchors a leaving row while it fades out in a scrolled list.
+            "relative bg-card",
             animateExpand &&
               "transition-[translate,opacity] duration-150 ease-out starting:-translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0",
           )}

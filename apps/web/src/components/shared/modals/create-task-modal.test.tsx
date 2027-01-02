@@ -440,6 +440,32 @@ describe("CreateTaskModal", () => {
     });
   });
 
+  it("does not offer a label that is being deleted, not even as a new one", async () => {
+    workspaceLabels = [
+      {
+        id: "definition",
+        name: "Bug",
+        color: "red",
+        taskId: null,
+        deletionStartedAt: "2026-08-05T00:00:00.000Z",
+      },
+      { id: "copy", name: "Bug", color: "red", taskId: "older-task" },
+      { id: "other", name: "Docs", color: "blue", taskId: null },
+    ];
+    showModal({ projectId: "project-1" });
+    fireEvent.click(screen.getByText("common:modals.createTask.labels"));
+    expect(await screen.findByText("Docs")).toBeVisible();
+    expect(screen.queryByText("Bug")).toBeNull();
+    fireEvent.change(
+      screen.getByPlaceholderText("common:modals.createTask.searchLabels"),
+      { target: { value: "bug" } },
+    );
+    expect(screen.queryByText("Bug")).toBeNull();
+    expect(
+      screen.queryByText("common:modals.createTask.createLabel"),
+    ).toBeNull();
+  });
+
   it("does not submit into a new column reusing a selected slug on a live update", async () => {
     projectColumns = [
       { id: "a", slug: "ready", name: "Ready", isFinal: false },
@@ -461,6 +487,33 @@ describe("CreateTaskModal", () => {
     await vi.waitFor(() => expect(refetchColumns).toHaveBeenCalledOnce());
     expect(createTask).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("creates a label with a custom color without submitting the task", async () => {
+    showModal({ projectId: "project-1", status: "to-do" });
+    enterTitle();
+    fireEvent.click(screen.getByText("common:modals.createTask.labels"));
+    fireEvent.change(
+      await screen.findByPlaceholderText(
+        "common:modals.createTask.searchLabels",
+      ),
+      { target: { value: "design" } },
+    );
+    fireEvent.click(screen.getByText("common:modals.createTask.createLabel"));
+    fireEvent.change(
+      screen.getByLabelText("settings:workspaceLabels.customColor"),
+      { target: { value: "#1d4ed8" } },
+    );
+    fireEvent.click(screen.getByText("settings:workspaceLabels.useColor"));
+
+    await vi.waitFor(() =>
+      expect(assignLabel).toHaveBeenCalledWith({
+        name: "design",
+        color: "#1d4ed8",
+        workspaceId: "workspace-1",
+      }),
+    );
+    expect(createTask).not.toHaveBeenCalled();
   });
 
   it("allows creating a task without offering labels when task updates are denied", async () => {

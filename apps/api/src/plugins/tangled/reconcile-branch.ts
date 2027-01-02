@@ -106,7 +106,8 @@ export async function reconcileTangledBranch(
             eq(projectTable.slug, project.slug),
           ),
         )
-        .for("key share");
+        // The workflow may change a status and with it a position.
+        .for("no key update");
       if (!currentProject) return finish("skipped", "branch_unmatched");
       const [task] = await tx
         .select({

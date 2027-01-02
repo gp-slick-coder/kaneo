@@ -18,6 +18,7 @@ import {
   recordTaskMutation,
 } from "./task-mutation-effects";
 import { touchWhenChanged } from "../touch-when-changed";
+import { topPositionIfStatusChanges } from "./top-position-if-status-changes";
 
 export async function patchTask(
   id: string,
@@ -40,6 +41,7 @@ export async function patchTask(
     dueDateTimeZone: due?.dueDateTimeZone,
     userId: userId === undefined ? undefined : userId?.trim() || null,
     columnId: undefined as string | null | undefined,
+    position: undefined as number | undefined,
   };
 
   const datesOnly = Object.keys(input).every(
@@ -65,7 +67,10 @@ export async function patchTask(
       .from(projectTable)
       .innerJoin(taskTable, eq(taskTable.projectId, projectTable.id))
       .where(eq(taskTable.id, id))
-      .for("share", { of: projectTable });
+      // A status change also allocates a position.
+      .for(changes.status === undefined ? "share" : "no key update", {
+        of: projectTable,
+      });
     if (!project) throw new HTTPException(404, { message: "Task not found" });
     if (
       project.workspaceId !== workspaceId ||
@@ -109,6 +114,12 @@ export async function patchTask(
         tx,
         before,
         changes.status,
+      );
+      changes.position = await topPositionIfStatusChanges(
+        tx,
+        project.id,
+        before.status,
+        { status: changes.status, columnId: changes.columnId },
       );
     }
     if (changes.userId && changes.userId !== before.userId) {

@@ -16,6 +16,7 @@ import { resolveTaskEditColumn } from "./resolve-task-edit-column";
 import { dueDateResolver } from "./resolve-due-date";
 import { assertTaskPosition } from "./next-task-position";
 import { touchWhenChanged } from "../touch-when-changed";
+import { topPositionIfStatusChanges } from "./top-position-if-status-changes";
 
 type UpdateTaskInput = {
   id: string;
@@ -90,6 +91,9 @@ async function updateTask({
 
   const initialPosition = existingTask.position;
   const initialStatus = existingTask.status;
+  // Clients send the saved position back when they only change the status.
+  // A different one is where they want the task.
+  const keepsPosition = position === (initialPosition ?? 0);
   const { updatedTask, workspaceId } = await db.transaction(async (tx) => {
     const [project] = await tx
       .select({ workspaceId: projectTable.workspaceId })
@@ -137,6 +141,12 @@ async function updateTask({
       inputDueDate ?? null,
       dueDateTimeZone,
     )(startDate ?? null);
+    const topPosition = keepsPosition
+      ? await topPositionIfStatusChanges(tx, projectId, locked.status, {
+          status,
+          columnId,
+        })
+      : undefined;
 
     const [task] = await tx
       .update(taskTable)
@@ -151,7 +161,7 @@ async function updateTask({
           projectId,
           description,
           priority,
-          position,
+          position: topPosition ?? position,
           userId: normalizedUserId ?? null,
         }),
       )

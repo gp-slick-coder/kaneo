@@ -19,14 +19,14 @@ export function WebhookChannelPanel({
   const { t } = useTranslation();
   const urlId = useId();
   const secretId = useId();
-  const { mutateAsync, isPending } = useUpdateNotificationPreferences({
-    announce: true,
-  });
-  const { mutateAsync: disconnectAsync } = useUpdateNotificationPreferences();
+  const { mutateAsync, isPending } = useUpdateNotificationPreferences();
   const configured = preferences.webhookConfigured;
   const [url, setUrl] = useState(preferences.webhookUrl ?? "");
   const [secret, setSecret] = useState("");
   const canSubmit = url.trim() !== "";
+  // The server stores trimmed values and never returns the secret.
+  const isDirty =
+    url.trim() !== (preferences.webhookUrl ?? "") || secret.trim() !== "";
 
   const submit = async () => {
     const saved = await mutateAsync({
@@ -41,7 +41,7 @@ export function WebhookChannelPanel({
   };
 
   const disconnect = async () => {
-    await disconnectAsync({
+    await mutateAsync({
       webhookEnabled: false,
       webhookUrl: null,
       webhookSecret: null,
@@ -107,7 +107,7 @@ export function WebhookChannelPanel({
         channelName={t("settings:notificationsPage.webhookTitle")}
         configured={configured}
         onDisconnect={disconnect}
-        submitDisabled={isPending || !canSubmit}
+        submitDisabled={isPending || !canSubmit || (configured && !isDirty)}
         submitLabel={
           configured
             ? t("settings:notificationsPage.saveChanges")

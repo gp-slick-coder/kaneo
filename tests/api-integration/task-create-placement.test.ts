@@ -97,12 +97,12 @@ describe("task creation placement", () => {
     },
   );
 
-  it("appends without a placement or with bottom", async () => {
+  it("goes to the top without a placement and appends with bottom", async () => {
     const { seed, create, order } = await setup();
     await seed([{ id: "a", position: 5 }]);
     await create("default");
     await create("bottom", "bottom");
-    expect(await order()).toEqual(["a", "default", "bottom"]);
+    expect(await order()).toEqual(["default", "a", "bottom"]);
   });
 
   it("uses free room at the top without touching other tasks", async () => {
@@ -114,20 +114,19 @@ describe("task creation placement", () => {
     expect(eventNames()).not.toContain("tasks.reordered");
   });
 
-  it("renumbers a full column in board order, without marking tasks as updated", async () => {
-    const { project, seed, create, order } = await setup();
+  it("goes below zero without touching other tasks", async () => {
+    const { seed, create, order } = await setup();
     await seed([
       { id: "unpositioned", position: null },
       { id: "c", position: 1 },
       { id: "b", position: 0 },
       { id: "a", position: 0 },
       { id: "legacy", position: -3 },
-      { id: "elsewhere", position: 0, status: "done" },
+      { id: "elsewhere", position: -9, status: "done" },
     ]);
-    const response = await create("new", "top");
-    expect(response.status).toBe(200);
-    const created = (await response.json()) as { position: number };
-    expect(created.position).toBeGreaterThan(0);
+    expect(await (await create("new", "top")).json()).toMatchObject({
+      position: -4,
+    });
     expect(await order()).toEqual([
       "new",
       "legacy",
@@ -139,30 +138,17 @@ describe("task creation placement", () => {
     const existing = await db.query.taskTable.findMany({
       where: eq(schema.taskTable.updatedAt, editedAt),
     });
-    expect(existing).toHaveLength(6);
-    expect(existing.find((task) => task.id === "elsewhere")?.position).toBe(0);
-
-    const names = eventNames();
-    expect(names.indexOf("tasks.reordered")).toBeGreaterThanOrEqual(0);
-    expect(names.indexOf("tasks.reordered")).toBeLessThan(
-      names.indexOf("task.created"),
-    );
-    const payload = vi
-      .mocked(publishEvent)
-      .mock.calls.find(([name]) => name === "tasks.reordered")?.[1] as {
-      projectId: string;
-      tasks: { id: string; position: number }[];
-    };
-    expect(payload.projectId).toBe(project.id);
     expect(
-      Object.fromEntries(payload.tasks.map((t) => [t.id, t.position])),
-    ).toEqual(
-      Object.fromEntries(
-        existing
-          .filter((task) => task.id !== "elsewhere")
-          .map((task) => [task.id, task.position]),
-      ),
-    );
+      Object.fromEntries(existing.map((task) => [task.id, task.position])),
+    ).toEqual({
+      unpositioned: null,
+      c: 1,
+      b: 0,
+      a: 0,
+      legacy: -3,
+      elsewhere: -9,
+    });
+    expect(eventNames()).not.toContain("tasks.reordered");
   });
 
   it("places the task above unlinked legacy tasks shown in the column", async () => {
@@ -206,10 +192,12 @@ describe("task creation placement", () => {
     expect(new Set(rows.map((row) => row.position)).size).toBe(5);
   });
 
-  it("leaves room at the top of an empty column", async () => {
+  it("starts an empty column at 1024 and counts down from there", async () => {
     const { create } = await setup();
-    for (const title of ["one", "two", "three"]) await create(title, "top");
-    expect(eventNames()).not.toContain("tasks.reordered");
+    for (const position of [1024, 1023, 1022])
+      expect(await (await create("new", "top")).json()).toMatchObject({
+        position,
+      });
   });
 
   it.each([
@@ -221,36 +209,20 @@ describe("task creation placement", () => {
       status: "done",
     },
   ])(
-    "does not deadlock with a bulk edit when renumbering for $name",
+    "does not wait for the other tasks of the column for $name",
     async ({ parentTaskId, status }) => {
-      const { seed, create } = await setup();
-      // Reverse ID order in both the table and the column.
+      const { seed, create, order } = await setup();
       await seed([
-        { id: "c", position: 0 },
+        { id: "a", position: 0 },
         { id: "b", position: 1, status },
-        { id: "a", position: 2 },
       ]);
-      const lock = (tx: Pick<typeof db, "execute">, id: string) =>
-        tx.execute(sql`select id from task where id = ${id} for update`);
-      let creating: ReturnType<typeof create> | undefined;
       await db.transaction(async (tx) => {
-        // Bulk updates lock tasks in ID order without the project lock.
-        await lock(tx, "a");
-        creating = create("new", "top", "to-do", parentTaskId);
-        await vi.waitFor(
-          async () => {
-            const { rows } = await db.execute(
-              sql`select 1 from pg_stat_activity
-                where datname = current_database() and wait_event_type = 'Lock'`,
-            );
-            expect(rows.length).toBeGreaterThan(0);
-          },
-          { timeout: 5000 },
-        );
-        await lock(tx, "b");
-        await lock(tx, "c");
+        // As a bulk edit of the column would, without the project lock.
+        await tx.execute(sql`select id from task where id = 'a' for update`);
+        const response = await create("new", "top", "to-do", parentTaskId);
+        expect(response.status).toBe(200);
       });
-      expect((await creating)?.status).toBe(200);
+      expect((await order())[0]).toBe("new");
     },
   );
 

@@ -220,7 +220,9 @@
 				"opening": "{{provider}} açılır…",
 				"stuck": "İrəliləmir?",
 				"continue": "{{provider}} səhifəsinə keç"
-			}
+			},
+			"useCode": "Email me a code instead",
+			"usePassword": "Use a password instead"
 		},
 		"providers": {
 			"google": "Google",
@@ -761,11 +763,6 @@
 			"title": "Tərcihlər",
 			"subtitle": "Kaneo sizin üçün necə görünür və işləyir.",
 			"appearanceTitle": "Ümumi",
-			"theme": "Tema",
-			"selectTheme": "Tema seçin",
-			"themeLight": "Açıq",
-			"themeDark": "Tünd",
-			"themeSystem": "Sistemə uyğun",
 			"language": "Dil",
 			"selectLanguage": "Dil seçin",
 			"firstDayOfWeek": "Həftənin ilk günü",
@@ -790,6 +787,7 @@
 			"taskNumbers": "Tapşırıq nömrələri",
 			"assignees": "İcraçılar",
 			"dueDates": "Son tarixlər",
+			"createdDates": "Yaradılma tarixləri",
 			"labels": "Etiketlər",
 			"priority": "Prioritet",
 			"projectBackgrounds": "Project backgrounds",
@@ -1160,7 +1158,12 @@
 			"rowActions": "{{name}} üçün əməliyyatlar",
 			"sectionDescription": "Etiketin adını və ya rəngini dəyişmək onu istifadə edən bütün tapşırıqları yeniləyir.",
 			"sectionTitle": "İş sahəsinin etiketləri",
-			"subtitleWithWorkspace": "Etiketlər {{workspaceName}} iş sahəsindəki bütün layihələr üçün ortaqdır."
+			"subtitleWithWorkspace": "Etiketlər {{workspaceName}} iş sahəsindəki bütün layihələr üçün ortaqdır.",
+			"colorInvalid": "Enter a hex color, such as #1d4ed8",
+			"customColor": "Custom hex color",
+			"customColorPlaceholder": "Custom, e.g. #1d4ed8",
+			"pickColor": "Pick a custom color",
+			"useColor": "Use this color"
 		},
 		"projectGeneral": {
 			"pageTitle": "Layihə parametrləri",
@@ -1220,7 +1223,15 @@
 			"taskFeaturesTitle": "Tapşırıq funksiyaları",
 			"taskFeaturesDescription": "Bu layihədəki hər tapşırıqda göstərilən əlavə bölmələr.",
 			"timeTrackingLabel": "Vaxtın izlənməsi",
-			"timeTrackingHint": "Tapşırıqlara sərf olunan vaxtı qeyd edin. Söndürdükdə bölmə gizlənir, lakin qeyd olunmuş vaxt saxlanılır."
+			"timeTrackingHint": "Tapşırıqlara sərf olunan vaxtı qeyd edin. Söndürdükdə bölmə gizlənir, lakin qeyd olunmuş vaxt saxlanılır.",
+			"archiveModalConfirm": "Layihəni arxivləşdir",
+			"archiveModalDescription": "“{{name}}” — Layihə siyahısından yox olur. Sonradan bərpa edə bilərsiniz.",
+			"archiveModalTitle": "Layihə arxivləşdirilsin?",
+			"archiveProject": "Layihəni arxivləşdir",
+			"archiveProjectDescription": "“{{name}}” — Layihə siyahısından yox olur. Sonradan bərpa edə bilərsiniz.",
+			"archiving": "Arxivləşdirilir…",
+			"toastArchived": "Layihə arxivləşdirildi",
+			"toastArchiveError": "Layihə arxivləşdirilə bilmədi"
 		},
 		"projectIntegrations": {
 			"pageTitle": "İnteqrasiyalar",
@@ -1508,6 +1519,8 @@
 			"threadIdPlaceholder": "Forum mövzuları üçün",
 			"chatLabelLabel": "Söhbətin adı",
 			"chatLabelPlaceholder": "Mühəndislik yenilikləri",
+			"disableLinkPreviewLabel": "Keçid önizləməsini gizlət",
+			"disableLinkPreviewHint": "Telegram bildirişləri Kaneo səhifəsinin önizləməsini göstərməyəcək.",
 			"connect": "Telegram-a qoşul",
 			"botTokenSavedPlaceholder": "Yadda saxlanılıb. Əvəzləmək üçün yeni giriş nişanı yapışdırın.",
 			"loadError": "Telegram parametrlərini yükləmək alınmadı."
@@ -1750,7 +1763,7 @@
 				"createdForSso": "User created for single sign-on.",
 				"createdLinkFailed": "User created. Password email failed; retry “Send password reset link”.",
 				"createdLinkSent": "User created. Password link sent to {{email}}.",
-				"createdNoSmtp": "User created. Set SMTP_HOST to send a password link.",
+				"createdNoSmtp": "User created. Set up email to send a password link.",
 				"createError": "Failed to create user",
 				"emailError": "The email could not be sent",
 				"emailVerified": "Email marked as verified",
@@ -1764,7 +1777,7 @@
 				"submit": "Create user",
 				"title": "Create user",
 				"nameRequired": "Enter a name",
-				"hintNoEmail": "Set SMTP_HOST to send password links."
+				"hintNoEmail": "Set up email to send password links."
 			},
 			"details": {
 				"emailStatus": "Email",
@@ -2622,7 +2635,10 @@
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
-				"webhookUpdated": "Updated webhook"
+				"webhookUpdated": "Updated webhook",
+				"instanceEmailCodeSignInUpdated": "Changed email code sign-in",
+				"instanceEmailRemoved": "Removed email settings",
+				"instanceEmailUpdated": "Updated email settings"
 			},
 			"categories": {
 				"all": "All actions",
@@ -2701,7 +2717,7 @@
 			"checkedAt": "Checked {{time}}",
 			"email": {
 				"down": "Can't connect to the mail server ({{code}})",
-				"notConfigured": "Set SMTP_HOST and SMTP_FROM to turn on email.",
+				"notConfigured": "Set up a mail server in Settings to turn on email.",
 				"ok": "Connected to the mail server",
 				"send": "Send test email",
 				"sending": "Sending…",
@@ -2810,8 +2826,8 @@
 			"warnings": {
 				"noSecondAdmin": "Only one administrator has access. Assign a second admin in User management.",
 				"redisUnreachable": "Redis is unavailable. Check the connection.",
-				"registrationWithoutEmail": "Registration is open without email. Configure SMTP or set DISABLE_REGISTRATION=true.",
-				"smtpNotConfigured": "Email is not configured. Set SMTP_HOST and SMTP_FROM.",
+				"registrationWithoutEmail": "Registration is open without email. Set up a mail server or close registration in Settings.",
+				"smtpNotConfigured": "Email is not set up. Add a mail server in Settings.",
 				"smtpUnreachable": "Email is unavailable. Check SMTP settings.",
 				"storageIncomplete": "Storage setup is incomplete. Check S3 settings.",
 				"storageUnreachable": "Storage needs attention. Check S3 access."
@@ -2972,6 +2988,36 @@
 			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
 			"webhookUrl": "Webhook URL",
 			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
+		},
+		"adminEmail": {
+			"codeSignIn": "Sign in with email codes",
+			"codeSignInDescription": "Sends a code by email. People with a password can still use it.",
+			"codeSignInNeedsTest": "Send a test email first",
+			"confirmAction": "It arrived, turn on",
+			"confirmDescription": "People will be asked for a code from their inbox. Anyone without a password can only sign in while email works.",
+			"confirmTitle": "Did the test email arrive?",
+			"edit": "Edit",
+			"fields": {
+				"from": "Sender address",
+				"host": "Host",
+				"password": "Password",
+				"port": "Port",
+				"security": "Security",
+				"username": "Username"
+			},
+			"loadError": "Couldn't load email settings.",
+			"verificationLock": "Poçt serverini dəyişməzdən əvvəl məcburi e-poçt təsdiqini söndürün.",
+			"notSetUp": "Not set up. Password resets, invitations, and notifications aren't emailed.",
+			"notTested": "Not tested with these settings",
+			"passwordKept": "Saved. Leave empty to keep it",
+			"remove": "Remove",
+			"removeDescription": "Kaneo stops sending email and deletes the saved password. People who never set a password can't sign in until email works again.",
+			"removeTitle": "Remove the mail server?",
+			"saveTurnsOffCodes": "Saving turns off email code sign-in until you send another test email.",
+			"server": "Mail server",
+			"setUp": "Set up",
+			"tested": "Last accepted {{date}}",
+			"title": "Email"
 		}
 	},
 	"navigation": {
@@ -2984,9 +3030,6 @@
 			"createTask": "Tapşırıq yarat",
 			"createProject": "Layihə yarat",
 			"createWorkspace": "İş sahəsi yarat",
-			"lightTheme": "Açıq tema",
-			"darkTheme": "Tünd tema",
-			"systemTheme": "Sistem teması",
 			"keyboardShortcuts": "Klaviatura qısayolları",
 			"inputPlaceholder": "Tətbiqləri və əmrləri axtar...",
 			"empty": "Nəticə tapılmadı.",
@@ -3552,7 +3595,8 @@
 				"saved": "Saved",
 				"saving": "Saving…",
 				"saveFailed": "Changes could not be saved",
-				"retrySave": "Retry"
+				"retrySave": "Retry",
+				"videoNotSupported": "Your browser can't play this video. Download it to watch it."
 			},
 			"description": {
 				"collapse": "Yığ",
@@ -3832,6 +3876,10 @@
 			"addTask": "Tapşırıq əlavə et",
 			"automaticallySortedHint": "Avtomatik olaraq {{sort}} üzrə sıralanıb"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} fayl",
+			"files_other": "{{count}} fayl"
+		},
 		"pr": {
 			"merged": "Birləşdirilib",
 			"draft": "Qaralama",
@@ -4005,6 +4053,9 @@
 			"copyFailed": "Mübadilə buferinə kopyalamaq alınmadı.",
 			"pageUrlCopied": "Səhifə URL-i kopyalandı"
 		},
+		"created": {
+			"fullDate": "Yaradılıb: {{date}}"
+		},
 		"due": {
 			"overdueDays_one": "{{count}} g gecikib",
 			"overdueDays_other": "{{count}} g gecikib",
@@ -4108,7 +4159,13 @@
 				"noAccessTitle": "You don't have access to this project",
 				"notFoundDescription": "This project doesn't exist or has been deleted.",
 				"notFoundTitle": "Project not found"
-			}
+			},
+			"active": "Aktiv",
+			"archived": "Arxivləşdirilib",
+			"noArchived": "Arxivləşdirilmiş layihə yoxdur",
+			"retry": "Yenidən cəhd et",
+			"restore": "Layihəni bərpa et",
+			"restored": "Layihə bərpa edildi"
 		},
 		"search": {
 			"pageTitle": "Axtarış",
@@ -4321,10 +4378,6 @@
 			"dueWithDate": "Son tarix: {{date}}",
 			"created": "Yaradılıb",
 			"dueDateLabel": "Son tarix"
-		},
-		"theme": {
-			"switchToLight": "Açıq rejimə keç",
-			"switchToDark": "Tünd rejimə keç"
 		},
 		"copyUrl": {
 			"successToast": "URL kopyalandı",

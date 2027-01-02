@@ -37,6 +37,8 @@ import {
 } from "../get-subtask-parent-projects";
 import { assertValidPriority } from "../validate-task-fields";
 import { touchWhenChanged } from "../touch-when-changed";
+import { columnTopPositions } from "./column-top-positions";
+import { lockProjectPositions } from "./lock-project-positions";
 
 type BulkOperation =
   | "updateStatus"
@@ -171,6 +173,7 @@ async function bulkUpdateTasks({
               : await resolveTaskStatusColumn(tx, projectId, value),
           );
         }
+        await lockProjectPositions(tx, projectIds);
         const before = await tx
           .select({
             id: taskTable.id,
@@ -205,12 +208,21 @@ async function bulkUpdateTasks({
           const projectTaskIds = tasks
             .filter((task) => task.projectId === projectId)
             .map((task) => task.id);
+          const columnId = destinations.get(projectId) ?? null;
+          const position = await columnTopPositions(
+            tx,
+            projectId,
+            value,
+            columnId,
+            projectTaskIds,
+          );
           const changed = await tx
             .update(taskTable)
             .set(
               touchWhenChanged({
                 status: value,
-                columnId: destinations.get(projectId) ?? null,
+                columnId,
+                position,
               }),
             )
             .where(
@@ -506,6 +518,7 @@ async function bulkUpdateTasks({
           await publishEvent("task.labels_updated", {
             projectId: task.projectId,
             taskId: task.id,
+            userId,
           });
       }
       for (const assignment of assignments) {

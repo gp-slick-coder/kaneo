@@ -153,12 +153,13 @@ async function resumeWithLease(
       metadata: { syncFilterPaused: true },
     });
   }
-  if (adoption)
+  if (adoption) {
     await publishTaskMutation(adoption.before, adoption.after, undefined, {
       workspaceId: authorizedWorkspaceId,
       fields: ["title", "description", "status"],
       sourceIntegrationId: adoption.integrationId,
     });
+  }
   await publishEvent("task.updated", { projectId, taskId: initial.task.id });
   await publishEvent("project.updated", { projectId });
   if (verificationError) throw verificationError;

@@ -40,7 +40,6 @@ import { Txt } from "@/components/text";
 import { IconButton, Touch } from "@/components/ui";
 import {
   emptyFilters,
-  endPosition,
   filterCount,
   lanes as buildLanes,
   type BoardFilters,
@@ -60,6 +59,10 @@ import {
   useWorkspaceLabels,
   useWorkspaces,
 } from "@/lib/hooks";
+import {
+  createBoardEventHandlers,
+  refreshProjectQuery,
+} from "@/lib/project-events";
 import { qk, useAction } from "@/lib/query";
 import { useRealtime } from "@/lib/realtime";
 import { useRequiredSession } from "@/lib/session";
@@ -94,7 +97,6 @@ export default function BoardScreen() {
   const [page, setPage] = useState(showPlanned ? 1 : 0);
   const pager = useRef<FlatList<Lane>>(null);
   const tabs = useRef<ScrollViewInstance>(null);
-  const reloadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const board = useQuery({
     queryKey: qk.board(projectId),
@@ -108,14 +110,18 @@ export default function BoardScreen() {
     workspaces.data?.find((w) => w.id === workspaceId)?.name ??
     t("mobile:board.projects");
 
-  // Collapse bursts of realtime hints (a reorder touches many tasks) into one reload.
-  useRealtime(`api/ws/${projectId}`, () => {
-    if (reloadTimer.current) clearTimeout(reloadTimer.current);
-    reloadTimer.current = setTimeout(
-      () => void client.invalidateQueries({ queryKey: qk.board(projectId) }),
-      400,
-    );
-  });
+  const boardEvents = useMemo(
+    () =>
+      createBoardEventHandlers(
+        () => void refreshProjectQuery(client, qk.board(projectId)),
+      ),
+    [client, projectId],
+  );
+  useRealtime(
+    `api/ws/${projectId}`,
+    boardEvents.onEvent,
+    boardEvents.reconnect,
+  );
 
   const lanes = useMemo(
     () =>
@@ -676,20 +682,13 @@ export default function BoardScreen() {
           if (!quick) return;
           const task = quick.task;
           const target = lanes.find((l) => l.status === status);
-          const data = board.data;
-          if (!data) return;
-          void run(
-            () =>
-              api.reorderTasks(projectId, [
-                { id: task.id, position: endPosition(data, status), status },
-              ]),
-            {
-              success: t("mobile:board.movedTask", {
-                ticket: ticketId(slug, task.number),
-                status: target?.name ?? status,
-              }),
-            },
-          );
+          // The server puts the task at the top of its new column.
+          void run(() => api.updateStatus(task.id, status), {
+            success: t("mobile:board.movedTask", {
+              ticket: ticketId(slug, task.number),
+              status: target?.name ?? status,
+            }),
+          });
         }}
         onAssign={(userId) => {
           if (quick) void run(() => api.updateAssignee(quick.task.id, userId));

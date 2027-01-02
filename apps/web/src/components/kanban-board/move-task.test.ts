@@ -66,7 +66,7 @@ describe("board moves", () => {
   );
 
   it.each([false, true])(
-    "appends after legacy negatives and keeps the original snapshot (appendOnly=%s)",
+    "appends after negative positions and keeps the original snapshot (appendOnly=%s)",
     (appendOnly) => {
       const original = board();
       const positions = [-2_147_483_648, -8, -4];
@@ -84,10 +84,10 @@ describe("board moves", () => {
       expect(moved.expectedTasks).toEqual(snapshot);
       const saved = applyBoardReorder(original, moved.tasks);
       expect(saved.columns[0].tasks).toMatchObject([
-        { id: "a", position: 0 },
-        { id: "hidden", title: "keep hidden", position: 1 },
-        { id: "b", position: 2 },
-        { id: "c", status: "todo", position: 3 },
+        { id: "a", position: -2_147_483_648 },
+        { id: "hidden", title: "keep hidden", position: -8 },
+        { id: "b", position: -4 },
+        { id: "c", status: "todo", position: appendOnly ? 0 : -3 },
       ]);
       expect(saved.columns[1].tasks).toHaveLength(0);
     },

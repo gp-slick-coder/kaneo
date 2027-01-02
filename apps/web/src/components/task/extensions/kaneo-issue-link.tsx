@@ -2,7 +2,6 @@ import {
   isValidUrl,
   KaneoIssueLink as KaneoIssueLinkNode,
 } from "@kaneo/editor";
-import { useQuery } from "@tanstack/react-query";
 import type { NodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap/react";
 import { useTranslation } from "react-i18next";
@@ -11,23 +10,20 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/preview-card";
-import getProject from "@/fetchers/project/get-project";
-import getTask from "@/fetchers/task/get-task";
+import { getInstancePath } from "@/components/link-preview/get-instance-path";
+import { TaskPreviewCard } from "@/components/link-preview/task-preview-card";
+import { useTaskPreview } from "@/components/link-preview/use-task-preview";
+import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 
-function parseTaskRouteFromUrl(url: string) {
+function parseTaskIdFromUrl(url: string) {
   try {
     const parsed = new URL(url);
     const match = parsed.pathname.match(
-      /\/dashboard\/workspace\/([^/]+)\/project\/([^/]+)\/task\/([^/]+)(?:\/|$)/i,
+      /\/dashboard\/workspace\/[^/]+\/project\/[^/]+\/task\/([^/]+)(?:\/|$)/i,
     );
-    if (!match) return null;
-    return {
-      workspaceId: match[1],
-      projectId: match[2],
-      taskId: match[3],
-    };
+    return match?.[1] ?? "";
   } catch {
-    return null;
+    return "";
   }
 }
 
@@ -36,88 +32,68 @@ function KaneoIssueLinkView({ node }: NodeViewProps) {
   const issueKey = String(node.attrs.issueKey || "");
   const taskIdAttr = String(node.attrs.taskId || "");
   const url = String(node.attrs.url || "");
-  const taskRoute = parseTaskRouteFromUrl(url);
-  const taskId = taskIdAttr || taskRoute?.taskId || "";
+  // Visitors of a public board may not read tasks, and the refusal would send
+  // them to sign-in.
+  const { user } = useAuth();
+  const taskId = user ? taskIdAttr || parseTaskIdFromUrl(url) : "";
+  const { task, preview, isUnavailable } = useTaskPreview(
+    taskId ? { taskId } : null,
+  );
 
-  const { data: task } = useQuery({
-    queryKey: ["task", taskId, "kaneo-issue-link"],
-    queryFn: () => getTask(taskId),
-    enabled: Boolean(taskId),
-    staleTime: 1000 * 60,
-  });
-  const { data: project } = useQuery({
-    queryKey: [
-      "projects",
-      taskRoute?.workspaceId,
-      taskRoute?.projectId,
-      "kaneo-issue-link",
-    ],
-    queryFn: () =>
-      getProject({
-        id: taskRoute?.projectId ?? "",
-        workspaceId: taskRoute?.workspaceId ?? "",
-      }),
-    enabled: Boolean(taskRoute?.workspaceId && taskRoute?.projectId),
-    staleTime: 1000 * 60,
-  });
+  // A visitor's link, or one elsewhere that Kaneo knows nothing about, such as
+  // a Linear issue. A task ID that loads wins over the host, which may have been renamed.
+  if (!taskId || (isUnavailable && getInstancePath(url) === null)) {
+    return (
+      <NodeViewWrapper as="span" className="kaneo-issue-link-node">
+        <a
+          href={isValidUrl(url) ? url : undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {url}
+        </a>
+      </NodeViewWrapper>
+    );
+  }
 
-  const projectSlug = project?.slug ? String(project.slug).toUpperCase() : "";
-  const resolvedIssueKey =
-    issueKey ||
-    (projectSlug && task?.number ? `${projectSlug}-${task.number}` : "");
+  const resolvedIssueKey = issueKey || preview?.ticketId || "";
   const title = task?.title || issueKey || t("tasks:entity.task");
-  const status = task?.status
-    ? t(`tasks:status.${task.status}`)
-    : t("tasks:status.to-do");
-  const priority = task?.priority
-    ? t(`tasks:priority.${task.priority}`)
-    : t("tasks:priority.no-priority");
-  const assignee = task?.assigneeName || t("tasks:assignee.unassigned");
-  const resolvedHref =
-    taskRoute?.workspaceId && taskRoute?.projectId && task?.id
-      ? `/dashboard/workspace/${taskRoute.workspaceId}/project/${taskRoute.projectId}/task/${task.id}`
-      : url;
+  const resolvedHref = task
+    ? `/dashboard/workspace/${task.workspaceId}/project/${task.projectId}/task/${task.id}`
+    : url;
   const isInternal = resolvedHref.startsWith("/");
   const href = isInternal || isValidUrl(resolvedHref) ? resolvedHref : "";
+  const chip = (
+    <a
+      href={href || undefined}
+      target={isInternal ? undefined : "_blank"}
+      rel={isInternal ? undefined : "noopener noreferrer"}
+      className="kaneo-issue-link-chip"
+    >
+      {resolvedIssueKey ? (
+        <span className="kaneo-issue-link-key">{resolvedIssueKey}</span>
+      ) : null}
+      <span className="kaneo-issue-link-title">{title}</span>
+    </a>
+  );
 
   return (
     <NodeViewWrapper as="span" className="kaneo-issue-link-node">
-      <HoverCard openDelay={160} closeDelay={120}>
-        <HoverCardTrigger asChild>
-          <a
-            href={href || undefined}
-            target={isInternal ? undefined : "_blank"}
-            rel={isInternal ? undefined : "noopener noreferrer"}
-            className="kaneo-issue-link-chip"
+      {preview ? (
+        <HoverCard openDelay={160} closeDelay={120}>
+          <HoverCardTrigger asChild>{chip}</HoverCardTrigger>
+          <HoverCardContent
+            side="top"
+            align="start"
+            sideOffset={8}
+            className="kaneo-issue-link-preview"
           >
-            {resolvedIssueKey ? (
-              <span className="kaneo-issue-link-key">{resolvedIssueKey}</span>
-            ) : null}
-            <span className="kaneo-issue-link-title">{title}</span>
-          </a>
-        </HoverCardTrigger>
-        <HoverCardContent
-          side="top"
-          align="start"
-          sideOffset={8}
-          className="kaneo-issue-link-preview"
-        >
-          <div className="kaneo-issue-link-preview-top">
-            <span className="kaneo-issue-link-preview-key">
-              {resolvedIssueKey || t("tasks:entity.task")}
-            </span>
-            <span className="kaneo-issue-link-preview-assignee">
-              {assignee}
-            </span>
-          </div>
-          <p className="kaneo-issue-link-preview-title">{title}</p>
-          <div className="kaneo-issue-link-preview-meta">
-            <span>{status}</span>
-            <span>·</span>
-            <span>{priority}</span>
-          </div>
-        </HoverCardContent>
-      </HoverCard>
+            <TaskPreviewCard preview={preview} />
+          </HoverCardContent>
+        </HoverCard>
+      ) : (
+        chip
+      )}
     </NodeViewWrapper>
   );
 }

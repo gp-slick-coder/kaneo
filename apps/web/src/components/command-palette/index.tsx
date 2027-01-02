@@ -35,7 +35,6 @@ import { usePlugins } from "@/lib/plugins/runtime/plugins-context";
 import { selectContributions } from "@/lib/plugins/runtime/select-contributions";
 import { usePluginLabel } from "@/lib/plugins/runtime/use-plugin-label";
 import { toast } from "@/lib/toast";
-import { useUserPreferencesStore } from "@/store/user-preferences";
 import CreateProjectModal from "../shared/modals/create-project-modal";
 
 type PaletteActionItem = {
@@ -53,7 +52,6 @@ type PaletteGroup = {
 
 function CommandPalette() {
   const { t } = useTranslation();
-  const setTheme = useUserPreferencesStore((state) => state.setTheme);
   const navigate = useNavigate();
   const location = useLocation();
   const { data: workspace } = useActiveWorkspace();
@@ -188,21 +186,6 @@ function CommandPalette() {
               ]
             : []),
           {
-            value: "theme-light",
-            label: t("navigation:commandPalette.lightTheme"),
-            onRun: () => setTheme("light"),
-          },
-          {
-            value: "theme-dark",
-            label: t("navigation:commandPalette.darkTheme"),
-            onRun: () => setTheme("dark"),
-          },
-          {
-            value: "theme-system",
-            label: t("navigation:commandPalette.systemTheme"),
-            onRun: () => setTheme("system"),
-          },
-          {
             value: "keyboard-shortcuts",
             label: t("navigation:commandPalette.keyboardShortcuts"),
             shortcutId: "openShortcuts",
@@ -214,7 +197,6 @@ function CommandPalette() {
     ],
     [
       navigate,
-      setTheme,
       t,
       workspace?.id,
       canCreateWorkspace,

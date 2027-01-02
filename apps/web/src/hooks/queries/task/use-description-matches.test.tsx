@@ -130,6 +130,28 @@ describe("deferred description search", () => {
     });
     await waitFor(() => expect(result.current.isError).toBe(false));
   });
+  it("is pending only until the first matches for a search arrive", async () => {
+    let finish!: (ids: string[]) => void;
+    vi.mocked(getDescriptionMatches).mockImplementation(
+      () =>
+        new Promise<string[]>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const { result } = renderHook(
+      () => useDescriptionMatches("project", project, "needle"),
+      { wrapper: Wrapper },
+    );
+    expect(result.current.isPending).toBe(true);
+    await waitFor(() => expect(getDescriptionMatches).toHaveBeenCalledOnce());
+    await act(async () => finish(["deferred"]));
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+    act(
+      () => void client.invalidateQueries({ queryKey: ["tasks", "project"] }),
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(true));
+    expect(result.current.isPending).toBe(false);
+  });
   it("keeps search caches separate when labels are updated optimistically", () => {
     client.setQueryData(["tasks", "project"], project);
     client.setQueryData(
@@ -154,6 +176,24 @@ describe("deferred description search", () => {
         .tasks[0].labels,
     ).toEqual([{ id: "label", name: "Label", color: "red" }]);
   });
+  it.each(["plannedTasks", "archivedTasks"] as const)(
+    "searches when only %s have a deferred description",
+    async (list) => {
+      vi.mocked(getDescriptionMatches).mockResolvedValue(["deferred"]);
+      const { result } = renderHook(
+        () =>
+          useDescriptionMatches(
+            "project",
+            { ...project, columns: [], [list]: [task] },
+            "needle",
+          ),
+        { wrapper: Wrapper },
+      );
+      await waitFor(() =>
+        expect([...result.current.ids]).toEqual(["deferred"]),
+      );
+    },
+  );
   it("does not search empty queries, ordinary-only boards or stale project stores", () => {
     renderHook(() => useDescriptionMatches("project", project, "  "), {
       wrapper: Wrapper,

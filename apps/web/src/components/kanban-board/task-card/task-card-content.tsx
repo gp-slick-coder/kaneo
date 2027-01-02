@@ -19,6 +19,7 @@ import { CardFieldList } from "@/components/custom-fields/card-field-list";
 import { CheckboxMark } from "@/components/custom-fields/checkbox-mark";
 import { AssigneeButton } from "@/components/task-chips/assignee-button";
 import { ChecklistChip } from "@/components/task-chips/checklist-chip";
+import { CreatedDateChip } from "@/components/task-chips/created-date-chip";
 import { DueDateChip } from "@/components/task-chips/due-date-chip";
 import { LabelChips } from "@/components/task-chips/label-chips";
 import { PriorityChip } from "@/components/task-chips/priority-chip";
@@ -77,6 +78,7 @@ function TaskCardContent({
     showAssignees,
     showPriority,
     showDueDates,
+    showCreatedDates,
     showLabels,
     showTaskNumbers,
     showTaskItemCounts,
@@ -221,6 +223,9 @@ function TaskCardContent({
                 <>
                   {showPriority && hasPriority && <PriorityChip task={task} />}
                   {showDueDates && <DueDateChip task={task} />}
+                  {showCreatedDates && (
+                    <CreatedDateChip createdAt={task.createdAt} />
+                  )}
                   <TaskRecurrenceBadge task={task} />
                 </>
               )}
@@ -259,6 +264,7 @@ function TaskCardContent({
               workspaceSlug: workspace.slug,
             }}
             onDeleteClick={() => setIsDeleteTaskModalOpen(true)}
+            selection={useBulkSelectionStore}
           />
         )}
       </ContextMenu>

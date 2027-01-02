@@ -162,6 +162,9 @@ export default function TaskRelations({
       }
     }
 
+    // Planned tasks belong to no board column, so the API lists them apart.
+    tasks.push(...(projectData.plannedTasks ?? []));
+
     return tasks;
   }, [projectData]);
 
@@ -204,6 +207,10 @@ export default function TaskRelations({
       },
     ];
   }, [filteredTasks, t]);
+
+  // What a picker row shows, and so what the search matches.
+  const searchLabel = (task: TaskItem) =>
+    `${project?.slug}-${task.number} ${task.title}`;
 
   const handleLinkTask = async (pickedTaskId: string) => {
     const previousParent =
@@ -362,7 +369,10 @@ export default function TaskRelations({
 
       <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
         <CommandDialogPopup>
-          <Command items={commandGroups}>
+          <Command
+            items={commandGroups}
+            itemToStringValue={(item) => searchLabel(item as TaskItem)}
+          >
             <CommandInput
               placeholder={
                 selectedRelationType === "parent"
@@ -390,7 +400,7 @@ export default function TaskRelations({
                         {(item: TaskItem) => (
                           <CommandItem
                             key={item.id}
-                            value={`${project?.slug}-${item.number} ${item.title}`}
+                            value={searchLabel(item)}
                             onClick={() => handleLinkTask(item.id)}
                             className="flex items-center gap-3 py-2"
                           >

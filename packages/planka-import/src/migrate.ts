@@ -296,6 +296,8 @@ async function migrateBoard(context: {
       description,
       status,
       priority: DEFAULT_PRIORITY,
+      // Cards arrive in Planka's order; the API default would reverse it.
+      placement: "bottom",
       ...(dueDate ? { dueDate } : {}),
       ...(assignee.userId ? { userId: assignee.userId } : {}),
     });

@@ -54,6 +54,14 @@ export function invalidateTaskFieldChange(
   taskId: string,
 ) {
   invalidateProjectFieldValues(client, projectId);
+  invalidateTaskFieldDetails(client, projectId, taskId);
+}
+
+export function invalidateTaskFieldDetails(
+  client: QueryClient,
+  projectId: string,
+  taskId: string,
+) {
   invalidateChanged(client, { queryKey: taskFieldValuesKey(taskId) });
   invalidateTaskActivity(client, taskId);
   invalidateWorkspaceActivity(client, projectId, taskId);
@@ -77,13 +85,15 @@ function matchesFieldView(
   return !!task && projectIds.has(task.projectId);
 }
 
-export function reconcileProjectFields(client: QueryClient, projectId: string) {
+export function reconcileTaskFieldDetails(
+  client: QueryClient,
+  projectId: string,
+) {
   const projects = new Set([projectId]);
   invalidateChanged(client, {
+    // The socket refreshes the project-wide lists separately.
     predicate: ({ queryKey }) =>
-      (queryKey[0] === "custom-field-filter-values" &&
-        queryKey[1] === projectId) ||
-      matchesFieldView(client, projects, queryKey),
+      queryKey[1] !== projectId && matchesFieldView(client, projects, queryKey),
   });
   invalidateWorkspaceActivity(client, projectId);
 }

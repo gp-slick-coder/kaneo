@@ -65,6 +65,7 @@ vi.mock("@/components/project/toolbar/use-project-task-view", () => ({
       filteredProject: m.project,
       filterTasks: m.filterTasks,
       clearFilters: vi.fn(),
+      customFieldValues: { hasData: false },
     },
     subjects: [],
   }),

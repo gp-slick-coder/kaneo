@@ -1,43 +1,58 @@
+import { claimAppWebhookDelivery } from "./claim";
 import { sendAppWebhookDelivery } from "./send";
 
-const PARALLEL_SENDERS = 4;
-const MAX_PER_TICK = 50;
+const MAX_SENDERS = 8;
+
+// Database errors may embed payloads.
+const reportFailure = () => {
+  console.error("App webhook delivery worker failed");
+};
 
 /**
- * Polls the delivery queue every second. A tick drains up to MAX_PER_TICK due
- * deliveries with a few parallel senders, so a burst still leaves within
- * seconds without one slow endpoint holding up the rest.
+ * Polls the delivery queue every second. One dispatcher per process claims the
+ * due deliveries one at a time, so only one connection waits for the claim
+ * lock, and hands each to its own send. A finished send wakes it again, so a
+ * burst still leaves within seconds and a slow endpoint holds only its sender.
  */
 export function startAppWebhookWorker() {
-  let running: Promise<unknown> | null = null;
+  const sending = new Set<Promise<void>>();
+  let dispatching: Promise<void> | null = null;
+  let wanted = false;
   let stopped = false;
-  const drain = async () => {
-    let sent = 0;
-    const sender = async () => {
-      while (!stopped && sent < MAX_PER_TICK) {
-        if (!(await sendAppWebhookDelivery())) return;
-        sent++;
+  const dispatch = async () => {
+    // A send that ends during a claim asks for another round.
+    while (wanted && !stopped) {
+      wanted = false;
+      while (!stopped && sending.size < MAX_SENDERS) {
+        const job = await claimAppWebhookDelivery();
+        if (!job) break;
+        const send: Promise<void> = sendAppWebhookDelivery(job)
+          .catch(reportFailure)
+          .finally(() => {
+            sending.delete(send);
+            wake();
+          });
+        sending.add(send);
       }
-    };
-    await Promise.all(Array.from({ length: PARALLEL_SENDERS }, sender));
+    }
   };
-  const tick = () => {
-    if (running || stopped) return;
-    running = drain()
-      .catch(() => {
-        // Database errors may embed payloads.
-        console.error("App webhook delivery worker failed");
-      })
+  const wake = () => {
+    wanted = true;
+    if (dispatching || stopped) return;
+    dispatching = dispatch()
+      .catch(reportFailure)
       .finally(() => {
-        running = null;
+        dispatching = null;
       });
   };
-  const timer = setInterval(tick, 1_000);
+  const timer = setInterval(wake, 1_000);
   timer.unref();
-  tick();
+  wake();
   return async () => {
     stopped = true;
     clearInterval(timer);
-    await running;
+    // A claim under way may still add a send.
+    await dispatching;
+    await Promise.all(sending);
   };
 }

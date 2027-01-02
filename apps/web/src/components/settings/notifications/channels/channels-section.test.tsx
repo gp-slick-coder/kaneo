@@ -205,6 +205,32 @@ describe("ChannelsSection", () => {
     ).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("offers to save a configured channel only after a change", () => {
+    render(<ChannelsSection preferences={basePreferences} />);
+    const gotify = channelRow("gotify");
+    fireEvent.click(gotify.getByRole("button", { name: /configureChannel/ }));
+    const save = gotify.getByRole("button", {
+      name: "settings:notificationsPage.saveChanges",
+    });
+    const url = gotify.getByLabelText("settings:notificationsPage.serverUrl");
+    const token = gotify.getByLabelText(
+      "settings:notificationsPage.gotifyTokenLabel",
+    );
+    expect(save).toBeDisabled();
+
+    fireEvent.change(token, { target: { value: "new-token" } });
+    expect(save).toBeEnabled();
+    fireEvent.change(token, { target: { value: "" } });
+    expect(save).toBeDisabled();
+
+    fireEvent.change(url, { target: { value: "https://other.example.com" } });
+    expect(save).toBeEnabled();
+    fireEvent.change(url, {
+      target: { value: basePreferences.gotifyServerUrl },
+    });
+    expect(save).toBeDisabled();
+  });
+
   it("asks before disconnecting a channel", async () => {
     render(<ChannelsSection preferences={basePreferences} />);
     const gotify = channelRow("gotify");

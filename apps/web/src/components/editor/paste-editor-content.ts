@@ -1,4 +1,5 @@
 import type { EditorView } from "@tiptap/pm/view";
+import { getInstancePath } from "@/components/link-preview/get-instance-path";
 import {
   extractIssueKeyFromUrl,
   extractTaskIdFromUrl,
@@ -31,14 +32,15 @@ export function pasteEditorContent(
 
   const issueKey = extractIssueKeyFromUrl(url);
   const taskIdFromUrl = extractTaskIdFromUrl(url);
-  if (issueKey || taskIdFromUrl) {
+  // Only tasks of this instance become chips; everything else stays a link.
+  if (taskIdFromUrl && getInstancePath(url) !== null) {
     event.preventDefault();
     view.dispatch(
       view.state.tr.replaceSelectionWith(
         view.state.schema.nodes.kaneoIssueLink.create({
           url,
           issueKey: issueKey || "",
-          taskId: taskIdFromUrl || "",
+          taskId: taskIdFromUrl,
         }),
       ),
     );

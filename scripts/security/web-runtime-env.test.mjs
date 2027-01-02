@@ -297,6 +297,28 @@ for (const scenario of scenarios) {
         readFileSync(resolve(root, "apps/web/nginx.conf"), "utf8"),
       );
     } finally {
+      // nginx creates directories that only its container user may empty, which
+      // need not be the host user.
+      spawnSync(
+        "docker",
+        [
+          "run",
+          "--rm",
+          "--pull=never",
+          "--network=none",
+          "--user=0:0",
+          "--mount",
+          `type=bind,source=${resolve(fixture, "runtime")},target=/runtime`,
+          "--entrypoint",
+          "find",
+          image,
+          "/runtime",
+          "-mindepth",
+          "1",
+          "-delete",
+        ],
+        { timeout: 30_000 },
+      );
       rmSync(fixture, { recursive: true, force: true });
     }
   });

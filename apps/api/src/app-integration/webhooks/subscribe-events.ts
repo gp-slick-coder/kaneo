@@ -1,11 +1,14 @@
 import { subscribeToEvent } from "../../events";
 import { enqueueAppWebhookEvent } from "./enqueue";
+import { subscribeAppWebhookLabelEvents } from "./subscribe-label-events";
 
 const actor = (value: unknown) =>
   typeof value === "string" && value ? value : null;
 
 /** Turns internal task events into queued app webhook deliveries. */
 export function subscribeAppWebhookEvents(): void {
+  subscribeAppWebhookLabelEvents();
+
   subscribeToEvent("task.created", async (event) => {
     const facts = {
       projectId: event.projectId,

@@ -325,6 +325,7 @@ function TaskRow({
               workspaceSlug: workspace.slug,
             }}
             onDeleteClick={() => setIsDeleteTaskModalOpen(true)}
+            selection={useBulkSelectionStore}
           />
         )}
       </ContextMenu>

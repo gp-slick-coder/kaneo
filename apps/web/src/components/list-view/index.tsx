@@ -33,9 +33,12 @@ import { priorityColorsTaskCard } from "@/constants/priority-colors";
 import { useListTaskMove } from "@/hooks/mutations/task/use-list-task-move";
 import useGetProjectTaskRelations from "@/hooks/queries/task-relation/use-get-project-task-relations";
 import { useTaskViewShortcuts } from "@/components/project/task-view-keys/use-task-view-shortcuts";
+import { useIsLoadingBoardPages } from "@/hooks/queries/task/use-is-loading-board-pages";
 import { useCollapsedSections } from "@/hooks/use-collapsed-sections";
 import { cn } from "@/lib/cn";
 import { collapsedSectionCollision } from "@/lib/collapsed-section-collision";
+import type { DropOutcome } from "@/lib/get-drop-outcome";
+import { glideToDroppedRow } from "@/lib/glide-to-dropped-row";
 import { boardTaskProject, findBoardTask } from "@/lib/board-task";
 import { useBulkSelectionEnabled } from "@/hooks/use-bulk-selection-enabled";
 import {
@@ -65,29 +68,49 @@ type ListViewProps = {
   disableCollectionActions?: boolean;
   disableTaskCreation?: boolean;
   disableBulkActions?: boolean;
+  /** See KanbanBoard: missing tasks may yet match a filter. */
+  filtersPending?: boolean;
   /** Cross-project boards have no project relations to nest subtasks by. */
   disableSubtasks?: boolean;
   /** See KanbanBoard: cross-project boards only change a task's status. */
-  onTaskStatusChange?: (task: ListTask, column: ListColumn) => void;
+  onTaskStatusChange?: (task: ListTask, column: ListColumn) => boolean;
 };
 
 function ListView({
-  project,
+  project: savedProject,
   subtaskSource,
-  completeProject = project,
+  completeProject = savedProject,
   disableDragDrop = false,
   disableCollectionActions = false,
   disableTaskCreation = false,
   disableBulkActions = false,
+  filtersPending = false,
   disableSubtasks = false,
   onTaskStatusChange,
 }: ListViewProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
+  const keyboardMove = useRef<string | null>(null);
+  // Called first, so that everything below shows moves that are still waiting.
+  const {
+    moveTask: reorderTask,
+    withPendingMoves,
+    project,
+  } = useListTaskMove({
+    projectId: savedProject?.id ?? "",
+    project: savedProject,
+    completeProject,
+    disabled: disableDragDrop,
+    move: moveBoardTask,
+    onKeyboardMove: (id) => {
+      keyboardMove.current = id;
+    },
+  });
   const setAvailableTasks = useBulkSelectionStore(
     (state) => state.setAvailableTasks,
   );
   const clearFocus = useBulkSelectionStore((state) => state.clearFocus);
+  const isLoadingPages = useIsLoadingBoardPages(project?.id);
   // Keep the offset available when a short list grows, without a second
   // render on every short list just to register the scroll container.
   const shortScrollRef = useRef<HTMLDivElement>(null);
@@ -100,6 +123,7 @@ function ListView({
   );
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const [overColumnId, setOverColumnId] = useState<string | null>(null);
+  const [dropOutcome, setDropOutcome] = useState<DropOutcome>("stays");
   const { isExpanded, toggleSection, toggleAllSections } = useCollapsedSections(
     project.id,
     "list",
@@ -224,9 +248,27 @@ function ListView({
       const visibleTaskIds = project.columns
         .filter((column) => isExpanded(sectionId(column)))
         .flatMap(shownTaskIds);
-      setAvailableTasks([...new Set(visibleTaskIds)]);
+      // Nested rows are missing until relations arrive, and during a drag.
+      setAvailableTasks(
+        [...new Set(visibleTaskIds)],
+        isLoadingPages ||
+          filtersPending ||
+          relationsLoading ||
+          activeId !== null,
+        project.id,
+      );
     }
-  }, [project, isExpanded, setAvailableTasks, shownTaskIds, sectionId]);
+  }, [
+    project,
+    isExpanded,
+    setAvailableTasks,
+    shownTaskIds,
+    sectionId,
+    isLoadingPages,
+    filtersPending,
+    relationsLoading,
+    activeId,
+  ]);
 
   useEffect(() => {
     clearFocus();
@@ -249,6 +291,7 @@ function ListView({
   const handleDragStart = (event: DragStartEvent) => {
     if (disableDragDrop) return;
     setActiveId(event.active.id);
+    setDropOutcome("stays");
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -264,7 +307,6 @@ function ListView({
 
   // The keyboard event can precede a queued move by several renders. Scroll
   // once when the optimistic board arrives, never for a remote reorder.
-  const keyboardMove = useRef<string | null>(null);
   useLayoutEffect(() => {
     const id = keyboardMove.current;
     keyboardMove.current = null;
@@ -274,35 +316,30 @@ function ListView({
       active.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [project.columns, windowed]);
 
-  const { moveTask: reorderTask, withPendingMoves } = useListTaskMove({
-    projectId,
-    completeProject,
-    disabled: disableDragDrop,
-    move: moveBoardTask,
-    onKeyboardMove: (id) => {
-      keyboardMove.current = id;
-    },
-  });
   const moveTask = (
     activeTaskId: string,
     overId: string,
     expectedGroupId?: string,
-  ) => {
-    if (!onTaskStatusChange) {
-      reorderTask(activeTaskId, overId, expectedGroupId);
-      return;
-    }
-    if (disableDragDrop) return;
+  ): DropOutcome => {
+    if (!onTaskStatusChange)
+      return reorderTask(activeTaskId, overId, expectedGroupId);
+    if (disableDragDrop) return "stays";
     const task = findBoardTask(project, activeTaskId);
     const target = findTaskColumn(project, overId);
-    if (task && target && target.slug !== task.status)
+    const changed =
+      task &&
+      target &&
+      target.slug !== task.status &&
       onTaskStatusChange(task, target);
+    return changed ? "leaves" : "stays";
   };
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     setActiveId(null);
     setOverColumnId(null);
-    if (over) moveTask(active.id.toString(), over.id.toString());
+    setDropOutcome(
+      over ? moveTask(active.id.toString(), over.id.toString()) : "stays",
+    );
   };
 
   // Escape ends a drag without onDragEnd, so without this the dragged row
@@ -331,8 +368,10 @@ function ListView({
       const { focusedTaskId, focusedTaskRowId } =
         useBulkSelectionStore.getState();
       const nested = focusedTaskRowId && focusedTaskRowId !== focusedTaskId;
-      const source = nested && subtaskSource ? subtaskSource : project;
-      return withPendingMoves(source).columns.map((column) => ({
+      // Unlike `project`, the subtask source lacks the waiting moves.
+      const source =
+        nested && subtaskSource ? withPendingMoves(subtaskSource) : project;
+      return source.columns.map((column) => ({
         id: columnKey(column),
         taskIds: column.tasks.map((task) => task.id),
       }));
@@ -425,7 +464,9 @@ function ListView({
         </div>
       </div>
 
-      <DragOverlay dropAnimation={reduceMotion ? null : undefined}>
+      <DragOverlay
+        dropAnimation={reduceMotion ? null : glideToDroppedRow(dropOutcome)}
+      >
         {activeTask && (
           <div className="bg-card border border-border rounded-lg shadow-lg p-2 max-w-[200px] cursor-grabbing">
             <div className="flex items-center gap-2">

@@ -9,9 +9,11 @@ export function useUpdateTaskStatus() {
 
   return useMutation({
     mutationFn: (task: Task) => updateTaskStatus(task.id, task),
-    onSuccess: (_, variables) => {
+    onSuccess: (updated, variables) => {
       invalidateUpdatedTask(queryClient, variables.id);
-      syncWorkspaceBoardTask(queryClient, variables, variables);
+      // The server moves the task to the top of its new column.
+      const moved = { ...variables, position: updated.position };
+      syncWorkspaceBoardTask(queryClient, variables, moved);
       void queryClient.invalidateQueries({
         queryKey: ["tasks", variables.projectId],
       });

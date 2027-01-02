@@ -17,6 +17,7 @@ import {
 } from "../../../database/schema";
 import { publishEvent } from "../../../events";
 import { claimTaskNumber } from "../../../task/controllers/claim-task-numbers";
+import { lockProjectPositions } from "../../../task/controllers/lock-project-positions";
 import { nextTaskPosition } from "../../../task/controllers/next-task-position";
 import {
   createExternalLink,
@@ -92,6 +93,8 @@ export async function handleGitlabIssueOpened(
     const status = extractIssueStatus(existingLabels);
 
     const result = await db.transaction(async (tx) => {
+      // Project before integration, the order sync callbacks lock them in.
+      await lockProjectPositions(tx, [projectId]);
       const [current] = await tx
         .select()
         .from(integrationTable)

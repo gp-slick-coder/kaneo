@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import type { DndContextProps, DragEndEvent } from "@dnd-kit/core";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  skipToken,
+  useQuery,
+} from "@tanstack/react-query";
 import {
   act,
   cleanup,
@@ -391,6 +396,42 @@ it("applies two keyboard moves in order after the board refreshes", async () => 
   ).toEqual(["planned-1", "planned-2", "planned-0"]);
 });
 
+function SavedBacklog() {
+  const { data } = useQuery<ProjectWithTasks>({
+    queryKey: ["tasks", project.id],
+    queryFn: skipToken,
+  });
+  return <BacklogListView project={data} />;
+}
+
+const shownRows = () =>
+  screen.getAllByRole("textbox").map((row) => row.getAttribute("aria-label"));
+
+it("shows a second drop at once while the first is still being saved", async () => {
+  const key = ["tasks", project.id];
+  const full = {
+    ...project,
+    plannedTasks: makeTasks("planned", 3),
+    archivedTasks: [],
+  };
+  queryClient.setQueryData(key, full);
+  let save!: () => void;
+  reorder.mockImplementationOnce(
+    () => new Promise<void>((resolve) => (save = resolve)),
+  );
+  render(<SavedBacklog />, { wrapper: Providers });
+
+  drop("planned-0", "planned-1");
+  await waitFor(() => expect(reorder).toHaveBeenCalledOnce());
+  drop("planned-2", "planned-1");
+  expect(shownRows()).toEqual(["planned-2", "planned-1", "planned-0"]);
+  expect(reorder).toHaveBeenCalledOnce();
+
+  await act(async () => save());
+  await waitFor(() => expect(reorder).toHaveBeenCalledTimes(2));
+  expect(shownRows()).toEqual(["planned-2", "planned-1", "planned-0"]);
+});
+
 function drop(activeId: string, overId: string) {
   act(() =>
     captureDragHandlers.mock.lastCall?.[0].onDragEnd?.({
@@ -402,6 +443,7 @@ function drop(activeId: string, overId: string) {
 
 it("rejects an oversized write before mutating a filtered backlog", () => {
   const plannedTasks = makeTasks("planned", 10_001);
+  plannedTasks[0].position = -2_147_483_648;
   const full = { ...project, plannedTasks };
   const key = ["tasks", project.id];
   queryClient.setQueryData(key, full);
@@ -412,7 +454,7 @@ it("rejects an oversized write before mutating a filtered backlog", () => {
     { wrapper: Providers },
   );
 
-  // Moving the last task before zero requires rewriting every integer position.
+  // Moving before the lowest position requires rewriting every position.
   drop(last.id, first.id);
   expect(toast.error).toHaveBeenCalledWith("tasks:board.reorderFailed");
   expect(queryClient.getQueryData(key)).toBe(full);
@@ -517,15 +559,14 @@ it("keeps a legacy position when an append only needs to write the moved task", 
   expect(moved?.project.archivedTasks[0]).toBe(target);
 });
 
-it("restores a negative legacy position after a cross-section move rolls back", () => {
+it("restores a negative position after a cross-section move rolls back", () => {
   const moving = project.plannedTasks[0];
   const target = { ...project.archivedTasks[0], position: -2 };
   const current = { ...project, archivedTasks: [target] };
 
   const moved = moveBacklogTask(current, moving.id, "archived");
   expect(moved?.tasks).toEqual([
-    { id: target.id, position: 0 },
-    { id: moving.id, position: 1, status: "archived" },
+    { id: moving.id, position: -1, status: "archived" },
   ]);
   expect(
     moved && rollbackBoardReorder(moved.project, current, moved.tasks),

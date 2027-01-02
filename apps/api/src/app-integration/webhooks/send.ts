@@ -5,17 +5,17 @@ import {
   sendOutboundRequest,
 } from "../../utils/outbound-request";
 import { appWebhookDeliveryTable } from "../schema";
-import { claimAppWebhookDelivery } from "./claim";
+import type { claimAppWebhookDelivery } from "./claim";
 import { pruneAppWebhookDeliveries } from "./prune";
 import { isRetryable, retryDelaySeconds } from "./retry-schedule";
 import { appWebhookSecret, signAppWebhook } from "./signing";
 
-/** Sends one due delivery. Returns false when nothing was due. */
-export async function sendAppWebhookDelivery(): Promise<boolean> {
-  const job = await claimAppWebhookDelivery();
-  if (!job) return false;
-  const { delivery, url, secretSalt } = job;
-
+/** Sends a claimed delivery, records the result and ends the lease. */
+export async function sendAppWebhookDelivery({
+  delivery,
+  url,
+  secretSalt,
+}: NonNullable<Awaited<ReturnType<typeof claimAppWebhookDelivery>>>) {
   let statusCode: number | null = null;
   let errorCode: string | null = null;
   try {
@@ -56,6 +56,7 @@ export async function sendAppWebhookDelivery(): Promise<boolean> {
       statusCode,
       errorCode,
       nextAttemptAt: sql`(clock_timestamp() AT TIME ZONE 'utc') + ${delay ?? 0} * interval '1 second'`,
+      leasedUntil: null,
     })
     .where(
       and(
@@ -65,5 +66,4 @@ export async function sendAppWebhookDelivery(): Promise<boolean> {
       ),
     );
   await pruneAppWebhookDeliveries(db, delivery.subscriptionId);
-  return true;
 }

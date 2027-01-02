@@ -9,6 +9,8 @@ import {
 } from "./task-mutation-effects";
 import { resolveTaskEditColumn } from "./resolve-task-edit-column";
 import { touchWhenChanged } from "../touch-when-changed";
+import { lockProjectPositions } from "./lock-project-positions";
+import { topPositionIfStatusChanges } from "./top-position-if-status-changes";
 
 async function updateTaskStatus({
   id,
@@ -23,25 +25,42 @@ async function updateTaskStatus({
     before: existingTask,
     after: updatedTask,
     workspaceId,
-  } = await withLockedTask(id, async (tx, existingTask) => {
-    const columnId = await resolveTaskEditColumn(tx, existingTask, status);
+  } = await withLockedTask(
+    id,
+    async (tx, existingTask) => {
+      const columnId = await resolveTaskEditColumn(tx, existingTask, status);
 
-    const [updatedTask] = await tx
-      .update(taskTable)
-      .set(touchWhenChanged({ status, columnId }))
-      .where(eq(taskTable.id, id))
-      .returning();
+      const position = await topPositionIfStatusChanges(
+        tx,
+        existingTask.projectId,
+        existingTask.status,
+        { status, columnId },
+      );
 
-    if (!updatedTask) {
-      throw new HTTPException(500, {
-        message: "Failed to update task status",
-      });
-    }
+      const [updatedTask] = await tx
+        .update(taskTable)
+        .set(touchWhenChanged({ status, columnId, position }))
+        .where(eq(taskTable.id, id))
+        .returning();
 
-    await recordTaskMutation(tx, existingTask, { status }, currentUserId);
+      if (!updatedTask) {
+        throw new HTTPException(500, {
+          message: "Failed to update task status",
+        });
+      }
 
-    return updatedTask;
-  });
+      await recordTaskMutation(tx, existingTask, { status }, currentUserId);
+
+      return updatedTask;
+    },
+    async (tx) => {
+      const [task] = await tx
+        .select({ projectId: taskTable.projectId })
+        .from(taskTable)
+        .where(eq(taskTable.id, id));
+      if (task) await lockProjectPositions(tx, [task.projectId]);
+    },
+  );
 
   await publishTaskMutation(existingTask, updatedTask, currentUserId, {
     workspaceId,

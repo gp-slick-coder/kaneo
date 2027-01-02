@@ -1,5 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import {
+  QueryClient,
+  QueryClientProvider,
+  skipToken,
+  useQuery,
+} from "@tanstack/react-query";
+import { type ReactNode, useMemo } from "react";
 import {
   act,
   cleanup,
@@ -11,6 +16,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
+import useBulkSelectionStore from "@/store/bulk-selection";
 import type { ProjectWithTasks } from "@/types/project";
 import ListView from "./index";
 
@@ -200,6 +206,71 @@ it("queues a filtered drop and keeps deleted rows out of both caches after refre
       position,
     })),
   });
+});
+
+it("shows a second filtered drop at once while the first is still being saved", async () => {
+  const task = (id: string, position: number) => ({
+    id,
+    status: "todo",
+    position,
+  });
+  const completeProject = {
+    id: "p",
+    workspaceId: "w",
+    columns: [
+      {
+        id: "todo",
+        slug: "todo",
+        name: "To do",
+        tasks: [task("a", 0), task("hidden", 1), task("b", 2), task("c", 3)],
+      },
+    ],
+    plannedTasks: [],
+    archivedTasks: [],
+  } as unknown as ProjectWithTasks;
+  const key = ["tasks", "p"];
+  queryClient.setQueryData(key, completeProject);
+  let save!: () => void;
+  m.reorder.mockImplementationOnce(
+    () => new Promise<void>((resolve) => (save = resolve)),
+  );
+  function Filtered() {
+    const { data = completeProject } = useQuery<ProjectWithTasks>({
+      queryKey: key,
+      queryFn: skipToken,
+    });
+    const shown = useMemo(
+      () => ({
+        ...data,
+        columns: data.columns.map((column) => ({
+          ...column,
+          tasks: column.tasks.filter((task) => task.id !== "hidden"),
+        })),
+      }),
+      [data],
+    );
+    return <ListView project={shown} completeProject={data} />;
+  }
+  const { container } = render(<Filtered />, { wrapper: Providers });
+  const drop = (id: string, over: string) =>
+    act(() =>
+      m.props.onDragEnd?.({
+        active: { id },
+        over: { id: over },
+      } as DragEndEvent),
+    );
+  // The mocked rows render as their bare IDs, after the section header.
+  const shows = (order: string) => expect(container).toHaveTextContent(order);
+
+  drop("a", "b");
+  await waitFor(() => expect(m.reorder).toHaveBeenCalledOnce());
+  drop("c", "b");
+  shows("cba");
+  expect(m.reorder).toHaveBeenCalledOnce();
+
+  await act(async () => save());
+  await waitFor(() => expect(m.reorder).toHaveBeenCalledTimes(2));
+  shows("cba");
 });
 
 it("blocks archive-all on partial boards and includes hidden tasks once complete", async () => {
@@ -450,4 +521,66 @@ it("keeps the active drag source mounted until cancellation after scrolling", ()
   act(() => m.props.onDragCancel?.());
   expect(source).not.toBeInTheDocument();
   expect(m.reorder).not.toHaveBeenCalled();
+});
+
+it("keeps a nested-only subtask selected until it is really hidden", () => {
+  const parent = { id: "parent", status: "todo" };
+  const child = { id: "child", status: "todo" };
+  const column = { id: "todo", slug: "todo", name: "To do" };
+  const project = {
+    id: "p",
+    workspaceId: "w",
+    columns: [{ ...column, tasks: [parent] }],
+  } as unknown as ProjectWithTasks;
+  const source = {
+    ...project,
+    columns: [{ ...column, tasks: [parent, child] }],
+  } as unknown as ProjectWithTasks;
+  const relations = [
+    { sourceTaskId: "parent", targetTaskId: "child", relationType: "subtask" },
+  ];
+  window.localStorage.setItem(
+    "kaneo:list-view:expanded-subtasks:p",
+    JSON.stringify({ parent: true }),
+  );
+  useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
+  useBulkSelectionStore.getState().selectTasks(["child"]);
+  const selected = () => [...useBulkSelectionStore.getState().selectedTaskIds];
+
+  m.relations = { data: [], isLoading: true, isError: false };
+  const view = <ListView project={project} subtaskSource={source} />;
+  const { rerender } = render(view, { wrapper: Providers });
+  expect(selected()).toEqual(["child"]);
+
+  m.relations = { data: relations, isLoading: false, isError: false };
+  rerender(<ListView project={project} subtaskSource={source} />);
+  act(() =>
+    m.props.onDragStart?.({ active: { id: "parent" } } as DragStartEvent),
+  );
+  expect(selected()).toEqual(["child"]);
+  act(() => m.props.onDragCancel?.());
+  expect(selected()).toEqual(["child"]);
+
+  fireEvent.click(screen.getByRole("button", { name: /^To do/ }));
+  expect(selected()).toEqual([]);
+});
+
+it("waits for a pending filter before deselecting tasks", () => {
+  const project = {
+    id: "p",
+    workspaceId: "w",
+    columns: [
+      { id: "todo", slug: "todo", name: "To do", tasks: [{ id: "a" }] },
+    ],
+  } as unknown as ProjectWithTasks;
+  useBulkSelectionStore.setState(useBulkSelectionStore.getInitialState());
+  useBulkSelectionStore.getState().selectTasks(["matching"]);
+  const selected = () => [...useBulkSelectionStore.getState().selectedTaskIds];
+
+  const { rerender } = render(<ListView project={project} filtersPending />, {
+    wrapper: Providers,
+  });
+  expect(selected()).toEqual(["matching"]);
+  rerender(<ListView project={project} />);
+  expect(selected()).toEqual([]);
 });

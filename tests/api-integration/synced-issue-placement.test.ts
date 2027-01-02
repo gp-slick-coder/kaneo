@@ -16,6 +16,10 @@ import {
 const page = { hasNextPage: false, endCursor: null };
 const none = { totalCount: 0, pageInfo: page, nodes: [] };
 const imported = [1, 2, 3];
+// The labels the providers report for every listed issue.
+const issueLabels = vi.hoisted(() => ({
+  names: [] as { name: string; color: string }[],
+}));
 
 vi.mock("../../apps/api/src/events", async (original) => ({
   ...(await original<object>()),
@@ -51,7 +55,11 @@ vi.mock("../../apps/api/src/plugins/github/utils/github-app", () => ({
                     state: "OPEN",
                     createdAt: "2020-01-01T00:00:00Z",
                     author: null,
-                    labels: none,
+                    labels: {
+                      totalCount: issueLabels.names.length,
+                      pageInfo: page,
+                      nodes: issueLabels.names,
+                    },
                     comments: none,
                   })),
               },
@@ -69,7 +77,7 @@ vi.mock("../../apps/api/src/plugins/gitlab/utils/gitlab-api", () => ({
         title: `Issue ${iid}`,
         description: "",
         state: "opened",
-        labels: [],
+        labels: issueLabels.names.map((label) => label.name),
         web_url: `https://gitlab.example/example/repo/-/issues/${iid}`,
       })),
     listMergeRequests: async () => [],
@@ -86,7 +94,7 @@ vi.mock("../../apps/api/src/plugins/gitea/utils/gitea-api", () => ({
         title: `Issue ${number}`,
         body: "",
         state: "open",
-        labels: [],
+        labels: issueLabels.names,
         html_url: `https://gitea.example/example/repo/issues/${number}`,
       })),
     listPulls: async () => [],
@@ -184,7 +192,10 @@ const providers = [
   },
 ];
 
-beforeEach(resetTestDatabase);
+beforeEach(async () => {
+  issueLabels.names = [];
+  await resetTestDatabase();
+});
 
 async function setup({ type, config }: (typeof providers)[number]) {
   const { user, workspace } = await createWorkspaceMember();
@@ -237,6 +248,27 @@ describe.each(providers)("$type issue placement", (provider) => {
       "Issue 3",
       "Issue 4",
       "Issue 5",
+    ]);
+  });
+
+  it("puts a linked task at the top when an import changes its status", async () => {
+    const projectId = await setup(provider);
+    await provider.runImport(projectId);
+    issueLabels.names = [{ name: "status:done", color: "000000" }];
+    await provider.runImport(projectId);
+    // Each issue was moved after the one before, so the last is on top.
+    expect(await order(projectId, "done")).toEqual([
+      "Issue 3",
+      "Issue 2",
+      "Issue 1",
+      "Placed",
+    ]);
+    await provider.runImport(projectId);
+    expect(await order(projectId, "done")).toEqual([
+      "Issue 3",
+      "Issue 2",
+      "Issue 1",
+      "Placed",
     ]);
   });
 
