@@ -13,6 +13,7 @@ import {
 import { getInstancePath } from "@/components/link-preview/get-instance-path";
 import { TaskPreviewCard } from "@/components/link-preview/task-preview-card";
 import { useTaskPreview } from "@/components/link-preview/use-task-preview";
+import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 
 function parseTaskIdFromUrl(url: string) {
   try {
@@ -31,13 +32,16 @@ function KaneoIssueLinkView({ node }: NodeViewProps) {
   const issueKey = String(node.attrs.issueKey || "");
   const taskIdAttr = String(node.attrs.taskId || "");
   const url = String(node.attrs.url || "");
-  const taskId = taskIdAttr || parseTaskIdFromUrl(url);
+  // Visitors of a public board may not read tasks, and the refusal would send
+  // them to sign-in.
+  const { user } = useAuth();
+  const taskId = user ? taskIdAttr || parseTaskIdFromUrl(url) : "";
   const { task, preview, isUnavailable } = useTaskPreview(
     taskId ? { taskId } : null,
   );
 
-  // A link elsewhere that Kaneo knows nothing about, such as a Linear issue.
-  // A task ID that loads wins over the host, which may have been renamed.
+  // A visitor's link, or one elsewhere that Kaneo knows nothing about, such as
+  // a Linear issue. A task ID that loads wins over the host, which may have been renamed.
   if (!taskId || (isUnavailable && getInstancePath(url) === null)) {
     return (
       <NodeViewWrapper as="span" className="kaneo-issue-link-node">
