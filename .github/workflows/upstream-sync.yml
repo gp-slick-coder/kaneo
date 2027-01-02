@@ -146,7 +146,8 @@ jobs:
 
           Merge the PR with a merge commit, not a squash, so the next sync finds the right merge base.
           EOF
-            if [ "$STATE" != conflict ]; then
+            # A conflict never got as far as the push, so look at what upstream changed.
+            if [ "$STATE" = merged ] || ! git diff --quiet HEAD...upstream/main -- .github/workflows; then
               echo
               echo 'Pushing the branch needs a token with the `Workflows: write` permission.'
             fi
