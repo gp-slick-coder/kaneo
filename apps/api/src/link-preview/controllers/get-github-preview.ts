@@ -4,6 +4,7 @@ import { parseGithubUrl } from "../parse-github-url";
 import { cachedPreview } from "../preview-cache";
 import { readConnectedPreview } from "../read-connected-preview";
 import { readPublicPreview } from "../read-public-preview";
+import type { GithubPreview } from "../response";
 
 async function getGithubPreview({
   url,
@@ -30,7 +31,7 @@ async function getGithubPreview({
       name,
   );
 
-  let preview = null;
+  let preview: GithubPreview | null | undefined = null;
   for (const config of connected) {
     preview = await cachedPreview(
       `connected:${config.installationId}:${config.repositoryId}:${ref.number}`,

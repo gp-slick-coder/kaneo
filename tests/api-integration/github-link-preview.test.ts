@@ -244,6 +244,92 @@ describe("GitHub link preview", () => {
     expect(m.issue).toHaveBeenCalledTimes(1);
   });
 
+  const limitSpent = () => ({
+    "x-ratelimit-remaining": "10",
+    "x-ratelimit-reset": String(Math.ceil(Date.now() / 1000) + 600),
+  });
+  const failure = (status: number, url = "", headers = {}) =>
+    Object.assign(new Error("GitHub error"), {
+      status,
+      request: { url },
+      response: { headers },
+    });
+
+  it.each([
+    ["the item", () => m.issue],
+    ["the verification", () => m.connected],
+  ])(
+    "reserves the rate limit when %s fails on a connected repository",
+    async (_name, call) => {
+      const { workspace } = await fixture();
+      call().mockRejectedValue(failure(404, "", limitSpent()));
+      const url = "https://github.com/owner/repo/issues/";
+
+      expect((await preview(workspace.id, `${url}1`)).status).toBe(404);
+      expect((await preview(workspace.id, `${url}2`)).status).toBe(404);
+      expect(call()).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("reserves the rate limit when a public repository is not found", async () => {
+    const { workspace } = await fixture();
+    m.repository.mockRejectedValue(failure(404, "", limitSpent()));
+
+    expect((await preview(workspace.id, otherUrl)).status).toBe(404);
+    expect((await preview(workspace.id, `${otherUrl}1`)).status).toBe(404);
+    expect(m.repository).toHaveBeenCalledTimes(1);
+  });
+
+  it("remembers that a public item does not exist", async () => {
+    const { workspace } = await fixture();
+    m.repository.mockRejectedValue(failure(404));
+
+    expect((await preview(workspace.id, otherUrl)).status).toBe(404);
+    expect((await preview(workspace.id, otherUrl)).status).toBe(404);
+    expect(m.repository).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [
+      "was removed",
+      failure(404, "https://api.github.com/app/installations/10/access_tokens"),
+    ],
+    ["is refused", failure(403)],
+  ])(
+    "does not cache a public miss when the installation %s",
+    async (_name, error) => {
+      const first = await fixture();
+      m.repository.mockRejectedValueOnce(error);
+      m.repository.mockResolvedValue(publicRepository());
+      expect((await preview(first.workspace.id, otherUrl)).status).toBe(404);
+
+      const second = await fixture({ ...binding, installationId: 11 });
+      expect((await preview(second.workspace.id, otherUrl)).status).toBe(200);
+    },
+  );
+
+  it("does not cache a public miss while its installation is paused", async () => {
+    const first = await fixture();
+    m.issue.mockResolvedValueOnce({
+      data: { title: "Bug", state: "open", created_at: "", user: null },
+      headers: limitSpent(),
+    });
+    expect(
+      (
+        await preview(
+          first.workspace.id,
+          "https://github.com/owner/repo/issues/1",
+        )
+      ).status,
+    ).toBe(200);
+    expect((await preview(first.workspace.id, otherUrl)).status).toBe(404);
+    expect(m.repository).not.toHaveBeenCalled();
+
+    const second = await fixture({ ...binding, installationId: 11 });
+    m.repository.mockResolvedValue(publicRepository());
+    expect((await preview(second.workspace.id, otherUrl)).status).toBe(200);
+  });
+
   it("rejects other URLs", async () => {
     const { workspace } = await fixture();
 

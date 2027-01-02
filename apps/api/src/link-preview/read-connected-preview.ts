@@ -1,7 +1,7 @@
 import type { GitHubConfig } from "../plugins/github/config";
 import { getVerifiedInstallationOctokit } from "../plugins/github/utils/github-app";
 import type { GithubItemRef } from "./parse-github-url";
-import { previewsPaused } from "./rate-reserve";
+import { noteFailedRequest, previewsPaused } from "./rate-reserve";
 import { readGithubItem } from "./read-github-item";
 
 /** An item of a repository that is connected to a project. */
@@ -20,7 +20,8 @@ export async function readConnectedPreview(
       repo: config.repositoryName,
       number,
     });
-  } catch {
+  } catch (error) {
+    noteFailedRequest(installationId, error);
     return null;
   }
 }

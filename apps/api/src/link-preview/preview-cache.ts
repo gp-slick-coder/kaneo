@@ -5,14 +5,16 @@ const MAX_ENTRIES = 500;
 
 const entries = new Map<
   string,
-  { expiresAt: number; value: Promise<GithubPreview | null> }
+  { expiresAt: number; value: Promise<GithubPreview | null | undefined> }
 >();
 
 // Per instance, and also holds misses. Callers must authorize the request
-// before they read: an entry says nothing about who may see it.
+// before they read: an entry says nothing about who may see it. A load that
+// resolves to undefined got no answer and is not kept, because the next caller
+// may be able to ask.
 export function cachedPreview(
   key: string,
-  load: () => Promise<GithubPreview | null>,
+  load: () => Promise<GithubPreview | null | undefined>,
 ) {
   const hit = entries.get(key);
   if (hit && hit.expiresAt > Date.now()) return hit.value;
@@ -24,6 +26,11 @@ export function cachedPreview(
   if (entries.size > MAX_ENTRIES && oldest !== undefined) {
     entries.delete(oldest);
   }
+  void value.then((preview) => {
+    if (preview === undefined && entries.get(key)?.value === value) {
+      entries.delete(key);
+    }
+  });
   return value;
 }
 

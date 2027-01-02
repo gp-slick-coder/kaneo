@@ -36,12 +36,13 @@ export async function readGithubItem(
     };
   }
 
-  const { data: pull } = await octokit.rest.pulls.get({
+  const { data: pull, headers: pullHeaders } = await octokit.rest.pulls.get({
     owner,
     repo,
     pull_number: number,
     request,
   });
+  noteRateLimit(installationId, pullHeaders);
 
   return {
     ...preview,

@@ -15,6 +15,15 @@ export function noteRateLimit(
   }
 }
 
+/** A failed request costs quota too, and its answer says how much is left. */
+export function noteFailedRequest(installationId: number, error: unknown) {
+  noteRateLimit(
+    installationId,
+    (error as { response?: { headers?: Record<string, unknown> } }).response
+      ?.headers,
+  );
+}
+
 export function previewsPaused(installationId: number) {
   return (pausedUntil.get(installationId) ?? 0) > Date.now();
 }
