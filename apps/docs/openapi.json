@@ -4904,6 +4904,92 @@
           "type"
         ]
       },
+      "GitHubLinkPreview": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "issue",
+              "pull_request"
+            ]
+          },
+          "repository": {
+            "type": "string",
+            "description": "`owner/name`."
+          },
+          "number": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "draft",
+              "merged",
+              "closed"
+            ]
+          },
+          "author": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "login": {
+                "type": "string"
+              },
+              "avatarUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "login",
+              "avatarUrl"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changes": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "additions": {
+                "type": "integer"
+              },
+              "deletions": {
+                "type": "integer"
+              },
+              "files": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "additions",
+              "deletions",
+              "files"
+            ],
+            "description": "Null for issues."
+          }
+        },
+        "required": [
+          "kind",
+          "repository",
+          "number",
+          "title",
+          "state",
+          "author",
+          "createdAt",
+          "changes"
+        ]
+      },
       "WorkflowRule": {
         "type": "object",
         "properties": {
@@ -26841,6 +26927,96 @@
           },
           "404": {
             "description": "Task or manual resource link not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/link-preview/github": {
+      "get": {
+        "operationId": "getGithubLinkPreview",
+        "tags": [
+          "Link Previews"
+        ],
+        "summary": "Preview a GitHub link",
+        "description": "Get the details of a GitHub issue or pull request. Works for repositories connected to a project you can access and, as long as the workspace has one such connection, for public repositories.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The workspace whose GitHub connections are used."
+            },
+            "required": true,
+            "description": "The workspace whose GitHub connections are used.",
+            "name": "workspaceId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "description": "A github.com issue or pull request URL, such as https://github.com/owner/repo/pull/12."
+            },
+            "required": true,
+            "description": "A github.com issue or pull request URL, such as https://github.com/owner/repo/pull/12.",
+            "name": "url",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The issue or pull request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubLinkPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a GitHub issue or pull request URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No preview is available for this link",
             "content": {
               "application/json": {
                 "schema": {
