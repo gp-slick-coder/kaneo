@@ -1,7 +1,8 @@
 name: Upstream sync
 
 # Merges usekaneo/kaneo main into this fork's dev branch and opens a PR for it.
-# A merge with conflicts cannot be pushed, so the workflow opens an issue instead.
+# A merge with conflicts cannot be pushed, and github.token may not push one that changes
+# .github/workflows. In both cases the workflow opens an issue instead.
 
 on:
   schedule:
@@ -28,8 +29,9 @@ jobs:
       BASE: dev
       BRANCH: sync/upstream-main
       UPSTREAM: https://github.com/usekaneo/kaneo.git
-      ISSUE_TITLE: 'Upstream sync: merge conflicts'
-      # Assigned only when the sync PR or conflict issue is created, so an unassign sticks.
+      CONFLICT_TITLE: 'Upstream sync: merge conflicts'
+      WORKFLOWS_TITLE: 'Upstream sync: workflow changes'
+      # Assigned only when the sync PR or issue is created, so an unassign sticks.
       ASSIGNEE: styrit-bot1
 
     steps:
@@ -78,11 +80,24 @@ jobs:
           fi
 
       - name: Open or refresh the sync PR
+        id: pr
         if: steps.merge.outputs.state == 'merged'
         env:
           SHA: ${{ steps.merge.outputs.sha }}
         run: |
-          git push --force origin "HEAD:refs/heads/$BRANCH"
+          if ! git push --force origin "HEAD:refs/heads/$BRANCH" 2>push.log; then
+            cat push.log >&2
+            # Only this rejection can be finished by hand; anything else fails the run.
+            grep -q 'refusing to allow .* to create or update workflow' push.log || exit 1
+            {
+              echo 'rejected=true'
+              echo 'files<<EOF'
+              git diff --name-only HEAD^1 HEAD -- .github/workflows
+              echo 'EOF'
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          cat push.log >&2
           {
             echo "Merges usekaneo/kaneo \`main\` ($SHA) into \`$BASE\`."
             echo
@@ -99,19 +114,27 @@ jobs:
             gh pr create --base "$BASE" --head "$BRANCH" --title 'chore: merge upstream main' --body-file body.md --assignee "$ASSIGNEE"
           fi
 
-      - name: Report conflicts
-        if: steps.merge.outputs.state == 'conflict'
+      - name: Report a merge to finish by hand
+        if: steps.merge.outputs.state == 'conflict' || steps.pr.outputs.rejected == 'true'
         env:
           SHA: ${{ steps.merge.outputs.sha }}
-          FILES: ${{ steps.merge.outputs.files }}
+          STATE: ${{ steps.merge.outputs.state }}
+          FILES: ${{ steps.merge.outputs.files || steps.pr.outputs.files }}
         run: |
+          if [ "$STATE" = conflict ]; then
+            title=$CONFLICT_TITLE
+            reason='has conflicts in'
+          else
+            title=$WORKFLOWS_TITLE
+            reason='changes workflow files, which this job may not push'
+          fi
           {
-            echo "Merging usekaneo/kaneo \`main\` ($SHA) into \`$BASE\` has conflicts in:"
+            echo "Merging usekaneo/kaneo \`main\` ($SHA) into \`$BASE\` $reason:"
             echo
             while IFS= read -r f; do echo "- \`$f\`"; done <<< "$FILES"
             cat <<'EOF'
 
-          Resolve them on a branch from `dev` and open a PR to `dev`:
+          Merge on a branch from `dev`, resolve any conflicts and open a PR to `dev`:
 
           ```bash
           git fetch upstream main
@@ -123,11 +146,18 @@ jobs:
 
           Merge the PR with a merge commit, not a squash, so the next sync finds the right merge base.
           EOF
+            # A conflict never got as far as the push, so look at what upstream changed.
+            if [ "$STATE" = merged ] || ! git diff --quiet HEAD...upstream/main -- .github/workflows; then
+              echo
+              echo 'Pushing the branch needs a token with the `Workflows: write` permission.'
+            fi
           } > body.md
-          issue=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number,title \
-            --jq ".[] | select(.title == \"$ISSUE_TITLE\") | .number" | head -n 1)
+          # One issue for both reasons: a pending merge can go from one to the other.
+          issue=$(gh issue list --state open --search 'in:title "Upstream sync"' --json number,title \
+            --jq ".[] | select(.title == \"$CONFLICT_TITLE\" or .title == \"$WORKFLOWS_TITLE\") | .number" |
+            head -n 1)
           if [ -n "$issue" ]; then
-            gh issue edit "$issue" --body-file body.md
+            gh issue edit "$issue" --title "$title" --body-file body.md
           else
-            gh issue create --title "$ISSUE_TITLE" --body-file body.md --assignee "$ASSIGNEE"
+            gh issue create --title "$title" --body-file body.md --assignee "$ASSIGNEE"
           fi
