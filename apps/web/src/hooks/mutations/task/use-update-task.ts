@@ -20,10 +20,11 @@ export function useUpdateTask() {
         task.id,
         "changes" in input ? input.changes : undefined,
       );
+      // A status change also moves the task, so take the saved position.
       syncWorkspaceBoardTask(
         queryClient,
         task,
-        "changes" in input ? undefined : input,
+        "changes" in input ? undefined : { ...input, position: task.position },
       );
       void queryClient.invalidateQueries({
         queryKey: ["tasks", task.projectId],
