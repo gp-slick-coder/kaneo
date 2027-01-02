@@ -3875,6 +3875,11 @@
 			"addTask": "Aggiungi attività",
 			"automaticallySortedHint": "Ordinamento automatico per {{sort}}"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} file",
+			"files_many": "{{count}} file",
+			"files_other": "{{count}} file"
+		},
 		"pr": {
 			"merged": "Unito",
 			"draft": "Bozza",

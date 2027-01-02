@@ -3814,6 +3814,10 @@
 			"addTask": "Talep ekle",
 			"automaticallySortedHint": "{{sort}} ölçütüne göre otomatik olarak sıralandı"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} dosya",
+			"files_other": "{{count}} dosya"
+		},
 		"pr": {
 			"merged": "Birleştirildi",
 			"draft": "Taslak",

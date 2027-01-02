@@ -3875,6 +3875,11 @@
 			"addTask": "Ajouter une tâche",
 			"automaticallySortedHint": "Tri automatique par {{sort}}"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} fichier",
+			"files_many": "{{count}} fichiers",
+			"files_other": "{{count}} fichiers"
+		},
 		"pr": {
 			"merged": "Fusionné",
 			"draft": "Brouillon",

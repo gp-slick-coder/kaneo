@@ -74,6 +74,7 @@ import { descriptionSaveQueue } from "@/lib/description-save-queue";
 import { isYouTubeUrl, normalizeUrl } from "@/lib/editor-url-utils";
 import { isInCodeBlockLanguagePicker } from "@/lib/is-in-codeblock-language-picker";
 import { pasteEditorContent } from "@/components/editor/paste-editor-content";
+import { LinkPreviewLayer } from "@/components/link-preview/link-preview-layer";
 import { toast } from "@/lib/toast";
 import { ResizableImage } from "./extensions/resizable-image";
 import { useDescriptionOverflow } from "./use-description-overflow";
@@ -980,6 +981,11 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
       )}
       {...dragHandlers}
     >
+      <LinkPreviewLayer
+        containerRef={editorShellRef}
+        workspaceId={task?.workspaceId}
+        enabled={Boolean(taskId)}
+      />
       {canEdit && (
         // Autosave is silent on screen; only a failure needs attention.
         <div

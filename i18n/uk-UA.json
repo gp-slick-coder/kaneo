@@ -3936,6 +3936,12 @@
 			"addTask": "Додати завдання",
 			"automaticallySortedHint": "Автоматично відсортовано за полем «{{sort}}»"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} файл",
+			"files_few": "{{count}} файли",
+			"files_many": "{{count}} файлів",
+			"files_other": "{{count}} файлу"
+		},
 		"pr": {
 			"merged": "Змерджено",
 			"draft": "Чернетка",

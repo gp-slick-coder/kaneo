@@ -3814,6 +3814,10 @@
 			"addTask": "कार्य जोड़ें",
 			"automaticallySortedHint": "{{sort}} के अनुसार स्वचालित रूप से क्रमबद्ध"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} फ़ाइल",
+			"files_other": "{{count}} फ़ाइलें"
+		},
 		"pr": {
 			"merged": "मर्ज किया",
 			"draft": "ड्राफ़्ट",
