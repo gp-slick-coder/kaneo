@@ -6,15 +6,22 @@ import useGetProject from "@/hooks/queries/project/use-get-project";
 import { getPriorityLabel, getStatusDisplayLabel } from "@/lib/i18n/domain";
 import type { TaskLink } from "./parse-task-url";
 import {
+  type hoverCardQueryOptions,
   nullIfUnavailable,
   previewQueryOptions,
 } from "./preview-query-options";
 
 /**
  * `task` is there as soon as it has loaded, `preview` once everything the card
- * shows has. Nothing is filled in for a task that could not be read.
+ * shows has. Nothing is filled in for a task that could not be read, and a
+ * failed refresh keeps what was read before.
  */
-export function useTaskPreview(link: TaskLink | null) {
+export function useTaskPreview(
+  link: TaskLink | null,
+  queryOptions:
+    | typeof previewQueryOptions
+    | typeof hoverCardQueryOptions = previewQueryOptions,
+) {
   const query = useQuery({
     // Under ["task", id], so that live updates of the task reach it.
     queryKey: !link
@@ -31,13 +38,15 @@ export function useTaskPreview(link: TaskLink | null) {
       );
     },
     enabled: Boolean(link),
-    ...previewQueryOptions,
+    ...queryOptions,
   });
-  const task = query.isError ? null : (query.data ?? null);
+  // No access any more arrives as null data, not as an error.
+  const task = query.data ?? null;
   const workspaceId = task?.workspaceId ?? "";
   const project = useGetProject({ id: task?.projectId ?? "", workspaceId });
   const columns = useGetColumns(task?.projectId ?? "");
-  const isUnavailable = query.isError || query.data === null;
+  const isUnavailable =
+    query.data === null || (query.isError && query.data === undefined);
 
   if (!task || project.isPending || columns.isPending) {
     return { task, preview: null, isUnavailable };

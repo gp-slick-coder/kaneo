@@ -1,9 +1,15 @@
 import { HttpError } from "@/lib/http-error";
 
-// A preview may be about a minute old, and is not worth a retry.
+// A preview may be about a minute old.
 export const previewQueryOptions = {
   staleTime: 60_000,
   refetchOnMount: true,
+} as const;
+
+// A hover card is not worth a retry. A task chip is part of the text, so it
+// retries like the rest of the app.
+export const hoverCardQueryOptions = {
+  ...previewQueryOptions,
   retry: false,
 } as const;
 

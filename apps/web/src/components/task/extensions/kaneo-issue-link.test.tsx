@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { Editor } from "@tiptap/core";
 import { EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -29,11 +29,15 @@ function show(attrs: { url: string; issueKey?: string; taskId?: string }) {
     },
   });
   editors.push(editor);
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: 1, retryDelay: 0 } },
+  });
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <EditorContent editor={editor} />
     </QueryClientProvider>,
   );
+  return client;
 }
 
 afterEach(() => {
@@ -64,6 +68,33 @@ describe("issue link chips", () => {
       "href",
       url,
     );
+  });
+
+  it("keeps what it loaded when a refresh fails", async () => {
+    vi.mocked(getTask).mockResolvedValue({
+      id: "abc",
+      title: "Fix the board",
+      status: "to-do",
+      projectId: "p",
+      workspaceId: "w",
+    } as Awaited<ReturnType<typeof getTask>>);
+    // Another host, as after a domain change: losing the task would show a URL.
+    const url =
+      "https://old.example.com/dashboard/workspace/w/project/p/task/abc";
+    const client = show({ url, taskId: "abc" });
+    await screen.findByText("Fix the board");
+
+    vi.mocked(getTask).mockRejectedValue(new HttpError(500, "Unavailable"));
+    await act(async () => {
+      await client.invalidateQueries({ queryKey: ["task", "abc"] });
+      // TanStack Query tells its observers in a later task.
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
+
+    // The chip retries like the rest of the app.
+    expect(getTask).toHaveBeenCalledTimes(3);
+    expect(screen.getByRole("link")).toHaveClass("kaneo-issue-link-chip");
+    expect(screen.getByText("Fix the board")).toBeInTheDocument();
   });
 
   it("keeps an unreadable task of this instance a chip", async () => {
