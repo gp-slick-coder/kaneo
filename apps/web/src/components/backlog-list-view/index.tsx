@@ -39,12 +39,19 @@ type BacklogListViewProps = {
 };
 
 function BacklogListView({
-  project,
+  project: savedProject,
   disableDragDrop = false,
   filtersPending = false,
 }: BacklogListViewProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
+  // Called first, so that everything below shows moves that are still waiting.
+  const { moveTask, project } = useListTaskMove({
+    projectId: savedProject?.id ?? "",
+    project: savedProject,
+    disabled: disableDragDrop,
+    move: moveBacklogTask,
+  });
   const setAvailableTasks = useBacklogBulkSelectionStore(
     (state) => state.setAvailableTasks,
   );
@@ -128,12 +135,6 @@ function BacklogListView({
     }
   };
 
-  const { moveTask, withPendingMoves } = useListTaskMove({
-    projectId: project?.id ?? "",
-    disabled: disableDragDrop,
-    move: moveBacklogTask,
-  });
-
   const resetDrag = () => {
     setActiveId(null);
     setOverColumnId(null);
@@ -163,7 +164,6 @@ function BacklogListView({
     layout: "list",
     selection: useBacklogBulkSelectionStore,
     getGroups: () => getGroups(project),
-    getMoveGroups: () => getGroups(project && withPendingMoves(project)),
     project,
     enabled: activeId === null,
     canMove: !disableDragDrop,

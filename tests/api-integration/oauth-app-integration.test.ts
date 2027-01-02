@@ -16,6 +16,7 @@ import {
   oauthAppGrantTable,
   oauthAppTokenTable,
 } from "../../apps/api/src/app-integration/schema";
+import { claimAppWebhookDelivery } from "../../apps/api/src/app-integration/webhooks/claim";
 import { appWebhookSecret } from "../../apps/api/src/app-integration/webhooks/signing";
 import { sendAppWebhookDelivery } from "../../apps/api/src/app-integration/webhooks/send";
 import { subscribeAppWebhookEvents } from "../../apps/api/src/app-integration/webhooks/subscribe-events";
@@ -388,7 +389,9 @@ describe("API integration: OAuth apps", () => {
     });
     expect(assign.status).toBe(200);
     await drainEventWork();
-    expect(await sendAppWebhookDelivery()).toBe(true);
+    const job = await claimAppWebhookDelivery();
+    if (!job) throw new Error("No delivery was due");
+    await sendAppWebhookDelivery(job);
 
     expect(received).toHaveLength(1);
     const [delivery] = received;

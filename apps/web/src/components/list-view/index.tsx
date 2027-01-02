@@ -77,9 +77,9 @@ type ListViewProps = {
 };
 
 function ListView({
-  project,
+  project: savedProject,
   subtaskSource,
-  completeProject = project,
+  completeProject = savedProject,
   disableDragDrop = false,
   disableCollectionActions = false,
   disableTaskCreation = false,
@@ -90,6 +90,22 @@ function ListView({
 }: ListViewProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
+  const keyboardMove = useRef<string | null>(null);
+  // Called first, so that everything below shows moves that are still waiting.
+  const {
+    moveTask: reorderTask,
+    withPendingMoves,
+    project,
+  } = useListTaskMove({
+    projectId: savedProject?.id ?? "",
+    project: savedProject,
+    completeProject,
+    disabled: disableDragDrop,
+    move: moveBoardTask,
+    onKeyboardMove: (id) => {
+      keyboardMove.current = id;
+    },
+  });
   const setAvailableTasks = useBulkSelectionStore(
     (state) => state.setAvailableTasks,
   );
@@ -291,7 +307,6 @@ function ListView({
 
   // The keyboard event can precede a queued move by several renders. Scroll
   // once when the optimistic board arrives, never for a remote reorder.
-  const keyboardMove = useRef<string | null>(null);
   useLayoutEffect(() => {
     const id = keyboardMove.current;
     keyboardMove.current = null;
@@ -301,15 +316,6 @@ function ListView({
       active.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [project.columns, windowed]);
 
-  const { moveTask: reorderTask, withPendingMoves } = useListTaskMove({
-    projectId,
-    completeProject,
-    disabled: disableDragDrop,
-    move: moveBoardTask,
-    onKeyboardMove: (id) => {
-      keyboardMove.current = id;
-    },
-  });
   const moveTask = (
     activeTaskId: string,
     overId: string,
@@ -362,8 +368,10 @@ function ListView({
       const { focusedTaskId, focusedTaskRowId } =
         useBulkSelectionStore.getState();
       const nested = focusedTaskRowId && focusedTaskRowId !== focusedTaskId;
-      const source = nested && subtaskSource ? subtaskSource : project;
-      return withPendingMoves(source).columns.map((column) => ({
+      // Unlike `project`, the subtask source lacks the waiting moves.
+      const source =
+        nested && subtaskSource ? withPendingMoves(subtaskSource) : project;
+      return source.columns.map((column) => ({
         id: columnKey(column),
         taskIds: column.tasks.map((task) => task.id),
       }));

@@ -3879,6 +3879,9 @@
 			"addTask": "添加任务",
 			"automaticallySortedHint": "按{{sort}}自动排序"
 		},
+		"linkPreview": {
+			"files_other": "{{count}} 个文件"
+		},
 		"pr": {
 			"merged": "已合并",
 			"draft": "草稿",

@@ -3804,6 +3804,9 @@
 			"addTask": "Tambah tugas",
 			"automaticallySortedHint": "Diurutkan otomatis berdasarkan {{sort}}"
 		},
+		"linkPreview": {
+			"files_other": "{{count}} file"
+		},
 		"pr": {
 			"merged": "Digabung",
 			"draft": "Draf",

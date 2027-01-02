@@ -16,6 +16,9 @@ import { resolveTaskEditColumn } from "./resolve-task-edit-column";
 import { dueDateResolver } from "./resolve-due-date";
 import { assertTaskPosition } from "./next-task-position";
 import { touchWhenChanged } from "../touch-when-changed";
+import { lockColumnTop } from "./lock-column-top";
+import { publishRenumberedTasks } from "./publish-renumbered-tasks";
+import { topPositionIfStatusChanges } from "./top-position-if-status-changes";
 
 type UpdateTaskInput = {
   id: string;
@@ -90,6 +93,10 @@ async function updateTask({
 
   const initialPosition = existingTask.position;
   const initialStatus = existingTask.status;
+  // Clients send the saved position back when they only change the status.
+  // A different one is where they want the task.
+  const keepsPosition = position === (initialPosition ?? 0);
+  let renumbered: Parameters<typeof publishRenumberedTasks>[2];
   const { updatedTask, workspaceId } = await db.transaction(async (tx) => {
     const [project] = await tx
       .select({ workspaceId: projectTable.workspaceId })
@@ -98,6 +105,8 @@ async function updateTask({
       .for("update");
     if (!project)
       throw new HTTPException(404, { message: "Project not found" });
+    if (keepsPosition && status !== initialStatus)
+      await lockColumnTop(tx, [projectId], status, [id]);
     const [locked] = await tx
       .select({
         id: taskTable.id,
@@ -137,6 +146,13 @@ async function updateTask({
       inputDueDate ?? null,
       dueDateTimeZone,
     )(startDate ?? null);
+    const top = keepsPosition
+      ? await topPositionIfStatusChanges(tx, projectId, locked.status, {
+          status,
+          columnId,
+        })
+      : undefined;
+    renumbered = top?.renumbered;
 
     const [task] = await tx
       .update(taskTable)
@@ -151,7 +167,7 @@ async function updateTask({
           projectId,
           description,
           priority,
-          position,
+          position: top?.position ?? position,
           userId: normalizedUserId ?? null,
         }),
       )
@@ -185,6 +201,7 @@ async function updateTask({
     });
   }
 
+  await publishRenumberedTasks(projectId, currentUserId, renumbered);
   await publishTaskMutation(
     {
       ...existingTask,

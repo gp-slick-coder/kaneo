@@ -3854,6 +3854,10 @@
 			"addTask": "Taak toevoegen",
 			"automaticallySortedHint": "Automatisch gesorteerd op {{sort}}"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} bestand",
+			"files_other": "{{count}} bestanden"
+		},
 		"pr": {
 			"merged": "Samengevoegd",
 			"draft": "Concept",

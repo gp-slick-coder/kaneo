@@ -1,4 +1,5 @@
 import type { ProjectWithTasks } from "@/types/project";
+import { columnTopPosition } from "@/lib/workspace-board/column-top-position";
 import { insertWorkspaceTask } from "@/lib/workspace-board/compare-workspace-tasks";
 
 /**
@@ -20,7 +21,11 @@ export function moveWorkspaceTask<T extends ProjectWithTasks>(
   if (!target || !source || target.id === source.id) return board;
   const moved = source.tasks.find((task) => task.id === taskId);
   if (!moved) return board;
-  const task = { ...moved, status: target.slug };
+  const task = {
+    ...moved,
+    status: target.slug,
+    position: columnTopPosition(target.tasks, moved.projectId),
+  };
   return {
     ...board,
     columns: board.columns.map((column) => {

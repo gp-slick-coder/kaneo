@@ -4914,6 +4914,92 @@
           "type"
         ]
       },
+      "GitHubLinkPreview": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "issue",
+              "pull_request"
+            ]
+          },
+          "repository": {
+            "type": "string",
+            "description": "`owner/name`."
+          },
+          "number": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "draft",
+              "merged",
+              "closed"
+            ]
+          },
+          "author": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "login": {
+                "type": "string"
+              },
+              "avatarUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "login",
+              "avatarUrl"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changes": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "additions": {
+                "type": "integer"
+              },
+              "deletions": {
+                "type": "integer"
+              },
+              "files": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "additions",
+              "deletions",
+              "files"
+            ],
+            "description": "Null for issues."
+          }
+        },
+        "required": [
+          "kind",
+          "repository",
+          "number",
+          "title",
+          "state",
+          "author",
+          "createdAt",
+          "changes"
+        ]
+      },
       "WorkflowRule": {
         "type": "object",
         "properties": {
@@ -14786,7 +14872,7 @@
           "Tasks"
         ],
         "summary": "Bulk update tasks",
-        "description": "Apply one operation to many tasks at once. Every task must be in the same workspace.",
+        "description": "Apply one operation to many tasks at once. Every task must be in the same workspace. Tasks whose status changes go to the top of their new column, in their previous order.",
         "requestBody": {
           "required": true,
           "content": {
@@ -15497,7 +15583,7 @@
                       "top",
                       "bottom"
                     ],
-                    "description": "Where the task goes in its column's manual order. Defaults to bottom."
+                    "description": "Where the task goes in its column's manual order. Defaults to top."
                   },
                   "customFields": {
                     "type": "array",
@@ -15933,7 +16019,7 @@
           "Tasks"
         ],
         "summary": "Update task",
-        "description": "Replace every field of a task. Repeating the saved due timestamp without a time zone preserves its calendar zone. Use the single-field routes for narrower edits.",
+        "description": "Replace every field of a task. Repeating the saved due timestamp without a time zone preserves its calendar zone. A status change with the saved position puts the task at the top of its new column; a different position is kept. Use the single-field routes for narrower edits.",
         "parameters": [
           {
             "schema": {
@@ -16080,7 +16166,7 @@
           "Tasks"
         ],
         "summary": "Update selected task fields",
-        "description": "Apply all supplied fields together. Omitted fields retain their values. Send null to clear an assignee, description, or date. When only dates change, the response omits descriptions larger than 64 KiB and sets descriptionDeferred to true. Use the task detail or description pages for the full text.",
+        "description": "Apply all supplied fields together. Omitted fields retain their values. A task whose status changes goes to the top of its new column. Send null to clear an assignee, description, or date. When only dates change, the response omits descriptions larger than 64 KiB and sets descriptionDeferred to true. Use the task detail or description pages for the full text.",
         "parameters": [
           {
             "schema": {
@@ -16609,7 +16695,7 @@
           "Tasks"
         ],
         "summary": "Update task status",
-        "description": "Move a task to another column in the same project.",
+        "description": "Move a task to another column in the same project. It goes to the top of that column.",
         "parameters": [
           {
             "schema": {
@@ -26951,6 +27037,96 @@
           },
           "404": {
             "description": "Task or manual resource link not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/link-preview/github": {
+      "get": {
+        "operationId": "getGithubLinkPreview",
+        "tags": [
+          "Link Previews"
+        ],
+        "summary": "Preview a GitHub link",
+        "description": "Get the details of a GitHub issue or pull request. Works for repositories connected to a project you can access and, as long as the workspace has one such connection, for public repositories.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The workspace whose GitHub connections are used."
+            },
+            "required": true,
+            "description": "The workspace whose GitHub connections are used.",
+            "name": "workspaceId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "description": "A github.com issue or pull request URL, such as https://github.com/owner/repo/pull/12."
+            },
+            "required": true,
+            "description": "A github.com issue or pull request URL, such as https://github.com/owner/repo/pull/12.",
+            "name": "url",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The issue or pull request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubLinkPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a GitHub issue or pull request URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No preview is available for this link",
             "content": {
               "application/json": {
                 "schema": {

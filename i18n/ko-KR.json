@@ -3820,6 +3820,9 @@
 			"addTask": "작업 추가",
 			"automaticallySortedHint": "{{sort}} 기준으로 자동 정렬됨"
 		},
+		"linkPreview": {
+			"files_other": "파일 {{count}}개"
+		},
 		"pr": {
 			"merged": "병합됨",
 			"draft": "초안",

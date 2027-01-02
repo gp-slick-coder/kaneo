@@ -3926,6 +3926,11 @@
 			"addTask": "Adicionar tarefa",
 			"automaticallySortedHint": "Ordenado automaticamente por {{sort}}"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} arquivo",
+			"files_many": "{{count}} arquivos",
+			"files_other": "{{count}} arquivos"
+		},
 		"pr": {
 			"merged": "Mesclado",
 			"draft": "Rascunho",

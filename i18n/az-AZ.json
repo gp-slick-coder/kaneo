@@ -3876,6 +3876,10 @@
 			"addTask": "Tapşırıq əlavə et",
 			"automaticallySortedHint": "Avtomatik olaraq {{sort}} üzrə sıralanıb"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} fayl",
+			"files_other": "{{count}} fayl"
+		},
 		"pr": {
 			"merged": "Birləşdirilib",
 			"draft": "Qaralama",

@@ -7,8 +7,9 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const SPACING = 1024;
 
-// Call after claimTaskNumber has locked the project in this same transaction,
-// like nextTaskPosition. `renumbered` holds the existing tasks whose position
+// Call with the project locked in this same transaction (claimTaskNumber or
+// lockProjectPositions), like nextTaskPosition. Returns the first of `count`
+// free places at the top. `renumbered` holds the existing tasks whose position
 // had to change; callers must announce them once the transaction commits.
 export async function firstTaskPosition(
   tx: Transaction,
@@ -16,6 +17,7 @@ export async function firstTaskPosition(
   status: string,
   columnId: string | null,
   parentTaskId?: string,
+  count = 1,
 ) {
   const scope = and(
     eq(taskTable.projectId, projectId),
@@ -33,7 +35,7 @@ export async function firstTaskPosition(
     .where(scope);
   const minimum = range?.minimum ?? null;
   if (minimum === null) return { position: SPACING, renumbered: [] };
-  if (minimum > 0) return { position: minimum - 1, renumbered: [] };
+  if (minimum >= count) return { position: minimum - count, renumbered: [] };
 
   // Same lock order as reorder and bulk updates; the latter do not always hold
   // the project lock. The caller locks the parent next, so it joins in here.
@@ -63,7 +65,7 @@ export async function firstTaskPosition(
         rank: sql<number>`row_number() over (order by ${taskTable.position}, ${taskTable.id})`.as(
           "rank",
         ),
-        gap: sql<number>`least(${SPACING}::bigint, ${MAX_TASK_POSITION}::bigint / count(*) over ())`.as(
+        gap: sql<number>`least(${SPACING}::bigint, (${MAX_TASK_POSITION}::bigint - ${count}) / count(*) over ())`.as(
           "gap",
         ),
       })
@@ -73,7 +75,9 @@ export async function firstTaskPosition(
   const renumbered = await tx
     .with(ranked)
     .update(taskTable)
-    .set({ position: sql`(${ranked.rank} * ${ranked.gap})::integer` })
+    .set({
+      position: sql`(${ranked.rank} * ${ranked.gap} + ${count} - 1)::integer`,
+    })
     .from(ranked)
     .where(eq(taskTable.id, ranked.id))
     .returning({
@@ -86,5 +90,5 @@ export async function firstTaskPosition(
     (lowest, task) => Math.min(lowest, task.position ?? lowest),
     MAX_TASK_POSITION,
   );
-  return { position: first - 1, renumbered };
+  return { position: first - count, renumbered };
 }

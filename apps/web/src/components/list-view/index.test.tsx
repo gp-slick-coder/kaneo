@@ -1,5 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import {
+  QueryClient,
+  QueryClientProvider,
+  skipToken,
+  useQuery,
+} from "@tanstack/react-query";
+import { type ReactNode, useMemo } from "react";
 import {
   act,
   cleanup,
@@ -201,6 +206,71 @@ it("queues a filtered drop and keeps deleted rows out of both caches after refre
       position,
     })),
   });
+});
+
+it("shows a second filtered drop at once while the first is still being saved", async () => {
+  const task = (id: string, position: number) => ({
+    id,
+    status: "todo",
+    position,
+  });
+  const completeProject = {
+    id: "p",
+    workspaceId: "w",
+    columns: [
+      {
+        id: "todo",
+        slug: "todo",
+        name: "To do",
+        tasks: [task("a", 0), task("hidden", 1), task("b", 2), task("c", 3)],
+      },
+    ],
+    plannedTasks: [],
+    archivedTasks: [],
+  } as unknown as ProjectWithTasks;
+  const key = ["tasks", "p"];
+  queryClient.setQueryData(key, completeProject);
+  let save!: () => void;
+  m.reorder.mockImplementationOnce(
+    () => new Promise<void>((resolve) => (save = resolve)),
+  );
+  function Filtered() {
+    const { data = completeProject } = useQuery<ProjectWithTasks>({
+      queryKey: key,
+      queryFn: skipToken,
+    });
+    const shown = useMemo(
+      () => ({
+        ...data,
+        columns: data.columns.map((column) => ({
+          ...column,
+          tasks: column.tasks.filter((task) => task.id !== "hidden"),
+        })),
+      }),
+      [data],
+    );
+    return <ListView project={shown} completeProject={data} />;
+  }
+  const { container } = render(<Filtered />, { wrapper: Providers });
+  const drop = (id: string, over: string) =>
+    act(() =>
+      m.props.onDragEnd?.({
+        active: { id },
+        over: { id: over },
+      } as DragEndEvent),
+    );
+  // The mocked rows render as their bare IDs, after the section header.
+  const shows = (order: string) => expect(container).toHaveTextContent(order);
+
+  drop("a", "b");
+  await waitFor(() => expect(m.reorder).toHaveBeenCalledOnce());
+  drop("c", "b");
+  shows("cba");
+  expect(m.reorder).toHaveBeenCalledOnce();
+
+  await act(async () => save());
+  await waitFor(() => expect(m.reorder).toHaveBeenCalledTimes(2));
+  shows("cba");
 });
 
 it("blocks archive-all on partial boards and includes hidden tasks once complete", async () => {

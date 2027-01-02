@@ -3815,6 +3815,9 @@
 			"addTask": "タスクを追加",
 			"automaticallySortedHint": "{{sort}}で自動的に並べ替え"
 		},
+		"linkPreview": {
+			"files_other": "{{count}} ファイル"
+		},
 		"pr": {
 			"merged": "マージ済み",
 			"draft": "下書き",

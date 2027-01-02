@@ -10,16 +10,27 @@ import {
 import { type GitHubConfig, hasVerifiedGitHubBinding } from "../config";
 import { extractTaskLinks } from "../utils/task-references";
 
-import type { IntegrationDatabase } from "./integration-task-scope";
+import type {
+  IntegrationDatabase,
+  IntegrationTransaction,
+} from "./integration-task-scope";
 import { activeIntegrationCondition } from "../../active-integration-condition";
 import { recordTaskMutation } from "../../../task/controllers/task-mutation-effects";
 import { touchWhenChanged } from "../../../task/touch-when-changed";
+import { lockColumnTop } from "../../../task/controllers/lock-column-top";
+import type { publishRenumberedTasks } from "../../../task/controllers/publish-renumbered-tasks";
+import { topPositionIfStatusChanges } from "../../../task/controllers/top-position-if-status-changes";
 
 type TaskRow = InferSelectModel<typeof taskTable>;
 
 export type UpdateTaskStatusResult =
   | { applied: false }
-  | { applied: true; before: TaskRow; after: TaskRow };
+  | {
+      applied: true;
+      before: TaskRow;
+      after: TaskRow;
+      renumbered?: Parameters<typeof publishRenumberedTasks>[2];
+    };
 
 const NON_COLUMN_STATUSES = new Set(["planned", "archived"]);
 
@@ -97,9 +108,24 @@ export async function updateTaskStatus(
   const applyUpdate = async (
     executor: Parameters<typeof recordTaskMutation>[0],
   ): Promise<UpdateTaskStatusResult> => {
+    const tx = executor as IntegrationTransaction;
+    if (task.status !== newStatus)
+      await lockColumnTop(tx, [task.projectId], newStatus, [taskId]);
+    const top = await topPositionIfStatusChanges(
+      tx,
+      task.projectId,
+      task.status,
+      { status: newStatus, columnId },
+    );
     const [after] = await executor
       .update(taskTable)
-      .set(touchWhenChanged({ status: newStatus, columnId }))
+      .set(
+        touchWhenChanged({
+          status: newStatus,
+          columnId,
+          position: top?.position,
+        }),
+      )
       .where(
         and(eq(taskTable.id, taskId), eq(taskTable.projectId, task.projectId)),
       )
@@ -113,7 +139,12 @@ export async function updateTaskStatus(
       externalActor,
     });
 
-    return { applied: true, before: task, after };
+    return {
+      applied: true,
+      before: task,
+      after,
+      renumbered: top?.renumbered,
+    };
   };
 
   if (database === db) {

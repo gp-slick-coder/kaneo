@@ -159,7 +159,7 @@ export const createTaskBody = z
       }),
     placement: z.enum(["top", "bottom"]).optional().openapi({
       description:
-        "Where the task goes in its column's manual order. Defaults to bottom.",
+        "Where the task goes in its column's manual order. Defaults to top.",
     }),
     customFields: z
       .array(z.object({ fieldId: z.string(), value: z.string() }))

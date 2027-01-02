@@ -5,6 +5,7 @@ import {
   taskTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { publishRenumberedTasks } from "../../task/controllers/publish-renumbered-tasks";
 import { getSubtaskParentProjects } from "../../task/get-subtask-parent-projects";
 import {
   createOrUpdateExternalLink,
@@ -106,7 +107,8 @@ export async function reconcileTangledBranch(
             eq(projectTable.slug, project.slug),
           ),
         )
-        .for("key share");
+        // The workflow may change a status and with it a position.
+        .for("no key update");
       if (!currentProject) return finish("skipped", "branch_unmatched");
       const [task] = await tx
         .select({
@@ -191,6 +193,11 @@ export async function reconcileTangledBranch(
     },
   );
   if (workflow.change !== null && workflow.taskId !== null) {
+    await publishRenumberedTasks(
+      connection.projectId,
+      undefined,
+      workflow.change.renumbered,
+    );
     if (workflow.change.statusChange)
       await publishEvent("task.status_changed", workflow.change.statusChange);
     else if (workflow.change.columnChanged)

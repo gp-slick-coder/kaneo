@@ -12,8 +12,11 @@ import {
 } from "../../task/controllers/task-mutation-effects";
 import type { TangledTransaction, TangledConnection } from "./connection";
 import { touchWhenChanged } from "../../task/touch-when-changed";
+import type { publishRenumberedTasks } from "../../task/controllers/publish-renumbered-tasks";
+import { topPositionIfStatusChanges } from "../../task/controllers/top-position-if-status-changes";
 
-// The caller holds the task row lock until the transaction commits.
+// The caller holds the project's position lock and the task row lock until the
+// transaction commits.
 export async function applyTangledWorkflow(
   tx: TangledTransaction,
   connection: TangledConnection,
@@ -22,6 +25,7 @@ export async function applyTangledWorkflow(
 ): Promise<{
   statusChange: ReturnType<typeof integrationStatusChange> | null;
   columnChanged: boolean;
+  renumbered?: Parameters<typeof publishRenumberedTasks>[2];
 } | null> {
   const [rule] = await tx
     .select({ id: columnTable.id, slug: columnTable.slug })
@@ -51,12 +55,24 @@ export async function applyTangledWorkflow(
       ownership.statusRevision !== task.statusRevision)
   )
     return null;
+  const top = await topPositionIfStatusChanges(
+    tx,
+    connection.projectId,
+    task.status,
+    { status: rule.slug, columnId: rule.id },
+  );
   const [updated] =
     task.status === rule.slug && task.columnId === rule.id
       ? [task]
       : await tx
           .update(taskTable)
-          .set(touchWhenChanged({ status: rule.slug, columnId: rule.id }))
+          .set(
+            touchWhenChanged({
+              status: rule.slug,
+              columnId: rule.id,
+              position: top?.position,
+            }),
+          )
           .where(
             and(
               eq(taskTable.id, task.id),
@@ -82,6 +98,7 @@ export async function applyTangledWorkflow(
   await recordTaskMutation(tx, task, { status: updated.status });
   return {
     columnChanged,
+    renumbered: top?.renumbered,
     statusChange: integrationStatusChange(
       task,
       updated,

@@ -87,6 +87,15 @@ describe("Tangled periodic reconciliation", () => {
         eq(schema.columnTable.slug, "in-progress"),
       ),
     });
+    const linked = { where: eq(schema.taskTable.id, context.task.id) };
+    await db.insert(schema.taskTable).values({
+      projectId: context.project.id,
+      number: 13,
+      title: "Already in progress",
+      status: "in-progress",
+      columnId: target!.id,
+      position: 5,
+    });
     await db.insert(schema.workflowRuleTable).values({
       projectId: context.project.id,
       integrationType: "tangled",
@@ -95,18 +104,20 @@ describe("Tangled periodic reconciliation", () => {
     });
     await reconcileTangledRepositories();
     expect(await db.query.externalLinkTable.findMany()).toHaveLength(1);
-    expect(await db.query.taskTable.findFirst()).toMatchObject({
+    expect(await db.query.taskTable.findFirst(linked)).toMatchObject({
       status: "done",
     });
     await reconcileTangledRepositories();
-    expect(await db.query.taskTable.findFirst()).toMatchObject({
+    expect(await db.query.taskTable.findFirst(linked)).toMatchObject({
       status: "done",
     });
     upstream.head = "c".repeat(40);
     await reconcileTangledRepositories();
-    expect(await db.query.taskTable.findFirst()).toMatchObject({
+    expect(await db.query.taskTable.findFirst(linked)).toMatchObject({
       status: "in-progress",
       columnId: target!.id,
+      // On top of the column it moved to.
+      position: 4,
     });
   });
 

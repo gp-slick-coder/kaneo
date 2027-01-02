@@ -18,6 +18,7 @@ import { prepareGithubMove } from "../../plugins/github/services/detached-issue"
 import { assertProjectAccess } from "../../project-access/assert-project-access";
 import { filterUsersWithProjectAccess } from "../../project-access/filter-users-with-project-access";
 import { claimTaskNumber } from "./claim-task-numbers";
+import { lockProjectPositions } from "./lock-column-top";
 import { nextTaskPosition } from "./next-task-position";
 import { touchWhenChanged } from "../touch-when-changed";
 
@@ -141,6 +142,8 @@ async function moveTask({
           message: "Project was moved to another workspace, please try again",
         });
     }
+    // Before the integrations: sync callbacks lock project before integration.
+    await lockProjectPositions(tx, [destinationProjectId]);
     await prepareGithubMove(tx, taskId, sourceProject.id, destinationProjectId);
     const nextTaskNumber = await claimTaskNumber(destinationProjectId, tx);
     const nextPosition = await nextTaskPosition(

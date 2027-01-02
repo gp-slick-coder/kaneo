@@ -28,7 +28,7 @@ export function glideToDroppedRow(outcome: DropOutcome): DropAnimationFunction {
     const row = draggableNodes.get(active.id)?.node.current;
     if (!row?.isConnected) return;
     // A task in another section gets a new row. The released one can linger
-    // while it fades out, or stay while the move waits for an earlier one.
+    // while it fades out, or stay until its new status is saved.
     if (outcome === "leaves" && row === active.node) return;
     const rect = measuringConfiguration.draggable.measure(row);
     // Not reordered yet, so flying back would look like the bug above.

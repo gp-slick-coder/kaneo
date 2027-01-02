@@ -3865,6 +3865,10 @@
 			"addTask": "Додади задача",
 			"automaticallySortedHint": "Автоматски подредено според {{sort}}"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} датотека",
+			"files_other": "{{count}} датотеки"
+		},
 		"pr": {
 			"merged": "Споен",
 			"draft": "Нацрт",

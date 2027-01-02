@@ -3865,6 +3865,10 @@
 			"addTask": "Προσθήκη εργασίας",
 			"automaticallySortedHint": "Αυτόματη ταξινόμηση κατά {{sort}}"
 		},
+		"linkPreview": {
+			"files_one": "{{count}} αρχείο",
+			"files_other": "{{count}} αρχεία"
+		},
 		"pr": {
 			"merged": "Συγχωνευμένο",
 			"draft": "Πρόχειρο",

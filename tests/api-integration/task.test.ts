@@ -85,7 +85,7 @@ describe("API integration: task creation", () => {
       status: "to-do",
       userId: member.user.id,
       number: 2,
-      position: 2,
+      position: 0,
       assigneeName: member.user.name,
     });
 
@@ -102,7 +102,7 @@ describe("API integration: task creation", () => {
       priority: "high",
       status: "to-do",
       number: 2,
-      position: 2,
+      position: 0,
     });
   });
 
@@ -198,7 +198,7 @@ describe("API integration: task creation", () => {
       status: "planned",
       userId: null,
       columnId: null,
-      position: 1,
+      position: 1024,
     });
 
     const persistedTask = await db.query.taskTable.findFirst({
@@ -210,7 +210,7 @@ describe("API integration: task creation", () => {
       status: "planned",
       userId: null,
       columnId: null,
-      position: 1,
+      position: 1024,
     });
   });
 

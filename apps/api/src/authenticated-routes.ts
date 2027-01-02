@@ -23,6 +23,7 @@ import gitlabIntegration from "./gitlab-integration";
 import importRoutes from "./import";
 import invitation from "./invitation";
 import label from "./label";
+import linkPreview from "./link-preview";
 import notification from "./notification";
 import notificationPreferences from "./notification-preferences";
 import oauth from "./oauth";
@@ -101,6 +102,7 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
   );
   const taskRelationApi = api.route("/task-relation", taskRelation);
   const externalLinkApi = api.route("/external-link", externalLink);
+  const linkPreviewApi = api.route("/link-preview", linkPreview);
   const workflowRuleApi = api.route("/workflow-rule", workflowRule);
   const invitationApi = api.route("/invitation", invitation);
   const workspaceApi = api.route("/workspace", workspace);
@@ -137,6 +139,7 @@ export function registerAuthenticatedRoutes(api: OpenAPIHono<ApiEnvironment>) {
     telegramIntegrationApi,
     taskRelationApi,
     externalLinkApi,
+    linkPreviewApi,
     workflowRuleApi,
     invitationApi,
     workspaceApi,

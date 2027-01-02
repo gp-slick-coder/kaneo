@@ -29,8 +29,7 @@ export async function prepareGithubMove(
   sourceId: string,
   destinationId: string,
 ) {
-  // Imports lock the integration before allocating a task number. Lock both
-  // ends in a stable order so opposite moves follow the same order too.
+  // Lock both ends in a stable order so opposite moves follow the same order.
   const bindings = await tx
     .select()
     .from(integrationTable)

@@ -8,6 +8,7 @@ import {
 } from "../../database/schema";
 import type { IntegrationDatabase } from "../../plugins/github/services/integration-task-scope";
 import { readSyncRules } from "../../plugins/sync/rules";
+import { lockProjectPositions } from "../../task/controllers/lock-column-top";
 import { getSyncIntegration } from "./get-integration";
 import { getAuthorizedSyncProject } from "./authorized-project";
 
@@ -18,6 +19,9 @@ export async function lockResumeScope(
   authorizedWorkspaceId: string,
   tx: IntegrationDatabase,
 ) {
+  // Adopting the provider's state may change the status and with it the
+  // position, so this lock comes before the task's.
+  await lockProjectPositions(tx, [projectId]);
   await getAuthorizedSyncProject(projectId, authorizedWorkspaceId, tx, true);
   const integration = await getSyncIntegration(projectId, provider, tx);
   const [binding] = await tx
