@@ -52,18 +52,18 @@ describe("integration task ownership", () => {
     );
     expect(result).toBe("updated");
     expect(effect).toHaveBeenCalledOnce();
-    // The project's position lock comes before the task's.
+    // The project's position lock comes before every other lock.
     expect(m.locks.mock.calls.map(([mode]) => mode)).toEqual([
-      "key share",
       "no key update",
+      "key share",
       "no key update",
     ]);
     const predicates = m.predicates.mock.calls.map(([predicate]) =>
       new PgDialect().sqlToQuery(predicate),
     );
     expect(predicates).toMatchObject([
-      { params: ["integration", "project", "workspace"] },
       { params: ["project"] },
+      { params: ["integration", "project", "workspace"] },
       {
         params: ["task", "project"],
         sql: expect.stringContaining('"task"."project_id"'),
@@ -71,13 +71,15 @@ describe("integration task ownership", () => {
     ]);
   });
   it("ignores a project moved out of the authorized workspace", async () => {
-    m.locks.mockResolvedValueOnce([]);
+    m.locks
+      .mockResolvedValueOnce([{ id: "project" }])
+      .mockResolvedValueOnce([]);
     const apply = vi.fn();
     expect(
       await withIntegrationTask("task", integration, apply),
     ).toBeUndefined();
     expect(apply).not.toHaveBeenCalled();
-    expect(m.locks).toHaveBeenCalledTimes(1);
+    expect(m.locks).toHaveBeenCalledTimes(2);
   });
   it("ignores a stale link to a task moved into a different project", async () => {
     m.locks

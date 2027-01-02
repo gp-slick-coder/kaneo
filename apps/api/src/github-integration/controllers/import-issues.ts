@@ -245,6 +245,9 @@ export async function importIssues(projectId: string, runId?: string) {
         { type: ImportEvent; taskId: string }
       >();
       checkpoint = await lease.transaction(async (tx) => {
+        // A page can change a task's status and with it its position. Taken
+        // before the integration lock, as webhook callbacks do.
+        await lockProjectPositions(tx, [project.id]);
         const [currentProject] = await tx
           .select()
           .from(projectTable)
@@ -269,9 +272,6 @@ export async function importIssues(projectId: string, runId?: string) {
           !currentIntegration.isActive
         )
           throw conflict();
-        // A page can change a task's status and with it its position. Taken
-        // after the integration, as webhook issue creation does.
-        await lockProjectPositions(tx, [project.id]);
         const state = structuredClone(currentRun.state);
         await applyPage(
           tx,

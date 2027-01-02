@@ -19,10 +19,10 @@ type IntegrationScope = {
   project?: { workspaceId: string };
 };
 
-// Key-share protects the project/workspace key. A task callback may change the
-// status and with it the position, so it also takes the project's position lock
-// before the task's. Task locks protect their project until related writes
-// commit.
+// Key-share protects the project/workspace key. A callback may create a task or
+// change a status and with it a position, so the project's position lock comes
+// first: project before integration before task, as saving sync rules locks
+// them. Task locks protect their project until related writes commit.
 export async function withIntegrationTask<T>(
   taskId: string | null,
   integration: IntegrationScope,
@@ -38,6 +38,7 @@ export async function withIntegrationTask<T>(
 ): Promise<T | undefined> {
   const effects: Array<() => Promise<void>> = [];
   const result = await db.transaction(async (tx) => {
+    await lockProjectPositions(tx, [integration.projectId]);
     if (taskId === null) {
       const [binding] = await tx
         .select({ id: integrationTable.id })
@@ -96,7 +97,6 @@ export async function withIntegrationTask<T>(
         return undefined;
     }
     if (taskId !== null) {
-      await lockProjectPositions(tx, [integration.projectId]);
       const [task] = await tx
         .select({ id: taskTable.id })
         .from(taskTable)
