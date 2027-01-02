@@ -107,6 +107,26 @@ describe("TaskRelations picker", () => {
     expect(screen.queryByRole("option", { name: /Task old/ })).toBeNull();
   });
 
+  it("searches by the shown ID and title, not by other task data", () => {
+    openPicker();
+    const search = (value: string) =>
+      fireEvent.change(
+        screen.getByPlaceholderText("tasks:relations.searchPlaceholder"),
+        { target: { value } },
+      );
+    const shown = () =>
+      screen.queryAllByRole("option").map((option) => option.textContent);
+
+    search("test-3");
+    expect(shown()).toEqual(["TEST-3Task later"]);
+
+    // A status and a field name, both part of the task but not of its row.
+    for (const hidden of ["planned", "number"]) {
+      search(hidden);
+      expect(shown()).toEqual([]);
+    }
+  });
+
   it("finds a planned task by its title and links it", async () => {
     openPicker();
 
