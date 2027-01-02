@@ -22,7 +22,9 @@ type IntegrationScope = {
 // Key-share protects the project/workspace key. A callback may create a task or
 // change a status and with it a position, so the project's position lock comes
 // first: project before integration before task, as saving sync rules locks
-// them. Task locks protect their project until related writes commit.
+// them. Every callback takes it, also one that moves nothing, so none has to
+// upgrade its lock later. Task locks protect their project until related writes
+// commit.
 export async function withIntegrationTask<T>(
   taskId: string | null,
   integration: IntegrationScope,

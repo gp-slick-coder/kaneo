@@ -38,6 +38,9 @@ vi.mock(
 vi.mock("../../../../../apps/api/src/events", () => ({
   publishEvent: vi.fn(),
 }));
+vi.mock("../../../../../apps/api/src/task/controllers/lock-column-top", () => ({
+  lockProjectPositions: async () => {},
+}));
 vi.mock(
   "../../../../../apps/api/src/task/controllers/claim-task-numbers",
   () => ({
