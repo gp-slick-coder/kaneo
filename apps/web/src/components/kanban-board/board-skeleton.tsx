@@ -9,7 +9,7 @@ const skeletonColumns = [
 
 export default function BoardSkeleton() {
   return (
-    <div className="delayed-reveal flex h-full w-full overflow-hidden bg-linear-to-b from-muted/20 to-background">
+    <div className="delayed-reveal flex h-full w-full overflow-hidden">
       <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
         {skeletonColumns.map((col) => (
           <div
