@@ -18,6 +18,7 @@ import {
   taskTable,
 } from "../../../database/schema";
 import { claimTaskNumber } from "../../../task/controllers/claim-task-numbers";
+import { lockProjectPositions } from "../../../task/controllers/lock-column-top";
 import { nextTaskPosition } from "../../../task/controllers/next-task-position";
 import type { GitHubConfig } from "../config";
 import { isDetachedGithubIssue } from "../services/detached-issue";
@@ -93,6 +94,8 @@ export async function handleIssueOpened(
     const status = extractIssueStatus(issue.labels);
 
     const result = await db.transaction(async (tx) => {
+      // Project before integration, the order sync callbacks lock them in.
+      await lockProjectPositions(tx, [projectId]);
       // Use the same integration lock as resumable imports before checking the
       // link. The task and link must either both commit or both roll back.
       const [current] = await tx

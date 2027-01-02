@@ -106,6 +106,7 @@ describe("task position bounds and legacy recovery", () => {
       currentUserId: user.id,
       title: "Appended",
       status: "to-do",
+      placement: "bottom",
     });
     expect(appended.position).toBe(3);
     const rows = await db.query.taskTable.findMany({
@@ -132,6 +133,7 @@ describe("task position bounds and legacy recovery", () => {
           currentUserId: user.id,
           title: `New ${index}`,
           status: "planned",
+          placement: "bottom",
         }),
       ),
     );

@@ -789,6 +789,14 @@ describe("reviewed sync resume", () => {
     async (source) => {
       vi.spyOn(events, "publishEvent").mockResolvedValue(undefined);
       const f = await paused();
+      await insertFixture(schema.taskTable, {
+        projectId: f.project.id,
+        title: "Already done",
+        status: f.columns.done.slug,
+        columnId: f.columns.done.id,
+        number: 2,
+        position: 5,
+      });
       const suffix = `/links/${f.link.id}`;
       const response = await f.request(`${suffix}/review`, "GET");
       expect(response.status).toBe(200);
@@ -832,6 +840,13 @@ describe("reviewed sync resume", () => {
       ).toMatchObject({
         title: source === "kaneo" ? "Kaneo title" : "Repository title",
       });
+      // Adopting the closed state moves the task to the top of Done.
+      if (source === "provider")
+        expect(
+          await db.query.taskTable.findFirst({
+            where: eq(schema.taskTable.id, f.task.id),
+          }),
+        ).toMatchObject({ status: f.columns.done.slug, position: 4 });
     },
   );
 

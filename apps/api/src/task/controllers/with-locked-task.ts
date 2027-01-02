@@ -10,8 +10,11 @@ export async function withLockedTask<T>(
     tx: TaskTransaction,
     before: typeof taskTable.$inferSelect,
   ) => Promise<T>,
+  // Locks that have to be taken before the task's.
+  prepare?: (tx: TaskTransaction) => Promise<void>,
 ) {
   return db.transaction(async (tx) => {
+    await prepare?.(tx);
     const [row] = await tx
       .select({
         before: getTableColumns(taskTable),

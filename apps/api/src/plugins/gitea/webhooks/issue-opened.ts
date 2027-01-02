@@ -18,6 +18,7 @@ import {
 } from "../../../database/schema";
 import { publishEvent } from "../../../events";
 import { claimTaskNumber } from "../../../task/controllers/claim-task-numbers";
+import { lockProjectPositions } from "../../../task/controllers/lock-column-top";
 import { nextTaskPosition } from "../../../task/controllers/next-task-position";
 import {
   createExternalLink,
@@ -77,6 +78,8 @@ export async function handleGiteaIssueOpened(
     const status = extractIssueStatus(issue.labels);
 
     const result = await db.transaction(async (tx) => {
+      // Project before integration, the order sync callbacks lock them in.
+      await lockProjectPositions(tx, [projectId]);
       const [current] = await tx
         .select()
         .from(integrationTable)

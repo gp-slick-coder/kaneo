@@ -297,6 +297,12 @@ export function registerTools(
       description: "Create a task in a project.",
       inputSchema: z
         .object({
+          placement: z
+            .enum(["top", "bottom"])
+            .optional()
+            .describe(
+              "Where the task goes in its column, top by default. Use bottom to keep several tasks created one after another in that order.",
+            ),
           projectId: nonEmptyString,
           title: nonEmptyString,
           description: z.string(),
@@ -325,6 +331,9 @@ export function registerTools(
       }
       if (args.userId !== undefined) {
         body.userId = args.userId;
+      }
+      if (args.placement !== undefined) {
+        body.placement = args.placement;
       }
       return run(() =>
         client.json(`/api/task/${encodeURIComponent(args.projectId)}`, {
@@ -426,7 +435,8 @@ export function registerTools(
   registerTool(
     "update_task_status",
     {
-      description: "Update only the status (column) of a task.",
+      description:
+        "Update only the status (column) of a task. A task that changes column goes to its top.",
       inputSchema: z.object({
         taskId: nonEmptyString,
         status: nonEmptyString,

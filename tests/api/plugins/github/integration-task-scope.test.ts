@@ -15,6 +15,7 @@ vi.mock("../../../../apps/api/src/database", () => ({
           m.predicates(predicate);
           return builder;
         },
+        orderBy: () => builder,
         for: m.locks,
       };
       const result = await apply({ select: () => ({ from: () => builder }) });
@@ -35,6 +36,7 @@ describe("integration task ownership", () => {
   it("locks and checks the integration project, workspace and task before writing", async () => {
     m.locks
       .mockResolvedValueOnce([{ id: "project" }])
+      .mockResolvedValueOnce([{ id: "project" }])
       .mockResolvedValueOnce([{ id: "task" }]);
     const effect = vi.fn(async () => {
       expect(m.commit).toHaveBeenCalledOnce();
@@ -50,7 +52,9 @@ describe("integration task ownership", () => {
     );
     expect(result).toBe("updated");
     expect(effect).toHaveBeenCalledOnce();
+    // The project's position lock comes before every other lock.
     expect(m.locks.mock.calls.map(([mode]) => mode)).toEqual([
+      "no key update",
       "key share",
       "no key update",
     ]);
@@ -58,6 +62,7 @@ describe("integration task ownership", () => {
       new PgDialect().sqlToQuery(predicate),
     );
     expect(predicates).toMatchObject([
+      { params: ["project"] },
       { params: ["integration", "project", "workspace"] },
       {
         params: ["task", "project"],
@@ -66,16 +71,19 @@ describe("integration task ownership", () => {
     ]);
   });
   it("ignores a project moved out of the authorized workspace", async () => {
-    m.locks.mockResolvedValueOnce([]);
+    m.locks
+      .mockResolvedValueOnce([{ id: "project" }])
+      .mockResolvedValueOnce([]);
     const apply = vi.fn();
     expect(
       await withIntegrationTask("task", integration, apply),
     ).toBeUndefined();
     expect(apply).not.toHaveBeenCalled();
-    expect(m.locks).toHaveBeenCalledTimes(1);
+    expect(m.locks).toHaveBeenCalledTimes(2);
   });
   it("ignores a stale link to a task moved into a different project", async () => {
     m.locks
+      .mockResolvedValueOnce([{ id: "project" }])
       .mockResolvedValueOnce([{ id: "project" }])
       .mockResolvedValueOnce([]);
     const apply = vi.fn();
@@ -86,6 +94,7 @@ describe("integration task ownership", () => {
   });
   it("does not publish an event when related writes fail", async () => {
     m.locks
+      .mockResolvedValueOnce([{ id: "project" }])
       .mockResolvedValueOnce([{ id: "project" }])
       .mockResolvedValueOnce([{ id: "task" }]);
     const effect = vi.fn();

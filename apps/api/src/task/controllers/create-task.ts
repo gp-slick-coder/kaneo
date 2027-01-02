@@ -33,6 +33,7 @@ import {
 import { claimTaskNumber } from "./claim-task-numbers";
 import { firstTaskPosition } from "./first-task-position";
 import { nextTaskPosition } from "./next-task-position";
+import { publishRenumberedTasks } from "./publish-renumbered-tasks";
 import { dueDateResolver } from "./resolve-due-date";
 
 type CustomFieldInput = {
@@ -72,7 +73,7 @@ async function createTask({
   draftAssetIds,
   parentTaskId,
   creationId,
-  placement = "bottom",
+  placement = "top",
 }: {
   projectId: string;
   currentUserId: string;
@@ -314,20 +315,7 @@ async function createTask({
       return { createdTask: task, workspaceId, relation, renumbered };
     });
 
-  // Before task.created, so open boards place the new card among the new
-  // positions.
-  if (renumbered.length > 0) {
-    await publishEvent("tasks.reordered", {
-      projectId,
-      userId: currentUserId,
-      tasks: renumbered.map(({ id, position, status, updatedAt }) => ({
-        id,
-        position,
-        status,
-        updatedAt: updatedAt.toISOString(),
-      })),
-    });
-  }
+  await publishRenumberedTasks(projectId, currentUserId, renumbered);
 
   await publishEvent("task.created", {
     ...createdTask,

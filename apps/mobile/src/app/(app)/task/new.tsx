@@ -123,6 +123,8 @@ export default function NewTaskScreen() {
         dueDate: due ? toApiDate(due) : null,
         priority,
         status: effectiveStatus,
+        // Tasks people create stay at the bottom; the API default is the top.
+        placement: "bottom",
         userId: assignee,
         customFields: customFieldsPayload(sortedFields, fieldValues),
       });
