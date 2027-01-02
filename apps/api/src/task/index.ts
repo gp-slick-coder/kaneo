@@ -196,7 +196,7 @@ const bulkUpdateTasksRoute = createRoute({
   tags: ["Tasks"],
   summary: "Bulk update tasks",
   description:
-    "Apply one operation to many tasks at once. Every task must be in the same workspace.",
+    "Apply one operation to many tasks at once. Every task must be in the same workspace. Tasks whose status changes go to the top of their new column, in their previous order.",
   middleware: [
     workspaceAccess.fromTasks(),
     requireBulkTaskPermission,
@@ -482,7 +482,7 @@ const updateTaskRoute = createRoute({
   tags: ["Tasks"],
   summary: "Update task",
   description:
-    "Replace every field of a task. Repeating the saved due timestamp without a time zone preserves its calendar zone. Use the single-field routes for narrower edits.",
+    "Replace every field of a task. Repeating the saved due timestamp without a time zone preserves its calendar zone. A status change with the saved position puts the task at the top of its new column; a different position is kept. Use the single-field routes for narrower edits.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["update"] }),
@@ -516,7 +516,7 @@ const patchTaskRoute = createRoute({
   tags: ["Tasks"],
   summary: "Update selected task fields",
   description:
-    "Apply all supplied fields together. Omitted fields retain their values. Send null to clear an assignee, description, or date. When only dates change, the response omits descriptions larger than 64 KiB and sets descriptionDeferred to true. Use the task detail or description pages for the full text.",
+    "Apply all supplied fields together. Omitted fields retain their values. A task whose status changes goes to the top of its new column. Send null to clear an assignee, description, or date. When only dates change, the response omits descriptions larger than 64 KiB and sets descriptionDeferred to true. Use the task detail or description pages for the full text.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["update"] }),
@@ -621,7 +621,8 @@ const updateTaskStatusRoute = createRoute({
   path: "/status/{id}",
   tags: ["Tasks"],
   summary: "Update task status",
-  description: "Move a task to another column in the same project.",
+  description:
+    "Move a task to another column in the same project. It goes to the top of that column.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["update"] }),

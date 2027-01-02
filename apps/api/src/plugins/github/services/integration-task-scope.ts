@@ -6,6 +6,7 @@ import {
   projectTable,
   taskTable,
 } from "../../../database/schema";
+import { lockProjectPositions } from "../../../task/controllers/lock-column-top";
 import { activeIntegrationCondition } from "../../active-integration-condition";
 
 export type IntegrationTransaction = Parameters<
@@ -18,8 +19,10 @@ type IntegrationScope = {
   project?: { workspaceId: string };
 };
 
-// Key-share protects the project/workspace key while allowing task-number
-// allocation. Task locks protect their project until related writes commit.
+// Key-share protects the project/workspace key. A task callback may change the
+// status and with it the position, so it also takes the project's position lock
+// before the task's. Task locks protect their project until related writes
+// commit.
 export async function withIntegrationTask<T>(
   taskId: string | null,
   integration: IntegrationScope,
@@ -93,6 +96,7 @@ export async function withIntegrationTask<T>(
         return undefined;
     }
     if (taskId !== null) {
+      await lockProjectPositions(tx, [integration.projectId]);
       const [task] = await tx
         .select({ id: taskTable.id })
         .from(taskTable)

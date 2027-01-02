@@ -97,12 +97,12 @@ describe("task creation placement", () => {
     },
   );
 
-  it("appends without a placement or with bottom", async () => {
+  it("goes to the top without a placement and appends with bottom", async () => {
     const { seed, create, order } = await setup();
     await seed([{ id: "a", position: 5 }]);
     await create("default");
     await create("bottom", "bottom");
-    expect(await order()).toEqual(["a", "default", "bottom"]);
+    expect(await order()).toEqual(["default", "a", "bottom"]);
   });
 
   it("uses free room at the top without touching other tasks", async () => {

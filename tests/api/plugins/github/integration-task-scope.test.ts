@@ -15,6 +15,7 @@ vi.mock("../../../../apps/api/src/database", () => ({
           m.predicates(predicate);
           return builder;
         },
+        orderBy: () => builder,
         for: m.locks,
       };
       const result = await apply({ select: () => ({ from: () => builder }) });
@@ -35,6 +36,7 @@ describe("integration task ownership", () => {
   it("locks and checks the integration project, workspace and task before writing", async () => {
     m.locks
       .mockResolvedValueOnce([{ id: "project" }])
+      .mockResolvedValueOnce([{ id: "project" }])
       .mockResolvedValueOnce([{ id: "task" }]);
     const effect = vi.fn(async () => {
       expect(m.commit).toHaveBeenCalledOnce();
@@ -50,8 +52,10 @@ describe("integration task ownership", () => {
     );
     expect(result).toBe("updated");
     expect(effect).toHaveBeenCalledOnce();
+    // The project's position lock comes before the task's.
     expect(m.locks.mock.calls.map(([mode]) => mode)).toEqual([
       "key share",
+      "no key update",
       "no key update",
     ]);
     const predicates = m.predicates.mock.calls.map(([predicate]) =>
@@ -59,6 +63,7 @@ describe("integration task ownership", () => {
     );
     expect(predicates).toMatchObject([
       { params: ["integration", "project", "workspace"] },
+      { params: ["project"] },
       {
         params: ["task", "project"],
         sql: expect.stringContaining('"task"."project_id"'),
@@ -77,6 +82,7 @@ describe("integration task ownership", () => {
   it("ignores a stale link to a task moved into a different project", async () => {
     m.locks
       .mockResolvedValueOnce([{ id: "project" }])
+      .mockResolvedValueOnce([{ id: "project" }])
       .mockResolvedValueOnce([]);
     const apply = vi.fn();
     expect(
@@ -86,6 +92,7 @@ describe("integration task ownership", () => {
   });
   it("does not publish an event when related writes fail", async () => {
     m.locks
+      .mockResolvedValueOnce([{ id: "project" }])
       .mockResolvedValueOnce([{ id: "project" }])
       .mockResolvedValueOnce([{ id: "task" }]);
     const effect = vi.fn();
