@@ -3,11 +3,24 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { Editor } from "@tiptap/core";
 import { EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+import getColumns from "@/fetchers/column/get-columns";
+import getProject from "@/fetchers/project/get-project";
 import getTask from "@/fetchers/task/get-task";
 import { HttpError } from "@/lib/http-error";
 import { KaneoIssueLink } from "./kaneo-issue-link";
 
+const auth = vi.hoisted(() => ({ user: null as { id: string } | null }));
+vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
+  default: () => ({ user: auth.user }),
+}));
 vi.mock("@/fetchers/column/get-columns", () => ({ default: vi.fn() }));
 vi.mock("@/fetchers/project/get-project", () => ({ default: vi.fn() }));
 vi.mock("@/fetchers/task/get-task", () => ({ default: vi.fn() }));
@@ -40,6 +53,10 @@ function show(attrs: { url: string; issueKey?: string; taskId?: string }) {
   return client;
 }
 
+beforeEach(() => {
+  auth.user = { id: "user" };
+});
+
 afterEach(() => {
   cleanup();
   for (const editor of editors.splice(0)) editor.destroy();
@@ -56,6 +73,20 @@ describe("issue link chips", () => {
     expect(link).toHaveAttribute("href", url);
     expect(link).not.toHaveClass("kaneo-issue-link-chip");
     expect(getTask).not.toHaveBeenCalled();
+  });
+
+  it("asks for no task when nobody is signed in, as on a public board", async () => {
+    auth.user = null;
+    const url = `${window.location.origin}/dashboard/workspace/w/project/p/task/abc`;
+    show({ url, issueKey: "ABC-1", taskId: "abc" });
+
+    const link = await screen.findByRole("link", { name: url });
+
+    expect(link).toHaveAttribute("href", url);
+    expect(link).not.toHaveClass("kaneo-issue-link-chip");
+    expect(getTask).not.toHaveBeenCalled();
+    expect(getProject).not.toHaveBeenCalled();
+    expect(getColumns).not.toHaveBeenCalled();
   });
 
   it("does the same for a task of another instance", async () => {

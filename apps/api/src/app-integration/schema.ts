@@ -151,12 +151,25 @@ export const appWebhookDeliveryTable = pgTable(
       .default(utcNow)
       .notNull(),
     lastAttemptAt: timestamp("last_attempt_at", { mode: "date" }),
+    // Set while an attempt is being sent; a lost worker's lease just runs out.
+    leasedUntil: timestamp("leased_until", { mode: "date" }),
     createdAt: timestamp("created_at", { mode: "date" })
       .default(sql`(statement_timestamp() AT TIME ZONE 'utc')`)
       .notNull(),
   },
   (table) => [
-    index("app_webhook_delivery_due_idx").on(table.state, table.nextAttemptAt),
+    // The claim reads the next due delivery of each subscription and the
+    // running attempts, neither of which may grow with the backlog.
+    index("app_webhook_delivery_pending_idx")
+      .on(table.subscriptionId, table.nextAttemptAt, table.id)
+      .where(sql`${table.state} = 'pending'`),
+    // Pruning after each send reads the finished ones past the backlog.
+    index("app_webhook_delivery_finished_idx")
+      .on(table.subscriptionId, table.createdAt.desc(), table.id.desc())
+      .where(sql`${table.state} <> 'pending'`),
+    index("app_webhook_delivery_leased_idx")
+      .on(table.leasedUntil)
+      .where(sql`${table.leasedUntil} is not null`),
     index("app_webhook_delivery_history_idx").on(
       table.subscriptionId,
       table.createdAt.desc(),
